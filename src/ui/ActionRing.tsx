@@ -6,11 +6,12 @@ import { useEffect, useState } from 'preact/hooks';
 import { app } from './app-parts';
 import { ring, contextMenu, aimPop } from '../scene/interact';
 import { isLocked } from '../model/scene';
+import { copied } from '../actions';
 import { soloed } from '../model/project';
 import { SoloButton } from './Overlays';
 import { defaults, toggleBeamInfo } from '../store/defaults';
 import type { Projector } from '../model/types';
-import { IconLock, IconUnlock, IconEye, IconAimLock, IconFrame, IconCopy, IconTrash, IconMore, IconPicture, IconPlus, IconInfo } from './icons';
+import { IconLock, IconUnlock, IconEye, IconAimLock, IconFrame, IconCopy, IconPaste, IconTrash, IconMore, IconPicture, IconPlus, IconInfo } from './icons';
 
 interface Slot { name: string; icon: (p: { size?: number }) => any; run: () => void; on?: boolean }
 const RADIUS = 66;
@@ -52,6 +53,7 @@ export function ActionRing() {
     }
   } else {
     const anyLocked = [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.measurements, ...p.nodes, ...p.effectors, ...p.instances].some((x) => x.locked);
+    if (copied.value) slots.push({ name: 'Paste', icon: IconPaste, run: actions.paste });
     slots.push({ name: 'Lock all', icon: IconLock, run: () => actions.setLocked(true, []) });
     if (anyLocked) slots.push({ name: 'Unlock all', icon: IconUnlock, run: () => actions.setLocked(false, []) });
     slots.push({ name: 'Add projector', icon: IconPlus, run: () => actions.addProjector() });

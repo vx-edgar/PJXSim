@@ -11,7 +11,8 @@ import { signal } from '@preact/signals';
 import { rem } from '../core/view-prefs';
 import { AddPanel } from './AddPanel';
 import { contextMenu, eatClick, selectMany, toggled } from '../scene/interact';
-import { IconLock, IconUnlock, IconAimLock, IconAimUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, IconPerson, IconCamera, SurfaceGlyph, IconRuler, IconTape, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers, IconChevron, IconTree } from './icons';
+import { copied } from '../actions';
+import { IconPaste, IconLock, IconUnlock, IconAimLock, IconAimUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, IconPerson, IconCamera, SurfaceGlyph, IconRuler, IconTape, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers, IconChevron, IconTree } from './icons';
 import { IconFilter } from './section-icons';
 import { formatDistance } from '../scene/measure-math';
 import { clearance } from './Clearance';
@@ -144,16 +145,17 @@ function SceneList() {
   // Right-click, or press and hold by touch: the item's menu. A row outside the selection is selected first.
   const hold = useRef<{ x: number; y: number; timer: number } | null>(null);
   const letGo = () => { clearTimeout(hold.current?.timer); hold.current = null; };
-  const menu = (e: MouseEvent, x: Posed) => {
-    if (!store.selection.value.includes(x.id)) { actions.select(selectMany.value ? [...store.selection.value, x.id] : [x.id]); setAnchor(x.id); refreshHandles(); }
+  const menu = (e: MouseEvent, x?: Posed) => { // no row: the empty part of the list, to paste
+    if (x && !store.selection.value.includes(x.id)) { actions.select(selectMany.value ? [...store.selection.value, x.id] : [x.id]); setAnchor(x.id); refreshHandles(); }
     if (looking.value) return;
-    contextMenu.value = { x: e.clientX, y: e.clientY, point: null, targetId: x.id, projectorId: 'pan' in x ? x.id : undefined, planId: 'plan' in x && x.plan ? x.id : undefined, list: true };
+    contextMenu.value = { x: e.clientX, y: e.clientY, point: null, targetId: x?.id, projectorId: x && 'pan' in x ? x.id : undefined, planId: x && 'plan' in x && x.plan ? x.id : undefined, list: true };
   };
-  const press = (e: PointerEvent, x: Posed) => {
+  const press = (e: PointerEvent, x?: Posed) => {
     letGo();
     if (e.pointerType === 'mouse' || !e.isPrimary) return;
     hold.current = { x: e.clientX, y: e.clientY, timer: window.setTimeout(() => { hold.current = null; eatClick(); menu(e, x); }, 400) }; // before an iPad lifts the row to drag it (about 500 ms)
   };
+  const onRow = (e: Event) => !!(e.target as Element).closest('[role=treeitem]');
   const zone = (e: DragEvent, x: Posed): 'before' | 'after' | 'into' => {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect(), f = (e.clientY - r.top) / r.height;
     return isFolder(x) && f > 0.25 && f < 0.75 ? 'into' : f < 0.5 ? 'before' : 'after';
@@ -189,7 +191,10 @@ function SceneList() {
         <select class="field" aria-label="Show only this folder" value={inFolder} onChange={(e) => setInFolder(e.currentTarget.value)}>
           <option value="">All folders</option>{folders.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</select>
       </div>}
+      {copied.value && !looking.value && document.documentElement.classList.contains('touch') && <div class="filter-row">
+        <button class="btn" data-help="scene.paste" onClick={() => { actions.paste(); refreshHandles(); }}><IconPaste />Paste</button></div>}
       <ul class="scroll tree" role="tree" aria-multiselectable="true"
+        onPointerDown={(e) => { if (!onRow(e)) press(e); }} onContextMenu={(e) => { if (!onRow(e)) { e.preventDefault(); menu(e); } }}
         onPointerMove={(e) => { const h = hold.current; if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > 10) letGo(); }} onPointerUp={letGo} onPointerCancel={letGo}
         onDragOverCapture={(e) => { const m = contextMenu.value; if (m && Math.hypot(e.clientX - m.x, e.clientY - m.y) > 10) contextMenu.value = null; }} // held, then dragged: it is a drag after all
         onDragOver={(e) => { if (e.dataTransfer?.types.includes(DRAG)) e.preventDefault(); }}

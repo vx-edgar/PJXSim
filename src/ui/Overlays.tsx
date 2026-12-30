@@ -120,7 +120,7 @@ export function ContextMenu() {
   const addHere = (kind: SurfaceKind) => { actions.addSurface(kind); if (m.point) store.commit('Move', (d) => { const s = d.surfaces.at(-1)!; s.position = [m.point![0], 0, m.point![2]]; }, { merge: 'place' }); };
   return (
     <div class="menu-list context" role="menu" style={{ left: `${m.x}px`, top: `${m.y}px` }} ref={(el) => { if (!el) return; el.style.top = `${Math.max(8, Math.min(m.y, innerHeight - el.offsetHeight - 8))}px`; el.style.left = `${Math.max(8, Math.min(m.x, innerWidth - el.offsetWidth - 8))}px`; }} onPointerDown={(e) => e.stopPropagation()}>
-      {sel.length > 0 && <>
+      {sel.length > 0 && !(m.list && !m.targetId) && <>
         {alone && <><div class="menu-head"><b>{alone.name}</b><InfoButton after={close} /><SoloButton id={alone.id} after={close} /></div><hr /></>}
         {viewer && item(`View from ${'eyeHeight' in viewer ? 'seat' : 'person'}`, () => app.vp.setView({ seat: viewer.id }))}
         {prj && item('View from projector', () => app.vp.setView({ lens: prj.id }))}
