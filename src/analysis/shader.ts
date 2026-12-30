@@ -390,7 +390,9 @@ export function createAnalysisMaterial(shadow: THREE.Texture) {
 }
 
 // The gain of the surface a mesh belongs to: kept on the surface's root (scene/sync.ts), as many surfaces share one material.
+export const numbered: { of: ((o: THREE.Object3D) => number) | null } = { of: null }; // for the length of one pass, the number of each surface is drawn in place of its gain (lit-samples.ts)
 export function gainOn(o: THREE.Object3D | null): number {
+  if (numbered.of && o) return numbered.of(o);
   for (; o; o = o.parent) if (o.userData.gain) return o.userData.gain;
   return 1;
 }
