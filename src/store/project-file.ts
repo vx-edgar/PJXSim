@@ -46,7 +46,7 @@ export function createProjectFile(store: Store) {
     follow(name: string) {
       const saved = store.project.value === inFile.value;
       if (store.guard?.on()) store.look({ ...store.project.value, name });
-      else if (name !== store.project.value.name) store.commit('Rename project', (d) => { d.name = name; });
+      else if (name !== store.project.value.name) store.rename(name);
       const p = store.project.value, e = files[p.id], drive = { ...e.drive!, name };
       if (saved) inFile.value = p;
       put(p.id, { ...e, saved, drive });

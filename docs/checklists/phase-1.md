@@ -882,3 +882,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Open the report: its pictures and scales are in the same colours.
 - [ ] Make a share preview with Brightness: it opens in the same colours.
 - [ ] Pick **Rainbow**: everything is back as before.
+
+## One name for one shared project (30 December)
+
+- [ ] Open a shared project, **Save as** with a new name, then press **Undo**: the last edit goes, the new name stays.
+- [ ] Type the name of another shared project in the title bar and save: yours gets a number.

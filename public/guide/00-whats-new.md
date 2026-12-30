@@ -16,6 +16,7 @@
 - **Share previews are made faster on slower computers:** a video on the stage stands still until the file is ready.
 - **Window style in the desktop app:** pick **Modern** in Settings to arrange PJxSim like a Mac app on a Mac and like a Windows 11 app on a PC. **Classic** stays as it was. See [Window style](28-settings.md#window-style).
 - **Much faster reports in the browser:** the report opens in a tab of its own, and browsers slow down the tab behind it. PJxSim no longer waits for that. See [Reports](25-reports.md).
+- **Two shared projects never get the same name:** Undo after **Save as** no longer brings back the old name, and a name that is in use gets a number. See [Rename a shared project](34-shared-folder.md#rename-a-shared-project).
 
 ## 29 December 2026
 

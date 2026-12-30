@@ -5,34 +5,43 @@ import { startAutosave, listRecent, openRecent, listHistory, restore, duplicateR
 import { emptyProject } from '../src/model/project';
 
 const rename = (s: ReturnType<typeof createStore>, name: string, merge?: string) => s.commit('Rename', (d) => { d.name = name; }, merge ? { merge } : undefined);
+// For steps back: the project's own name is not one of them.
+const note = (s: ReturnType<typeof createStore>, text: string, merge?: string) => s.commit('Note', (d) => { d.sprinkles.note = text; }, merge ? { merge } : undefined);
 
 test('commit then undo restores, redo re-applies', () => {
   const s = createStore(emptyProject());
-  rename(s, 'A');
-  expect(s.project.value.name).toBe('A');
-  s.undo(); expect(s.project.value.name).toBe('Untitled');
-  s.redo(); expect(s.project.value.name).toBe('A');
+  note(s, 'A');
+  expect(s.project.value.sprinkles.note).toBe('A');
+  s.undo(); expect(s.project.value.sprinkles.note).toBeUndefined();
+  s.redo(); expect(s.project.value.sprinkles.note).toBe('A');
 });
 
 test('commits with the same merge key undo in one step', () => {
   const s = createStore(emptyProject());
-  rename(s, 'A', 'drag:x'); rename(s, 'B', 'drag:x'); rename(s, 'C', 'drag:x');
-  s.undo(); expect(s.project.value.name).toBe('Untitled');
+  note(s, 'A', 'drag:x'); note(s, 'B', 'drag:x'); note(s, 'C', 'drag:x');
+  s.undo(); expect(s.project.value.sprinkles.note).toBeUndefined();
+});
+
+test('a new name of the project is no undo step, and stays through Undo and Redo', () => {
+  const s = createStore(emptyProject());
+  note(s, 'one'); s.rename('Track');
+  s.undo(); expect(s.project.value).toMatchObject({ name: 'Track', sprinkles: {} }); expect(s.canUndo.value).toBe(false);
+  s.redo(); expect(s.project.value).toMatchObject({ name: 'Track', sprinkles: { note: 'one' } });
 });
 
 test('a new commit clears redo', () => {
   const s = createStore(emptyProject());
-  rename(s, 'A'); s.undo(); rename(s, 'B');
+  note(s, 'A'); s.undo(); note(s, 'B');
   expect(s.canRedo.value).toBe(false);
 });
 
 test('undo history keeps 200 steps', () => {
   const s = createStore(emptyProject());
-  for (let i = 0; i < 201; i++) rename(s, `n${i}`);
+  for (let i = 0; i < 201; i++) note(s, `n${i}`);
   let steps = 0;
   while (s.canUndo.value) { s.undo(); steps++; }
   expect(steps).toBe(200);
-  expect(s.project.value.name).toBe('n0');
+  expect(s.project.value.sprinkles.note).toBe('n0');
 });
 
 test('committed projects are not mutated by later edits', () => {
@@ -91,9 +100,9 @@ test('a duplicate is a project of its own, with its model files and picture', as
   saver.stop();
 });
 
-test('a rename from Home keeps its place and date, and is one undo step', async () => {
+test('a rename from Home keeps its place and date, and Undo keeps the name', async () => {
   const p = emptyProject(), s = createStore(p), saver = startAutosave(s);
-  rename(s, 'Old'); await saver.flush();
+  s.rename('Old'); note(s, 'kept'); await saver.flush();
   s.load(emptyProject()); rename(s, 'Newer'); await saver.flush();
   const before = await listRecent();
   await renameRecent(p.id, 'Mall');
@@ -101,7 +110,7 @@ test('a rename from Home keeps its place and date, and is one undo step', async 
   const now = await openRecent(p.id);
   expect(now.name).toBe('Mall');
   s.load(now, await loadHistory(now)); s.undo();
-  expect(s.project.value.name).toBe('Old');
+  expect(s.project.value).toMatchObject({ name: 'Mall', sprinkles: {} }); expect(s.canUndo.value).toBe(false);
   saver.stop();
 });
 
@@ -142,22 +151,22 @@ test('opening another project right after an edit still saves the edit', async (
 
 test('separate gestures with the same merge key undo separately', () => {
   const s = createStore(emptyProject());
-  rename(s, 'A', 'drag:x'); rename(s, 'B', 'drag:x');
+  note(s, 'A', 'drag:x'); note(s, 'B', 'drag:x');
   s.endMerge();
-  rename(s, 'C', 'drag:x');
+  note(s, 'C', 'drag:x');
   s.undo();
-  expect(s.project.value.name).toBe('B');
+  expect(s.project.value.sprinkles.note).toBe('B');
   s.undo();
-  expect(s.project.value.name).toBe('Untitled');
+  expect(s.project.value.sprinkles.note).toBeUndefined();
 });
 
 test('live typing in a field is one undo step (withMerge)', () => {
   const s = createStore(emptyProject());
-  for (const n of ['1', '12', '123']) s.withMerge('num:a', () => rename(s, n));
+  for (const n of ['1', '12', '123']) s.withMerge('num:a', () => note(s, n));
   s.endMerge();
-  rename(s, 'after');
+  note(s, 'after');
   s.undo();
-  expect(s.project.value.name).toBe('123');
+  expect(s.project.value.sprinkles.note).toBe('123');
   s.undo();
-  expect(s.project.value.name).toBe('Untitled');
+  expect(s.project.value.sprinkles.note).toBeUndefined();
 });
