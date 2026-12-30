@@ -424,4 +424,6 @@ test('projection on glass: one page for all of it, with several pictures, in bot
   await layout(page, 'Presentation');
   const pres = await open(), pages = pres.locator('.pg[data-page=glass]');
   await expect(pages).toHaveCount(1); await expect(pages).toContainText('Frosted glass'); await expect(pages.locator('.shots img')).toHaveCount(4);
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('No glass', (d: any) => { for (const x of d.surfaces) delete x.through; }));
+  await expect((await open()).locator('.pg[data-page=glass]')).toHaveCount(0);
 });
