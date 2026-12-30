@@ -909,3 +909,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Use clear glass, frosted glass and the sticker in one project: a page for each. In the Presentation too.
 - [ ] Frosted glass set to **Front**: the page says so in red. Set it to **Rear** with the projector behind: the red line goes.
 - [ ] A project without glass: no such page.
+
+## Structures in the equipment list (30 December)
+
+- [ ] Save a share preview of a project with towers and trusses, open it, press **Equipment**: one line for each type and size, with how many.
+- [ ] Click **All pieces**: jacks, standards, ledgers and truss lengths open below. Click again: they fold.
+- [ ] Technical report, **Structures** page: the same summary on top, then the pieces.

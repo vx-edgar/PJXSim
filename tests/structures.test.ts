@@ -102,6 +102,10 @@ test('structure report: totals over structures, projection surfaces left out; CS
   const r = structureReport([a, b, createSurface('wall')]);
   expect(r.rows.map((x) => x.name)).toEqual(['GP', 'L']);
   expect(r.totals.find((x) => x.name === 'Truss 4.0 m')!.count).toBe(5); // 2 uprights + 4 m of beam (2 pieces) + line
+  const tower = (height: number) => createSurface('scaffold-tower', { params: { width: 2.07, depth: 1.09, height, deck: 0.61 } });
+  expect(structureReport([tower(4), a, tower(4), tower(6), b, createSurface('truss-corner')]).summary).toEqual([
+    { name: 'Corner block 2.0 + 2.0 m', count: 1 }, { name: 'Goal post 8.58 × 0.29 × 4.29 m', count: 1 },
+    { name: 'Layher tower 2.07 × 1.09 × 4.0 m', count: 2 }, { name: 'Layher tower 2.07 × 1.09 × 6.0 m', count: 1 }, { name: 'Truss line 4.0 m', count: 1 }]);
   const p = emptyProject(); p.surfaces = [a, b];
   const csv = structuresCsv(p, p.activeLayerId);
   expect(csv).toContain('Truss 4.0 m,5');

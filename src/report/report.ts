@@ -341,7 +341,8 @@ ${inTable.length ? `<tr class="lenses"><th>Through each lens</th>${inTable.map((
 
   // 6b structures: rental pull list (totals) and what each structure is built from
   const st = structureReport(resolveScene(p).surfaces.filter((x) => x.visible));
-  if (opts.structures && st.rows.length) pages.push(`<section class="page flow"><h2>Structures</h2><div class="cols2"><div><h3>Totals</h3><table><tr><th>Piece</th><th class="n">Qty</th></tr>
+  if (opts.structures && st.rows.length) pages.push(`<section class="page flow"><h2>Structures</h2><div class="cols2"><div><h3>Summary</h3><table><tr><th>Structure, W × D × H</th><th class="n">Qty</th></tr>
+${st.summary.map((x) => `<tr><td>${esc(x.name)}</td><td class="n b">${x.count}</td></tr>`).join('')}</table><h3>All pieces</h3><table><tr><th>Piece</th><th class="n">Qty</th></tr>
 ${st.totals.map((x) => `<tr><td>${esc(x.name)}</td><td class="n b">${x.count}</td></tr>`).join('')}</table></div><div><h3>Per structure</h3><table><tr><th>Structure</th><th>Pieces</th></tr>
 ${st.rows.map((r) => `<tr><td>${esc(r.name)}</td><td>${r.pieces.map((x) => `${x.count} × ${esc(x.name)}`).join('<br>')}</td></tr>`).join('')}</table></div></div>
 <p class="note">Catalogue sizes for planning (30 cm truss, Layher Allround). No load check: the rigger signs the structures off.</p></section>`);
