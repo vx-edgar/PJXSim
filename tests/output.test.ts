@@ -17,7 +17,7 @@ test('every pixel-shifting Panasonic lists both resolutions and its chip', () =>
     if (m.outputs) expect([m.outputs[1].resX, m.outputs[1].resY]).toEqual(m.native);
     for (const o of outputsOf(m)) for (const s of shapesOf(o)) expect(outputOf(s, m), m.model).toBe(o);
   }
-  expect(outputsOf(get('PT-RQ35K2')).map(outputName)).toEqual(['4K, Quad Pixel Drive on', 'WUXGA, Quad Pixel Drive off']);
+  expect(outputsOf(get('PT-RQ35K2')).map(outputName)).toEqual(['4K, Quad Pixel Drive on', 'WUXGA, native resolution']);
   expect(shapesOf(get('PT-RQ35K2')).map((s) => `${shapeName(s)} ${s.resX}x${s.resY}`)).toEqual(['16:10 3840x2400', '16:9 3840x2160', '4:3 3200x2400']);
   expect(shapesOf(get('PT-LMX460')).map((s) => `${shapeName(s)} ${s.resX}x${s.resY}`)).toEqual(['4:3 1024x768', '16:10 1024x640', '16:9 1024x576']);
 });
@@ -36,7 +36,7 @@ test('pixel drive off: same image, half the pixels; lens and shape stay', () => 
   const wide = setOutput(off, m, { resX: 1920, resY: 1080 }), again = applyModel(wide, m, m.lenses[1].id);
   expect([again.resX, again.resY, again.chip]).toEqual([1920, 1080, wide.chip]);
   expect(sameShape(wide, outputsOf(m)[0])).toEqual({ resX: 3840, resY: 2160 });
-  expect(outputText(wide, m)).toBe('16:9, 90 % of the chip, Quad Pixel Drive off');
+  expect(outputText(wide, m)).toBe('16:9, 90 % of the chip, native resolution');
   expect(applyModel(wide, get('PT-RZ34K2'), get('PT-RZ34K2').lenses[0].id)).toMatchObject({ resX: 1920, resY: 1200 });
   expect('chip' in applyModel(wide, get('PT-RZ34K2'), get('PT-RZ34K2').lenses[0].id)).toBe(false);
 });

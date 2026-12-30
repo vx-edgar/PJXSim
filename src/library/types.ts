@@ -19,7 +19,7 @@ export interface LensInfo {
 export interface BodyInfo { weightKg?: number; size?: string; note?: string; geometry?: string; geometrySource?: string; unverified?: string[] }
 export interface ProjectorModel {
   id: string; brand: string; model: string; lumens: number; resX: number; resY: number;
-  // More than one output resolution (pixel shifting on / off): all of them, the one with the most pixels first, equal to resX and resY. `name` is the maker's setting.
+  // More than one output resolution : all of them, the one with the most pixels first, equal to resX and resY. `name` is the maker's setting ("Quad Pixel Drive on"), or "native resolution" for the chip's own pixels.
   // Image shapes (16:9, 4:3…) are worked out from them (model/output.ts), never listed.
   outputs?: { name: string; resX: number; resY: number }[];
   native?: [number, number]; // the chip's own pixels, when resX and resY come from pixel shifting

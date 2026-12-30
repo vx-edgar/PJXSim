@@ -1,4 +1,4 @@
-// Resolution and Aspect ratio of a projector: Quad Pixel Drive on / off, and an image that uses part of the chip.
+// Resolution and Aspect ratio of a projector: with Quad Pixel Drive or native, and an image that uses part of the chip.
 import { test, expect } from '@playwright/test';
 import { freshPreset } from './helpers';
 
@@ -11,9 +11,9 @@ test('projector: pick its output resolution and the shape of its image', async (
   });
   await i.getByLabel('Model', { exact: true }).fill('RQ35K2'); await page.keyboard.press('Enter');
   const res = i.getByRole('combobox', { name: 'Resolution', exact: true }), shape = i.getByRole('combobox', { name: 'Aspect ratio', exact: true }), was = await first();
-  await expect(res.locator('option')).toHaveText(['4K, Quad Pixel Drive on', 'WUXGA, Quad Pixel Drive off']);
+  await expect(res.locator('option')).toHaveText(['4K, Quad Pixel Drive on', 'WUXGA, native resolution']);
   await expect(shape.locator('option')).toHaveText(['16:10 (3840 × 2400)', '16:9 (3840 × 2160)', '4:3 (3200 × 2400)']);
-  await res.selectOption('WUXGA, Quad Pixel Drive off');
+  await res.selectOption('WUXGA, native resolution');
   expect(await first()).toEqual({ ...was, res: '1920x1200' });
   await shape.selectOption('4:3 (1600 × 1200)');
   const cut = await first();

@@ -44,7 +44,7 @@ LINEUP = [('Large venue · 3-chip DLP', [('PT-RQ50K', ['RQ50K']), ('PT-RQ45K Ser
           ('Ultra short throw · LCD', [('PT-CMZ50', ['CMZ50'])])]
 def outputs(x, y):  # every 3840-wide Panasonic shifts a 1920-wide chip about: its sheet gives both, as [QUAD PIXEL DRIVE] ON and OFF (PT-FRQ60 / FRQ50: only ON and the chip)
     if x != 3840: return {}
-    return {'outputs': [{'name': 'Quad Pixel Drive on', 'resX': x, 'resY': y}, {'name': 'Quad Pixel Drive off', 'resX': x // 2, 'resY': y // 2}], 'native': [x // 2, y // 2]}
+    return {'outputs': [{'name': 'Quad Pixel Drive on', 'resX': x, 'resY': y}, {'name': 'native resolution', 'resX': x // 2, 'resY': y // 2}], 'native': [x // 2, y // 2]}
 def lineup(model):
     m = model.replace('PT-', '')
     for group, rows in LINEUP:
