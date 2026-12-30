@@ -28,7 +28,7 @@ for (const [style, theme] of [['sheet', 'dark'], ['classic', 'light']]) test(`Po
   await freshPreset(page);
   await page.evaluate(([s, t]) => (window as any).__pjx.app.store.commit('Look', (d: any) => { d.settings.ambient = 50; d.report = { layout: 'presentation', style: { presentation: s }, theme: { presentation: t }, text: { title: 'Fort & <Tower>', client: 'Example Events' } }; }), [style, theme]);
   await report(page); await strip(page).getByRole('checkbox', { name: 'Thank you' }).uncheck();
-  const { files, slides } = await saved(page), on = await page.evaluate(() => (window as any).__pjx.app.store.project.value.report.pages.filter((x: any) => x.on).length);
+  const { files, slides } = await saved(page), on = await page.evaluate(() => (window as any).__pjx.app.store.project.value.report.pages.filter((x: any) => x.on && x.id !== 'glass').length); // no glass in this project: that page stays out
   expect(slides.length).toBeGreaterThanOrEqual(on);
   expect(slides[0]).toContain('Fort &amp; &lt;Tower&gt;'); expect(slides[0]).toContain('Prepared for Example Events');
   const all = slides.join('');

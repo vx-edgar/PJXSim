@@ -60,14 +60,18 @@ async function glassShot() {
   await s.shot('08-glass', { clip: ['.centre', RIGHT], marks: [[i.getByRole('radio', { name: 'Glass', exact: true }), 1, 't'], [i.getByRole('radiogroup', { name: 'Glass', exact: true }), 2], [i.getByLabel('Transparency (%)'), 3]] });
 }
 // A shop front whose windows are parts of the model.
-async function partsShot(inside) {
-  const s = await flat({ width: 1900, height: 860 }, { place: false }), out = []; let at = 1;
+async function shopFront(s) {
+  const out = []; let at = 1;
   const box = (name, x, y, z, w, h, d) => { out.push(`o ${name}`); for (const [a, b, c] of [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1], [0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]]) out.push(`v ${x + a * w} ${y + b * h} ${z + c * d}`); for (const f of [[1, 2, 3, 4], [6, 5, 8, 7], [2, 6, 7, 3], [5, 1, 4, 8], [4, 3, 7, 8], [5, 6, 2, 1]]) out.push(`f ${f.map((k) => k + at - 1).join(' ')}`); at += 8; };
   box('Plinth', -5, 0, 0, 10, 0.4, 0.4); box('Cornice', -5, 6.6, 0, 10, 0.4, 0.6); box('Band', -5, 3.4, 0, 10, 0.4, 0.4); box('Back wall', -5, 0, -4, 10, 7, 0.2); box('Counter', -2.5, 0.4, -3, 5, 1.1, 0.8);
   for (let i = 0; i < 5; i++) box(`Pier ${i + 1}`, -5 + i * 2.4, 0.4, 0, 0.4, 6.2, 0.4);
   for (let j = 0; j < 2; j++) for (let i = 0; i < 4; i++) box(`Window ${j * 4 + i + 1}`, -4.6 + i * 2.4, j ? 3.8 : 0.4, 0.15, 2, j ? 2.8 : 3, 0.03);
   await s.run(({ commit, A }, t) => { commit((d) => { d.surfaces = []; }); return A.importFiles([new File([t], 'shop-front.obj')]); }, out.join('\n')); await s.wait(1200);
-  await s.page.getByRole('button', { name: 'Confirm size' }).click(); if (!inside) await s.page.getByLabel('What clicks select').selectOption('part'); await s.cam([4, -13, 5], [0, 0, 3.2]); await s.wait(2000);
+  await s.page.getByRole('button', { name: 'Confirm size' }).click();
+}
+async function partsShot(inside) {
+  const s = await flat({ width: 1900, height: 860 }, { place: false }); await shopFront(s);
+  if (!inside) await s.page.getByLabel('What clicks select').selectOption('part'); await s.cam([4, -13, 5], [0, 0, 3.2]); await s.wait(2000);
   const click = async (x, y) => { await s.wait(300); const q = await s.page.evaluate(([x, y]) => { const { app } = window.__pjx, v = app.vp.scene.position.clone().set(x, y, 1.88).project(app.vp.camera), r = app.vp.pad.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; }, [x, y]); await s.page.mouse.click(q.x, q.y); await s.wait(300); };
   if (inside) { await s.run(({ A, P }) => A.openComponent(P().nodes[0].id)); await click(1.2, 1.9); await s.sections('Surface'); await s.wait(800); await s.shot('21-inside', { clip: ['.centre', RIGHT], marks: [['.comp-banner']] }); return; }
   await click(-3.6, 1.9); await s.page.keyboard.down('Shift'); for (const x of [-1.2, 1.2, 3.6]) await click(x, 1.9); await s.page.keyboard.up('Shift');
@@ -339,6 +343,17 @@ export default {
       await lay(s, layout); await row(s, 'Settings'); await s.page.getByRole('radio', { name: 'Drawing sheet' }).click(); await s.page.getByRole('radio', { name, exact: true }).click(); await s.wait();
       const [t] = await Promise.all([s.page.context().waitForEvent('page'), s.page.getByRole('button', { name: f === 'light' ? 'Preview Projected illuminance' : 'Preview Summary' }).click()]); await t.locator(sel).first().waitFor({ timeout: 120000 }); await t.setViewportSize({ width: 1280, height: 860 });
       await t.addStyleTag({ content: '.print { display: none !important }' }); await t.waitForTimeout(500); await t.locator(sel).first().screenshot({ path: `${IMG}/25-theme-${f}.jpg`, type: 'jpeg', quality: 80 }); await t.close();
+    }
+    await s.page.close();
+  },
+  '25-glass': async () => { // the page about the perforated sticker, of the shop front with its lower windows covered
+    const s = await flat({ width: 1600, height: 1100 }, { place: false }); await shopFront(s);
+    await s.run(({ commit }) => commit((d) => { for (const x of d.surfaces) if (/^Window [1-4]$/.test(x.name)) Object.assign(x, { fabric: 'Perforated sticker', gain: 0.43, through: 0.44 }); }));
+    await s.run(({ A }) => A.addProjector()); await s.run(({ commit }) => commit((d) => { const p = d.projectors[0]; d.projectors = [p]; delete p.aimLock; Object.assign(p, { position: [0, 2.2, 14], pan: 0, tilt: 0, roll: 0, shiftH: 0, shiftV: 0, throwRatio: 1.35, lumens: 20000 }); d.settings.ambient = 10; }));
+    await s.wait(1500); await (await s.file('Report')).click(); await s.wait();
+    for (const [l, f, sel] of [[/Technical/, 'tech', '.sheet'], [/Presentation/, 'pres', '.pg']]) {
+      await lay(s, l); const [t] = await Promise.all([s.page.context().waitForEvent('page'), s.page.getByRole('button', { name: 'Preview Projection on glass' }).click()]); await t.locator(sel).first().waitFor({ timeout: 120000 }); await t.setViewportSize({ width: 1280, height: 900 });
+      await t.addStyleTag({ content: '.print { display: none !important }' }); await t.waitForTimeout(800); await t.locator(sel).first().screenshot({ path: `${IMG}/25-${f}-glass.jpg`, type: 'jpeg', quality: 80 }); await t.close();
     }
     await s.page.close();
   },

@@ -3,6 +3,7 @@
 // the full projector schedule, the lens list and the through-lens views.
 import * as THREE from 'three';
 import { emptyPage } from './pages';
+import { glassTypes } from './glass-text';
 import { takesLight, structureReport } from '../model/structures';
 import { app } from '../ui/app-parts';
 import { computeStats, lightMeter } from '../ui/StatsPanel';
@@ -33,7 +34,7 @@ export const sizeNote = (f: { imageW: number | null; imageH: number | null }, x:
 };
 import { presentationHtml } from './presentation';
 import { logoHtml } from './logo';
-import { closeIn, DETAILS, isDark, onlyPage, resolveDesign, sheetOf, TECH_START, TEXT_FIELDS, textOf, ticksOf, type TechPage, type TechPart, type TextKey } from './design';
+import { closeIn, DETAILS, GLASS, isDark, onlyPage, resolveDesign, sheetOf, TECH_START, TEXT_FIELDS, textOf, ticksOf, type TechPage, type TechPart, type TextKey } from './design';
 import { gridHtml, gridPages, layOut, whole } from './layout';
 import { technicalCss } from './look';
 import type { Block } from './consultant';
@@ -154,6 +155,7 @@ export function fitAutoRanges(p: Project, stats: SurfaceStats | undefined) {
 // Lux or nits for the report's brightness figures, mm or px/m for its pixels; contrast, stretch and sharpness have pages of their own, whatever the legend shows now.
 export const inLight = (p: Project): Project => ({ ...p, settings: { ...p.settings, ...(p.settings.brightnessUnit === 'contrast' && { brightnessUnit: 'lux' as const }), ...((p.settings.pixelUnit === 'stretch' || p.settings.pixelUnit === 'sharp') && { pixelUnit: 'mm' as const }) } });
 export const inContrast = (p: Project): Project => ({ ...p, settings: { ...p.settings, brightnessUnit: 'contrast' } });
+const inNits = (p: Project): Project => ({ ...p, settings: { ...p.settings, brightnessUnit: 'nits' } });
 export const inMap = (p: Project, pixelUnit: Settings['pixelUnit']): Project => ({ ...p, settings: { ...p.settings, pixelUnit } });
 export const GAIN_NOTE = 'Nits include each surface’s gain, seen from straight in front; lux does not depend on it.';
 type Span = SurfaceStats['lux'];
@@ -196,7 +198,8 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
   const some = views.length ? views : standardViews(), base = some.find((v) => v.kind === 'persp') ?? some[0]; // no view ticked: the maps and page 1 still need one
   const maps = [...(opts.brightness ? [['brightness', p]] : []), ...(opts.contrast && amb ? [['brightness', inContrast(p)]] : []), ...(opts.sizes ? [['pixels', p], ['pixels', inMap(p, 'stretch')]] : []), ...(opts.sharp && main && sharpSpan(main.lit) ? [['pixels', inMap(p, 'sharp')]] : [])] as ['brightness' | 'pixels', Project][];
   const photo: { mode: 'brightness' | 'pixels'; q: Project; con: boolean; own: number; unit: ShotUnit; img: string }[] = [], lensShots: { x: Projector; img: string }[] = [], lensOf = opts.lensViews ? prj : [];
-  const steps = (opts.views ? views.length : 0) + maps.length + lensOf.length + (opts.surfaces ? Math.min(shown.length, small < 1 ? 40 : Infinity) : 0) + 5; // the pictures, a step for each surface, and five for the other figures
+  const glass = await import('./glass'), glassKinds = glassTypes(p).length;
+  const steps = (opts.views ? views.length : 0) + maps.length + lensOf.length + (opts.surfaces ? Math.min(shown.length, small < 1 ? 40 : Infinity) : 0) + (opts.glass ? glassKinds : 0) + 5; // the pictures, a step for each surface, and five for the other figures
   let done = 0;
   const next = () => step(++done / steps);
   await next();
@@ -285,6 +288,15 @@ ${all ? `<table><tr><th></th><th class="n">min</th><th class="n">avg</th><th cla
     const sharp = list[0].q.settings.pixelUnit === 'sharp';
     says('light', sharp ? 'Sharpness' : list[0].mode === 'pixels' ? (list.length > 1 ? 'Pixel size and stretch' : 'Pixels') : list[0].con ? 'Contrast' : 'Brightness', sharp ? 'lens' : list[0].mode === 'pixels' ? 'pixels' : list[0].con ? 'contrast' : 'light');
   }
+
+  // 4 a page for each type of glass, with the same picture in two maps
+  if (opts.glass && glassKinds) {
+    const w = design.portrait ? room.w : room.w - (classic ? 94 : 76), h = (design.portrait ? room.h * 0.55 : room.h + (classic ? 0 : 8)) / 2, a = w / h, { glassPages, glassParts, glassNote } = glass, q = s.autoRange === false ? p : inNits(p); // in nits: lux is the same on glass as on a wall
+    fitAutoRanges(q, all);
+    for (const g of await glassPages(p, a, next)) pages.push(`<section class="page photo split"><div class="left">${(['coverage', 'brightness'] as const).map((mode) => `<img src="${shoot({ ...g.view, mode }, 1400, Math.round(1400 / a), q.settings.brightnessUnit).img}" alt="${esc(g.name)}">`).join('')}</div><div class="side">${glassParts(g, 'h2').map(blk).join('')}${blk(`${legendRow(q, 'coverage')}${legendRow(q, 'brightness')}${glassNote(true)}`)}</div></section>`);
+    fitAutoRanges(p, all);
+  }
+  says('glass', GLASS, 'light');
 
   // 5 projector schedule: every parameter, a column per projector; a few projectors have the plan beside it and their lens pictures in it
   const few = prj.length <= 4 && !classic, inTable = few && opts.schedule ? lensShots : [];

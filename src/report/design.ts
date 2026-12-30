@@ -3,10 +3,11 @@
 import type { Project, ReportDesign, Vec3 } from '../model/types';
 import { add, cross, dot, normalize, scale, sub } from '../core/vec';
 
+export const GLASS = 'Projection on glass';
 export const PRES_PAGES = [
   ['cover', 'Cover'], ['overview', 'Project overview'], ['system', 'Projection system overview'], ['equipment', 'Projector and lens'],
   ['positioning', 'Projector positioning (plan)'], ['mounting', 'Mounting and projection angles'], ['coverage', 'Projection coverage'],
-  ['illuminance', 'Projected illuminance'], ['contrast', 'Contrast in ambient light'], ['uniformity', 'Brightness and uniformity'], ['pixels', 'Pixel density'],
+  ['illuminance', 'Projected illuminance'], ['contrast', 'Contrast in ambient light'], ['uniformity', 'Brightness and uniformity'], ['pixels', 'Pixel density'], ['glass', GLASS],
   ['views', 'Views (standard and saved)'], ['audience', 'Audience perspective'], ['summary', 'Technical summary'],
   ['conclusion', 'Conclusion'], ['thanks', 'Thank you'],
 ] as const;
@@ -31,6 +32,7 @@ export const TECH_PAGES = [
   ['summary', 'Summary', [['summary', '']]], ['views', 'Views', [['views', '']]], ['plan', 'Plan and section', [['settingOut', '']]],
   ['faces', 'Faces', [['faces', '']]], ['surfaces', 'Surfaces', [['surfaces', '']]], ['points', 'Nine points to measure', [['points', '']]],
   ['light', 'Light and pixels', [['brightness', 'Brightness'], ['contrast', 'Contrast'], ['sizes', 'Pixel size and stretch'], ['sharp', 'Sharpness']]],
+  ['glass', GLASS, [['glass', '']]],
   ['schedule', 'Projector schedule', [['schedule', 'Every parameter'], ['lensViews', 'Through each lens']]], ['lenses', 'Projectors and lenses', [['lenses', 'List'], ['lensRoom', 'Room left in each lens']]],
   ['power', 'Power and signal', [['power', '']]], ['structures', 'Structures', [['structures', '']]], ['cameras', 'Calibration cameras', [['cameras', '']]], ['approval', 'Approval', [['approval', '']]],
 ] as const;

@@ -4,6 +4,7 @@ import type { CustomPage, PagePicture, Project, ReportDesign } from '../model/ty
 import { TECH_PAGES, type PresPage, type TextKey } from './design';
 import { newId } from '../core/ids';
 import { resolveScene } from '../model/scene';
+import { glassIn } from './glass-text';
 import { isStructure, takesLight } from '../model/structures';
 
 // Why the report leaves a page out of this project: in short for the list, in full for its preview. Undefined when it has something to show.
@@ -17,6 +18,7 @@ function emptyPart(p: Project, id: string): [string, string] | undefined {
   if (id === 'contrast' && !p.settings.ambient) return ['needs ambient light', 'Contrast compares the projection with the ambient light, and this project has none. Set it on the stage: choose Brightness, then Ambient light in the legend.'];
   if (id === 'surfaces' && !s.surfaces.some((x) => x.visible && takesLight(x))) return ['no surfaces', 'There is no visible surface in this project that takes light.'];
   if (id === 'structures' && !s.surfaces.some((x) => x.visible && isStructure(x.kind))) return ['no structures', 'There is no truss or scaffold in this project to list.'];
+  if (id === 'glass' && !glassIn(p).length) return ['no glass', 'No surface in this project is glass. Select one and choose Material, then Glass.'];
   if (id === 'cameras' && !s.cameras.length) return ['no cameras', 'There are no calibration cameras in this project. Add them from the library in the Add tab.'];
   if (['schedule', 'lenses', 'lensRoom', 'power', 'lensViews'].includes(id) && !s.projectors.length) return ['no projectors', 'There are no visible projectors in this project.'];
 }
@@ -27,7 +29,7 @@ export const PAGE_PARTS: Record<PresPage, { texts?: TextKey[]; picture?: true | 
   cover: { texts: ['kicker', 'title', 'location', 'client', 'preparedBy', 'docNo', 'revision', 'date'], picture: true, note: false },
   overview: { texts: ['overview', 'objectives', 'scope'], picture: true }, system: { picture: true }, equipment: {}, positioning: {}, mounting: { picture: true },
   coverage: { picture: 'coverage', points: true }, illuminance: { picture: 'brightness' }, contrast: { picture: 'contrast' }, uniformity: { picture: 'brightness', points: true },
-  pixels: { picture: 'pixels' }, views: { views: true }, audience: { picture: true, note: false }, summary: {},
+  pixels: { picture: 'pixels' }, glass: {}, views: { views: true }, audience: { picture: true, note: false }, summary: {},
   conclusion: { texts: ['assessment', 'outstanding', 'disclaimer'] }, thanks: { texts: ['location', 'preparedBy'], note: false },
 };
 export const STD_VIEWS = [['std:3d', '3D view'], ['std:plan', 'Plan'], ['std:front', 'Elevation'], ['std:light', '3D view, brightness']] as const; // on the Views pages, before the saved ones
@@ -56,9 +58,6 @@ export const copyPage = (own: CustomPage) => ({ id: newId('page'), on: true, own
 
 // For "my default": the layout and the words stay, this job's saved views, uploaded pictures and notes on standard pages go.
 export const withoutJob = (d: ReportDesign): ReportDesign => ({ ...d, pages: d.pages?.map(({ edit, ...x }) => (edit?.title ? { ...x, edit: { title: edit.title } } : x)).map((x) => (x.own ? { ...x, own: { ...x.own, pictures: x.own.pictures.map((v): PagePicture => (v.asset || !v.view?.startsWith('std:') ? { view: 'std:3d', mode: v.mode } : v)) } } : x)) });
-
-// The uploaded pictures of every zone's report.
-export const pageAssets = (p: Project) => [p.report, ...(p.zones ?? []).map((z) => z.data?.report)].flatMap((r) => r?.pages ?? []).flatMap((x) => [...x.own?.pictures ?? [], x.edit?.picture ?? {}]).flatMap((v) => v.asset ?? []);
 
 // One row per line; cells parted by tabs (as copied from a spreadsheet) or by |. Short rows are filled up.
 export function tableRows(text: string): string[][] {

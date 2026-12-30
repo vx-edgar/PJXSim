@@ -387,3 +387,21 @@ test('technical report: Surfaces is a page of its own, off until it is ticked, w
   await page.screenshot({ path: 'test-results/report-surfaces.jpg', quality: 85 });
   tab = await open(); await expect(tab.locator('table.surfaces tr:has(td:nth-child(5))')).toHaveCount(46);
 });
+
+test('projection on glass: a page for each type in use, with pictures of it, in both layouts; none without glass', async ({ page, context }) => {
+  await freshPreset(page);
+  const open = async () => { const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]); await expect(tab.locator('html[data-laid-out=yes]')).toHaveCount(1, { timeout: 60_000 }); return tab; };
+  await report(page);
+  await expect(strip(page).getByRole('checkbox', { name: 'Projection on glass' })).toHaveCount(0);
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('Glass', (d: any) => {
+    const w = d.surfaces[0], pane = (id: string, x: number, more: any) => ({ ...w, id, name: id, position: [x, 0, w.position[2]], params: { ...w.params, width: 1.5, height: 2 }, ...more });
+    d.surfaces = [pane('Door', -1, { fabric: 'Clear glass', gain: 0.05, through: 0.87 }), pane('Window', 1, { fabric: 'Frosted glass', gain: 0.08, through: 0.09 }), { ...w, position: [0, 0, w.position[2] - 3] }];
+  }));
+  const tech = await open(), sheets = tech.locator('.sheet[data-page=glass]');
+  await expect(sheets).toHaveCount(2); await expect(sheets.first()).toContainText('Projection on glass: clear glass'); await expect(sheets.nth(1)).toContainText('It is set to front projection here');
+  await expect(sheets.first()).toContainText('Downsides'); await expect(sheets.first().getByRole('row', { name: /^Light on it, estimate/ })).toContainText(/[1-9]\d* lux/);
+  const src = await sheets.first().locator('.left img').evaluateAll((l) => l.map((x) => (x as HTMLImageElement).src)); expect(src).toHaveLength(2); expect(src[0]).not.toBe(src[1]);
+  await layout(page, 'Presentation');
+  const pres = await open(), pages = pres.locator('.pg[data-page=glass]');
+  await expect(pages).toHaveCount(2); await expect(pages.nth(1)).toContainText('Frosted glass'); await expect(pages.nth(1).locator('.pic img')).toHaveCount(1);
+});

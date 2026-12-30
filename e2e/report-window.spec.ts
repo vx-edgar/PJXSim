@@ -106,7 +106,7 @@ test('a page with nothing to show is not in the strip; the Pages row says why', 
   const none = panel(page).locator('.report-none'), box = strip(page).getByRole('checkbox', { name: 'Contrast in ambient light' });
   await expect(none).toContainText('needs ambient light'); await expect(box).toHaveCount(0);
   await page.evaluate(() => (window as any).__pjx.app.store.commit('dim', (d: any) => { d.settings.ambient = 5; }));
-  await expect(none).toHaveCount(0); await expect(box).toBeChecked();
+  await expect(none).not.toContainText('ambient light'); await expect(none).toContainText('no glass'); await expect(box).toBeChecked();
   await expect((await opened(page, 'Preview Contrast in ambient light')).locator('.pg')).toHaveCount(1, { timeout: 30_000 });
 });
 
