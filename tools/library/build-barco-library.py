@@ -167,7 +167,7 @@ def model(row):
     un = [x for x in (fam.get('note'), f"Not in yet: {fam['missing']} (waits for its drawing)." if fam.get('missing') else None) if x]
     return {'id': 'barco-' + re.sub(r'[^a-z0-9]+', '-', name.lower()), 'brand': 'Barco', 'model': name, 'series': fam['series'], 'group': fam['group'],
             'lumens': lm, 'resX': img[0], 'resY': img[1],
-            **({'outputs': [{'name': '4K UHD on', 'resX': img[0], 'resY': img[1]}, {'name': 'Native resolution', 'resX': chip_px[0], 'resY': chip_px[1]}], 'native': list(chip_px)} if img != chip_px else {}),
+            **({'outputs': [{'name': '4K UHD on', 'resX': img[0], 'resY': img[1]}, {'name': 'native resolution', 'resX': chip_px[0], 'resY': chip_px[1]}], 'native': list(chip_px)} if img != chip_px else {}),
             'chip': float(fam['chip']), 'lenses': [lens(l, fam, body_id) for l in lenses], 'source': PAGE + slug,
             'body': {'width': w / 1000, 'height': h / 1000, 'depth': d / 1000, 'feet': g['feet'] / 1000, 'mountX': r(g['mount']['x'] / 1000), 'mountY': r(g['mount']['y'] / 1000), 'mesh': g['mesh']},
             'info': {'weightKg': kg, 'size': fam.get('size') or f'{w} × {d} × {h} mm (W × L × H, without feet)', 'note': '; '.join(note),

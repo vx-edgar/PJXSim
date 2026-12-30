@@ -8,7 +8,7 @@ import path from 'path';
 import { body, exitFace, lens, read } from './step-geo.mjs';
 
 const BIN = process.env.STEP_BIN ?? 'step-bin', CAD = process.env.CAD_BIN ?? 'cad-bin';
-// slot: the widest gap (mm) that gets a lid. err: how far simplifying may move a face (mm).
+// slats: a plain box behind open grilles, mm inside the case and mm deep. slot: the widest gap (mm) that gets a lid. err: how far simplifying may move a face (mm).
 // size: the sheet's W x H x D (mm). turn: the CAD's lens points to -Z. axis: the lens axis in the CAD's x, y. radius: how far the lens parts reach from it. top: the case top in the CAD's y.
 const BODIES = [
   { id: 'g62', tde: 9681, size: [484, 195, 529], axis: [0, 0], radius: 62, lens: 'g-122' },
@@ -16,7 +16,7 @@ const BODIES = [
   { id: 'qdx', tde: 13435, size: [660, 350, 830], axis: [116, 19], radius: 110, slot: 130, lens: 'tld-080' },
   // I600: the sheet prints 522 x 494 (W x L), the file is 504 wide and 522 long.
   // One file with all its lenses: the groups are the parts (STEP solids and shells) of the body and of each lens, in the file's order
-  { id: 'i600', tde: 13270, size: [504, 198, 522], axis: [-62.9, 62.9], radius: 80, groups: [[98, 122]], lenses: {
+  { id: 'i600', tde: 13270, size: [504, 198, 522], axis: [-62.9, 62.9], radius: 80, slats: [16, 30], groups: [[98, 122]], lenses: {
     'ild-140': [[0, 0], [123, 125]], 'ild-400': [[1, 1], [126, 126]], 'ild-037': [[2, 2], [127, 127]], 'ild-050': [[3, 83]],
     'ild-065': [[84, 89]], 'ild-080': [[90, 93], [128, 128]], 'ild-100': [[94, 94]], 'ild-210': [[95, 97]] } },
 ];
@@ -30,7 +30,7 @@ const note = 'Measured from Barco STEP data by tools/library/build-barco-geometr
 for (const s of BODIES) {
   if (only && !only.includes(s.id)) continue;
   const t0 = Date.now(), src = { file: path.join(BIN, s.id + '.bin'), cad: [path.join(CAD, s.id + '.bin')] };
-  const opt = { turn: s.turn, top: s.top, small: 15, err: s.err ?? 0.5, bay: 45, groups: s.groups, slot: s.slot }, H = s.size[1], D = s.size[2];
+  const opt = { turn: s.turn, top: s.top, small: 15, err: s.err ?? 0.5, bay: 45, groups: s.groups, slot: s.slot, slats: s.slats }, H = s.size[1], D = s.size[2];
   const first = body(src, s.size, { ...opt, measure: true }), f = s.turn ? 1 : -1; // first only the case's place, to know the axis in its frame
   const axis = [f * s.axis[0] - first.c[0], s.axis[1] - first.c[1]];
   const b = body(src, s.size, { ...opt, cutAhead: [...axis, s.radius] });

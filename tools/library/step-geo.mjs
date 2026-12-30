@@ -233,6 +233,18 @@ function lensBay(m, [x, y], front, r, depth) {
   return { P: Float32Array.from(P), I: Uint32Array.from(I) };
 }
 
+// A plain box `inset` mm inside the case behind each grille (front and back), `deep` mm deep: open slats then show one even dark
+// depth, where lids gap by gap would not line up.
+function behindSlats(m, c, [W, H, D], [inset, deep]) {
+  const P = [...m.P], I = [...m.I], x = W / 2 - inset, y = H / 2 - inset, z = D / 2 - inset;
+  for (const [z0, z1] of [[-z, -z + deep], [z - deep, z]]) {
+    const v = P.length / 3;
+    for (const pz of [z0, z1]) for (const [px, py] of [[-x, -y], [x, -y], [x, y], [-x, y]]) P.push(c[0] + px, c[1] + py, c[2] + pz);
+    for (const [a, b, d, e] of [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [2, 3, 7, 6], [1, 2, 6, 5], [3, 0, 4, 7]]) I.push(v + a, v + b, v + d, v + a, v + d, v + e);
+  }
+  return { P: Float32Array.from(P), I: Uint32Array.from(I) };
+}
+
 // Body from: a body-only file; or two body+lens files (what they share is the body); or one body+lens file and the
 // case front (everything ahead of it on the lens axis is lens). Returns the case-centred mesh and the case centre.
 export function body(src, [W, H, D], opt = {}) {
@@ -268,6 +280,7 @@ export function body(src, [W, H, D], opt = {}) {
   }
   if (opt.small) keep = withoutSmall(keep, opt.small);
   if (opt.bay) keep = lensBay(keep, [c[0] + opt.cutAhead[0], c[1] + opt.cutAhead[1]], c[2] - D / 2, opt.cutAhead[2], opt.bay);
+  if (opt.slats) keep = behindSlats(keep, c, [W, H, D], opt.slats);
   let shape = direct(keep, 2, opt.err, opt.slot);
   if (opt.err) shape = direct(shape, 2, opt.err, opt.slot); // again: what the vent lids now hide goes too
   const s = moved(shape, c), bb = bbox(s);
