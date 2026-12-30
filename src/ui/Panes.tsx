@@ -46,9 +46,11 @@ export function LensFrame() {
 }
 
 const LAYOUTS = [['one', 'One view', IconLayoutOne], ['two', 'Two, side by side', IconLayoutTwo], ['stack', 'Two, one above the other', IconLayoutStack], ['four', 'Four views', IconLayoutFour]] as const;
+export const LayoutItems = ({ close }: { close: () => void }) => { const { vp } = app;
+  return <>{LAYOUTS.map(([k, n, I]) => <MenuItem key={k} help="view.layout" onClick={() => { vp.setLayout(k); close(); }}><I size={14} /> {n}{k === vp.layout.value ? ' ✓' : ''}</MenuItem>)}</>; };
 export function LayoutMenu() {
   const { vp } = app, now = LAYOUTS.find(([k]) => k === vp.layout.value)!, Icon = now[2];
   return <Menu help="view.layout" name={`Layout: ${now[1]}`} label={<Icon size={14} />}>
-    {(close) => LAYOUTS.map(([k, n, I]) => <MenuItem key={k} help="view.layout" onClick={() => { vp.setLayout(k); close(); }}><I size={14} /> {n}{k === vp.layout.value ? ' ✓' : ''}</MenuItem>)}
+    {(close) => <LayoutItems close={close} />}
   </Menu>;
 }

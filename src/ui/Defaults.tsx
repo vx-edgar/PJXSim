@@ -49,7 +49,7 @@ const TABS = [['look', 'Look', 'Size, colours and the coverage look', IconLook],
   ['shortcuts', 'Shortcuts', 'The key of every button', IconKeys],
   ['sharing', 'Sharing', 'Shared folder, access codes and Claude', IconShare], ['about', 'About', 'Version, licenses and reset', IconAbout]] as const;
 for (const [id, name, tip] of TABS) registerHelp(`settings.tab.${id}`, { name, tip });
-const ROW_TIPS = { size: 'How big the text, buttons and panels are', accent: 'The colour of what is on', dimension: 'The colour of new dimensions', coverage: 'How Coverage paints the light', renderer: 'How the 3D view is drawn', units: 'Lengths in fields and readouts', snapping: 'Snap steps new projects start with', autosave: 'Save the project by itself',
+const ROW_TIPS = { size: 'How big the text, buttons and panels are', window: 'Classic, or the look of a Mac or Windows 11 app', accent: 'The colour of what is on', dimension: 'The colour of new dimensions', coverage: 'How Coverage paints the light', renderer: 'How the 3D view is drawn', units: 'Lengths in fields and readouts', snapping: 'Snap steps new projects start with', autosave: 'Save the project by itself',
   inspector: 'Order of the inspector sections', drive: 'Projects on Google Drive, on every device', access: 'Who may use PJxSim', claude: 'Let Claude operate PJxSim', version: 'Look for a newer version', licenses: 'The open source parts PJxSim is made with', reset: 'Back to the built-in settings' };
 for (const [id, tip] of Object.entries(ROW_TIPS)) registerHelp(`settings.row.${id}`, { tip });
 const ACCENTS = [['Red', ACCENT], ['Orange', '#ff9500'], ['Yellow', '#ffd60a'], ['Green', '#34c759'], ['Cyan', '#32ade6'], ['Blue', '#4f8bff'], ['Purple', '#a78bfa'], ['Pink', '#ff5fa2'], ['Grey', '#b0b0b0']] as const;
@@ -80,12 +80,18 @@ const set = (patch: Partial<typeof defaults.value>) => { defaults.value = { ...d
 
 const nameOf = <T,>(list: readonly (readonly [T, string])[], v: T) => list.find(([k]) => k === v)?.[1];
 
+const mac = /Mac/.test(navigator.platform), STYLES = [['classic', 'Classic'], ['modern', 'Modern']] as const;
+registerHelp('settings.window.classic', { name: 'Window style: Classic', tip: 'The bars PJxSim came with (default)' });
+registerHelp('settings.window.modern', { name: 'Window style: Modern', tip: mac ? 'The look of a Mac app' : 'The look of a Windows 11 app', desc: 'The same tools and panels, arranged as in the apps of this computer. New things are under Insert. Your projects, reports and Home stay as they are.' });
 function Look() {
   const d = defaults.value, accent = ACCENTS.find(([, c]) => c === d.accent)?.[0], sizes = (Object.keys(SIZES) as UiSize[]).map((k) => [k, SIZES[k][0]] as const);
   return <>
     <Row id="size" name="Interface size" value={nameOf(sizes, d.uiSize)}>
       <Choose label="Interface size" list={sizes} on={d.uiSize} set={(uiSize) => set({ uiSize })} help="settings.size." />
       <Note>How big the text, buttons and panels are. Airy or Comfy for a 4K screen.</Note></Row>
+    {!document.documentElement.classList.contains('touch') && <Row id="window" name="Window style" value={nameOf(STYLES, d.windowStyle)}>
+      <Choose label="Window style" list={STYLES} on={d.windowStyle} set={(windowStyle) => set({ windowStyle })} help="settings.window." />
+      <Note>Modern follows {mac ? 'the Mac: menus, one tool bar and floating panels' : 'Windows 11: menus in the title bar, a command bar and a rail'}. Classic is the layout PJxSim came with. Tablets always use Classic.</Note></Row>}
     <Row id="accent" name="Accent colour" value={accent ?? 'Your own'}>
       <div class="accents" role="radiogroup" aria-label="Accent colour">
         {ACCENTS.map(([n, c]) => <button key={n} role="radio" aria-label={n} aria-checked={d.accent === c} class={d.accent === c ? 'on' : ''} data-help={`settings.accent.${n}`} style={{ background: c }} onClick={() => set({ accent: c })} />)}
@@ -201,7 +207,7 @@ export function DefaultsPage() {
   useEffect(() => { bar.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [tab]); // a narrow window shows only some of the tabs
   const onKeyDown = (e: KeyboardEvent) => { // ← / → / Home / End move through the tabs
     const i = TABS.findIndex(([id]) => id === tab), n = TABS.length;
-    const to = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
+    const to = { ArrowRight: (i + 1) % n, ArrowDown: (i + 1) % n, ArrowLeft: (i + n - 1) % n, ArrowUp: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
     if (to === undefined) return;
     e.preventDefault(); e.stopPropagation();
     settingsTab.value = TABS[to][0];

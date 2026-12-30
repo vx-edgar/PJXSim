@@ -234,7 +234,7 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .totals { margin: 2px 0 8px; } .totals > div { display: flex; justify-content: space-between; padding: 4px 0; } .totals dt { color: var(--muted); } .totals dd { margin: 0; font-variant-numeric: tabular-nums; }
 .empty-stage { position: absolute; inset: 38% 0 auto; width: max-content; max-width: 100%; margin: 0 auto; text-align: center; pointer-events: none; }
 .empty-stage h2 { margin: 0 0 4px; font-size: 16px; font-weight: 600; } .empty-stage p { margin: 0 0 16px; } .empty-stage > div { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; } .empty-stage > div { pointer-events: auto; }
-.meters { padding: 0 12px; display: grid; gap: 7px; }
+:root .app:not(.modern) :is(.meter.avg, .stats-more) { display: none; } .meters { padding: 0 12px; display: grid; gap: 7px; }
 .meter { display: grid; grid-template-columns: 1fr auto; gap: 3px; }
 .meter-value { font-variant-numeric: tabular-nums; font-weight: 600; }
 .meter-track { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--ground); overflow: hidden; }

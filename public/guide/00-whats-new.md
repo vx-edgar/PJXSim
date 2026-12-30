@@ -11,6 +11,7 @@
 - **Move several items at once:** the Move handles now also appear when more than one item is selected. See [Move](06-moving.md#move).
 - **Double-click to go inside a group or model:** then click single items or parts, as in SketchUp. **Esc** or a click outside goes back out. See [Edit inside a group](21-groups-and-anchors.md#edit-inside-a-group).
 - **Share previews are made faster on slower computers:** a video on the stage stands still until the file is ready.
+- **Window style:** pick **Modern** in Settings to arrange PJxSim like a Mac app on a Mac and like a Windows 11 app on a PC. **Classic** stays as it was. See [Window style](28-settings.md#window-style).
 
 ## 29 December 2026
 

@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import * as THREE from 'three';
 import { app, fmt } from './app-parts';
+import { IconChevron } from './icons';
 import { sampleSurface, sharpSpan, surfaceStats, surfaceStatsSliced, type Sample, type SurfaceStats } from '../analysis/stats';
 import { blendWeight, contrastRatio, luxAt, nitsFromLux, seenGain, towards } from '../model/photometry';
 import { shineOf } from '../library/data/shine';
@@ -124,7 +125,7 @@ async function compute(ids?: string[], stale: () => boolean = () => false): Prom
 export function StatsPanel() {
   const { store } = app;
   const p = store.project.value, sel = store.selection.value;
-  const [res, setRes] = useState<Awaited<ReturnType<typeof computeStats>> | undefined>(undefined), [busy, setBusy] = useState(false);
+  const [res, setRes] = useState<Awaited<ReturnType<typeof computeStats>> | undefined>(undefined), [busy, setBusy] = useState(false), [more, setMore] = useState(false);
   useEffect(() => {
     if (held.value) return;
     let live = true; // a later edit wins over a slow earlier answer
@@ -137,13 +138,15 @@ export function StatsPanel() {
   const { stats: s, scope } = res, sharp = sharpSpan(s.lit), b = nits ? s.nits : s.lux; // projector light only, as the map shows it
   const c = (v: number) => `${contrastRatio(v, A).toFixed(1)}:1`;
   return (
-    <section class="panel stats" aria-label="Surface stats">
-      <h3>Surface stats <span class="muted small">{scope}</span>{busy && <span class="muted small updating"> · updating…</span>}</h3>
+    <section class={`panel stats${more ? ' more' : ''}`} aria-label="Surface stats">
+      <h3>Surface stats <span class="muted small">{scope}</span>{busy && <span class="muted small updating"> · updating…</span>}
+        <button class="btn icon ghost stats-more" data-help="stats.more" aria-label="All figures" aria-expanded={more} onClick={() => setMore(!more)}><IconChevron size={14} /></button></h3>{/* the arrow and the average are for Modern (modern.css) */}
       <div class="meters">
         <Meter label="Lit" pct={s.coveredPct} />
         <Meter label="Blend" pct={s.blendPct} help="stats.blend" />
         {s.blendPct > 0 && <p class="muted small" data-help="stats.blend">{p.settings.blend ? 'Lit by two or more projectors; Blend is on, so the overlap is as bright as the rest.' : 'Lit by two or more projectors, so brighter there. Turn on Blend to see it blended.'}</p>}
         <Meter label="In shadow" pct={s.shadowPct} tone="bad" />
+        <div class="meter avg"><span class="meter-label">avg, estimate</span><span class="meter-value">{fmt(b.avg, 0)} {nits ? 'nits' : 'lx'}</span></div>
       </div>
       <table class="mma">
         <thead><tr><th /><th>min</th><th>avg</th><th>max</th></tr></thead>

@@ -302,8 +302,9 @@ export function screenSized(sprite: THREE.Sprite, px: number, tall = 64, inView 
     if (inView) {
       const P = camera.projectionMatrix.elements, w = P[11] ? -at.z : 1; // perPixel left `at` in the camera's space
       at.setFromMatrixPosition(sprite.matrixWorld).project(camera);
-      const c = (n: number, half: number) => 0.5 - THREE.MathUtils.clamp(THREE.MathUtils.clamp(n, half - 1, 1 - half) - n, -3 * half, 3 * half) / (2 * half);
-      sprite.center.set(c(at.x, (h * aspect * P[0]) / 2 / w), c(at.y, (h * P[5]) / 2 / w));
+      const [l, r, t] = camera.userData.free ?? [0, 0, 0]; // what panels cover of the view (-1 to 1) on the left, right and top
+      const c = (n: number, half: number, low: number, high: number) => 0.5 - THREE.MathUtils.clamp(THREE.MathUtils.clamp(n, half - 1 + low, 1 - high - half) - n, -3 * half, 3 * half) / (2 * half);
+      sprite.center.set(c(at.x, (h * aspect * P[0]) / 2 / w, l, r), c(at.y, (h * P[5]) / 2 / w, 0, t));
     }
     sprite.updateMatrixWorld();
   };

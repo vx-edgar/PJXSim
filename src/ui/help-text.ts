@@ -594,6 +594,26 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'New from a preset…': { tip: 'Start from a wall, dome, room…' }, 'Import a 3D model…': { tip: 'Start from a 3D model' },
   'Open a project file…': { tip: 'Open a .pjx file' }, 'Empty project': { tip: 'Start with an empty scene' },
 
+  // ---------- Window style › Modern (computers)
+  'modern.menu.PJxSim': { name: 'PJxSim', tip: 'Settings', desc: 'The menu of the app itself, as on every Mac.' },
+  'modern.menu.File': { name: 'File', tip: 'Open, save, report, share and export', desc: 'Everything about the project file and what you give to others.' },
+  'modern.menu.Edit': { name: 'Edit', tip: 'Undo, copy, paste and delete', desc: 'What you do to the selected items.' },
+  'modern.menu.View': { name: 'View', tip: 'Where you look from, and what is shown', desc: '3D, ISO and the flat views, through a lens, from a seat, saved views, the split view, the fit commands and everything under Show.' },
+  'modern.menu.Insert': { name: 'Insert', tip: 'Add a model, projector, surface or seat', desc: 'What the Add tab holds in the Classic window style: new items, and the library with its search.' },
+  'modern.menu.Analysis': { name: 'Analysis', tip: 'Choose what the colours show', desc: 'Coverage, Overlap, Pixels, Brightness or Cameras.' },
+  'modern.menu.Arrange': { name: 'Arrange', tip: 'Anchors, groups, components and arrays', desc: 'Puts the selected items together or repeats them.' },
+  'modern.menu.Help': { name: 'Help', tip: 'The user guide and the project map' },
+  'modern.project': { name: 'Options and zones', tip: 'Design options, zones and the project map', desc: 'Shows the open design option. Press it to switch, add, rename or delete an option or a zone.' },
+  'modern.view': { name: 'View', tip: 'Where you look from', desc: '3D, ISO and the flat views, through a lens, from a seat, saved views and the split view. The button shows the view in use.' },
+  'modern.show': { name: 'Show', tip: 'What the 3D view shows', desc: 'Switches for the grid, ruler, beams, X-ray, Boxy, Simplify, blend, shadows and clearance, and the scale figure. The list stays open, so you can change several.' },
+  'modern.arrange': { name: 'Arrange', tip: 'Anchors, groups, components and arrays', desc: 'Puts the selected items together or repeats them. Select something first.' },
+  'modern.panel': { name: 'Panel', tip: 'Show or hide this panel', desc: 'Hide the panels to give the stage the whole window.' },
+  'modern.rail.scene': { name: 'Scene', tip: 'The list of items', desc: 'Press it again to hide the panel.' },
+  'modern.rail.layers': { name: 'Layers', tip: 'Display layers', desc: 'Press it again to hide the panel.' },
+  'stats.more': { name: 'All figures', tip: 'Show the table of figures', desc: 'Smallest, average and largest brightness and pixel size, and the rest of the table. Every brightness is an estimate.' },
+  'Edit › Cut': { name: 'Cut', tip: 'Take the selection away, to paste it', key: '@cut' }, 'Edit › Copy': { name: 'Copy', tip: 'Copy the selection', key: '@copy' }, 'Edit › Paste': { name: 'Paste', tip: 'Add what you copied', key: '@paste' },
+  'Edit › Selection on / off': { name: 'Selection on / off', tip: 'Switch the selected items off or on', key: '@enabled', desc: 'An item that is off stays in the project but takes no part: no light, no shadow, not in the figures.' },
+
   // ---------- 3D view and Info panel
   info: { name: 'Info', tip: 'Fold or unfold this panel', desc: 'Shows what the control under the mouse does. It starts folded; click the title to open it or fold it away.' },
   viewport: { name: '3D view', tip: '3D view', desc: 'Click to select. Left or middle drag pans, right drag orbits around the point under the cursor, wheel zooms. Right-click for actions (on a touch screen, press and hold); Ctrl + right-click turns the camera to look at that spot. Alt/⌥-click a surface to aim the selected projector there.' },

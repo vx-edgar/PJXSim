@@ -2,7 +2,7 @@
 import { lenFactor, lenDigits, lenLabel } from '../core/length';
 import { createContext, type ComponentChildren } from 'preact';
 import { useContext, useRef, useLayoutEffect } from 'preact/hooks';
-import { app } from './app-parts';
+import { app, sectionValue } from './app-parts';
 import { IconChevron, IconGrip, IconReset } from './icons';
 import { SectionIcon } from './section-icons';
 import { dragProps, isOpen, orderOf, setOpen, type Kind } from './sections';
@@ -94,7 +94,7 @@ export const Group = ({ title, id = title.replace(/ \(.*\)$/, ''), children }: {
   const kind = useContext(SectionKind), open = isOpen(kind, id);
   return <details class="group-block" open={open} data-section={kind ? id : undefined} style={kind ? { order: orderOf(kind, id) } : undefined}
     onToggle={(e) => { const now = (e.currentTarget as HTMLDetailsElement).open; if (now !== isOpen(kind, id)) setOpen(kind, id, now); }}>
-    <summary {...(kind ? dragProps(kind) : {})}>{kind && <span class="section-icon"><SectionIcon id={id} /></span>}<h4>{title}</h4>{kind && <><span class="grip" data-help="inspector.section"><IconGrip size={12} /></span><span class="section-chev"><IconChevron size={14} /></span></>}</summary>
+    <summary {...(kind ? dragProps(kind) : {})}>{kind && <span class="section-icon"><SectionIcon id={id} /></span>}<h4>{title}</h4>{kind && <>{!open && sectionValue.value && <output class="section-value">{sectionValue.value(id)}</output>}<span class="grip" data-help="inspector.section"><IconGrip size={12} /></span><span class="section-chev"><IconChevron size={14} /></span></>}</summary>
     <SectionKind.Provider value={null}>{children}</SectionKind.Provider>
   </details>;
 };

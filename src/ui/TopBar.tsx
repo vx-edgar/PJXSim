@@ -19,23 +19,33 @@ import { connectorOn, connectorState } from '../connector/bridge';
 
 const exportBeams = signal(false); // include each projector's beam pyramid in 3D exports
 
-export function TopBar() {
-  const { store, actions } = app;
-  const p = store.project.value;
-  return (
-    <header class="topbar">
-      <span class={`unsaved-dot${actions.file.unsaved.value ? ' on' : ''}`} data-help="project.unsaved" role="status" aria-label={actions.file.unsaved.value ? 'Unsaved changes' : 'Saved'} />
-      <input class="project-name" aria-label="Project name" value={p.name} disabled={looking.value}
-        onChange={(e) => { const v = e.currentTarget.value.trim(); if (v && v !== p.name) store.commit('Rename project', (d) => { d.name = v; }); }} />
+// What stands beside the project's name: the shared folder, view only, the live link.
+export const ProjectNotes = () => <>
       {driveNote.value && <span class={`drive-note ${driveNote.value.tone}`} data-help="drive.note" role="status">{driveNote.value.text}</span>}
       {looking.value && <b class="view-only" data-help="drive.note">View only</b>}
       {driveNote.value?.turn && <button class="btn small" data-help={driveNote.value.turn.help} onClick={driveNote.value.turn.go}>{driveNote.value.turn.label}</button>}
       {liveNote.value && <button class={`live-note ${liveNote.value.tone}`} data-help="live.note" aria-pressed={!livePaused.value} onClick={() => setLivePaused(!livePaused.value)}><i />{liveNote.value.text}</button>}
-      <span class="brand mid" aria-label="PJxSim"><AppLogo />PJxSim</span>
-      <div class="spacer" />
+</>;
+// A newer version, and Claude's connection.
+export const AppNotes = () => <>
       <UpdateButton auto class="small" />
       {connectorOn.value && <button class="btn small claude-pill" aria-label="Claude connector" onClick={() => openSharing('claude')}>
         <span class={`claude-dot ${connectorState.value}`} />Claude</button>}
+</>;
+export const UnsavedDot = () => <span class={`unsaved-dot${app.actions.file.unsaved.value ? ' on' : ''}`} data-help="project.unsaved" role="status" aria-label={app.actions.file.unsaved.value ? 'Unsaved changes' : 'Saved'} />;
+export const ProjectName = () => { const { store } = app, p = store.project.value;
+  return <input class="project-name" aria-label="Project name" value={p.name} disabled={looking.value}
+    onChange={(e) => { const v = e.currentTarget.value.trim(); if (v && v !== p.name) store.commit('Rename project', (d) => { d.name = v; }); }} />; };
+
+export function TopBar() {
+  const { store } = app;
+  return (
+    <header class="topbar">
+      <UnsavedDot /><ProjectName />
+      <ProjectNotes />
+      <span class="brand mid" aria-label="PJxSim"><AppLogo />PJxSim</span>
+      <div class="spacer" />
+      <AppNotes />
       <div class="group" role="group" aria-label="History">
         <button class="btn icon" title="Undo" aria-label="Undo" disabled={!store.canUndo.value || looking.value} onClick={store.undo}><IconUndo /></button>
         <button class="btn icon" title="Redo" aria-label="Redo" disabled={!store.canRedo.value || looking.value} onClick={store.redo}><IconRedo /></button>
@@ -48,7 +58,7 @@ export function TopBar() {
 }
 
 // On its own, so that the strip around it (and the focus on Save) stays as it is while the icon changes.
-const SaveIcon = () => app.actions.file.saving.value ? <i class="saving" /> : <IconSave />;
+export const SaveIcon = () => app.actions.file.saving.value ? <i class="saving" /> : <IconSave />;
 
 // The strip under the title bar (down the left edge on an upright tablet): the File menu and the few commands always at hand, then what works on the selection.
 export function ActionBar() {
@@ -79,12 +89,24 @@ export function ActionBar() {
   );
 }
 
-const SaveItems = ({ close }: { close: () => void }) => <>
+export const SaveItems = ({ close }: { close: () => void }) => <>
   <MenuItem hint={hintOf('saveAs')} onClick={() => { close(); void app.actions.saveProjectFile(true); }}><IconSaveAs />Save as</MenuItem>
   <MenuItem hint={hintOf('saveCopy')} onClick={() => { close(); void app.actions.saveCopy(); }}><IconCopy />Save a copy</MenuItem></>;
 
+// The 3D formats, opened in place.
+export function Export3D({ close }: { close: () => void }) {
+  const [formats, setFormats] = useState(false);
+  return <>
+      <button class="menu-item" role="menuitem" data-help="File › Export 3D" aria-expanded={formats} onClick={() => setFormats(!formats)}><IconExport />Export 3D<IconChevron size={12} /></button>
+      {formats && <div class="under">
+        {FORMATS_3D.map((f) => <MenuItem key={f.id} help={`export.${f.id}`} onClick={() => { close(); app.actions.export3d(f.id, exportBeams.value); }}>{f.label}</MenuItem>)}
+        <label class="menu-item check" data-help="export.beams"><input type="checkbox" data-help="export.beams" checked={exportBeams.value} onChange={(e) => { exportBeams.value = e.currentTarget.checked; }} /> Include projector beams</label>
+      </div>}
+  </>;
+}
+
 function FileMenu({ close }: { close: () => void }) {
-  const { actions } = app, [formats, setFormats] = useState(false);
+  const { actions } = app;
   const I = ({ icon, name, hint, off, go }: { icon: ComponentChildren; name: string; hint?: string; off?: boolean; go: () => void }) =>
     <MenuItem hint={hint} disabled={off} onClick={() => { close(); go(); }}>{icon}{name}</MenuItem>;
   return <>
@@ -98,11 +120,7 @@ function FileMenu({ close }: { close: () => void }) {
     <div class="col"><h5>Give to others</h5>
       <I icon={<IconReport />} name="Report" hint={hintOf('report')} go={() => { reportOpen.value = true; }} />
       <I icon={<IconClientFile />} name="Share preview" hint={hintOf('share')} off={looking.value} go={() => { overlay.value = 'share'; }} />
-      <button class="menu-item" role="menuitem" aria-expanded={formats} onClick={() => setFormats(!formats)}><IconExport />Export 3D<IconChevron size={12} /></button>
-      {formats && <div class="under">
-        {FORMATS_3D.map((f) => <MenuItem key={f.id} help={`export.${f.id}`} onClick={() => { close(); actions.export3d(f.id, exportBeams.value); }}>{f.label}</MenuItem>)}
-        <label class="menu-item check" data-help="export.beams"><input type="checkbox" data-help="export.beams" checked={exportBeams.value} onChange={(e) => { exportBeams.value = e.currentTarget.checked; }} /> Include projector beams</label>
-      </div>}
+      <Export3D close={close} />
     </div>
     <div class="col"><h5>App</h5><I icon={<IconBook />} name="Guide" hint={hintOf('guide')} go={() => openGuide()} /></div>
   </>;

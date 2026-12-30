@@ -1,0 +1,80 @@
+import { test, expect, type Page } from '@playwright/test';
+import { count, freshPreset, openSettings, settingsRow } from './helpers';
+
+const missing = (page: Page) => page.evaluate(() => {
+  const { controlName, helpFor } = (window as any).__pjx;
+  return [...document.querySelectorAll('[data-help],button,select,input,textarea,label.f,label.check,[role=menuitem],[role=tab],[role=radio]')]
+    .filter((e) => e.getClientRects().length && !helpFor(e)?.known).map((e) => controlName(e).id ?? controlName(e).name);
+});
+const settings = (page: Page) => page.evaluate(() => (window as any).__pjx.app.store.project.value.settings);
+const menu = (page: Page, name: string) => page.getByRole('navigation', { name: 'Menus' }).getByRole('button', { name, exact: true });
+
+for (const [platform, look] of [['MacIntel', 'mac'], ['Win32', 'win']] as const) test(`Modern on ${look}: chosen in Settings, everything works from its menus, and Classic comes back`, async ({ page }) => {
+  await page.addInitScript((p) => Object.defineProperty(navigator, 'platform', { get: () => p }), platform);
+  await freshPreset(page);
+  await expect(page.locator('.modern')).toHaveCount(0); // Classic unless chosen
+  await openSettings(page, 'Window style');
+  await page.getByRole('radio', { name: 'Modern' }).click();
+  await expect(page.locator(`.app.modern.${look}`)).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Tools' })).toHaveCount(0);
+  expect(await missing(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Close settings' }).click();
+  expect(await missing(page)).toEqual([]);
+
+  // every menu has help on every line; the mouse over the next name opens that one
+  await menu(page, 'File').click();
+  for (const name of ['File', 'Edit', 'View', 'Insert', 'Analysis', 'Arrange', 'Help']) {
+    await menu(page, name).hover();
+    await expect(menu(page, name)).toHaveAttribute('aria-expanded', 'true');
+    expect(await missing(page), name).toEqual([]);
+  }
+  await page.keyboard.press('Escape'); await expect(page.locator('.menubar .menu-list')).toHaveCount(0);
+
+  // Insert adds and closes; Undo takes it back
+  const seats = await count(page, 'Seats');
+  await menu(page, 'Insert').click(); await page.locator('.tiles').getByRole('button', { name: 'Seat', exact: true }).click();
+  await expect.poll(() => count(page, 'Seats')).toBe(seats + 1);
+  await expect(page.locator('.menubar .menu-list')).toHaveCount(0);
+  await menu(page, 'Edit').click(); await page.getByRole('menuitem', { name: 'Undo' }).click();
+  await expect.poll(() => count(page, 'Seats')).toBe(seats);
+
+  // the arrow keys go through a menu, and do not nudge the selection
+  await page.evaluate(() => { const a = (window as any).__pjx.app; a.actions.select([a.store.project.value.projectors[0].id]); });
+  const at = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.projectors[0].position), before = await at();
+  await menu(page, 'Edit').click(); await page.keyboard.press('ArrowRight'); await expect(menu(page, 'View')).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('ArrowDown'); await expect(page.getByRole('menuitemradio', { name: '3D', exact: true })).toBeFocused();
+  await page.keyboard.press('Escape'); expect(await at()).toEqual(before);
+  await expect(page.locator('.inspector [data-section=Lens]')).toBeVisible();
+
+  // Show stays open for more than one switch; the maps are one click
+  const tools = page.getByRole('toolbar', { name: 'Tools' });
+  await tools.getByRole('button', { name: 'Show', exact: true }).click();
+  const shadows = page.getByRole('menuitemcheckbox', { name: 'Shadows' }), blend = page.getByRole('menuitemcheckbox', { name: 'Blend' }), was = (await settings(page)).blend;
+  await shadows.click(); await expect(shadows).toHaveAttribute('aria-checked', 'false');
+  await blend.click(); expect((await settings(page)).blend).toBe(!was);
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 1700, height: 900 });
+  await tools.getByRole('radio', { name: 'Brightness' }).click(); expect((await settings(page)).mode).toBe('brightness');
+
+  // the panels hide and come back, and the picture fills the window
+  await tools.getByRole('button', { name: 'Right panel' }).click(); await expect(page.locator('aside.right')).toBeHidden();
+  await tools.getByRole('button', { name: 'Right panel' }).click(); await expect(page.locator('aside.right')).toBeVisible();
+  if (look === 'mac') expect((await page.locator('.viewport canvas').boundingBox())!.width).toBe(1700); // under the panels
+
+  await page.reload(); await page.getByRole('button', { name: 'Open', exact: true }).first().click();
+  await expect(page.locator(`.app.modern.${look}`)).toBeVisible(); // kept
+  await menu(page, look === 'mac' ? 'PJxSim' : 'File').click(); await page.getByRole('menuitem', { name: 'Settings' }).click();
+  await settingsRow(page, 'Window style'); await page.getByRole('radio', { name: 'Classic' }).click();
+  await expect(page.locator('.modern')).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Tools' })).toBeVisible();
+});
+
+test('a tablet has no Window style, and stays Classic with an account that chose Modern', async ({ browser }) => {
+  const page = await (await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 1180, height: 820 }, storageState: undefined })).newPage();
+  await page.addInitScript(() => localStorage.setItem('pjx:defaults', JSON.stringify({ windowStyle: 'modern' })));
+  await freshPreset(page);
+  await page.evaluate(() => { (window as any).__pjx.overlay.value = 'defaults'; });
+  await expect(page.getByRole('button', { name: 'Interface size', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Window style', exact: true })).toHaveCount(0);
+  await expect(page.locator('.modern')).toHaveCount(0);
+});

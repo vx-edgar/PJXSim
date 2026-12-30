@@ -222,6 +222,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 |---|---|
 | [The same on every device](28-settings.md#the-same-on-every-device) | Your settings on the web, the desktop app and the iPad, set once |
 | [Interface size](28-settings.md#interface-size) | Making text, buttons and panels bigger on a 4K screen |
+| [Window style](28-settings.md#window-style) | A window arranged like a Mac or a Windows 11 app |
 | [Units and view](28-settings.md#units-and-view) | Working in the unit of your drawings, and the accent colour of the app |
 | [Coverage look](28-settings.md#coverage-look) | The colours that Coverage paints the light in |
 | [Graphics](28-settings.md#graphics) | A smoother view on a slow computer |

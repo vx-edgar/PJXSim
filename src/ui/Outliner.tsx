@@ -51,7 +51,7 @@ const dragIds = (id: string) => (app.store.selection.value.includes(id) ? app.st
 
 type LeftTab = 'scene' | 'layers' | 'add';
 // The left panel's tab. The app opens on Scene.
-const leftTab = signal<LeftTab>('scene');
+export const leftTab = signal<LeftTab>('scene');
 ['pjx:libOpen', 'pjx:libPos', 'pjx:libFolded'].forEach((k) => localStorage.removeItem(k)); // the floating library's old state
 
 // Folders (groups, anchors, effectors…) closed by hand in the Scene list, by id: kept while another tab is open, and in this browser.
