@@ -963,3 +963,13 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Add an EB-PU2220B. Expect the real case with the ELPLM15 standing 26 mm out, and no logos.
 - [ ] Change its lens to ELPLX02. Expect the mirror head over the case and the beam going back over the projector, with the image starting level with the lens.
 - [ ] Search `QL7000`. Expect 3840×2160 and the ELPLX02S.
+
+## Christie projectors (30 December)
+
+- [ ] Open **Add**, **Projectors** and pick **Christie**: ten series, 28 projectors.
+- [ ] Add a 4K1000-KS, a DWU2400-JS, a DWU23-HS and a DWU1100-GS: each looks like the real projector and has its zoom lens on.
+- [ ] Give the 4K1000-KS the **0.34–0.37:1** lens: the lens stands up and the beam leaves above the case.
+- [ ] Give the DWU2400-JS the **0.46:1** lens: the beam leaves on the left side, seen from behind.
+- [ ] Give the DWU1100-GS the **0.36:1** mirror lens: the beam goes back over the case.
+- [ ] Add a Griffyn 4K50-RGB, an M 4K25-RGB, an Eclipse G3 and a Sapphire: the shape is right.
+- [ ] Look for a logo on any of them: there is none.
