@@ -53,7 +53,7 @@ export function ViewCube({ tablet }: { tablet?: ComponentChild }) { // tablet: w
   }), []);
 
   const at = vp.layout.value === 'one' ? undefined : vp.paneRects().find((r) => r.i === vp.activePane.value); // split view: over the active pane
-  const h = at?.h ?? vp.paneRects()[0].h; // no room under the zoom buttons: the speed slider stands beside the cube
+  const h = at?.h ?? vp.paneRects()[0].h; // how much room the speed slider has under the cube (style.css)
   const v = vp.view.value, none = !app.store.selection.value.length;
   const drag = (e: PointerEvent) => {
     if (e.button !== 0) return;
@@ -80,7 +80,7 @@ export function ViewCube({ tablet }: { tablet?: ComponentChild }) { // tablet: w
   };
 
   return (
-    <div class={`viewcube${h < 260 ? ' low' : ''}${h < 520 * uiScale.value ? ' short' : h < 1080 * uiScale.value ? ' mid' : ''}`} role="group" aria-label="View cube" style={at && { top: `${at.y + 12}px`, right: `calc(100% - ${at.x + at.w - 12}px)` }}>
+    <div class={`viewcube${h < 260 ? ' low' : ''}${h < 344 * uiScale.value ? ' short' : h < 520 * uiScale.value ? ' lower' : h < 860 * uiScale.value ? ' mid' : ''}`} role="group" aria-label="View cube" style={{ '--h': `${h}px`, ...(at && { top: `${at.y + 12}px`, right: `calc(100% - ${at.x + at.w - 12}px)` }) }}>
       {!tablet && <>
         {typeof v !== 'object' && <SpeedSlider />}
         <div class="cube-modes axes" role="radiogroup" aria-label="Handle axes">
