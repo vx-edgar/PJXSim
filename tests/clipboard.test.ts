@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { emptyProject } from '../src/model/project';
+import { createSurface, emptyProject } from '../src/model/project';
 import { createProjector } from '../src/model/projector';
 import { resolveScene } from '../src/model/scene';
 import { collectClip, holdersOf, pasteClip, release } from '../src/model/clipboard';
@@ -32,4 +32,32 @@ test('Alt-drag placed in the scene: the one left behind takes over as the source
   expect(p.projectors.find((x) => x.id === 'a')!.parentId).toBeUndefined();
   expect(p.projectors.find((x) => x.id === left)!.parentId).toBe('e');
   expect([...new Set(p.effectors[0].sourceIds)]).toEqual([left]);
+});
+
+test('pasted in another zone or option: a component comes along, copies stay linked, unknown display layers are left behind', () => {
+  const p = emptyProject(), empty = emptyProject();
+  const node = (id: string, more = {}) => ({ id, name: id, type: 'group' as const, position: [0, 0, 0] as [number, number, number], rotation: [0, 0, 0] as [number, number, number], visible: true, ...more });
+  p.nodes = [node('booth', { component: true }), node('lamp', { component: true })];
+  p.surfaces = [createSurface('box', { id: 's', parentId: 'booth', position: [1, 0, 0], viewLayerId: 'vl' }), createSurface('box', { id: 'l', parentId: 'lamp', position: [0, 3, 0] })];
+  const copy = (id: string, componentId: string, x: number, more = {}) => ({ id, name: id, componentId, position: [x, 0, 0] as [number, number, number], rotation: [0, 0, 0] as [number, number, number], visible: true, ...more });
+  p.instances = [copy('b2', 'booth', 10), copy('b3', 'booth', 20), copy('in', 'lamp', 2, { parentId: 'booth' })]; // a lamp inside the booth
+  const clip = collectClip(p, ['b2', 'b3']);
+  const xs = () => resolveScene({ ...empty }).surfaces.map((s) => s.position[0]).sort((a, b) => a - b);
+  const top = pasteClip(empty, clip, [0, 0, 0]);
+  expect(xs()).toEqual([11, 12, 21, 22]); // two booths, a lamp in each
+  expect(top).toHaveLength(2); expect(empty.nodes.filter((n) => n.id === 'booth')).toHaveLength(1);
+  expect(top.every((id) => [...empty.nodes, ...empty.instances].some((x) => x.id === id))).toBe(true);
+  expect(empty.surfaces.every((s) => !s.viewLayerId)).toBe(true);
+  pasteClip(empty, clip, [5, 0, 0]); // again: linked to the component that is there now
+  expect(empty.nodes).toHaveLength(2); expect(empty.instances.filter((i) => i.componentId === 'booth')).toHaveLength(3);
+});
+
+test('a component cut with all its copies comes back whole', () => {
+  const p = emptyProject(), to = emptyProject(), at = { rotation: [0, 0, 0] as [number, number, number], visible: true };
+  p.nodes = [{ id: 'c', name: 'c', type: 'group', component: true, position: [0, 0, 0], ...at }];
+  p.surfaces = [createSurface('box', { id: 's', parentId: 'c' })];
+  p.instances = [{ id: 'i', name: 'i', componentId: 'c', position: [4, 0, 0], ...at }];
+  const clip = collectClip(p, ['c', 'i'], true);
+  pasteClip(to, clip, [0, 0, 0]); pasteClip(to, clip, [0, 0, 1]);
+  expect(resolveScene({ ...to }).surfaces).toHaveLength(4);
 });
