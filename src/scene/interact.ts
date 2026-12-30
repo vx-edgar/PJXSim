@@ -20,15 +20,19 @@ import { newId } from '../core/ids';
 import { rotToUp } from '../core/axes';
 import { collectClip, pasteClip, holdersOf, release } from '../model/clipboard';
 import { isStructure } from '../model/structures';
-import { moveNode, pickTarget, isInside, componentOf, isLocked, findPosed, canScale, scaleSurface, setPivotWorld, pivotWorld, originForPivot, matrixOf, onActiveLayer } from '../model/scene';
+import { moveNode, moveItems, pickTarget, isInside, componentOf, isLocked, findPosed, canScale, scaleSurface, setPivotWorld, pivotWorld, originForPivot, matrixOf, onActiveLayer } from '../model/scene';
 
 export type Tool = 'select' | 'move' | 'rotate' | 'scale' | 'pivot' | 'measure' | 'tape'; // pivot: move the anchor point, not the element
+import type { Posed } from '../model/scene';
 import { partAt } from './join-parts';
 import { pickKind, type Kind } from '../model/pick';
 export const tool = signal<Tool>('move');
 export const crossSnap = signal<[number, number] | null>(null); // where Measure or Tape has snapped, on screen: the ruler's crosshair (ui/Ruler.tsx) goes there too
 export const measuring = () => tool.value === 'measure' || tool.value === 'tape'; // both click points with the snapping crosshair
 export const pickFilter = signal<Kind>('all'); // the selection filter: the only kind of item a click in the view selects
+export const selectMany = signal(false); // Select several, on a tablet: a tap adds an item to the selection or lets go of it (ui/SelectFilter.tsx)
+// The selection after a tap on this item while Select several is on.
+export const toggled = (ids: string[], id: string) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
 export const hover = signal<{ point: Vec3; normal: Vec3; surfaceId?: string; x: number; y: number } | null>(null);
 // While a handle is dragged: the distance, angle or scale so far, shown by the cursor.
 export const transformLive = signal<{ kind: 'move' | 'rotate' | 'scale'; value: number; x: number; y: number } | null>(null);
@@ -92,7 +96,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   // Model parts: a click picks the part under it; with Shift or Ctrl / Cmd, or a tap on an iPad, it adds that part or lets go of it. A model of very many parts is one item: the part is first taken out of it.
   function togglePart(e: PointerEvent) {
     const id = pickId(e), more = e.shiftKey || e.ctrlKey || e.metaKey || e.pointerType === 'touch', s = more ? store.selection.value : [];
-    if (!id) { if (!more || e.pointerType === 'touch') actions.select([]); return; }
+    if (!id) { if ((!more || e.pointerType === 'touch') && !selectMany.value) actions.select([]); return; }
     const of = store.project.value.surfaces.find((x) => x.id === id), hit = of && !of.model?.part && raycaster.intersectObject(vp.sync.objectFor(id)!, true)[0];
     if (hit && (hit.object as THREE.Mesh).geometry.userData.parts) { const own = actions.takeOutPart(id, partAt(hit)); if (own) actions.select([...s, own]); return; }
     actions.select(s.includes(id) ? s.filter((x) => x !== id) : [...s, id]);
@@ -109,7 +113,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     return hit ? { ...toSample(hit, raycaster.ray.direction), hit } : null;
   }
 
-  // ---- transform handles, attached to a proxy that mirrors the single selected item ----
+  // ---- transform handles, attached to a proxy that mirrors the single selected item, or stands in the middle of several (Move only) ----
   const proxy = new THREE.Object3D();
   vp.scene.add(proxy);
   const handles = new TransformControls(vp.camera, dom);
@@ -211,7 +215,15 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     }
     applyProxy();
   });
+  // Several selected items move together, the locked ones stay. The handles stand in the middle of their anchor points.
+  const movable = () => { const ids = new Set(store.selection.value); return (actions.allItems() as Posed[]).filter((x) => ids.has(x.id) && !isLocked(store.project.value, x.id)); };
+  const middle = (xs: Posed[]) => xs.map(pivotWorld).reduce((a, b) => a.map((v, i) => v + b[i] / xs.length) as Vec3, [0, 0, 0] as Vec3);
   function applyProxy() {
+    if (store.selection.value.length > 1) {
+      const xs = movable(), from = xs.length && middle(xs);
+      if (from) store.commit('Move', (d) => moveItems(d, xs.map((x) => x.id), proxy.position.toArray().map((v, i) => v - from[i]) as Vec3), { merge: 'handle:several' });
+      return;
+    }
     const id = store.selection.value[0];
     const item = id && find(id);
     if (!item) return;
@@ -244,12 +256,12 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   }
 
   function syncHandles() {
-    const ids = store.selection.value, item = ids.length === 1 ? find(ids[0]) : null;
+    const ids = store.selection.value, several = ids.length > 1 && tool.value === 'move' && typeof vp.view.value !== 'object' ? movable() : [], item = ids.length === 1 ? find(ids[0]) : null;
     const s = store.project.value.settings.snap;
     const canRotate = item && ('pan' in item || 'rotation' in item || 'effect' in item);
     const canPivot = item && ('pivot' in item || 'params' in item || 'pan' in item || 'type' in item || 'componentId' in item || 'effect' in item);
     const want = item && ('position' in item || 'a' in item) && (tool.value === 'move' || (tool.value === 'rotate' && canRotate) || (tool.value === 'scale' && canScale(item)) || (tool.value === 'pivot' && canPivot)) && typeof vp.view.value !== 'object';
-    if (!want || pickFilter.value === 'part' || isLocked(store.project.value, ids[0]) || looking()) // no handles over the next part to pick
+    if (!(want ? !isLocked(store.project.value, ids[0]) : several.length) || pickFilter.value === 'part' || selectMany.value || looking()) // no handles over the next part to pick
       { if (handles.object) handles.detach(); return; }
     handles.camera = vp.camera;
     handles.setMode(tool.value === 'rotate' || tool.value === 'scale' ? tool.value : 'translate');
@@ -257,8 +269,9 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     handles.setTranslationSnap(s.on ? s.move : null);
     handles.setRotationSnap(s.on ? THREE.MathUtils.degToRad(s.rotateDeg) : null);
     if (!handles.dragging) {
-      proxy.position.fromArray(pivotWorld(item));
-      if ('pan' in item) proxy.rotation.set(item.tilt, item.pan, item.roll, 'YXZ');
+      proxy.position.fromArray(item ? pivotWorld(item) : middle(several));
+      if (!item) proxy.rotation.set(0, 0, 0);
+      else if ('pan' in item) proxy.rotation.set(item.tilt, item.pan, item.roll, 'YXZ');
       else if ('rotation' in item) proxy.rotation.set(...((item.rotation as Vec3 | undefined) ?? [0, 0, 0]), 'XYZ');
       else proxy.rotation.set(0, 0, 0);
       proxy.scale.fromArray(tool.value === 'scale' ? (item as Surface).scale ?? [1, 1, 1] : [1, 1, 1]);
@@ -270,7 +283,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   effect(() => { void gizmoSpace.value; syncHandles(); });
   effect(() => { // say why no scale handles show
     const ids = store.selection.value;
-    if (tool.value === 'scale') untracked(() => {
+    if (tool.value === 'scale' && !selectMany.value) untracked(() => {
       if (ids.length && !(ids.length === 1 && canScale(find(ids[0])))) toast('Scale works on one surface or model at a time. If it is in a group, pick it in the Scene list.');
     });
   });
@@ -309,7 +322,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   type EdgeGrab = { id: string; side: number; corner: boolean; depth?: number };
   let edgeHover: EdgeGrab | null = null, edgeDrag: EdgeGrab | null = null;
   function findEdge(e: PointerEvent): EdgeGrab | null {
-    if (looking()) return null;
+    if (looking() || selectMany.value) return null;
     const cursor: [number, number] = [e.clientX, e.clientY];
     for (const id of store.selection.value) {
       if (isLocked(store.project.value, id)) continue;
@@ -341,7 +354,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   // ---- the "+" where an image centre lands: hover highlights it, drag it over a surface to aim, click for the pop-out
   let aimHover: string | null = null, aimDrag: { id: string; x: number; y: number; moved: boolean } | null = null;
   function findAim(e: PointerEvent) {
-    if (looking() || (pickFilter.value !== 'all' && pickFilter.value !== 'projector')) return null; // clicking a "+" selects its projector
+    if (looking() || selectMany.value || (pickFilter.value !== 'all' && pickFilter.value !== 'projector')) return null; // clicking a "+" selects its projector
     for (const p of store.project.value.projectors) {
       const c = vp.sync.centreOf(p.id);
       if (c && p.visible !== false) { const s = screenOf(c.point); if (Math.hypot(s[0] - e.clientX, s[1] - e.clientY) < 14) return p.id; }
@@ -397,7 +410,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (edgeHover) { edgeDrag = edgeHover; vp.orbit.enabled = false; dom.setPointerCapture(e.pointerId); down = null; return; }
     aimPop.value = null;
     if (aimHover) { aimDrag = { id: aimHover, x: e.clientX, y: e.clientY, moved: false }; vp.orbit.enabled = false; dom.setPointerCapture(e.pointerId); down = null; return; }
-    if (pickFilter.value === 'part') { down = { x: e.clientX, y: e.clientY, id: undefined }; return; } // on release, so a drag still turns the view
+    if (pickFilter.value === 'part' || selectMany.value) { down = e.isPrimary ? { x: e.clientX, y: e.clientY, id: undefined } : null; return; } // on release, so a drag still turns the view; not after a pinch
     let id = pickId(e);
     const open = store.open.value;
     if (open && id && !isInside(store.project.value, id, open)) { actions.closeComponent(); id = pickId(e); } // a click outside the open component closes it
@@ -436,6 +449,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (altCopied) { altCopied = false; return; } // an Alt-drag on the handles made a copy: not an Alt-click aim
     if (e.altKey) { const h = surfaceHit(e); if (h) actions.aimSelectedAt(h.point); return; }
     if (pickFilter.value === 'part') { if (d && !moved && !handles.axis) { togglePart(e); reHandles(); } return; }
+    if (selectMany.value) { const id = d && !moved && pickId(e); if (id) { actions.select(toggled(store.selection.value, id)); reHandles(); } return; } // a tap beside everything keeps what is picked
     if (d && !d.id && !moved && !handles.axis) { if (store.open.value) actions.closeComponent(); actions.select([]); reHandles(); }
   });
   dom.addEventListener('pointerleave', () => { hover.value = null; });
@@ -443,7 +457,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   // Right drag orbits, so the ring opens on release, and only when the mouse stayed put (Mac fires contextmenu on press).
   // double-click a component copy to edit it in place: every copy changes with it (like SketchUp)
   dom.addEventListener('dblclick', (e) => {
-    if (measuring() || e.altKey) return;
+    if (measuring() || e.altKey || selectMany.value) return;
     const id = pickId(e);
     if (id && componentOf(store.project.value, id) && id !== store.open.value) { actions.openComponent(id); reHandles(); }
   });
@@ -463,7 +477,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     letGo();
     if (e.pointerType === 'mouse' || !e.isPrimary || second || measuring()) return;
     hold = { x: e.clientX, y: e.clientY, timer: window.setTimeout(() => {
-      hold = null; seatClick = null; // holding in a seat view doesn't leave it
+      hold = null; seatClick = null; down = null; // holding in a seat view doesn't leave it, and is not a tap
       // end the touch for the camera and the handles, so a finger still sliding moves nothing behind the ring
       dom.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: e.pointerId, pointerType: e.pointerType, button: 0, clientX: e.clientX, clientY: e.clientY }));
       typeBox.value = null; // holding on a handle is not a click on it
@@ -505,8 +519,8 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   }
   function openRing(e: PointerEvent) {
     const id = pickId(e, true); // locked items too, so they can be unlocked here
-    if (id && !store.selection.value.includes(id)) { actions.select([id]); reHandles(); }
-    if (!id && store.selection.value.length) { actions.select([]); reHandles(); }
+    if (id && !store.selection.value.includes(id)) { actions.select(selectMany.value ? [...store.selection.value, id] : [id]); reHandles(); }
+    if (!id && store.selection.value.length && !selectMany.value) { actions.select([]); reHandles(); }
     if (looking()) return;
     const h = surfaceHit(e);
     ring.value = { x: e.clientX, y: e.clientY, point: h?.point ?? null, targetId: id, ...(id && under(e)) };
@@ -759,6 +773,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   // The other keys can be changed: core/keys.ts, ui/run-keys.ts.
   window.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || e.metaKey || e.ctrlKey || typing()) return;
+    selectMany.value = false;
     if (store.open.value && !store.selection.value.length) { actions.closeComponent(); reHandles(); } // Esc leaves an open component
     else { actions.select([]); measureStart.value = null; contextMenu.value = null; tool.value = measuring() ? 'move' : tool.value; reHandles(); }
   });

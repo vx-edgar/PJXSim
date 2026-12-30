@@ -7,7 +7,7 @@ import { useEffect } from 'preact/hooks';
 import { app, listSide, openWarp, shut } from './app-parts';
 import { hintOf } from '../core/keys';
 import { transformLive, typeBox } from '../scene/interact';
-import { hover, contextMenu, tool, measuring, measureStart, measureSnap, measureSnapKind, measureLive, gizmoSpace, type Tool } from '../scene/interact';
+import { hover, contextMenu, tool, selectMany, measuring, measureStart, measureSnap, measureSnapKind, measureLive, gizmoSpace, type Tool } from '../scene/interact';
 import { SelectFilter } from './SelectFilter';
 import { ActiveLayer } from './Outliner';
 import { useRows } from './rows';
@@ -189,7 +189,7 @@ export function ToolBar() {
     <div class="toolbar" ref={useRows()}>
       <div class="seg" role="radiogroup" aria-label="Tool">
         {TOOLS.map(([k, n, Icon]) => <button key={k} role="radio" aria-label={n} aria-checked={tool.value === k} class={tool.value === k ? 'on' : ''} title={n}
-          onClick={() => { tool.value = k; measureStart.value = null; refreshHandles(); }}><Icon size={14} /></button>)}
+          onClick={() => { tool.value = k; selectMany.value = false; measureStart.value = null; refreshHandles(); }}><Icon size={14} /></button>)}
       </div>
       {shut.value[listSide()] && <><SelectFilter /><ActiveLayer /></>}
       <div class="seg quiet" role="group" aria-label="Snapping">

@@ -4,7 +4,7 @@ import { emptyProject, createSurface, litProjectors } from '../src/model/project
 import { Vector3 } from 'three';
 import { createProjector, basis } from '../src/model/projector';
 import { rayDirection } from '../src/model/frustum';
-import { applyAimLocks, detachInstance, resolveScene, moveNode, editSpread, bakeEffector, pickTarget, pivotWorld, scaleSurface, canScale, measureOffset, untieEnd, anchorForNew, nestNew, originAnchor, fromAnchor, toWorld } from '../src/model/scene';
+import { applyAimLocks, detachInstance, resolveScene, moveNode, moveItems, editSpread, bakeEffector, pickTarget, pivotWorld, scaleSurface, canScale, measureOffset, untieEnd, anchorForNew, nestNew, originAnchor, fromAnchor, toWorld } from '../src/model/scene';
 import type { Effector, Measurement, Projector, SceneNode, Vec3 } from '../src/model/types';
 
 const close = (a: number[], b: number[]) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i], 6));
@@ -518,4 +518,17 @@ test('aim lock: a pasted array aims beside the first one, a pasted projector on 
   const q = emptyProject(); q.projectors.push({ ...structuredClone(prj), parentId: undefined });
   pasteClip(q, collectClip(q, [prj.id]), [1, 0, 0]);
   close(q.projectors[1].aimLock!, [1, 1, 0]);
+});
+
+test('several items move by the same distance, each once, with what hangs from them', () => {
+  const p = emptyProject();
+  const truss = createSurface('truss-line', { position: [0, 5, 0] }), hung = createProjector({ position: [1, 4, 0], parentId: truss.id } as Partial<Projector>), free = createProjector({ position: [3, 1, 0] }), src = createSurface('box', { position: [6, 0, 0] }), still = createSurface('box', { position: [9, 0, 0] });
+  hung.aimLock = [1, 0, 5];
+  p.surfaces.push(truss, src, still); p.projectors.push(hung, free);
+  p.effectors.push(eff({ position: [6, 0, 0], sourceIds: [src.id] }));
+  p.measurements.push({ id: 'm', a: [6, 0, 0], b: [9, 0, 0] } as Measurement);
+  moveItems(p, [truss.id, hung.id, free.id, 'eff', src.id, 'm'], [1, 2, 3]); // the hung projector and the array's source were picked as well: still once
+  expect([truss.position, hung.position, free.position, p.effectors[0].position, src.position, still.position]).toEqual([[1, 7, 3], [2, 6, 3], [4, 3, 3], [7, 2, 3], [7, 2, 3], [9, 0, 0]]);
+  close(p.measurements[0].a, [7, 2, 3]); close(p.measurements[0].b, [10, 2, 3]);
+  expect(hung.aimLock).toEqual([1, 0, 5]); // stays on its spot in the room, as when the truss is moved alone
 });

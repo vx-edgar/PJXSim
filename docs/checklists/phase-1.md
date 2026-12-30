@@ -851,3 +851,10 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Type your own **Transparency (%)**. **Undo** brings the old one back.
 - [ ] Import a model, choose **Model parts** at the bottom of the left panel, click a window, Shift-click two more, press **Glass**: only those turn to glass.
 - [ ] iPad: the same with taps, without Shift.
+
+## Select several on the iPad (30 December)
+
+- [ ] iPad: press **Select several** beside **All**, tap a truss, then its projectors, in the view and in the Scene list: each one is added.
+- [ ] Tap one again: it lets go. A tap beside everything, a drag or a pinch changes nothing.
+- [ ] Press the button again: the items stay selected, and the Move arrows between them move them all together. One **Undo** puts them back.
+- [ ] With a mouse: Shift-click two items in the view, then drag the arrows between them: both move.

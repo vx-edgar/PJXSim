@@ -313,3 +313,63 @@ test('pressed and slid, zoom and speed in the rail pop out a slider of three qua
   for (const [width, height] of [[1690, 1230], [1194, 834], [834, 1194]]) { await page.setViewportSize({ width, height });
     await expect.poll(async () => { const r = (await page.locator('.cube-rail').boundingBox())!, l = (await page.locator('.legend').boundingBox())!; return l.y - r.y - r.height; }, `${width} wide`).toBeGreaterThan(0); }
 });
+
+test('Select several: taps add items in the view and the Scene list, a second tap lets go, then they move together', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'real touches need Chromium');
+  await page.setViewportSize({ width: 1690, height: 1230 });
+  await freshPreset(page); await page.waitForTimeout(800);
+  const cdp = await page.context().newCDPSession(page), touch = (type: 'Start' | 'Move' | 'End', ...points: number[][]) => cdp.send('Input.dispatchTouchEvent', { type: `touch${type}`, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
+  // a truss with a projector on each side of it, well apart on screen
+  const ids = await page.evaluate(() => {
+    const { app } = (window as any).__pjx, A = app.actions; A.addSurface('truss-line');
+    const p = app.store.project.value, [a, b] = p.projectors, s = p.surfaces.at(-1);
+    app.store.commit('set', (d: any) => { d.projectors = d.projectors.slice(0, 2); d.surfaces = d.surfaces.slice(-1); d.surfaces[0].position = [0, 0, 0]; delete d.surfaces[0].parentId; d.projectors[0].position = [-3, 1, 5]; d.projectors[1].position = [3, 1, 5]; for (const x of d.projectors) delete x.parentId; });
+    app.vp.applyView({ id: 'v', name: 'v', kind: 'persp', position: [0, 6, 16], target: [0, 1, 2], up: [0, 1, 0], zoom: 1, mode: 'coverage' }); A.select([]);
+    return [s.id, a.id, b.id];
+  });
+  await page.waitForTimeout(500);
+  const spot = (i: number) => page.evaluate(([id]) => {
+    const { app } = (window as any).__pjx, p = app.store.project.value, o = [...p.projectors, ...p.surfaces].find((x: any) => x.id === id), c = app.vp.camera, r = app.vp.pad.getBoundingClientRect();
+    const v = c.position.clone().set(o.position[0], o.position[1], o.position[2]).project(c);
+    return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height];
+  }, [ids[i]]);
+  const tap = async (i: number) => { const p = await spot(i); await page.touchscreen.tap(p[0], p[1]); await page.waitForTimeout(400); };
+  const picked = () => page.evaluate(() => (window as any).__pjx.app.store.selection.value), handles = () => page.evaluate(() => !!(window as any).__pjx.app.handles?.object);
+  const button = page.getByRole('button', { name: 'Select several' });
+
+  await tap(1); await tap(2); expect(await picked()).toEqual([ids[2]]); // without it a tap still replaces
+  await tap(1); await button.tap(); await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await tap(0); await tap(2); expect(await picked()).toEqual([ids[1], ids[0], ids[2]]);
+  await tap(1); expect(await picked()).toEqual([ids[0], ids[2]]); // lets go
+  const [x, y] = await spot(1), pad = (await page.locator('.view-pad').boundingBox())!;
+  await page.touchscreen.tap(pad.x + 40, pad.y + pad.height - 60); await page.waitForTimeout(400); expect(await picked()).toEqual([ids[0], ids[2]]); // beside everything
+  await touch('Start', [x, y]); await touch('Move', [x + 30, y]); await touch('Move', [x + 60, y]); await touch('End'); expect(await picked()).toEqual([ids[0], ids[2]]); // a drag turns the view
+  const q = await spot(1); await touch('Start', q); await touch('Start', q, [q[0] + 90, q[1]]); await touch('End'); await page.waitForTimeout(400); expect(await picked()).toEqual([ids[0], ids[2]]); // two fingers
+  await touch('Start', await spot(1)); await expect(ring(page)).toHaveCount(1); await touch('End'); expect(await picked()).toEqual([ids[0], ids[2], ids[1]]); // hold: the menu, for all of them
+  await page.locator('.action-ring').waitFor(); await page.evaluate(() => (window as any).__pjx.app.actions.select((window as any).__pjx.app.store.selection.value.slice(0, 2)));
+  await page.touchscreen.tap(pad.x + 40, pad.y + pad.height - 60); await expect(ring(page)).toHaveCount(0); expect(await picked()).toEqual([ids[0], ids[2]]);
+  const name = await page.evaluate((id) => (window as any).__pjx.app.store.project.value.projectors.find((p: any) => p.id === id).name, ids[1]);
+  const row = page.locator('.tree .row-main').filter({ hasText: name }); await row.tap(); expect(await picked()).toEqual([ids[0], ids[2], ids[1]]);
+  await row.tap(); await page.waitForTimeout(400); await row.tap(); expect(await picked()).toEqual([ids[0], ids[2], ids[1]]);
+
+  await button.tap(); await expect(button).toHaveAttribute('aria-pressed', 'false'); expect(await picked()).toHaveLength(3);
+  await page.waitForTimeout(500);
+  // the handles stand in the middle of the three: drag the upward arrow
+  const where = () => page.evaluate((ids) => { const p = (window as any).__pjx.app.store.project.value; return ids.map((id: string) => [...p.projectors, ...p.surfaces].find((x: any) => x.id === id).position); }, ids);
+  const was = await where(), grip = await page.evaluate((ids) => {
+    const { app } = (window as any).__pjx, c = app.vp.camera, r = app.vp.pad.getBoundingClientRect(), p = app.store.project.value;
+    const m = ids.map((id: string) => app.pivotOf?.(id) ?? [...p.projectors, ...p.surfaces].find((x: any) => x.id === id).position).reduce((a: number[], b: number[]) => a.map((v, i) => v + b[i] / 3), [0, 0, 0]);
+    const to = (y: number) => { const v = c.position.clone().set(m[0], m[1] + y, m[2]).project(c); return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height]; };
+    return [to(0), to(1)];
+  }, ids);
+  const up = grip[1][1] - grip[0][1] < 0 ? -1 : 1, gx = grip[0][0], gy = grip[0][1] + up * 60;
+  await touch('Start', [gx, gy]); for (let i = 1; i <= 6; i++) await touch('Move', [gx, gy + up * i * 12]); await touch('End');
+  const now = await where(), d = now.map((n: number[], i: number) => n.map((v, k) => +(v - was[i][k]).toFixed(4)));
+  expect(d[0][1]).toBeGreaterThan(0.1); expect(d[1]).toEqual(d[0]); expect(d[2]).toEqual(d[0]);
+  await page.keyboard.press('Control+z'); expect(await where()).toEqual(was); // one step back
+});
+
+test('without a touch screen there is no Select several button', async ({ browser }) => {
+  const page = await (await browser.newContext({ hasTouch: false })).newPage(); await freshPreset(page);
+  await expect(page.getByLabel('What clicks select')).toBeVisible(); await expect(page.getByRole('button', { name: 'Select several' })).toHaveCount(0);
+});
