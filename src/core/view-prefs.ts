@@ -18,6 +18,7 @@ export const solo = signal<string | null>(null); // id of the only projector tha
 export const GUIDE_COLOR = '#f2f2f2'; // tape guides with no colour of their own
 export const measureColor = signal('#c6ff00'); // dimensions with no colour of their own
 export const coverageLook = signal<LookId>('aurora'); // how Coverage paints the light (analysis/looks.ts)
+export const backdrop = signal(10); // the background of the 3D view, % from black to white; the grid follows (scene/viewport.ts)
 export const mapRamp = signal<RampId>('rainbow'); // the colours of Pixels and Brightness (RAMPS in analysis/looks.ts)
 export const structureWire = signal(false); // the X-ray button: truss, scaffold and projector bodies as lines, surfaces see-through with their edges; shadows stay
 export const shadowsOn = signal(false); // stripes where the light is blocked, in the 3D view; off: those places stay plain, never lit. Not saved: off again with every project opened (store.ts). Reports and exported pictures always have them

@@ -74,3 +74,19 @@ test('Map colours: Ember paints Brightness, its legend and the histogram, alike 
   }));
   shots[0].forEach((v, k) => expect(Math.abs(v - shots[1][k]), `${shots}`).toBeLessThan(6));
 });
+
+test('Scene background: the slider makes the view darker or brighter, the pictures follow, it stays, and Use default goes back', async ({ page }) => {
+  await freshPreset(page);
+  const corner = () => page.evaluate(async () => { // looking away from everything
+    const img = new Image(); img.src = (window as any).__pjx.app.vp.snapshot({ kind: 'persp', name: 'x', position: [0, 50, 50], target: [0, 100, 100], up: [0, 1, 0], zoom: 1, mode: 'coverage' }, 100, 100); await img.decode();
+    const c = document.createElement('canvas'); c.width = c.height = 100; const g = c.getContext('2d')!; g.drawImage(img, 0, 0); return g.getImageData(50, 50, 1, 1).data[0];
+  });
+  expect(Math.abs(await corner() - 26)).toBeLessThan(3);
+  await openSettings(page, 'Scene background');
+  const slider = page.getByRole('slider', { name: 'Scene background' });
+  await slider.fill('60'); expect(Math.abs(await corner() - 153)).toBeLessThan(3);
+  await slider.fill('0'); expect(await corner()).toBeLessThan(3);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pjx:defaults')!).backdrop)).toBe(0);
+  await page.getByRole('button', { name: 'Use default' }).click(); await expect(slider).toHaveValue('10');
+  expect(Math.abs(await corner() - 26)).toBeLessThan(3);
+});

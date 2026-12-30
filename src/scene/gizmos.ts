@@ -22,7 +22,7 @@ const onHelperLayer = (o: THREE.Object3D) => { o.traverse((c) => c.layers.set(HE
 export function createProjectorGizmo(p: Projector) {
   const group = new THREE.Group();
   const body = new THREE.Group();
-  const box = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.18, 0.34), new THREE.MeshBasicMaterial({ color: p.color }));
+  const box = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.18, 0.34), new THREE.MeshBasicMaterial({ color: p.bodyColor ?? p.color }));
   const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 20).rotateX(Math.PI / 2).translate(0, 0, -0.19), new THREE.MeshBasicMaterial({ color: 0x111111 }));
   body.add(box, lens);
   body.userData.pickId = p.id;
@@ -49,7 +49,7 @@ export function updateProjectorGizmo(g: THREE.Group, p: Projector, depth: number
   setStack(g, p);
   body.rotation.set(p.tilt, p.pan, p.roll, 'YXZ');
   body.position.fromArray(p.body ?? [0, 0, 0]).applyEuler(body.rotation).add(new THREE.Vector3(...p.position)); // the beam starts at position (the nodal point)
-  box.material.color.set(p.color);
+  box.material.color.set(p.bodyColor ?? p.color);
   box.material.wireframe = g.userData.lens.material.wireframe = structureWire.value; // X-ray in the view bar: bodies too
   // grey whatever the projector colour (Edgar): faint, more prominent when selected; orange: a library lens at its zoom limit
   lines.material.color.set(atLimit && selected ? '#ff9f43' : selected ? '#d6d6d6' : '#8a8a8a');
@@ -126,7 +126,7 @@ function setHardware(g: THREE.Group, p: Projector) {
     return;
   }
   const real = hardwareGeometry(p.hardware), hw = proxy ? proxyGeometry(real) : real;
-  box.geometry = hw.body; box.material = shadedMaterial(p.color);
+  box.geometry = hw.body; box.material = shadedMaterial(p.bodyColor ?? p.color);
   lens.geometry = hw.lens ?? new THREE.BufferGeometry();
   let sh = shapeCache.get(hw);
   if (!sh) shapeCache.set(hw, sh = { solid: mergeGeometries(hw.lens ? [hw.body, hw.lens] : [hw.body]), // the case and lens cast shadows
