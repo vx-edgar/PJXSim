@@ -20,6 +20,7 @@
 - **Two shared projects never get the same name:** Undo after **Save as** no longer brings back the old name, and a name that is in use gets a number. See [Rename a shared project](34-shared-folder.md#rename-a-shared-project).
 - **Faster reports with many surfaces:** a model in hundreds of parts no longer holds the report at 85%. The light is worked out once for all of them instead of once for each part, and the progress bar moves with every surface. See [Reports](25-reports.md).
 - **Thinner Move, Rotate and Scale handles** with a mouse: flat lines like a technical drawing, a diamond to grab on each line and ring, and degree marks on the outer ring. The iPad keeps its solid ones. See [Moving, turning and scaling](06-moving.md).
+- **Clearer checks in the Technical report:** page 1 shows the **Average** of the building's faces next to the **Weakest face**. Ledges, window sides and other **Curved and small parts** no longer fail the brightness and pixel targets of a building, and no longer pull down the averages in either report. See [Facades with several faces](25-reports.md#facades-with-several-faces).
 
 ## 29 December 2026
 
