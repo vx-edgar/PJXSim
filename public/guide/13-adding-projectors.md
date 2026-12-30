@@ -51,8 +51,8 @@ Already placed one? Select it and type in **Model** in the inspector to swap it.
 - **Type** and **Optics**: zoom or fixed, focal length and F number.
 - **Image size**: the smallest and largest image the maker gives for this lens on this projector (diagonal). See [Image size limit](14-projector-settings.md#image-size-limit).
 - **Shift here**: the lens shift this projector allows with this lens, in % of the image.
-- **Sticks out**: how far the lens front stands out of the case, measured from Panasonic's 3D file or, for Epson, as printed in the sheet, beside the sheet's own figure (L1).
-- **Beam starts**: where the light cone starts, behind the lens front. The makers don't publish this point, so it is worked out from the throw formula on the lens sheet.
+- **Sticks out**: how far the lens front stands out of the case, measured from Panasonic's 3D file, beside the sheet's own figure (L1).
+- **Beam starts**: where the light cone starts, behind the lens front. Panasonic doesn't publish this point, so it is worked out from the throw formula on the lens sheet.
 - **Size**, weight, notes and a link to the spec sheet.
 
 Anything the sheets don't state, or state unclearly, is listed in orange under **Not verified**. Check those on the sheet before you rely on them.
