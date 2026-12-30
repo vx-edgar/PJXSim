@@ -28,6 +28,20 @@ export const judged = <T extends Pick<Face, 'flat' | 'round' | 'light'>>(faces: 
   const loose = (f: T) => !f.flat && !f.round, all = faces.reduce((a, f) => a + f.light, 0);
   return faces.reduce((a, f) => a + (loose(f) ? f.light : 0), 0) > all / 2 ? faces : faces.filter((f) => !loose(f));
 };
+// Walls hidden far behind the front (a rear block that light reaches over or through it): seen straight on, most of what is lit on them has something nearer in front
+// of it that gets more light. A wall that is only set back is not one, nor is what a gauze or glass in front lets most of the light through to.
+const FAR = 3; // m
+export function behindFront(faces: Face[]): Face[] {
+  const flat = faces.filter((f) => f.flat);
+  return flat.filter((f) => {
+    const front = flat.filter((x) => x !== f && dot(x.n, f.n) > cos(25)), spot = (h: Hit) => `${Math.floor(dot(h.point, f.u))},${Math.floor(dot(h.point, f.v))}`; // squares of 1 m
+    const over = new Map<string, number>(), own = new Map<string, number>(), add = (m: Map<string, number>, h: Hit) => m.set(spot(h), (m.get(spot(h)) ?? 0) + lumens(h));
+    for (const x of front) for (const h of x.hits) if (dot(h.point, f.n) - f.off > FAR) add(over, h);
+    if (!over.size) return false;
+    for (const h of f.hits) add(own, h);
+    return sum(f.hits.filter((h) => (over.get(spot(h)) ?? 0) > own.get(spot(h))!), (h) => h.area) > 0.5 * sum(f.hits, (h) => h.area);
+  });
+}
 // Those faces taken together, each point counted by its area, in the shape of the figures of a surface; lit, blend and shadow come from the faces that have such figures.
 export function together(rows: { f: Pick<Face, 'hits'>; share?: Pick<SurfaceStats, 'coveredPct' | 'blendPct' | 'shadowPct'> | null }[]): SurfaceStats {
   const hits = rows.flatMap((r) => r.f.hits), known = rows.flatMap((r) => (r.share?.coveredPct ? [{ s: r.share, area: sum(r.f.hits, (h) => h.area) / (r.share.coveredPct / 100) }] : [])); // area: of the whole face, from its lit part

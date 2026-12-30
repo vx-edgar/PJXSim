@@ -66,7 +66,7 @@ export async function presentationHtml(only?: string, step: Step = async () => {
   const all = (await computeStats(shown.map((x) => x.id)))?.stats;
   // a building with several faces: the figures of its faces, as in the Technical report; ledges, window sides and other small parts would pull them down
   const walls = all && (await (await import('./consultant')).study(prj, shown, facts, { w: 0, h: 0, up: false })).mean, fig = walls ?? all;
-  const shine = nits ? fig?.nits : fig?.lux, faces = walls ? 'main faces' : 'target surfaces', uncounted = walls && !walls.all ? ' Small parts (ledges, window sides, small domes) are not counted.' : '';
+  const shine = nits ? fig?.nits : fig?.lux, faces = walls ? 'main faces' : 'target surfaces', uncounted = walls && !walls.all ? ' Small parts (ledges, window sides, small domes) and walls hidden far behind the front are not counted.' : '';
   fitAutoRanges(p, all);
 
   // views: the standard set (3D, plan, elevation, 3D brightness) plus every saved view
