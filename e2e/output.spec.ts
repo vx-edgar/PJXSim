@@ -26,7 +26,7 @@ test('projector: pick its output resolution and the shape of its image', async (
   // all of them at once, and a model with one resolution
   await page.evaluate(() => { const a = (window as any).__pjx.app; a.actions.select(a.store.project.value.projectors.map((p: any) => p.id)); });
   await i.getByLabel('Model', { exact: true }).fill('MZ20KL'); await page.keyboard.press('Enter');
-  await expect(res).toBeDisabled(); await expect(res).toHaveValue('0');
+  await expect(res).toBeDisabled(); await expect(res.locator('option')).toHaveText(['WUXGA, native resolution']);
   await shape.selectOption('16:9 (1920 × 1080)');
   expect(await page.evaluate(() => (window as any).__pjx.app.store.project.value.projectors.every((p: any) => p.resY === 1080 && p.chip))).toBe(true);
 });

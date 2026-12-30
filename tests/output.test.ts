@@ -18,6 +18,7 @@ test('every pixel-shifting Panasonic lists both resolutions and its chip', () =>
     for (const o of outputsOf(m)) for (const s of shapesOf(o)) expect(outputOf(s, m), m.model).toBe(o);
   }
   expect(outputsOf(get('PT-RQ35K2')).map(outputName)).toEqual(['4K, Quad Pixel Drive on', 'WUXGA, native resolution']);
+  expect(outputsOf(get('PT-RZ34K2')).map(outputName)).toEqual(['WUXGA, native resolution']);
   expect(shapesOf(get('PT-RQ35K2')).map((s) => `${shapeName(s)} ${s.resX}x${s.resY}`)).toEqual(['16:10 3840x2400', '16:9 3840x2160', '4:3 3200x2400']);
   expect(shapesOf(get('PT-LMX460')).map((s) => `${shapeName(s)} ${s.resX}x${s.resY}`)).toEqual(['4:3 1024x768', '16:10 1024x640', '16:9 1024x576']);
 });
