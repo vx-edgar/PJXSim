@@ -21,6 +21,21 @@ Both make items move as one. The difference is what a click picks.
 
 Drag a row onto the group in the Scene list to add it, or choose the group under **Child of**. **Kind** in the inspector switches between group and anchor. **Delete** removes the group and everything in it; undo brings it back.
 
+## Edit inside a group
+
+**What it is for:** changing one item of a group, or one part of an imported model, without taking the group apart.
+
+**How to use it**
+
+1. **Double-click** the group or model in the view, or select it and press **Edit group** in the inspector. A blue box shows that it is open.
+2. Click an item or model part to select it. **Shift-click** adds more. Change them in the inspector, or move them.
+3. For a group inside the group, double-click again.
+4. Press **Esc**, click outside, or press **Close group** to go back out, one group at a time.
+
+![One part selected inside an open model](img/21-inside.jpg)
+
+**All** at the bottom of the left panel selects everything in the open group.
+
 ## Anchor
 
 **What it is for:** a point that carries its members while each one can still be clicked and changed on its own.

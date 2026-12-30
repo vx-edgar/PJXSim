@@ -224,8 +224,9 @@ function NodeFields({ n }: { n: SceneNode }) {
       <label class="f"><span>Kind</span><select class="field" value={n.type} onChange={(e) => set('Change kind', (x) => { x.type = e.currentTarget.value as SceneNode['type']; })}>
         <option value="group">Group: a click on a member picks the group</option><option value="anchor">Anchor: members stay separately clickable</option></select></label>
       {n.room && <RoomFields n={n} />}
-      <p class="muted small">{members} item{members === 1 ? '' : 's'} inside. Moving or turning it carries them along.</p>
+      <p class="muted small">{members} item{members === 1 ? '' : 's'} inside. Moving or turning it carries them along.{n.type === 'group' && ' Double-click it in the view, or press Edit group, to pick single items.'}</p>
       <label class="check"><input type="checkbox" checked={n.visible} onChange={() => app.actions.toggleEnabled([n.id])} /> On</label>
+      {n.type === 'group' && <div class="actions"><button class="btn primary" onClick={() => { app.actions.openComponent(n.id); app.refreshHandles(); }}>Edit group</button></div>}
     </Group>
     {lit.length > 0 && <Group title="Surface"><GainFields ss={lit} /></Group>}
     {models.length > 0 && <ContentFields ss={models} />}

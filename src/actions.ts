@@ -6,7 +6,7 @@ import { signal } from '@preact/signals';
 import type { Store } from './store/store';
 import type { Viewport } from './scene/viewport';
 import type { Asset, Effector, Instance, Project, Projector, SceneNode, Surface, SurfaceKind, Vec3, ViewLayer } from './model/types';
-import { descendants, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, makeUnique, explodeCopy, componentOf, componentName, copiesOf, pivotWorld, sortedChildren, isLocked, untieEnd, anchorForNew, nestNew, isInside, onActiveLayer, withContents } from './model/scene';
+import { ancestors, isNode, descendants, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, makeUnique, explodeCopy, componentOf, componentName, copiesOf, pivotWorld, sortedChildren, isLocked, untieEnd, anchorForNew, nestNew, isInside, onActiveLayer, withContents } from './model/scene';
 import { collectClip, pasteClip, holdersOf, type Clip } from './model/clipboard';
 import { everyStage, inOption, switchOption } from './model/options';
 import { switchZone } from './model/zones';
@@ -366,9 +366,9 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       select([inst.id]);
     },
     // Edit in place (double-click a copy): its parts become clickable and every copy changes with them. Behind the scenes
-    // the copy becomes the one that holds the real parts, so they are edited right where the person sees them.
+    // the copy becomes the one that holds the real parts, so they are edited right where the person sees them. A plain group opens the same way.
     openComponent(copyId = sel()[0]) {
-      const p = store.project.value, c = copyId ? componentOf(p, copyId) : undefined;
+      const p = store.project.value, c = copyId ? componentOf(p, copyId) ?? p.nodes.find((n) => n.id === copyId && n.type === 'group') : undefined;
       if (!c) return;
       if (copyId !== c.id) commit('Edit component', (d) => makeMaster(d, copyId));
       store.open.value = c.id;
@@ -377,8 +377,9 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     closeComponent() {
       const id = store.open.value;
       if (!id) return;
-      store.open.value = null;
-      if (store.project.value.nodes.some((n) => n.id === id)) select([id]);
+      const x = store.project.value.nodes.find((n) => n.id === id);
+      store.open.value = (x && ancestors(store.project.value, x).find((n) => isNode(n) && (n.component || n.type === 'group'))?.id) ?? null; // one level up, like SketchUp
+      if (x) select([id]);
     },
     // Make Unique: each selected copy becomes a component of its own; editing it no longer changes the others.
     makeUnique(ids = sel()) {

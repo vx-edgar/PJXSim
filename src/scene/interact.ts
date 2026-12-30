@@ -93,12 +93,17 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const t = id && pickTarget(store.project.value, id, store.open.value); // grouped elements pick their group (inside an open component, its parts)
     return t && (anyLock || (!isLocked(store.project.value, t) && !isLocked(store.project.value, id!))) ? t : undefined; // locked items can't be clicked in the view
   }
-  // Model parts: a click picks the part under it; with Shift or Ctrl / Cmd, or a tap on an iPad, it adds that part or lets go of it. A model of very many parts is one item: the part is first taken out of it.
-  function togglePart(e: PointerEvent) {
-    const id = pickId(e), more = e.shiftKey || e.ctrlKey || e.metaKey || e.pointerType === 'touch', s = more ? store.selection.value : [];
+  // Where the ray of the last pick meets a model of very many parts that is one item; nothing for any other item.
+  function joinedHit(id: string) {
+    const of = store.project.value.surfaces.find((x) => x.id === id), hit = of?.model && !of.model.part && raycaster.intersectObject(vp.sync.objectFor(id)!, true)[0];
+    return hit && (hit.object as THREE.Mesh).geometry.userData.parts ? hit : undefined;
+  }
+  // Model parts: a click picks the part under it; with `more` (Shift, Ctrl / Cmd, or a tap on an iPad) it adds that part or lets go of it. A model of very many parts is one item: the part is first taken out of it.
+  function togglePart(e: PointerEvent, more = e.shiftKey || e.ctrlKey || e.metaKey || e.pointerType === 'touch') {
+    const id = pickId(e), s = more ? store.selection.value : [];
     if (!id) { if ((!more || e.pointerType === 'touch') && !selectMany.value) actions.select([]); return; }
-    const of = store.project.value.surfaces.find((x) => x.id === id), hit = of && !of.model?.part && raycaster.intersectObject(vp.sync.objectFor(id)!, true)[0];
-    if (hit && (hit.object as THREE.Mesh).geometry.userData.parts) { const own = actions.takeOutPart(id, partAt(hit)); if (own) actions.select([...s, own]); return; }
+    const hit = joinedHit(id);
+    if (hit) { const own = actions.takeOutPart(id, partAt(hit)); if (own) actions.select([...s, own]); return; }
     actions.select(s.includes(id) ? s.filter((x) => x !== id) : [...s, id]);
   }
   // The very item under the cursor, for Solo and Edit picture: one inside a group or a single effector copy too, where pickId gives the group.
@@ -315,7 +320,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   const reHandles = () => syncHandles();
 
   // ---- pointer: select, measure, aim ----
-  let down: { x: number; y: number; id?: string } | null = null;
+  let down: { x: number; y: number; id?: string; part?: boolean } | null = null;
 
   // ---- image bounds: hover an edge or corner of a selected projector's image and drag to zoom ----
   // depth set: grabbed on the beam's rectangle in the air (where the centre ray lands), dragged in that plane
@@ -412,8 +417,8 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (aimHover) { aimDrag = { id: aimHover, x: e.clientX, y: e.clientY, moved: false }; vp.orbit.enabled = false; dom.setPointerCapture(e.pointerId); down = null; return; }
     if (pickFilter.value === 'part' || selectMany.value) { down = e.isPrimary ? { x: e.clientX, y: e.clientY, id: undefined } : null; return; } // on release, so a drag still turns the view; not after a pinch
     let id = pickId(e);
-    const open = store.open.value;
-    if (open && id && !isInside(store.project.value, id, open)) { actions.closeComponent(); id = pickId(e); } // a click outside the open component closes it
+    while (store.open.value && id && !isInside(store.project.value, id, store.open.value)) { actions.closeComponent(); id = pickId(e); } // a click outside the open group or component closes it
+    if (store.open.value && id && joinedHit(id)) { down = e.isPrimary ? { x: e.clientX, y: e.clientY, id, part: true } : null; return; } // its parts are picked on release: a drag still turns the view; not after a pinch
     down = { x: e.clientX, y: e.clientY, id };
     if (!id) return;
     // Ctrl / Cmd click adds or removes one item; Shift (or Ctrl+Shift) click adds
@@ -449,17 +454,19 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (altCopied) { altCopied = false; return; } // an Alt-drag on the handles made a copy: not an Alt-click aim
     if (e.altKey) { const h = surfaceHit(e); if (h) actions.aimSelectedAt(h.point); return; }
     if (pickFilter.value === 'part') { if (d && !moved && !handles.axis) { togglePart(e); reHandles(); } return; }
+    if (d?.part) { if (!moved) { togglePart(e, e.shiftKey || e.ctrlKey || e.metaKey); reHandles(); } return; }
+    if (selectMany.value && store.open.value) { if (d && !moved) { togglePart(e, true); reHandles(); } return; }
     if (selectMany.value) { const id = d && !moved && pickId(e); if (id) { actions.select(toggled(store.selection.value, id)); reHandles(); } return; } // a tap beside everything keeps what is picked
     if (d && !d.id && !moved && !handles.axis) { if (store.open.value) actions.closeComponent(); actions.select([]); reHandles(); }
   });
   dom.addEventListener('pointerleave', () => { hover.value = null; });
 
   // Right drag orbits, so the ring opens on release, and only when the mouse stayed put (Mac fires contextmenu on press).
-  // double-click a component copy to edit it in place: every copy changes with it (like SketchUp)
+  // double-click a group or a component copy to go into it and pick what is inside (like SketchUp); every copy of a component changes with it
   dom.addEventListener('dblclick', (e) => {
-    if (measuring() || e.altKey || selectMany.value) return;
-    const id = pickId(e);
-    if (id && componentOf(store.project.value, id) && id !== store.open.value) { actions.openComponent(id); reHandles(); }
+    if (measuring() || e.altKey || selectMany.value || pickFilter.value === 'part') return;
+    const id = pickId(e), p = store.project.value;
+    if (id && id !== store.open.value && (componentOf(p, id) || p.nodes.some((n) => n.id === id && n.type === 'group'))) { actions.openComponent(id); reHandles(); }
   });
   dom.addEventListener('contextmenu', (e) => e.preventDefault());
   dom.addEventListener('pointerup', (e) => {
@@ -774,7 +781,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   window.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || e.metaKey || e.ctrlKey || typing()) return;
     selectMany.value = false;
-    if (store.open.value && !store.selection.value.length) { actions.closeComponent(); reHandles(); } // Esc leaves an open component
+    if (store.open.value && !store.selection.value.length) { actions.closeComponent(); reHandles(); } // Esc leaves an open group or component
     else { actions.select([]); measureStart.value = null; contextMenu.value = null; tool.value = measuring() ? 'move' : tool.value; reHandles(); }
   });
 

@@ -38,6 +38,7 @@ describe('selection filter', () => {
     p.projectors[1]!.visible = false;
     const q = { ...p }; // the resolved scene is cached per project object
     expect(allOfKind(q, 'projector')).toEqual(['a']);
+    expect(allOfKind(scene(), 'all', 'g')).toEqual(['a']); // inside the open group
   });
 });
 describe('headings of the scene list', () => {

@@ -38,11 +38,11 @@ export function pickKind(p: Project, hits: string[], kind: Kind, open?: string |
     if (found) return found.id;
   }
 }
-// Every item of a kind that shows and isn't locked. Everything: the top of the scene list, which holds the rest.
+// Every item of a kind that shows and isn't locked. Everything: the top of the scene list, which holds the rest, or what is in the open group.
 export function allOfKind(p: Project, kind: Kind, open?: string | null): string[] {
   if (kind === 'part') kind = 'model';
   const shown = new Set<string>([...resolveScene(p).surfaces, ...resolveScene(p).projectors, ...resolveScene(p).seats, ...resolveScene(p).cameras].filter((x) => x.visible !== false).map((x) => x.id));
   return ([...p.projectors, ...p.surfaces, ...p.seats, ...p.cameras, ...p.effectors, ...p.nodes, ...p.instances, ...p.measurements] as Posed[])
-    .filter((x) => (kind === 'all' ? !x.parentId : kindOf(x) === kind) && !isLocked(p, x.id) && !closedComponent(p, x, open)
+    .filter((x) => (kind === 'all' ? (x.parentId || null) === (open || null) : kindOf(x) === kind) && !isLocked(p, x.id) && !closedComponent(p, x, open)
       && ('pan' in x || 'params' in x || 'eyeHeight' in x || isCamera(x) ? shown.has(x.id) : (x as { visible?: boolean }).visible !== false)).map((x) => x.id);
 }
