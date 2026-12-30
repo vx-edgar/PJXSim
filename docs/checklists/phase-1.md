@@ -826,6 +826,10 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] iPad: one rail under the cube; tap 3D / ISO and World / Object: the icon changes to what is on. With a mouse the controls are as in 1.7.2.
 - [ ] iPad: press zoom or speed in the rail and slide: a big slider (75 % of the view) pops out and closes when let go.
 
+## Duplicate in the shared folder (30 December)
+
+- [ ] Home, Shared folder: point at a project and press the copy button. Expect a “… copy” first in the list with the same picture; edit and save the copy, and the original stays as it was.
+
 ## Silver and metallic surfaces from a seat (30 December)
 
 - [ ] Give a wall with two blended projectors the material **Silver cinema screen**, add a seat at the left and one at the right, and press **From seat**: the image on your side is the brighter one, and it changes over with the other seat.

@@ -2,10 +2,10 @@
 import { useEffect, useState } from 'preact/hooks';
 import { ask, driveAsk } from '../drive/config';
 import { me, readyWeb, signIn } from '../drive/auth';
-import { allSent, archive, drive, here, loadWaiting, refresh, renameFile, waiting, type DriveEntry } from '../drive/list';
+import { allSent, archive, drive, duplicateFile, here, loadWaiting, refresh, renameFile, waiting, type DriveEntry } from '../drive/list';
 import { isDesktop, toast } from '../actions';
 import { GoogleMark } from './GoogleMark';
-import { IconPencil, IconTrash } from './icons';
+import { IconCopy, IconPencil, IconTrash } from './icons';
 import { HomeFilters, filtering, passes } from './HomeFilter';
 import { registerHelp } from './help';
 import { ago, asList, ListHead, NameField, plural, when, type DriveListProps } from './StartScreen';
@@ -32,7 +32,12 @@ async function remove(e: DriveEntry, forget: DriveListProps['forget']) {
   toast(`“${e.name}” is in the Archive folder of the shared folder`, 6000);
 }
 export function DriveList({ q, f, setF, go, rename, forget, recent }: DriveListProps) {
-  const [naming, setNaming] = useState('');
+  const [naming, setNaming] = useState(''), [copying, setCopying] = useState(false);
+  const duplicate = async (e: DriveEntry) => {
+    setCopying(true);
+    try { await duplicateFile(e); } catch (x) { toast(`Could not duplicate it: ${(x as Error).message}`, 8000); }
+    setCopying(false);
+  };
   useEffect(() => {
     void loadWaiting(); void refresh();
     const t = setInterval(() => { void refresh(); void loadWaiting(); }, 30_000), on = () => void refresh();
@@ -53,6 +58,7 @@ export function DriveList({ q, f, setF, go, rename, forget, recent }: DriveListP
           {(wait || far || e.holder) && <span class="drive-tag">{wait ? <><i class="dot wait" />{wait.clash ? 'Changed in two places' : 'Waiting to upload'}</> : far ? 'Needs internet' : <><i class="who">{initials(e.holder!.name)}</i>Open on {e.holder!.name.split(' ')[0] || 'someone'}’s {e.holder!.device}</>}</span>}
           {edit ? <NameField name={e.name} done={(to) => { setNaming(''); if (to) rename(async () => ({ kind: 'drive', id: e.id, name: await renameFile(e.id, to) })); }} /> : <span class="recent-name">{e.name}</span>}<span class="muted small when">{when(e.at)}{e.author && e.by && e.by !== e.author && ` by ${e.by}`}</span><span class="muted small who-by">{e.author ?? e.by}</span>{!!options && <span class="muted small opts">{plural(options, 'option')}</span>}</Row>
           {!off && <span class="recent-acts"><button class="btn icon ghost" data-help="start.rename" aria-label={`Rename ${e.name}`} onClick={() => setNaming(e.id)}><IconPencil size={12} /></button>
+          {!wait && <button class="btn icon ghost" data-help="start.duplicate" aria-label={`Duplicate ${e.name}`} disabled={copying} onClick={() => void duplicate(e)}><IconCopy size={12} /></button>}{/* waiting: the folder has an older version */}
           {e.mine && <button class="btn icon ghost forget" data-help="drive.delete" aria-label={`Delete ${e.name}`} onClick={() => void remove(e, forget)}><IconTrash size={12} /></button>}</span>}</li>; })}
     </ul></> : s !== 'signin' && <p class="muted home-empty">{q ? `No project matches “${q}”.` : filtering(f) ? 'No project matches these filters.' : 'No projects in the shared folder yet. Open one and choose Save as, under Save, to put it here.'}</p>)}
     {isDesktop && driveAsk.value && <DriveAsk />}

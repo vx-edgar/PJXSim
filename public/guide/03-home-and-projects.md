@@ -125,7 +125,7 @@ It saves only when there are changes, and never asks anything. If the file was c
 
 **How to use it**
 
-1. On Home, press the copy button on the big card (2 in the picture of Home). For another project, point at it under **Recent** and press its copy button.
+1. On Home, press the copy button on the big card (2 in the picture of Home). For another project, point at it under **Recent** and press its copy button, also in the [shared folder](34-shared-folder.md#duplicate-a-shared-project).
 2. Open the copy, named "… copy", and change it freely.
 
 Undo steps and earlier versions stay with the original. To compare layouts inside one project, use [design options](24-layers-and-options.md#design-options) instead.

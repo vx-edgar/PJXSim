@@ -197,6 +197,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Projects in the shared folder](34-shared-folder.md#projects-in-the-shared-folder) | The same projects on a Mac, on Windows and on an iPad |
 | [Your author name](34-shared-folder.md#your-author-name) | Your own name on projects instead of your Google account's |
 | [Rename a shared project](34-shared-folder.md#rename-a-shared-project) | A better name for everyone, from Home |
+| [Duplicate a shared project](34-shared-folder.md#duplicate-a-shared-project) | Starting from a project in the folder without touching it |
 | [Stay signed in on the web and the iPad](34-shared-folder.md#stay-signed-in-on-the-web-and-the-ipad) | Sign in to Google once per device, not every hour |
 | [Delete a project](34-shared-folder.md#delete-a-project) | Move your own projects to the Archive folder, from Home |
 | [When someone has it open](34-shared-folder.md#when-someone-has-it-open) | Two people never overwrite each other's work; **Release edit** hands the project over |
