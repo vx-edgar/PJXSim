@@ -16759,9 +16759,10 @@
    "Lamp projector (not laser): brightness falls as the lamp ages"
   ],
   "box": {
-   "mountX": 0.0985,
+   "mountX": 0.0695,
    "mountY": 0.052,
-   "source": "Dimensions drawing: lens axis 69 mm from the left side seen from the front, 61 mm above the floor with 9 mm feet"
+   "source": "Dimensions drawing: lens axis 98 mm from the left side seen from the front (335 - 168 - 69), 61 mm above the floor with 9 mm feet",
+   "mesh": "lb426"
   },
   "screenSize": {
    "in": [
@@ -16839,9 +16840,10 @@
    "Lamp projector (not laser): brightness falls as the lamp ages"
   ],
   "box": {
-   "mountX": 0.0985,
+   "mountX": 0.0695,
    "mountY": 0.052,
-   "source": "Dimensions drawing: lens axis 69 mm from the left side seen from the front, 61 mm above the floor with 9 mm feet"
+   "source": "Dimensions drawing: lens axis 98 mm from the left side seen from the front (335 - 168 - 69), 61 mm above the floor with 9 mm feet",
+   "mesh": "lb426"
   },
   "screenSize": {
    "in": [
@@ -16919,9 +16921,10 @@
    "Lamp projector (not laser): brightness falls as the lamp ages"
   ],
   "box": {
-   "mountX": 0.0985,
+   "mountX": 0.0695,
    "mountY": 0.052,
-   "source": "Dimensions drawing: lens axis 69 mm from the left side seen from the front, 61 mm above the floor with 9 mm feet"
+   "source": "Dimensions drawing: lens axis 98 mm from the left side seen from the front (335 - 168 - 69), 61 mm above the floor with 9 mm feet",
+   "mesh": "lb426"
   },
   "screenSize": {
    "in": [
@@ -16999,9 +17002,10 @@
    "Lamp projector (not laser): brightness falls as the lamp ages"
   ],
   "box": {
-   "mountX": 0.0985,
+   "mountX": 0.0695,
    "mountY": 0.052,
-   "source": "Dimensions drawing: lens axis 69 mm from the left side seen from the front, 61 mm above the floor with 9 mm feet"
+   "source": "Dimensions drawing: lens axis 98 mm from the left side seen from the front (335 - 168 - 69), 61 mm above the floor with 9 mm feet",
+   "mesh": "lb426"
   },
   "screenSize": {
    "in": [
@@ -17079,9 +17083,10 @@
    "Lamp projector (not laser): brightness falls as the lamp ages"
   ],
   "box": {
-   "mountX": 0.0985,
+   "mountX": 0.0695,
    "mountY": 0.052,
-   "source": "Dimensions drawing: lens axis 69 mm from the left side seen from the front, 61 mm above the floor with 9 mm feet"
+   "source": "Dimensions drawing: lens axis 98 mm from the left side seen from the front (335 - 168 - 69), 61 mm above the floor with 9 mm feet",
+   "mesh": "lb426"
   },
   "screenSize": {
    "in": [
@@ -17159,9 +17164,10 @@
    "Lamp projector (not laser): brightness falls as the lamp ages"
   ],
   "box": {
-   "mountX": 0.0985,
+   "mountX": 0.0695,
    "mountY": 0.052,
-   "source": "Dimensions drawing: lens axis 69 mm from the left side seen from the front, 61 mm above the floor with 9 mm feet"
+   "source": "Dimensions drawing: lens axis 98 mm from the left side seen from the front (335 - 168 - 69), 61 mm above the floor with 9 mm feet",
+   "mesh": "lb426"
   },
   "screenSize": {
    "in": [
@@ -17186,8 +17192,8 @@
    "w": 352,
    "h": 90,
    "hWithFeet": 98,
-   "d": 265,
-   "note": "352 x 98 x 279 mm (drawing: case 265 mm deep plus the lens, 90 mm high above 8 mm feet)"
+   "d": 255,
+   "note": "352 x 98 x 279 mm (drawing: case 255 mm deep plus the lens, 90 mm high above 8 mm feet)"
   },
   "weightKg": 3.3,
   "weightNote": "Approx. 3.3 kg",
@@ -17199,10 +17205,10 @@
   "lenses": [
    {
     "lens": "Built-in lens",
-    "l1": 0.014,
+    "l1": 0.024,
     "l2": null,
     "l3": null,
-    "l1Note": "Read from the dimensions drawing: 279 mm overall depth against a 265 mm case",
+    "l1Note": "Read from the dimensions drawing: 279 mm overall depth against a 255 mm case",
     "throwMin": 1.2,
     "throwMax": 1.9,
     "formula": {
@@ -17239,9 +17245,10 @@
    "Formula fitted by us to the printed distance table (rounded to 0.1 m): the beam start is approximate"
   ],
   "box": {
-   "mountX": 0.113,
+   "mountX": 0.063,
    "mountY": 0.047,
-   "source": "Dimensions drawing: lens axis 63 mm from the left side seen from the front, 55 mm above the floor with 8 mm feet"
+   "source": "Dimensions drawing: lens axis 113 mm from the left side seen from the front (352 - 176 - 63), 55 mm above the floor with 8 mm feet",
+   "mesh": "vw360"
   },
   "screenSize": {
    "in": [
@@ -17266,8 +17273,8 @@
    "w": 352,
    "h": 90,
    "hWithFeet": 98,
-   "d": 265,
-   "note": "352 x 98 x 279 mm (drawing: case 265 mm deep plus the lens, 90 mm high above 8 mm feet)"
+   "d": 255,
+   "note": "352 x 98 x 279 mm (drawing: case 255 mm deep plus the lens, 90 mm high above 8 mm feet)"
   },
   "weightKg": 3.3,
   "weightNote": "Approx. 3.3 kg",
@@ -17279,10 +17286,10 @@
   "lenses": [
    {
     "lens": "Built-in lens",
-    "l1": 0.014,
+    "l1": 0.024,
     "l2": null,
     "l3": null,
-    "l1Note": "Read from the dimensions drawing: 279 mm overall depth against a 265 mm case",
+    "l1Note": "Read from the dimensions drawing: 279 mm overall depth against a 255 mm case",
     "throwMin": 1.2,
     "throwMax": 1.9,
     "formula": {
@@ -17319,9 +17326,10 @@
    "Formula fitted by us to the printed distance table (rounded to 0.1 m): the beam start is approximate"
   ],
   "box": {
-   "mountX": 0.113,
+   "mountX": 0.063,
    "mountY": 0.047,
-   "source": "Dimensions drawing: lens axis 63 mm from the left side seen from the front, 55 mm above the floor with 8 mm feet"
+   "source": "Dimensions drawing: lens axis 113 mm from the left side seen from the front (352 - 176 - 63), 55 mm above the floor with 8 mm feet",
+   "mesh": "vw360"
   },
   "screenSize": {
    "in": [
@@ -17906,9 +17914,102 @@
    "Lamp projector (not laser): brightness falls as the lamp ages"
   ],
   "box": {
-   "mountX": 0.0985,
-   "mountY": 0.057,
-   "source": "Dimensions drawing: lens axis 69 mm from the left side seen from the front, 57 mm above the case bottom"
+   "mountX": 0.0685,
+   "mountY": 0.053,
+   "source": "Dimensions drawing: lens axis 99 mm from the left side seen from the front (measured), 63 mm above the floor with 10 mm feet",
+   "mesh": "tw381",
+   "front": [
+    [
+     0.1675,
+     0.0126
+    ],
+    [
+     0.155,
+     0.0252
+    ],
+    [
+     0.1321,
+     0.0305
+    ],
+    [
+     0.0988,
+     0.0588
+    ],
+    [
+     0.0884,
+     0.062
+    ],
+    [
+     0.0437,
+     0.062
+    ],
+    [
+     0.0333,
+     0.0588
+    ],
+    [
+     0.0052,
+     0.0294
+    ],
+    [
+     -0.0083,
+     0.0252
+    ],
+    [
+     -0.155,
+     0.0252
+    ],
+    [
+     -0.1675,
+     0.0126
+    ],
+    [
+     -0.1675,
+     -0.0494
+    ],
+    [
+     -0.155,
+     -0.062
+    ],
+    [
+     0.155,
+     -0.062
+    ],
+    [
+     0.1675,
+     -0.0494
+    ]
+   ],
+   "side": [
+    [
+     -0.1645,
+     -0.0189
+    ],
+    [
+     -0.1448,
+     -0.062
+    ],
+    [
+     0.1645,
+     -0.062
+    ],
+    [
+     0.1645,
+     0.0252
+    ],
+    [
+     -0.0067,
+     0.0252
+    ],
+    [
+     -0.1033,
+     0.0609
+    ],
+    [
+     -0.1282,
+     0.062
+    ]
+   ]
   },
   "screenSize": {
    "in": [
@@ -17983,9 +18084,102 @@
    "Lamp projector (not laser): brightness falls as the lamp ages"
   ],
   "box": {
-   "mountX": 0.0985,
-   "mountY": 0.057,
-   "source": "Dimensions drawing: lens axis 69 mm from the left side seen from the front, 57 mm above the case bottom"
+   "mountX": 0.0685,
+   "mountY": 0.053,
+   "source": "Dimensions drawing: lens axis 99 mm from the left side seen from the front (measured), 63 mm above the floor with 10 mm feet",
+   "mesh": "tw381",
+   "front": [
+    [
+     0.1675,
+     0.0126
+    ],
+    [
+     0.155,
+     0.0252
+    ],
+    [
+     0.1321,
+     0.0305
+    ],
+    [
+     0.0988,
+     0.0588
+    ],
+    [
+     0.0884,
+     0.062
+    ],
+    [
+     0.0437,
+     0.062
+    ],
+    [
+     0.0333,
+     0.0588
+    ],
+    [
+     0.0052,
+     0.0294
+    ],
+    [
+     -0.0083,
+     0.0252
+    ],
+    [
+     -0.155,
+     0.0252
+    ],
+    [
+     -0.1675,
+     0.0126
+    ],
+    [
+     -0.1675,
+     -0.0494
+    ],
+    [
+     -0.155,
+     -0.062
+    ],
+    [
+     0.155,
+     -0.062
+    ],
+    [
+     0.1675,
+     -0.0494
+    ]
+   ],
+   "side": [
+    [
+     -0.1645,
+     -0.0189
+    ],
+    [
+     -0.1448,
+     -0.062
+    ],
+    [
+     0.1645,
+     -0.062
+    ],
+    [
+     0.1645,
+     0.0252
+    ],
+    [
+     -0.0067,
+     0.0252
+    ],
+    [
+     -0.1033,
+     0.0609
+    ],
+    [
+     -0.1282,
+     0.062
+    ]
+   ]
   },
   "screenSize": {
    "in": [
@@ -18060,9 +18254,102 @@
    "Lamp projector (not laser): brightness falls as the lamp ages"
   ],
   "box": {
-   "mountX": 0.0985,
-   "mountY": 0.057,
-   "source": "Dimensions drawing: lens axis 69 mm from the left side seen from the front, 57 mm above the case bottom"
+   "mountX": 0.0685,
+   "mountY": 0.053,
+   "source": "Dimensions drawing: lens axis 99 mm from the left side seen from the front (measured), 63 mm above the floor with 10 mm feet",
+   "mesh": "tw381",
+   "front": [
+    [
+     0.1675,
+     0.0126
+    ],
+    [
+     0.155,
+     0.0252
+    ],
+    [
+     0.1321,
+     0.0305
+    ],
+    [
+     0.0988,
+     0.0588
+    ],
+    [
+     0.0884,
+     0.062
+    ],
+    [
+     0.0437,
+     0.062
+    ],
+    [
+     0.0333,
+     0.0588
+    ],
+    [
+     0.0052,
+     0.0294
+    ],
+    [
+     -0.0083,
+     0.0252
+    ],
+    [
+     -0.155,
+     0.0252
+    ],
+    [
+     -0.1675,
+     0.0126
+    ],
+    [
+     -0.1675,
+     -0.0494
+    ],
+    [
+     -0.155,
+     -0.062
+    ],
+    [
+     0.155,
+     -0.062
+    ],
+    [
+     0.1675,
+     -0.0494
+    ]
+   ],
+   "side": [
+    [
+     -0.1645,
+     -0.0189
+    ],
+    [
+     -0.1448,
+     -0.062
+    ],
+    [
+     0.1645,
+     -0.062
+    ],
+    [
+     0.1645,
+     0.0252
+    ],
+    [
+     -0.0067,
+     0.0252
+    ],
+    [
+     -0.1033,
+     0.0609
+    ],
+    [
+     -0.1282,
+     0.062
+    ]
+   ]
   },
   "screenSize": {
    "in": [
@@ -18137,9 +18424,102 @@
    "Lamp projector (not laser): brightness falls as the lamp ages"
   ],
   "box": {
-   "mountX": 0.0985,
-   "mountY": 0.057,
-   "source": "Dimensions drawing: lens axis 69 mm from the left side seen from the front, 57 mm above the case bottom"
+   "mountX": 0.0685,
+   "mountY": 0.053,
+   "source": "Dimensions drawing: lens axis 99 mm from the left side seen from the front (measured), 63 mm above the floor with 10 mm feet",
+   "mesh": "tw381",
+   "front": [
+    [
+     0.1675,
+     0.0126
+    ],
+    [
+     0.155,
+     0.0252
+    ],
+    [
+     0.1321,
+     0.0305
+    ],
+    [
+     0.0988,
+     0.0588
+    ],
+    [
+     0.0884,
+     0.062
+    ],
+    [
+     0.0437,
+     0.062
+    ],
+    [
+     0.0333,
+     0.0588
+    ],
+    [
+     0.0052,
+     0.0294
+    ],
+    [
+     -0.0083,
+     0.0252
+    ],
+    [
+     -0.155,
+     0.0252
+    ],
+    [
+     -0.1675,
+     0.0126
+    ],
+    [
+     -0.1675,
+     -0.0494
+    ],
+    [
+     -0.155,
+     -0.062
+    ],
+    [
+     0.155,
+     -0.062
+    ],
+    [
+     0.1675,
+     -0.0494
+    ]
+   ],
+   "side": [
+    [
+     -0.1645,
+     -0.0189
+    ],
+    [
+     -0.1448,
+     -0.062
+    ],
+    [
+     0.1645,
+     -0.062
+    ],
+    [
+     0.1645,
+     0.0252
+    ],
+    [
+     -0.0067,
+     0.0252
+    ],
+    [
+     -0.1033,
+     0.0609
+    ],
+    [
+     -0.1282,
+     0.062
+    ]
+   ]
   },
   "screenSize": {
    "in": [

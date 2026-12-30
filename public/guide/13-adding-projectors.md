@@ -67,7 +67,7 @@ Bodies and lenses are drawn from Panasonic's own 3D files, made lighter so the s
 
 - **Periscope lenses** (ET-D3LEW200, ET-D3LEW201, ET-D3LEU100, ET-D3LEU101, ET-D3QW200, ET-C1U090) are listed four times, once for each way the head can turn the beam: up, down, left or right, seen from behind.
 - **Mirror lenses** (ET-D75LE95, ET-C1U200, ET-DLE035) throw the beam back over the body, so the projector faces away from the screen.
-- A few models and lenses have no published 3D file. They are drawn as a box or a barrel of the sheet's size, and the library says so.
+- A few models and lenses have no published 3D file. The body is then a box of the sheet's size, the lens is modelled from the sheet's drawing, and the library says so.
 - Projectors with a built-in lens have no lens choice.
 - A project keeps the lens it was saved with. If the library lens was corrected later, the **Lens** list says **old, pick it again**, or choose another lens and then this one again.
 

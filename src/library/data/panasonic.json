@@ -15458,10 +15458,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -15478,30 +15478,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -90
     },
     "id": "et-c1u090-beam-up"
    },
@@ -15535,10 +15514,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -15555,30 +15534,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": 90
     },
     "id": "et-c1u090-beam-down"
    },
@@ -15612,10 +15570,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -15632,30 +15590,8 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090"
     },
     "id": "et-c1u090-beam-left"
    },
@@ -15689,10 +15625,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -15709,30 +15645,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -180
     },
     "id": "et-c1u090-beam-right"
    },
@@ -15985,7 +15900,7 @@
      ],
      "notes": [
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
@@ -15998,12 +15913,8 @@
      "nodal": 0.0882
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t700"
    },
@@ -16030,7 +15941,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±40° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -16045,12 +15956,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t800"
    },
@@ -16077,7 +15984,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±45° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -16092,12 +15999,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.165
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t900"
     },
     "id": "et-c1t900"
    }
@@ -16221,10 +16124,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -16241,30 +16144,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -90
     },
     "id": "et-c1u090-beam-up"
    },
@@ -16298,10 +16180,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -16318,30 +16200,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": 90
     },
     "id": "et-c1u090-beam-down"
    },
@@ -16375,10 +16236,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -16395,30 +16256,8 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090"
     },
     "id": "et-c1u090-beam-left"
    },
@@ -16452,10 +16291,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -16472,30 +16311,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -180
     },
     "id": "et-c1u090-beam-right"
    },
@@ -16748,7 +16566,7 @@
      ],
      "notes": [
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
@@ -16761,12 +16579,8 @@
      "nodal": 0.0882
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t700"
    },
@@ -16793,7 +16607,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±40° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -16808,12 +16622,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t800"
    },
@@ -16840,7 +16650,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±45° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -16855,12 +16665,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.165
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t900"
     },
     "id": "et-c1t900"
    }
@@ -16984,10 +16790,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -17004,30 +16810,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -90
     },
     "id": "et-c1u090-beam-up"
    },
@@ -17061,10 +16846,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -17081,30 +16866,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": 90
     },
     "id": "et-c1u090-beam-down"
    },
@@ -17138,10 +16902,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -17158,30 +16922,8 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090"
     },
     "id": "et-c1u090-beam-left"
    },
@@ -17215,10 +16957,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -17235,30 +16977,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -180
     },
     "id": "et-c1u090-beam-right"
    },
@@ -17511,7 +17232,7 @@
      ],
      "notes": [
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
@@ -17524,12 +17245,8 @@
      "nodal": 0.0882
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t700"
    },
@@ -17556,7 +17273,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±40° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -17571,12 +17288,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t800"
    },
@@ -17603,7 +17316,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±45° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -17618,12 +17331,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.165
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t900"
     },
     "id": "et-c1t900"
    }
@@ -17747,10 +17456,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -17767,30 +17476,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -90
     },
     "id": "et-c1u090-beam-up"
    },
@@ -17824,10 +17512,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -17844,30 +17532,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": 90
     },
     "id": "et-c1u090-beam-down"
    },
@@ -17901,10 +17568,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -17921,30 +17588,8 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090"
     },
     "id": "et-c1u090-beam-left"
    },
@@ -17978,10 +17623,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -17998,30 +17643,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -180
     },
     "id": "et-c1u090-beam-right"
    },
@@ -18274,7 +17898,7 @@
      ],
      "notes": [
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
@@ -18287,12 +17911,8 @@
      "nodal": 0.0882
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t700"
    },
@@ -18319,7 +17939,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±40° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -18334,12 +17954,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t800"
    },
@@ -18366,7 +17982,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±45° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -18381,12 +17997,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.165
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t900"
     },
     "id": "et-c1t900"
    }
@@ -18510,10 +18122,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -18530,30 +18142,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -90
     },
     "id": "et-c1u090-beam-up"
    },
@@ -18587,10 +18178,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -18607,30 +18198,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": 90
     },
     "id": "et-c1u090-beam-down"
    },
@@ -18664,10 +18234,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -18684,30 +18254,8 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090"
     },
     "id": "et-c1u090-beam-left"
    },
@@ -18741,10 +18289,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -18761,30 +18309,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -180
     },
     "id": "et-c1u090-beam-right"
    },
@@ -19037,7 +18564,7 @@
      ],
      "notes": [
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
@@ -19050,12 +18577,8 @@
      "nodal": 0.0882
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t700"
    },
@@ -19082,7 +18605,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±40° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -19097,12 +18620,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t800"
    },
@@ -19129,7 +18648,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±45° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -19144,12 +18663,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.165
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t900"
     },
     "id": "et-c1t900"
    }
@@ -19273,10 +18788,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -19293,30 +18808,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -90
     },
     "id": "et-c1u090-beam-up"
    },
@@ -19350,10 +18844,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -19370,30 +18864,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": 90
     },
     "id": "et-c1u090-beam-down"
    },
@@ -19427,10 +18900,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -19447,30 +18920,8 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090"
     },
     "id": "et-c1u090-beam-left"
    },
@@ -19504,10 +18955,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -19524,30 +18975,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -180
     },
     "id": "et-c1u090-beam-right"
    },
@@ -19800,7 +19230,7 @@
      ],
      "notes": [
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
@@ -19813,12 +19243,8 @@
      "nodal": 0.0882
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t700"
    },
@@ -19845,7 +19271,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±40° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -19860,12 +19286,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t800"
    },
@@ -19892,7 +19314,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±45° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -19907,12 +19329,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.165
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t900"
     },
     "id": "et-c1t900"
    }
@@ -20036,10 +19454,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -20056,30 +19474,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -90
     },
     "id": "et-c1u090-beam-up"
    },
@@ -20113,10 +19510,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -20133,30 +19530,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": 90
     },
     "id": "et-c1u090-beam-down"
    },
@@ -20190,10 +19566,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -20210,30 +19586,8 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090"
     },
     "id": "et-c1u090-beam-left"
    },
@@ -20267,10 +19621,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -20287,30 +19641,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -180
     },
     "id": "et-c1u090-beam-right"
    },
@@ -20563,7 +19896,7 @@
      ],
      "notes": [
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
@@ -20576,12 +19909,8 @@
      "nodal": 0.0882
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t700"
    },
@@ -20608,7 +19937,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±40° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -20623,12 +19952,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t800"
    },
@@ -20655,7 +19980,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±45° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -20670,12 +19995,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.165
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t900"
     },
     "id": "et-c1t900"
    }
@@ -20799,10 +20120,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -20819,30 +20140,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -90
     },
     "id": "et-c1u090-beam-up"
    },
@@ -20876,10 +20176,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -20896,30 +20196,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": 90
     },
     "id": "et-c1u090-beam-down"
    },
@@ -20953,10 +20232,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -20973,30 +20252,8 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090"
     },
     "id": "et-c1u090-beam-left"
    },
@@ -21030,10 +20287,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -21050,30 +20307,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -180
     },
     "id": "et-c1u090-beam-right"
    },
@@ -21326,7 +20562,7 @@
      ],
      "notes": [
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
@@ -21339,12 +20575,8 @@
      "nodal": 0.0882
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t700"
    },
@@ -21371,7 +20603,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±40° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -21386,12 +20618,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t800"
    },
@@ -21418,7 +20646,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±45° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -21433,12 +20661,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.165
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t900"
     },
     "id": "et-c1t900"
    }
@@ -21562,10 +20786,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -21582,30 +20806,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -90
     },
     "id": "et-c1u090-beam-up"
    },
@@ -21639,10 +20842,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -21659,30 +20862,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": 90
     },
     "id": "et-c1u090-beam-down"
    },
@@ -21716,10 +20898,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -21736,30 +20918,8 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090"
     },
     "id": "et-c1u090-beam-left"
    },
@@ -21793,10 +20953,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -21813,30 +20973,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -180
     },
     "id": "et-c1u090-beam-right"
    },
@@ -22089,7 +21228,7 @@
      ],
      "notes": [
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
@@ -22102,12 +21241,8 @@
      "nodal": 0.0882
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t700"
    },
@@ -22134,7 +21269,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±40° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -22149,12 +21284,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t800"
    },
@@ -22181,7 +21312,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±45° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -22196,12 +21327,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.165
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t900"
     },
     "id": "et-c1t900"
    }
@@ -22325,10 +21452,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -22345,30 +21472,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -90
     },
     "id": "et-c1u090-beam-up"
    },
@@ -22402,10 +21508,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -22422,30 +21528,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": 90
     },
     "id": "et-c1u090-beam-down"
    },
@@ -22479,10 +21564,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -22499,30 +21584,8 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090"
     },
     "id": "et-c1u090-beam-left"
    },
@@ -22556,10 +21619,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -22576,30 +21639,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -180
     },
     "id": "et-c1u090-beam-right"
    },
@@ -22852,7 +21894,7 @@
      ],
      "notes": [
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
@@ -22865,12 +21907,8 @@
      "nodal": 0.0882
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t700"
    },
@@ -22897,7 +21935,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±40° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -22912,12 +21950,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t800"
    },
@@ -22944,7 +21978,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±45° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -22959,12 +21993,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.165
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t900"
     },
     "id": "et-c1t900"
    }
@@ -23088,10 +22118,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -23108,30 +22138,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -90
     },
     "id": "et-c1u090-beam-up"
    },
@@ -23165,10 +22174,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -23185,30 +22194,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": 90
     },
     "id": "et-c1u090-beam-down"
    },
@@ -23242,10 +22230,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -23262,30 +22250,8 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090"
     },
     "id": "et-c1u090-beam-left"
    },
@@ -23319,10 +22285,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -23339,30 +22305,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -180
     },
     "id": "et-c1u090-beam-right"
    },
@@ -23615,7 +22560,7 @@
      ],
      "notes": [
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
@@ -23628,12 +22573,8 @@
      "nodal": 0.0882
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t700"
    },
@@ -23660,7 +22601,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±40° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -23675,12 +22616,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t800"
    },
@@ -23707,7 +22644,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±45° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -23722,12 +22659,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.165
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t900"
     },
     "id": "et-c1t900"
    }
@@ -23851,10 +22784,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -23871,30 +22804,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -90
     },
     "id": "et-c1u090-beam-up"
    },
@@ -23928,10 +22840,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -23948,30 +22860,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": 90
     },
     "id": "et-c1u090-beam-down"
    },
@@ -24005,10 +22896,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -24025,30 +22916,8 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090"
     },
     "id": "et-c1u090-beam-left"
    },
@@ -24082,10 +22951,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -24102,30 +22971,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -180
     },
     "id": "et-c1u090-beam-right"
    },
@@ -24378,7 +23226,7 @@
      ],
      "notes": [
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
@@ -24391,12 +23239,8 @@
      "nodal": 0.0882
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t700"
    },
@@ -24423,7 +23267,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±40° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -24438,12 +23282,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t800"
    },
@@ -24470,7 +23310,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±45° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -24485,12 +23325,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.165
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t900"
     },
     "id": "et-c1t900"
    }
@@ -24614,10 +23450,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -24634,30 +23470,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -90
     },
     "id": "et-c1u090-beam-up"
    },
@@ -24691,10 +23506,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -24711,30 +23526,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": 90
     },
     "id": "et-c1u090-beam-down"
    },
@@ -24768,10 +23562,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -24788,30 +23582,8 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090"
     },
     "id": "et-c1u090-beam-left"
    },
@@ -24845,10 +23617,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -24865,30 +23637,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -180
     },
     "id": "et-c1u090-beam-right"
    },
@@ -25141,7 +23892,7 @@
      ],
      "notes": [
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
@@ -25154,12 +23905,8 @@
      "nodal": 0.0882
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t700"
    },
@@ -25186,7 +23933,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±40° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -25201,12 +23948,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t800"
    },
@@ -25233,7 +23976,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±45° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -25248,12 +23991,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.165
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t900"
     },
     "id": "et-c1t900"
    }
@@ -25377,10 +24116,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -25397,30 +24136,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -90
     },
     "id": "et-c1u090-beam-up"
    },
@@ -25454,10 +24172,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -25474,30 +24192,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": 90
     },
     "id": "et-c1u090-beam-down"
    },
@@ -25531,10 +24228,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -25551,30 +24248,8 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090"
     },
     "id": "et-c1u090-beam-left"
    },
@@ -25608,10 +24283,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -25628,30 +24303,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -180
     },
     "id": "et-c1u090-beam-right"
    },
@@ -25904,7 +24558,7 @@
      ],
      "notes": [
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
@@ -25917,12 +24571,8 @@
      "nodal": 0.0882
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t700"
    },
@@ -25949,7 +24599,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±40° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -25964,12 +24614,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t800"
    },
@@ -25996,7 +24642,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±45° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -26011,12 +24657,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.165
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t900"
     },
     "id": "et-c1t900"
    }
@@ -26140,10 +24782,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -26160,30 +24802,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -90
     },
     "id": "et-c1u090-beam-up"
    },
@@ -26217,10 +24838,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -26237,30 +24858,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": 90
     },
     "id": "et-c1u090-beam-down"
    },
@@ -26294,10 +24894,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -26314,30 +24914,8 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090"
     },
     "id": "et-c1u090-beam-left"
    },
@@ -26371,10 +24949,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -26391,30 +24969,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -180
     },
     "id": "et-c1u090-beam-right"
    },
@@ -26667,7 +25224,7 @@
      ],
      "notes": [
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
@@ -26680,12 +25237,8 @@
      "nodal": 0.0882
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t700"
    },
@@ -26712,7 +25265,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±40° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -26727,12 +25280,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t800"
    },
@@ -26759,7 +25308,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±45° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -26774,12 +25323,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.165
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t900"
     },
     "id": "et-c1t900"
    }
@@ -26903,10 +25448,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -26923,30 +25468,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -90
     },
     "id": "et-c1u090-beam-up"
    },
@@ -26980,10 +25504,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -27000,30 +25524,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": 90
     },
     "id": "et-c1u090-beam-down"
    },
@@ -27057,10 +25560,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -27077,30 +25580,8 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090"
     },
     "id": "et-c1u090-beam-left"
    },
@@ -27134,10 +25615,10 @@
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
-      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
@@ -27154,30 +25635,9 @@
      ]
     },
     "shape": {
-     "barrel": [
-      [
-       0.1,
-       0.15
-      ]
-     ],
-     "arm": [
-      [
-       0.13,
-       0.033
-      ],
-      [
-       0.1,
-       0.045
-      ],
-      [
-       0.109,
-       0.156
-      ],
-      [
-       0.106,
-       0.105
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1u090",
+     "meshRoll": -180
     },
     "id": "et-c1u090-beam-right"
    },
@@ -27430,7 +25890,7 @@
      ],
      "notes": [
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
@@ -27443,12 +25903,8 @@
      "nodal": 0.0882
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t700"
    },
@@ -27475,7 +25931,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±40° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -27490,12 +25946,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.16
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t700"
     },
     "id": "et-c1t800"
    },
@@ -27522,7 +25974,7 @@
      "notes": [
       "Keystone with PT-REQ15..REZ80: Only [KEYSTONE] ±45° V / ±40° H; with [CURVED CORRECTION] ±20° V / ±15° H. When [VERTICAL KEYSTONE] and [HORIZONTAL KEYSTONE] are used simultaneously, correction cannot be made exceeding total of 55°.",
       "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape modelled from the drawing in its spec file."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -27537,12 +25989,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.122,
-       0.165
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-c1t900"
     },
     "id": "et-c1t900"
    }
@@ -27650,7 +26098,7 @@
      "notes": [
       "Printed as 'ET-DLE020G/ET-DLE020' (shared row)",
       "Lens shift area: Top two corners cut by large diagonals (above image top); bottom two corners small chamfers; cut sizes not dimensioned. Figure labels: 0.55 V, 0.22 V, 0.2 H, 0.1 H",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape of the ET-DLE020, which has the same drawing."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214356"
     },
@@ -27659,12 +26107,8 @@
      "nodal": 0.0275
     },
     "shape": {
-     "barrel": [
-      [
-       0.12,
-       0.294
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-dle020"
     },
     "id": "et-dle020g"
    },
@@ -28136,7 +26580,7 @@
      "notes": [
       "Printed as 'ET-DLE020G/ET-DLE020' (shared row)",
       "Lens shift area: Top two corners cut by large diagonals (above image top); bottom two corners small chamfers; cut sizes not dimensioned. Figure labels: 0.55 V, 0.22 V, 0.2 H, 0.1 H",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape of the ET-DLE020, which has the same drawing."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214356"
     },
@@ -28145,12 +26589,8 @@
      "nodal": 0.0275
     },
     "shape": {
-     "barrel": [
-      [
-       0.12,
-       0.294
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-dle020"
     },
     "id": "et-dle020g"
    },
@@ -28622,7 +27062,7 @@
      "notes": [
       "Printed as 'ET-DLE020G/ET-DLE020' (shared row)",
       "Lens shift area: Top two corners cut by large diagonals (above image top); bottom two corners small chamfers; cut sizes not dimensioned. Figure labels: 0.5 V, 0.2 V, 0.2 H, 0.1 H",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape of the ET-DLE020, which has the same drawing."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214356"
     },
@@ -28631,12 +27071,8 @@
      "nodal": 0.0275
     },
     "shape": {
-     "barrel": [
-      [
-       0.12,
-       0.294
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-dle020"
     },
     "id": "et-dle020g"
    },
@@ -29108,7 +27544,7 @@
      "notes": [
       "Printed as 'ET-DLE020G/ET-DLE020' (shared row)",
       "Lens shift area: Top two corners cut by large diagonals (above image top); bottom two corners small chamfers; cut sizes not dimensioned. Figure labels: 0.5 V, 0.2 V, 0.2 H, 0.1 H",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape of the ET-DLE020, which has the same drawing."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214356"
     },
@@ -29117,12 +27553,8 @@
      "nodal": 0.0275
     },
     "shape": {
-     "barrel": [
-      [
-       0.12,
-       0.294
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-dle020"
     },
     "id": "et-dle020g"
    },
@@ -33822,7 +32254,7 @@
      ],
      "notes": [
       "Lens shift area: Octagon: all four corners chamfered. Figure labels: 0.2 H (top), 0.6 V (left, up and down), 0.28 V (right, top and bottom chamfer height)",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape of the ET-EMS600, which has the same drawing."
      ],
      "unverified": [
       "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
@@ -33836,12 +32268,8 @@
      "nodal": 0.0445
     },
     "shape": {
-     "barrel": [
-      [
-       0.117,
-       0.117
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-ems600"
     },
     "id": "et-ems650"
    },
@@ -34085,7 +32513,7 @@
      ],
      "notes": [
       "Lens shift area: Octagon: all four corners chamfered. Figure labels: 0.2 H (top), 0.6 V (left, up and down), 0.28 V (right, top and bottom chamfer height)",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape of the ET-EMT700, which has the same drawing."
      ],
      "unverified": [
       "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
@@ -34099,12 +32527,8 @@
      "nodal": 0.1064
     },
     "shape": {
-     "barrel": [
-      [
-       0.117,
-       0.166
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-emt700"
     },
     "id": "et-emt750"
    },
@@ -34130,7 +32554,7 @@
      "nodal": null,
      "notes": [
       "Lens shift area: Octagon: all four corners chamfered. Figure labels: 0.2 H (top), 0.6 V (left, up and down), 0.28 V (right, top and bottom chamfer height)",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape of the ET-EMT800, which has the same drawing."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -34146,12 +32570,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.117,
-       0.173
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-emt800"
     },
     "id": "et-emt850"
    }
@@ -34225,7 +32645,7 @@
      ],
      "notes": [
       "Lens shift area: Octagon: all four corners chamfered. Figure labels: 0.2 H (top), 0.6 V (left, up and down), 0.28 V (right, top and bottom chamfer height)",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape of the ET-EMS600, which has the same drawing."
      ],
      "unverified": [
       "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
@@ -34239,12 +32659,8 @@
      "nodal": 0.0445
     },
     "shape": {
-     "barrel": [
-      [
-       0.117,
-       0.117
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-ems600"
     },
     "id": "et-ems650"
    },
@@ -34488,7 +32904,7 @@
      ],
      "notes": [
       "Lens shift area: Octagon: all four corners chamfered. Figure labels: 0.2 H (top), 0.6 V (left, up and down), 0.28 V (right, top and bottom chamfer height)",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape of the ET-EMT700, which has the same drawing."
      ],
      "unverified": [
       "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
@@ -34502,12 +32918,8 @@
      "nodal": 0.1064
     },
     "shape": {
-     "barrel": [
-      [
-       0.117,
-       0.166
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-emt700"
     },
     "id": "et-emt750"
    },
@@ -34533,7 +32945,7 @@
      "nodal": null,
      "notes": [
       "Lens shift area: Octagon: all four corners chamfered. Figure labels: 0.2 H (top), 0.6 V (left, up and down), 0.28 V (right, top and bottom chamfer height)",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape of the ET-EMT800, which has the same drawing."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -34549,12 +32961,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.117,
-       0.173
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-emt800"
     },
     "id": "et-emt850"
    },
@@ -34761,7 +33169,7 @@
      ],
      "notes": [
       "Lens shift area: Octagon: all four corners chamfered. Figure labels: 0.2 H (top), 0.6 V (left, up and down), 0.28 V (right, top and bottom chamfer height)",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape of the ET-EMS600, which has the same drawing."
      ],
      "unverified": [
       "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
@@ -34775,12 +33183,8 @@
      "nodal": 0.0445
     },
     "shape": {
-     "barrel": [
-      [
-       0.117,
-       0.117
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-ems600"
     },
     "id": "et-ems650"
    },
@@ -35024,7 +33428,7 @@
      ],
      "notes": [
       "Lens shift area: Octagon: all four corners chamfered. Figure labels: 0.2 H (top), 0.6 V (left, up and down), 0.28 V (right, top and bottom chamfer height)",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape of the ET-EMT700, which has the same drawing."
      ],
      "unverified": [
       "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
@@ -35038,12 +33442,8 @@
      "nodal": 0.1064
     },
     "shape": {
-     "barrel": [
-      [
-       0.117,
-       0.166
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-emt700"
     },
     "id": "et-emt750"
    },
@@ -35069,7 +33469,7 @@
      "nodal": null,
      "notes": [
       "Lens shift area: Octagon: all four corners chamfered. Figure labels: 0.2 H (top), 0.6 V (left, up and down), 0.28 V (right, top and bottom chamfer height)",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape of the ET-EMT800, which has the same drawing."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -35085,12 +33485,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.117,
-       0.173
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-emt800"
     },
     "id": "et-emt850"
    },
@@ -35297,7 +33693,7 @@
      ],
      "notes": [
       "Lens shift area: Octagon: all four corners chamfered. Figure labels: 0.2 H (top), 0.6 V (left, up and down), 0.28 V (right, top and bottom chamfer height)",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape of the ET-EMS600, which has the same drawing."
      ],
      "unverified": [
       "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
@@ -35311,12 +33707,8 @@
      "nodal": 0.0445
     },
     "shape": {
-     "barrel": [
-      [
-       0.117,
-       0.117
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-ems600"
     },
     "id": "et-ems650"
    },
@@ -35560,7 +33952,7 @@
      ],
      "notes": [
       "Lens shift area: Octagon: all four corners chamfered. Figure labels: 0.2 H (top), 0.6 V (left, up and down), 0.28 V (right, top and bottom chamfer height)",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape of the ET-EMT700, which has the same drawing."
      ],
      "unverified": [
       "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
@@ -35574,12 +33966,8 @@
      "nodal": 0.1064
     },
     "shape": {
-     "barrel": [
-      [
-       0.117,
-       0.166
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-emt700"
     },
     "id": "et-emt750"
    },
@@ -35605,7 +33993,7 @@
      "nodal": null,
      "notes": [
       "Lens shift area: Octagon: all four corners chamfered. Figure labels: 0.2 H (top), 0.6 V (left, up and down), 0.28 V (right, top and bottom chamfer height)",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape of the ET-EMT800, which has the same drawing."
      ],
      "unverified": [
       "Beam start not published: taken at the lens front",
@@ -35621,12 +34009,8 @@
      "nodal": 0
     },
     "shape": {
-     "barrel": [
-      [
-       0.117,
-       0.173
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-emt800"
     },
     "id": "et-emt850"
    },
@@ -38730,29 +37114,25 @@
     "info": {
      "focal": "15.31–24.64 mm",
      "fNumber": "1.6–1.9",
-     "l1": 0.014,
+     "l1": 0.024,
      "nodal": [
       0.0285,
       0.0292
      ],
      "notes": [
       "1.6x manual zoom (F 1.6-1.9, f 15.31-24.64 mm), no lens shift: image bottom 0.081 m above the lens centre at 300 in",
-      "No 3D file: the body is a box of the sheet's size and the lens a plain 60 mm barrel at the drawing's lens position."
+      "No 3D file: the body is a box of the sheet's size and the lens is modelled from the drawing in the spec file."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/172296"
     },
     "builtIn": true,
     "fit": {
-     "protrusion": 0.014,
+     "protrusion": 0.024,
      "nodal": 0.0289
     },
     "shape": {
-     "barrel": [
-      [
-       0.06,
-       0.014
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-vw360"
     },
     "id": "built-in-lens"
    }
@@ -38762,8 +37142,8 @@
   "body": {
    "width": 0.352,
    "height": 0.09,
-   "depth": 0.265,
-   "mountX": 0.113,
+   "depth": 0.255,
+   "mountX": 0.063,
    "mountY": 0.047,
    "frontCuts": [
     0.01,
@@ -38787,7 +37167,7 @@
   },
   "info": {
    "weightKg": 3.3,
-   "size": "352 × 90 × 265 mm (352 x 98 x 279 mm (drawing: case 265 mm deep plus the lens, 90 mm high above 8 mm feet))",
+   "size": "352 × 90 × 255 mm (352 x 98 x 279 mm (drawing: case 255 mm deep plus the lens, 90 mm high above 8 mm feet))",
    "note": "3LCD (transparent LCD panel x 3), lamp",
    "geometry": "No 3D data published: a box of the sheet's case size",
    "unverified": [
@@ -38822,29 +37202,25 @@
     "info": {
      "focal": "15.31–24.64 mm",
      "fNumber": "1.6–1.9",
-     "l1": 0.014,
+     "l1": 0.024,
      "nodal": [
       0.0294,
       0.0259
      ],
      "notes": [
       "1.6x manual zoom (F 1.6-1.9, f 15.31-24.64 mm), no lens shift: image bottom 0.457 m above the lens centre at 300 in (4:3)",
-      "No 3D file: the body is a box of the sheet's size and the lens a plain 60 mm barrel at the drawing's lens position."
+      "No 3D file: the body is a box of the sheet's size and the lens is modelled from the drawing in the spec file."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/172293"
     },
     "builtIn": true,
     "fit": {
-     "protrusion": 0.014,
+     "protrusion": 0.024,
      "nodal": 0.0277
     },
     "shape": {
-     "barrel": [
-      [
-       0.06,
-       0.014
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-vw360"
     },
     "id": "built-in-lens"
    }
@@ -38854,8 +37230,8 @@
   "body": {
    "width": 0.352,
    "height": 0.09,
-   "depth": 0.265,
-   "mountX": 0.113,
+   "depth": 0.255,
+   "mountX": 0.063,
    "mountY": 0.047,
    "frontCuts": [
     0.01,
@@ -38879,7 +37255,7 @@
   },
   "info": {
    "weightKg": 3.3,
-   "size": "352 × 90 × 265 mm (352 x 98 x 279 mm (drawing: case 265 mm deep plus the lens, 90 mm high above 8 mm feet))",
+   "size": "352 × 90 × 255 mm (352 x 98 x 279 mm (drawing: case 255 mm deep plus the lens, 90 mm high above 8 mm feet))",
    "note": "3LCD (transparent LCD panel x 3), lamp",
    "geometry": "No 3D data published: a box of the sheet's case size",
    "unverified": [
@@ -39365,7 +37741,7 @@
      ],
      "notes": [
       "1.2x manual zoom, no lens shift: image bottom 0.653 m above the lens centre at 300 in (4:3)",
-      "No 3D file: the body is a box of the sheet's size and the lens a plain 60 mm barrel at the drawing's lens position."
+      "No 3D file: the body is a box of the sheet's size and the lens is modelled from the drawing in the spec file."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193502"
     },
@@ -39375,12 +37751,8 @@
      "nodal": 0.0229
     },
     "shape": {
-     "barrel": [
-      [
-       0.06,
-       0.005
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-lb426"
     },
     "id": "built-in-lens"
    }
@@ -39391,7 +37763,7 @@
    "width": 0.335,
    "height": 0.087,
    "depth": 0.25,
-   "mountX": 0.0985,
+   "mountX": 0.0695,
    "mountY": 0.052,
    "frontCuts": [
     0.01,
@@ -39457,7 +37829,7 @@
      ],
      "notes": [
       "1.2x manual zoom, no lens shift: image bottom 0.653 m above the lens centre at 300 in (4:3)",
-      "No 3D file: the body is a box of the sheet's size and the lens a plain 60 mm barrel at the drawing's lens position."
+      "No 3D file: the body is a box of the sheet's size and the lens is modelled from the drawing in the spec file."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193501"
     },
@@ -39467,12 +37839,8 @@
      "nodal": 0.0229
     },
     "shape": {
-     "barrel": [
-      [
-       0.06,
-       0.005
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-lb426"
     },
     "id": "built-in-lens"
    }
@@ -39483,7 +37851,7 @@
    "width": 0.335,
    "height": 0.087,
    "depth": 0.25,
-   "mountX": 0.0985,
+   "mountX": 0.0695,
    "mountY": 0.052,
    "frontCuts": [
     0.01,
@@ -39549,7 +37917,7 @@
      ],
      "notes": [
       "1.2x manual zoom, no lens shift: image bottom 0.653 m above the lens centre at 300 in (4:3)",
-      "No 3D file: the body is a box of the sheet's size and the lens a plain 60 mm barrel at the drawing's lens position."
+      "No 3D file: the body is a box of the sheet's size and the lens is modelled from the drawing in the spec file."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193500"
     },
@@ -39559,12 +37927,8 @@
      "nodal": 0.0229
     },
     "shape": {
-     "barrel": [
-      [
-       0.06,
-       0.005
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-lb426"
     },
     "id": "built-in-lens"
    }
@@ -39575,7 +37939,7 @@
    "width": 0.335,
    "height": 0.087,
    "depth": 0.25,
-   "mountX": 0.0985,
+   "mountX": 0.0695,
    "mountY": 0.052,
    "frontCuts": [
     0.01,
@@ -39641,7 +38005,7 @@
      ],
      "notes": [
       "1.2x manual zoom, no lens shift: image bottom 0.653 m above the lens centre at 300 in (4:3)",
-      "No 3D file: the body is a box of the sheet's size and the lens a plain 60 mm barrel at the drawing's lens position."
+      "No 3D file: the body is a box of the sheet's size and the lens is modelled from the drawing in the spec file."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193499"
     },
@@ -39651,12 +38015,8 @@
      "nodal": 0.0229
     },
     "shape": {
-     "barrel": [
-      [
-       0.06,
-       0.005
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-lb426"
     },
     "id": "built-in-lens"
    }
@@ -39667,7 +38027,7 @@
    "width": 0.335,
    "height": 0.087,
    "depth": 0.25,
-   "mountX": 0.0985,
+   "mountX": 0.0695,
    "mountY": 0.052,
    "frontCuts": [
     0.01,
@@ -39733,7 +38093,7 @@
      ],
      "notes": [
       "1.2x manual zoom, no lens shift: image bottom 0.272 m above the lens centre at 300 in",
-      "No 3D file: the body is a box of the sheet's size and the lens a plain 60 mm barrel at the drawing's lens position."
+      "No 3D file: the body is a box of the sheet's size and the lens is modelled from the drawing in the spec file."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193505"
     },
@@ -39743,12 +38103,8 @@
      "nodal": 0.0266
     },
     "shape": {
-     "barrel": [
-      [
-       0.06,
-       0.005
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-lb426"
     },
     "id": "built-in-lens"
    }
@@ -39759,7 +38115,7 @@
    "width": 0.335,
    "height": 0.087,
    "depth": 0.25,
-   "mountX": 0.0985,
+   "mountX": 0.0695,
    "mountY": 0.052,
    "frontCuts": [
     0.01,
@@ -39825,7 +38181,7 @@
      ],
      "notes": [
       "1.2x manual zoom, no lens shift: image bottom 0.272 m above the lens centre at 300 in",
-      "No 3D file: the body is a box of the sheet's size and the lens a plain 60 mm barrel at the drawing's lens position."
+      "No 3D file: the body is a box of the sheet's size and the lens is modelled from the drawing in the spec file."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193504"
     },
@@ -39835,12 +38191,8 @@
      "nodal": 0.0266
     },
     "shape": {
-     "barrel": [
-      [
-       0.06,
-       0.005
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-lb426"
     },
     "id": "built-in-lens"
    }
@@ -39851,7 +38203,7 @@
    "width": 0.335,
    "height": 0.087,
    "depth": 0.25,
-   "mountX": 0.0985,
+   "mountX": 0.0695,
    "mountY": 0.052,
    "frontCuts": [
     0.01,
@@ -40297,7 +38649,7 @@
      "notes": [
       "Short throw fixed lens, manual focus, no lens shift: image bottom 0.16 x image height above the lens centre (0.215 m at 100 in)",
       "Printed throw ratio 0.46:1; 0.483:1 here is the slope of the sheet's formula (from the beam start), which gives the right image size.",
-      "No 3D file: the body is a box of the sheet's size and the lens a plain 60 mm barrel at the drawing's lens position."
+      "No 3D file: the body is a box of the sheet's size and the lens is modelled from the drawing in the spec file."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193508"
     },
@@ -40307,12 +38659,8 @@
      "nodal": 0.0339
     },
     "shape": {
-     "barrel": [
-      [
-       0.06,
-       0.005
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-tw381"
     },
     "id": "built-in-lens"
    }
@@ -40323,8 +38671,8 @@
    "width": 0.335,
    "height": 0.124,
    "depth": 0.329,
-   "mountX": 0.0985,
-   "mountY": 0.057,
+   "mountX": 0.0685,
+   "mountY": 0.053,
    "frontCuts": [
     0.01,
     0.01,
@@ -40343,13 +38691,105 @@
     0.01,
     0.01
    ],
+   "front": [
+    [
+     0.1675,
+     0.0126
+    ],
+    [
+     0.155,
+     0.0252
+    ],
+    [
+     0.1321,
+     0.0305
+    ],
+    [
+     0.0988,
+     0.0588
+    ],
+    [
+     0.0884,
+     0.062
+    ],
+    [
+     0.0437,
+     0.062
+    ],
+    [
+     0.0333,
+     0.0588
+    ],
+    [
+     0.0052,
+     0.0294
+    ],
+    [
+     -0.0083,
+     0.0252
+    ],
+    [
+     -0.155,
+     0.0252
+    ],
+    [
+     -0.1675,
+     0.0126
+    ],
+    [
+     -0.1675,
+     -0.0494
+    ],
+    [
+     -0.155,
+     -0.062
+    ],
+    [
+     0.155,
+     -0.062
+    ],
+    [
+     0.1675,
+     -0.0494
+    ]
+   ],
+   "side": [
+    [
+     -0.1645,
+     -0.0189
+    ],
+    [
+     -0.1448,
+     -0.062
+    ],
+    [
+     0.1645,
+     -0.062
+    ],
+    [
+     0.1645,
+     0.0252
+    ],
+    [
+     -0.0067,
+     0.0252
+    ],
+    [
+     -0.1033,
+     0.0609
+    ],
+    [
+     -0.1282,
+     0.062
+    ]
+   ],
    "feet": 0.01
   },
   "info": {
    "weightKg": 3.9,
    "size": "335 × 124 × 329 mm (Width 335 mm, Height 134 mm (with feet), Depth 329 mm (drawing: 124 mm without the 10 mm feet, lens hood included))",
    "note": "3LCD (transparent LCD panel x 3), lamp",
-   "geometry": "No 3D data published: a box of the sheet's case size",
+   "geometry": "No 3D data published: outlines from the sheet's drawing",
    "unverified": [
     "No 3D data published: a box of the sheet's size (lens hood included), lens position from the dimensions drawing",
     "Formula from the sheet (\"Calculation of the projection distance\"); image offset from its table (H)",
@@ -40391,7 +38831,7 @@
      "notes": [
       "Short throw fixed lens, manual focus, no lens shift: image bottom 0.16 x image height above the lens centre (0.215 m at 100 in)",
       "Printed throw ratio 0.46:1; 0.483:1 here is the slope of the sheet's formula (from the beam start), which gives the right image size.",
-      "No 3D file: the body is a box of the sheet's size and the lens a plain 60 mm barrel at the drawing's lens position."
+      "No 3D file: the body is a box of the sheet's size and the lens is modelled from the drawing in the spec file."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193507"
     },
@@ -40401,12 +38841,8 @@
      "nodal": 0.0339
     },
     "shape": {
-     "barrel": [
-      [
-       0.06,
-       0.005
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-tw381"
     },
     "id": "built-in-lens"
    }
@@ -40417,8 +38853,8 @@
    "width": 0.335,
    "height": 0.124,
    "depth": 0.329,
-   "mountX": 0.0985,
-   "mountY": 0.057,
+   "mountX": 0.0685,
+   "mountY": 0.053,
    "frontCuts": [
     0.01,
     0.01,
@@ -40437,13 +38873,105 @@
     0.01,
     0.01
    ],
+   "front": [
+    [
+     0.1675,
+     0.0126
+    ],
+    [
+     0.155,
+     0.0252
+    ],
+    [
+     0.1321,
+     0.0305
+    ],
+    [
+     0.0988,
+     0.0588
+    ],
+    [
+     0.0884,
+     0.062
+    ],
+    [
+     0.0437,
+     0.062
+    ],
+    [
+     0.0333,
+     0.0588
+    ],
+    [
+     0.0052,
+     0.0294
+    ],
+    [
+     -0.0083,
+     0.0252
+    ],
+    [
+     -0.155,
+     0.0252
+    ],
+    [
+     -0.1675,
+     0.0126
+    ],
+    [
+     -0.1675,
+     -0.0494
+    ],
+    [
+     -0.155,
+     -0.062
+    ],
+    [
+     0.155,
+     -0.062
+    ],
+    [
+     0.1675,
+     -0.0494
+    ]
+   ],
+   "side": [
+    [
+     -0.1645,
+     -0.0189
+    ],
+    [
+     -0.1448,
+     -0.062
+    ],
+    [
+     0.1645,
+     -0.062
+    ],
+    [
+     0.1645,
+     0.0252
+    ],
+    [
+     -0.0067,
+     0.0252
+    ],
+    [
+     -0.1033,
+     0.0609
+    ],
+    [
+     -0.1282,
+     0.062
+    ]
+   ],
    "feet": 0.01
   },
   "info": {
    "weightKg": 3.9,
    "size": "335 × 124 × 329 mm (Width 335 mm, Height 134 mm (with feet), Depth 329 mm (drawing: 124 mm without the 10 mm feet, lens hood included))",
    "note": "3LCD (transparent LCD panel x 3), lamp",
-   "geometry": "No 3D data published: a box of the sheet's case size",
+   "geometry": "No 3D data published: outlines from the sheet's drawing",
    "unverified": [
     "No 3D data published: a box of the sheet's size (lens hood included), lens position from the dimensions drawing",
     "Formula from the sheet (\"Calculation of the projection distance\"); image offset from its table (H)",
@@ -40485,7 +39013,7 @@
      "notes": [
       "Short throw fixed lens, manual focus, no lens shift: image bottom 0.05 x image height above the lens centre (0.076 m at 100 in)",
       "Printed throw ratio 0.46:1; 0.482:1 here is the slope of the sheet's formula (from the beam start), which gives the right image size.",
-      "No 3D file: the body is a box of the sheet's size and the lens a plain 60 mm barrel at the drawing's lens position."
+      "No 3D file: the body is a box of the sheet's size and the lens is modelled from the drawing in the spec file."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193511"
     },
@@ -40495,12 +39023,8 @@
      "nodal": 0.0339
     },
     "shape": {
-     "barrel": [
-      [
-       0.06,
-       0.005
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-tw381"
     },
     "id": "built-in-lens"
    }
@@ -40511,8 +39035,8 @@
    "width": 0.335,
    "height": 0.124,
    "depth": 0.329,
-   "mountX": 0.0985,
-   "mountY": 0.057,
+   "mountX": 0.0685,
+   "mountY": 0.053,
    "frontCuts": [
     0.01,
     0.01,
@@ -40531,13 +39055,105 @@
     0.01,
     0.01
    ],
+   "front": [
+    [
+     0.1675,
+     0.0126
+    ],
+    [
+     0.155,
+     0.0252
+    ],
+    [
+     0.1321,
+     0.0305
+    ],
+    [
+     0.0988,
+     0.0588
+    ],
+    [
+     0.0884,
+     0.062
+    ],
+    [
+     0.0437,
+     0.062
+    ],
+    [
+     0.0333,
+     0.0588
+    ],
+    [
+     0.0052,
+     0.0294
+    ],
+    [
+     -0.0083,
+     0.0252
+    ],
+    [
+     -0.155,
+     0.0252
+    ],
+    [
+     -0.1675,
+     0.0126
+    ],
+    [
+     -0.1675,
+     -0.0494
+    ],
+    [
+     -0.155,
+     -0.062
+    ],
+    [
+     0.155,
+     -0.062
+    ],
+    [
+     0.1675,
+     -0.0494
+    ]
+   ],
+   "side": [
+    [
+     -0.1645,
+     -0.0189
+    ],
+    [
+     -0.1448,
+     -0.062
+    ],
+    [
+     0.1645,
+     -0.062
+    ],
+    [
+     0.1645,
+     0.0252
+    ],
+    [
+     -0.0067,
+     0.0252
+    ],
+    [
+     -0.1033,
+     0.0609
+    ],
+    [
+     -0.1282,
+     0.062
+    ]
+   ],
    "feet": 0.01
   },
   "info": {
    "weightKg": 3.9,
    "size": "335 × 124 × 329 mm (Width 335 mm, Height 134 mm (with feet), Depth 329 mm (drawing: 124 mm without the 10 mm feet, lens hood included))",
    "note": "3LCD (transparent LCD panel x 3), lamp",
-   "geometry": "No 3D data published: a box of the sheet's case size",
+   "geometry": "No 3D data published: outlines from the sheet's drawing",
    "unverified": [
     "No 3D data published: a box of the sheet's size (lens hood included), lens position from the dimensions drawing",
     "Formula from the sheet (\"Calculation of the projection distance\"); image offset from its table (H)",
@@ -40579,7 +39195,7 @@
      "notes": [
       "Short throw fixed lens, manual focus, no lens shift: image bottom 0.05 x image height above the lens centre (0.076 m at 100 in)",
       "Printed throw ratio 0.46:1; 0.482:1 here is the slope of the sheet's formula (from the beam start), which gives the right image size.",
-      "No 3D file: the body is a box of the sheet's size and the lens a plain 60 mm barrel at the drawing's lens position."
+      "No 3D file: the body is a box of the sheet's size and the lens is modelled from the drawing in the spec file."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193510"
     },
@@ -40589,12 +39205,8 @@
      "nodal": 0.0339
     },
     "shape": {
-     "barrel": [
-      [
-       0.06,
-       0.005
-      ]
-     ]
+     "barrel": [],
+     "mesh": "pana-lens-tw381"
     },
     "id": "built-in-lens"
    }
@@ -40605,8 +39217,8 @@
    "width": 0.335,
    "height": 0.124,
    "depth": 0.329,
-   "mountX": 0.0985,
-   "mountY": 0.057,
+   "mountX": 0.0685,
+   "mountY": 0.053,
    "frontCuts": [
     0.01,
     0.01,
@@ -40625,13 +39237,105 @@
     0.01,
     0.01
    ],
+   "front": [
+    [
+     0.1675,
+     0.0126
+    ],
+    [
+     0.155,
+     0.0252
+    ],
+    [
+     0.1321,
+     0.0305
+    ],
+    [
+     0.0988,
+     0.0588
+    ],
+    [
+     0.0884,
+     0.062
+    ],
+    [
+     0.0437,
+     0.062
+    ],
+    [
+     0.0333,
+     0.0588
+    ],
+    [
+     0.0052,
+     0.0294
+    ],
+    [
+     -0.0083,
+     0.0252
+    ],
+    [
+     -0.155,
+     0.0252
+    ],
+    [
+     -0.1675,
+     0.0126
+    ],
+    [
+     -0.1675,
+     -0.0494
+    ],
+    [
+     -0.155,
+     -0.062
+    ],
+    [
+     0.155,
+     -0.062
+    ],
+    [
+     0.1675,
+     -0.0494
+    ]
+   ],
+   "side": [
+    [
+     -0.1645,
+     -0.0189
+    ],
+    [
+     -0.1448,
+     -0.062
+    ],
+    [
+     0.1645,
+     -0.062
+    ],
+    [
+     0.1645,
+     0.0252
+    ],
+    [
+     -0.0067,
+     0.0252
+    ],
+    [
+     -0.1033,
+     0.0609
+    ],
+    [
+     -0.1282,
+     0.062
+    ]
+   ],
    "feet": 0.01
   },
   "info": {
    "weightKg": 3.9,
    "size": "335 × 124 × 329 mm (Width 335 mm, Height 134 mm (with feet), Depth 329 mm (drawing: 124 mm without the 10 mm feet, lens hood included))",
    "note": "3LCD (transparent LCD panel x 3), lamp",
-   "geometry": "No 3D data published: a box of the sheet's case size",
+   "geometry": "No 3D data published: outlines from the sheet's drawing",
    "unverified": [
     "No 3D data published: a box of the sheet's size (lens hood included), lens position from the dimensions drawing",
     "Formula from the sheet (\"Calculation of the projection distance\"); image offset from its table (H)",

@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { Brush, Evaluator, INTERSECTION } from 'three-bvh-csg';
 import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Hardware, Outline } from '../model/types';
-import { beamDirection, bodyOutlines, bodyToBeam, lensFront, NO_FIT } from '../model/hardware';
+import { bodyOutlines, bodyToBeam, lensFront, NO_FIT } from '../model/hardware';
 import { meshGeometry } from '../library/meshes';
 
 const shape = (o: Outline) => new THREE.Shape(o.map(([x, y]) => new THREE.Vector2(x, y)));
@@ -47,15 +47,6 @@ function lensFromShape(h: Hardware) {
     const f = h.fit ?? NO_FIT, [lx, ly, lz] = lensFront(b, f), lp: THREE.BufferGeometry[] = [];
     const head = h.lens.head;
     let z = lz + (head?.size[2] ?? 0); // walk backwards from the lens front, behind any head
-    if (h.lens.arm?.length && f.exit) {
-      const d = new THREE.Vector3(...beamDirection(f)), at = new THREE.Vector3(...f.exit), turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d);
-      for (const [dia, len] of h.lens.arm) {
-        const c = at.clone().addScaledVector(d, -len / 2);
-        lp.push(new THREE.CylinderGeometry(dia / 2, dia / 2, len, 32).applyQuaternion(turn).translate(c.x, c.y, c.z));
-        at.addScaledVector(d, -len);
-      }
-      z = f.exit[2] - h.lens.arm.at(-1)![0] / 2; // the barrel meets the outer side of the bend
-    }
     for (const [d, len] of h.lens.barrel) {
       lp.push(new THREE.CylinderGeometry(d / 2, d / 2, len, 32).rotateX(Math.PI / 2).translate(lx, ly, z + len / 2));
       z += len;

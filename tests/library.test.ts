@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto';
 import { test, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { loadLibrary, allModels, searchModels, saveCustomModel, loadCustomModels, exportCustomModels, importCustomModels } from '../src/library/library';
 import { parseSpecCsv } from '../src/library/csv';
 import { createProjector, applyModel, clampToLens } from '../src/model/projector';
@@ -218,4 +219,13 @@ test('Panasonic lenses whose beam leaves the case another way: bent ET-C1U090, E
   }
   for (const m of ['PT-RZ990', 'PT-RZ890L', 'PT-RZ690', 'PT-RZ7L']) expect(of(m).find((l) => l.name === 'ET-DLE035'), m).toMatchObject({ shiftVMin: 88, shiftVMax: 88 });
   for (const m of ['RQ45K', 'RZ44K', 'RQ35K2', 'RZ34K2', 'RQ25K', 'RZ24K', 'RQ18K', 'RZ17K', 'RZ14K', 'HTQ20']) expect(of(`PT-${m}`).some((l) => l.name === 'ET-D3LES250'), m).toBe(true);
+});
+
+test('every Panasonic lens has a real shape: no plain tubes left, and every mesh it names exists', () => {
+  const meshes = JSON.parse(readFileSync('public/library/panasonic-meshes.json', 'utf8')).meshes;
+  for (const m of allModels().filter((x) => x.brand === 'Panasonic')) for (const l of m.lenses) {
+    if (!m.body?.mesh || !l.builtIn) expect(l.shape?.mesh, `${m.model} ${l.name}`).toBeTruthy(); // a built-in lens can be part of the body's own mesh
+    if (l.shape?.mesh) expect(meshes[l.shape.mesh], `${m.model} ${l.name}`).toBeTruthy();
+    expect(l.shape?.barrel ?? [], `${m.model} ${l.name}`).toEqual([]);
+  }
 });
