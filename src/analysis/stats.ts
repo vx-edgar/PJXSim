@@ -66,7 +66,7 @@ export function bandShares(values: { v: number; area: number }[], lo: number, hi
   return out.map((a) => (100 * a) / total);
 }
 
-type StatsArgs = [samples: Sample[], projectors: Projector[], occluded: (p: Projector, point: Vec3) => boolean, efficiency: number, blended?: boolean, shutOff?: (p: Projector, point: Vec3) => boolean];
+type StatsArgs = [samples: Sample[], projectors: Projector[], occluded: (p: Projector, point: Vec3) => boolean, efficiency: number, blended?: boolean, shutOff?: (p: Projector, point: Vec3) => boolean, sharesOnly?: boolean]; // sharesOnly: lit, blend and shadow, without the pixels and the list of points
 export function surfaceStats(...args: StatsArgs): Omit<SurfaceStats, 'nits'> {
   for (const run = steps(...args); ;) { const r = run.next(); if (r.done) return r.value; }
 }
@@ -79,7 +79,7 @@ export async function surfaceStatsSliced(stale: () => boolean, ...args: StatsArg
     if (slice.due()) { await slice.rest(); if (stale()) return null; }
   }
 }
-function* steps(...[samples, projectors, occluded, efficiency, blended = false, shutOff]: StatsArgs): Generator<void, Omit<SurfaceStats, 'nits'>> {
+function* steps(...[samples, projectors, occluded, efficiency, blended = false, shutOff, sharesOnly = false]: StatsArgs): Generator<void, Omit<SurfaceStats, 'nits'>> {
   let total = 0, covered = 0, blend = 0, shadow = 0, luxSum = 0, pixSum = 0, strSum = 0;
   const lit: SurfaceStats['lit'] = [], opt = projectors.map(optics);
   let luxMin = Infinity, luxMax = 0, pixMin = Infinity, pixMax = 0, strMin = Infinity, strMax = 0;
@@ -102,6 +102,7 @@ function* steps(...[samples, projectors, occluded, efficiency, blended = false, 
       wSum += w; // as the shader: a shadowed image keeps its share of the blend
       if (occluded(p, s.point)) { blocked.push(p); continue; }
       count++; side += away ? -1 : 1; lux += l; luxW += w * l;
+      if (sharesOnly) continue;
       const mm = pixelSizeAt(p, s.point, n, o)!;
       if (mm < pix) { pix = mm; stretch = pixelShapeAt(p, s.point, n, o)!.stretch; }
     }
@@ -111,6 +112,7 @@ function* steps(...[samples, projectors, occluded, efficiency, blended = false, 
     if (blended && wSum > 0) lux = luxW / wSum;
     covered += s.area;
     if (count > 1) blend += s.area;
+    if (sharesOnly) continue;
     luxSum += lux * s.area; pixSum += pix * s.area; strSum += stretch * s.area;
     lit.push({ lux, pix, stretch, area: s.area });
     luxMin = Math.min(luxMin, lux); luxMax = Math.max(luxMax, lux);

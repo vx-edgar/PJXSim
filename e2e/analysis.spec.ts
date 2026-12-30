@@ -347,3 +347,27 @@ test('behind the tab of a report the figures wait for no timer, and stay the sam
   expect(seen.points).toBeGreaterThan(0); expect(hidden).toEqual(seen);
   if (!node) expect(waits).toBe(0); // the async read waits on a timer, and a hidden tab's run once a second
 });
+
+test("the report's table: every surface has the figures it has by itself, and the light is drawn once for all", async ({ page }) => {
+  await freshPreset(page);
+  const [table, alone, reads, projectors, node, way] = await page.evaluate(async () => {
+    const { app, computeStats, eachSurface } = (window as any).__pjx, r = app.vp.renderer, read = r.readRenderTargetPixelsAsync;
+    app.actions.addSurface('scaffold-tower');
+    app.store.commit('six walls', (d: any) => { const w = d.surfaces.find((s: any) => s.kind !== 'scaffold-tower'); for (let i = 0; i < 5; i++) { const s = JSON.parse(JSON.stringify(w)); s.id = `w${i}`; s.position[0] += i - 2; s.position[2] -= 0.3 * (i + 1); if (i === 1) s.gain = 0.5; if (i === 2) s.through = 0.6; d.surfaces.push(s); } });
+    await app.vp.sync.whenLoaded();
+    const ids = app.store.project.value.surfaces.filter((s: any) => s.kind !== 'scaffold-tower').map((s: any) => s.id), of = ({ lit, ...s }: any) => ({ ...s, points: lit.length }); let reads = 0, steps = 0;
+    r.readRenderTargetPixelsAsync = (...a: any[]) => { reads++; return read.apply(r, a); };
+    const all = await eachSurface(ids, async () => { steps++; }), once = reads;
+    const alone = []; for (const id of ids) alone.push(of((await computeStats([id])).stats));
+    // "is something between" against the ray that looks for the nearest thing
+    const between = app.vp.sync.between(), way = [0, 0]; let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 400; i++) {
+      const a = [rnd() * 12 - 6, rnd() * 5, rnd() * 12 - 6], b = [rnd() * 12 - 6, rnd() * 5, rnd() * 12 - 6], d = b.map((x, k) => x - a[k]), hit = app.vp.probe(a, d), blocked = !!hit && hit.distance < Math.hypot(...d) - 0.02;
+      if (between(a, b, 0.02) !== blocked) way[0]++; if (blocked) way[1]++;
+    }
+    return [ids.map((id: string) => of(all.get(id))), alone, once, steps === ids.length && app.actions.litProjectors().length, !!r.isWebGPURenderer, way] as const;
+  });
+  expect(table.length).toBe(6); expect(table.some((s: any) => s.points > 0 && s.shadowPct > 0)).toBe(true); expect(table).toEqual(alone);
+  expect(way[0]).toBe(0); expect(way[1]).toBeGreaterThan(10);
+  if (!node) expect(reads).toBeLessThan((projectors as number) * 6 * 3); // 7 for each projector, and some for the panel; surface by surface it was 5 for each projector and surface
+});
