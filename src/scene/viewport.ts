@@ -332,6 +332,10 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   pad.addEventListener('pointermove', (e) => { if (e.buttons) viewMoved(); }, { passive: true }); // just passing over changes nothing; what lights up under the mouse asks for its own redraw
   pad.addEventListener('pointerdown', () => { held.value = true; }, { capture: true });
   for (const ev of ['pointerup', 'pointercancel', 'blur'] as const) window.addEventListener(ev, () => { held.value = false; }, { capture: true });
+  // While figures are read back from the graphics card, videos and moving patterns on the stage wait: each read stands in line behind every
+  // picture they ask for, and on a slow card a share preview took minutes instead of seconds. Whatever the person does is still drawn.
+  let resting = 0;
+  const rest = () => { resting++; return () => { resting--; invalidate(); }; };
   const lastCam = new THREE.Matrix4();
   // A tenth of a pixel or less is standing still: rounding must not keep the view in its moving look.
   const camMoved = () => { const a = lastCam.elements, b = camera.matrixWorld.elements, far = Math.max(1, camera.position.distanceTo(orbit.target)); return b.some((v, i) => Math.abs(v - a[i]) > 1e-4 * (i > 11 ? far : 1)); };
@@ -341,7 +345,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     updateFixedCamera();
     if (camMoved()) { lastCam.copy(camera.matrixWorld); viewMoved(); }
     const now = performance.now();
-    if (anyVideoPlaying() || sync.animating()) { dirty = true; onlyActive = false; playUntil = now + 300; } // videos and animated patterns move on their own
+    if (!resting && (anyVideoPlaying() || sync.animating())) { dirty = true; onlyActive = false; playUntil = now + 300; } // videos and animated patterns move on their own
     const big = sync.lightCopies() > 0;
     // With big models a change not drawn yet is still movement, however long the last picture took, and holding still with the button down waits a little longer.
     const moving = now - lastChange < (big && held.value ? 700 : 250) || (big && lastChange > lastDraw);
@@ -543,7 +547,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }
 
   return {
-    scene, renderer, sync, view, setView, leaveSeat: () => setView(P.beforeSeat), turnSeat, showGrid, scaleRef, keepReach, invalidate, currentView, orbitView, applyView, snapshot, warpShot, frame, frameAll, pad, layout, setLayout, activePane, paneViews, setPaneView, paneLooks, setPaneLook, paneRects: rects, screenshot, thumbnail, orbit, eye,
+    scene, renderer, sync, view, setView, leaveSeat: () => setView(P.beforeSeat), turnSeat, showGrid, scaleRef, keepReach, invalidate, rest, currentView, orbitView, applyView, snapshot, warpShot, frame, frameAll, pad, layout, setLayout, activePane, paneViews, setPaneView, paneLooks, setPaneLook, paneRects: rects, screenshot, thumbnail, orbit, eye,
     get camera() { return camera; },
     get shotCamera() { return shotCamera; },
     halfTan,
