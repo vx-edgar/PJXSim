@@ -4,9 +4,9 @@ import { blocking, figures, litSize, samplesFor } from '../ui/StatsPanel';
 import { surfaceStatsSliced, type SurfaceStats } from '../analysis/stats';
 import { litSamples, type LitSample } from '../analysis/lit-samples';
 
-// How long the report's table takes for so many surfaces, in words. Until this device has done some (the page's picture does the first 40): as measured in a slow browser.
+// How long the report's table takes for so many surfaces, in words. Until this device has done some (the page's picture does the first 40): as measured in a slow browser. Half as much again for laying it out.
 let pace = 45; // ms for one
-export const surfacesTime = (n: number) => { const s = (n * pace) / 1000; return s < 5 ? 'a few seconds' : s < 55 ? `about ${Math.ceil(s / 5) * 5} seconds` : s < 90 ? 'about a minute' : `about ${Math.round(s / 60)} minutes`; };
+export const surfacesTime = (n: number) => { const s = (n * pace * 1.5) / 1000; return s < 5 ? 'a few seconds' : s < 55 ? `about ${Math.ceil(s / 5) * 5} seconds` : s < 90 ? 'about a minute' : `about ${Math.round(s / 60)} minutes`; };
 
 // For the report's table: the figures of each of these surfaces by itself, as computeStats([id]) gives them. The light is drawn once for all of them:
 // a model in 250 parts kept a report waiting for minutes when every part had it drawn again. `step` comes after each surface.
