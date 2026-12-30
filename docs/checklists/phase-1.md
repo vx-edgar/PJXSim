@@ -30,6 +30,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 
 ## Projectors and library
 - Search the library for "RZ" and filter by Panasonic. Expect only matching Panasonic models.
+- Pick **Digital Projection** in the library. Expect 23 projectors under their series, each with its real body and lenses and no logos.
 - Click a model in the library. Expect a projector added in front of the view, with its first lens.
 - Open "Lenses" under a model and click a lens. Expect a projector with that lens.
 - Change a projector's lens in the inspector to one with a different zoom range. Expect the zoom kept inside the new lens, with an amber note if it had to change.

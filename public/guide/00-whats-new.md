@@ -46,6 +46,7 @@
 - **Shorter lens list in the library:** under **Lenses** each lens shows only its name and throw ratio. See [The projector library](13-adding-projectors.md#the-projector-library).
 - **Grey projectors:** a new projector has a dark grey body, and no longer starts in red. Change it with **Body colour**; projectors in saved projects keep theirs. See [Light](14-projector-settings.md#light).
 - **Scene background:** make the 3D view darker or brighter under **Settings › Look**. See [Scene background](28-settings.md#scene-background).
+- **Digital Projection in the library:** 23 projectors with their lenses, at their true size: E-Vision, M-Vision, TITAN and INSIGHT. Pick the brand in **Add › Projectors**. See [True size and shape](13-adding-projectors.md#true-size-and-shape).
 
 ## 29 December 2026
 

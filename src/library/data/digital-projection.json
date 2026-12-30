@@ -1,0 +1,4833 @@
+[
+ {
+  "id": "digital-projection-insight-laser-8k-gen-ii",
+  "brand": "Digital Projection",
+  "model": "INSIGHT Laser 8K (Gen II)",
+  "series": "INSIGHT Laser 8K Series",
+  "group": "Large venue · 3-chip DLP",
+  "lumens": 37000,
+  "resX": 7680,
+  "resY": 4320,
+  "outputs": [
+   {
+    "name": "pixel shifting on",
+    "resX": 7680,
+    "resY": 4320
+   },
+   {
+    "name": "native resolution",
+    "resX": 3840,
+    "resY": 2160
+   }
+  ],
+  "native": [
+   4096,
+   2160
+  ],
+  "lenses": [
+   {
+    "id": "115-630",
+    "name": "115-630",
+    "throwMin": 1.76,
+    "throwMax": 2.77,
+    "shiftVMin": -20.0,
+    "shiftVMax": 45.0,
+    "shiftHMin": -10.0,
+    "shiftHMax": 17.0,
+    "fit": {
+     "protrusion": 0.1937,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-115-627"
+    },
+    "info": {
+     "focus": "3.5–100 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 115-627, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "115-627",
+    "name": "115-627",
+    "throwMin": 1.21,
+    "throwMax": 1.83,
+    "shiftVMin": -20.0,
+    "shiftVMax": 40.0,
+    "shiftHMin": -10.0,
+    "shiftHMax": 14.0,
+    "fit": {
+     "protrusion": 0.2245,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-115-627"
+    },
+    "info": {
+     "focus": "2.5–100 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "115-632",
+    "name": "115-632",
+    "throwMin": 2.7,
+    "throwMax": 5.31,
+    "shiftVMin": -20.0,
+    "shiftVMax": 42.0,
+    "shiftHMin": -10.0,
+    "shiftHMax": 17.0,
+    "fit": {
+     "protrusion": 0.1937,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-115-627"
+    },
+    "info": {
+     "focus": "4.5–100 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 115-627, at the maker's protrusion for this lens."
+     ]
+    }
+   }
+  ],
+  "source": "https://www.digitalprojection.com/projector-spec-new.php?id=10001",
+  "chip": 1.38,
+  "body": {
+   "width": 0.75,
+   "height": 0.397,
+   "depth": 1.13,
+   "feet": 0.051,
+   "mountX": 0.091,
+   "mountY": 0.2995,
+   "mesh": "digital-ins8k"
+  },
+  "info": {
+   "weightKg": 132,
+   "size": "750 × 493 × 1130 mm (W × H × D)",
+   "note": "1.38″ 3-chip DLP; the chip has 4096 × 2160 pixels, the 7680 × 4320 image uses 3840 × 2160 of them",
+   "geometry": "Body from the maker's 3D file.",
+   "unverified": []
+  }
+ },
+ {
+  "id": "digital-projection-titan-luma-37000-wuxga",
+  "brand": "Digital Projection",
+  "model": "TITAN Luma 37000 WUXGA",
+  "series": "TITAN Luma Series",
+  "group": "Large venue · 3-chip DLP",
+  "lumens": 37000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "105-611",
+    "name": "105-611",
+    "throwMin": 1.87,
+    "throwMax": 2.56,
+    "shiftVMin": -45.0,
+    "shiftVMax": 56.7,
+    "shiftHMin": -27.3,
+    "shiftHMax": 27.3,
+    "fit": {
+     "protrusion": 0.1113,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-611"
+    },
+    "info": {
+     "focus": "4–24 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Protrusion from the lens drawings: the table on the TITAN Luma drawing lists its values against the wrong part numbers."
+     ]
+    }
+   },
+   {
+    "id": "120-510-beam-left",
+    "name": "120-510 · beam left",
+    "throwMin": 0.37,
+    "throwMax": 0.37,
+    "shiftVMin": -60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -31.0,
+    "shiftHMax": 31.0,
+    "fit": {
+     "protrusion": 0.231,
+     "nodal": 0,
+     "turnYaw": 90,
+     "exit": [
+      -0.196,
+      0.0214,
+      -0.535
+     ]
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-510"
+    },
+    "info": {
+     "focus": "1.6–4.9 m",
+     "notes": [
+      "Bent lens: the beam leaves to the left, seen from behind."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Protrusion from the lens drawings: the table on the TITAN Luma drawing lists its values against the wrong part numbers."
+     ]
+    }
+   },
+   {
+    "id": "120-511-beam-left",
+    "name": "120-511 · beam left",
+    "throwMin": 0.65,
+    "throwMax": 0.85,
+    "shiftVMin": -51.0,
+    "shiftVMax": 51.0,
+    "shiftHMin": -24.0,
+    "shiftHMax": 24.0,
+    "fit": {
+     "protrusion": 0.297,
+     "nodal": 0,
+     "turnYaw": 90,
+     "exit": [
+      -0.172,
+      0.0214,
+      -0.58
+     ]
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-511"
+    },
+    "info": {
+     "focus": "2.8–8.4 m",
+     "notes": [
+      "Bent lens: the beam leaves to the left, seen from behind."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Protrusion from the lens drawings: the table on the TITAN Luma drawing lists its values against the wrong part numbers."
+     ]
+    }
+   },
+   {
+    "id": "120-827",
+    "name": "120-827",
+    "throwMin": 0.8,
+    "throwMax": 1.16,
+    "shiftVMin": -40.0,
+    "shiftVMax": 40.0,
+    "shiftHMin": -19.0,
+    "shiftHMax": 19.0,
+    "fit": {
+     "protrusion": 0.2513,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-512"
+    },
+    "info": {
+     "focus": "1.7–11 m",
+     "notes": [
+      "Same lens as 120-512, its older part number."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Protrusion from the lens drawings: the table on the TITAN Luma drawing lists its values against the wrong part numbers."
+     ]
+    }
+   },
+   {
+    "id": "105-607",
+    "name": "105-607",
+    "throwMin": 0.67,
+    "throwMax": 0.67,
+    "shiftVMin": -10.8,
+    "shiftVMax": 10.8,
+    "shiftHMin": -4.4,
+    "shiftHMax": 4.4,
+    "fit": {
+     "protrusion": 0.157,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-607"
+    },
+    "info": {
+     "focus": "1.1–10 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Protrusion from the lens drawings: the table on the TITAN Luma drawing lists its values against the wrong part numbers."
+     ]
+    }
+   },
+   {
+    "id": "105-608",
+    "name": "105-608",
+    "throwMin": 1.12,
+    "throwMax": 1.12,
+    "shiftVMin": -56.7,
+    "shiftVMax": 56.7,
+    "shiftHMin": -27.3,
+    "shiftHMax": 27.3,
+    "fit": {
+     "protrusion": 0.221,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-608"
+    },
+    "info": {
+     "focus": "3–15 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Protrusion from the lens drawings: the table on the TITAN Luma drawing lists its values against the wrong part numbers."
+     ]
+    }
+   },
+   {
+    "id": "109-236",
+    "name": "109-236",
+    "throwMin": 1.16,
+    "throwMax": 1.49,
+    "shiftVMin": -40.8,
+    "shiftVMax": 40.8,
+    "shiftHMin": -18.8,
+    "shiftHMax": 18.8,
+    "fit": {
+     "protrusion": 0.178,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-109-236"
+    },
+    "info": {
+     "focus": "3–15 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Protrusion from the lens drawings: the table on the TITAN Luma drawing lists its values against the wrong part numbers."
+     ]
+    }
+   },
+   {
+    "id": "105-610",
+    "name": "105-610",
+    "throwMin": 1.39,
+    "throwMax": 1.87,
+    "shiftVMin": -45.0,
+    "shiftVMax": 56.7,
+    "shiftHMin": -27.3,
+    "shiftHMax": 27.3,
+    "fit": {
+     "protrusion": 0.1465,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-610"
+    },
+    "info": {
+     "focus": "4–24 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Protrusion from the lens drawings: the table on the TITAN Luma drawing lists its values against the wrong part numbers."
+     ]
+    }
+   },
+   {
+    "id": "105-612",
+    "name": "105-612",
+    "throwMin": 2.56,
+    "throwMax": 4.16,
+    "shiftVMin": -45.0,
+    "shiftVMax": 56.7,
+    "shiftHMin": -27.3,
+    "shiftHMax": 27.3,
+    "fit": {
+     "protrusion": 0.0971,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-612"
+    },
+    "info": {
+     "focus": "9.1–45 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Protrusion from the lens drawings: the table on the TITAN Luma drawing lists its values against the wrong part numbers."
+     ]
+    }
+   },
+   {
+    "id": "105-613",
+    "name": "105-613",
+    "throwMin": 4.16,
+    "throwMax": 6.96,
+    "shiftVMin": -45.0,
+    "shiftVMax": 56.7,
+    "shiftHMin": -27.3,
+    "shiftHMax": 27.3,
+    "fit": {
+     "protrusion": 0.071,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-613"
+    },
+    "info": {
+     "focus": "12–80 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Protrusion from the lens drawings: the table on the TITAN Luma drawing lists its values against the wrong part numbers."
+     ]
+    }
+   },
+   {
+    "id": "109-235",
+    "name": "109-235",
+    "throwMin": 6.92,
+    "throwMax": 10.36,
+    "shiftVMin": -45.0,
+    "shiftVMax": 56.7,
+    "shiftHMin": -27.3,
+    "shiftHMax": 27.3,
+    "fit": {
+     "protrusion": 0.1408,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-109-235"
+    },
+    "info": {
+     "focus": "12–80 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Protrusion from the lens drawings: the table on the TITAN Luma drawing lists its values against the wrong part numbers."
+     ]
+    }
+   }
+  ],
+  "source": "https://www.digitalprojection.com/projector-spec-new.php?id=30002",
+  "chip": 0.96,
+  "body": {
+   "width": 0.525,
+   "height": 0.318,
+   "depth": 0.76,
+   "feet": 0.038,
+   "mountX": 0.0,
+   "mountY": 0.1804,
+   "mesh": "digital-luma"
+  },
+  "clearance": {
+   "back": 0.5,
+   "left": 0.3,
+   "right": 0.3,
+   "top": 0.3,
+   "note": "50 cm between the ventilation outlets (at the back) and any wall, 30 cm on all other sides.",
+   "source": "https://www.digitalprojection.com/wp-content/uploads/2026/01/TITAN-Luma-WUXGA_4K-UM-Eng-01-20250930.pdf"
+  },
+  "info": {
+   "weightKg": 54.5,
+   "size": "525 × 318 × 760 mm (W × H × D)",
+   "note": "0.96″ 3-chip DLP, 33,000 ANSI lumens",
+   "geometry": "Body from a drawing: the maker has no 3D file for it.",
+   "unverified": []
+  }
+ },
+ {
+  "id": "digital-projection-titan-luma-35000-4k-plus",
+  "brand": "Digital Projection",
+  "model": "TITAN Luma 35000 4K+",
+  "series": "TITAN Luma Series",
+  "group": "Large venue · 3-chip DLP",
+  "lumens": 35000,
+  "resX": 3840,
+  "resY": 2400,
+  "outputs": [
+   {
+    "name": "Smooth Picture on",
+    "resX": 3840,
+    "resY": 2400
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1200
+   }
+  ],
+  "native": [
+   1920,
+   1200
+  ],
+  "lenses": [
+   {
+    "id": "105-611",
+    "name": "105-611",
+    "throwMin": 1.87,
+    "throwMax": 2.56,
+    "shiftVMin": -65.0,
+    "shiftVMax": 65.0,
+    "shiftHMin": -28.0,
+    "shiftHMax": 28.0,
+    "fit": {
+     "protrusion": 0.1113,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-611"
+    },
+    "info": {
+     "focus": "4–24 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Protrusion from the lens drawings: the table on the TITAN Luma drawing lists its values against the wrong part numbers."
+     ]
+    }
+   },
+   {
+    "id": "120-510-beam-left",
+    "name": "120-510 · beam left",
+    "throwMin": 0.37,
+    "throwMax": 0.37,
+    "shiftVMin": -65.0,
+    "shiftVMax": 65.0,
+    "shiftHMin": -31.0,
+    "shiftHMax": 31.0,
+    "fit": {
+     "protrusion": 0.231,
+     "nodal": 0,
+     "turnYaw": 90,
+     "exit": [
+      -0.196,
+      0.0214,
+      -0.535
+     ]
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-510"
+    },
+    "info": {
+     "focus": "1.6–4.9 m",
+     "notes": [
+      "Bent lens: the beam leaves to the left, seen from behind."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Protrusion from the lens drawings: the table on the TITAN Luma drawing lists its values against the wrong part numbers."
+     ]
+    }
+   },
+   {
+    "id": "120-511-beam-left",
+    "name": "120-511 · beam left",
+    "throwMin": 0.65,
+    "throwMax": 0.85,
+    "shiftVMin": -62.0,
+    "shiftVMax": 62.0,
+    "shiftHMin": -25.0,
+    "shiftHMax": 25.0,
+    "fit": {
+     "protrusion": 0.297,
+     "nodal": 0,
+     "turnYaw": 90,
+     "exit": [
+      -0.172,
+      0.0214,
+      -0.58
+     ]
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-511"
+    },
+    "info": {
+     "focus": "2.8–8.4 m",
+     "notes": [
+      "Bent lens: the beam leaves to the left, seen from behind."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Protrusion from the lens drawings: the table on the TITAN Luma drawing lists its values against the wrong part numbers."
+     ]
+    }
+   },
+   {
+    "id": "120-827",
+    "name": "120-827",
+    "throwMin": 0.8,
+    "throwMax": 1.16,
+    "shiftVMin": -51.0,
+    "shiftVMax": 51.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.2513,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-512"
+    },
+    "info": {
+     "focus": "1.7–11 m",
+     "notes": [
+      "Same lens as 120-512, its older part number."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Protrusion from the lens drawings: the table on the TITAN Luma drawing lists its values against the wrong part numbers."
+     ]
+    }
+   },
+   {
+    "id": "109-236",
+    "name": "109-236",
+    "throwMin": 1.16,
+    "throwMax": 1.49,
+    "shiftVMin": -40.8,
+    "shiftVMax": 50.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.178,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-109-236"
+    },
+    "info": {
+     "focus": "3–15 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Protrusion from the lens drawings: the table on the TITAN Luma drawing lists its values against the wrong part numbers."
+     ]
+    }
+   },
+   {
+    "id": "105-610",
+    "name": "105-610",
+    "throwMin": 1.39,
+    "throwMax": 1.87,
+    "shiftVMin": -65.0,
+    "shiftVMax": 65.0,
+    "shiftHMin": -28.0,
+    "shiftHMax": 28.0,
+    "fit": {
+     "protrusion": 0.1465,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-610"
+    },
+    "info": {
+     "focus": "4–24 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Protrusion from the lens drawings: the table on the TITAN Luma drawing lists its values against the wrong part numbers."
+     ]
+    }
+   },
+   {
+    "id": "105-612",
+    "name": "105-612",
+    "throwMin": 2.56,
+    "throwMax": 4.16,
+    "shiftVMin": -65.0,
+    "shiftVMax": 65.0,
+    "shiftHMin": -28.0,
+    "shiftHMax": 28.0,
+    "fit": {
+     "protrusion": 0.0971,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-612"
+    },
+    "info": {
+     "focus": "9.1–45 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Protrusion from the lens drawings: the table on the TITAN Luma drawing lists its values against the wrong part numbers."
+     ]
+    }
+   },
+   {
+    "id": "105-613",
+    "name": "105-613",
+    "throwMin": 4.16,
+    "throwMax": 6.96,
+    "shiftVMin": -65.0,
+    "shiftVMax": 65.0,
+    "shiftHMin": -28.0,
+    "shiftHMax": 28.0,
+    "fit": {
+     "protrusion": 0.071,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-613"
+    },
+    "info": {
+     "focus": "12–80 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Protrusion from the lens drawings: the table on the TITAN Luma drawing lists its values against the wrong part numbers."
+     ]
+    }
+   },
+   {
+    "id": "109-235",
+    "name": "109-235",
+    "throwMin": 6.92,
+    "throwMax": 10.36,
+    "shiftVMin": -45.0,
+    "shiftVMax": 65.0,
+    "shiftHMin": -28.0,
+    "shiftHMax": 28.0,
+    "fit": {
+     "protrusion": 0.1408,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-109-235"
+    },
+    "info": {
+     "focus": "12–80 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Protrusion from the lens drawings: the table on the TITAN Luma drawing lists its values against the wrong part numbers."
+     ]
+    }
+   }
+  ],
+  "source": "https://www.digitalprojection.com/projector-spec-new.php?id=30001",
+  "chip": 0.96,
+  "body": {
+   "width": 0.525,
+   "height": 0.318,
+   "depth": 0.76,
+   "feet": 0.038,
+   "mountX": 0.0,
+   "mountY": 0.1804,
+   "mesh": "digital-luma"
+  },
+  "clearance": {
+   "back": 0.5,
+   "left": 0.3,
+   "right": 0.3,
+   "top": 0.3,
+   "note": "50 cm between the ventilation outlets (at the back) and any wall, 30 cm on all other sides.",
+   "source": "https://www.digitalprojection.com/wp-content/uploads/2026/01/TITAN-Luma-WUXGA_4K-UM-Eng-01-20250930.pdf"
+  },
+  "info": {
+   "weightKg": 54.5,
+   "size": "525 × 318 × 760 mm (W × H × D)",
+   "note": "0.96″ 3-chip DLP, 31,500 ANSI lumens",
+   "geometry": "Body from a drawing: the maker has no 3D file for it.",
+   "unverified": [
+    "aspect: its sheet prints 16:9 and 3840 x 2400"
+   ]
+  }
+ },
+ {
+  "id": "digital-projection-titan-laser-47000-wuxga",
+  "brand": "Digital Projection",
+  "model": "TITAN Laser 47000 WUXGA",
+  "series": "TITAN Laser 47000 Series",
+  "group": "Large venue · 3-chip DLP",
+  "lumens": 47000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "105-611",
+    "name": "105-611",
+    "throwMin": 1.87,
+    "throwMax": 2.56,
+    "shiftVMin": -45.0,
+    "shiftVMax": 56.7,
+    "shiftHMin": -27.3,
+    "shiftHMax": 27.3,
+    "fit": {
+     "protrusion": 0.0953,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-611"
+    },
+    "info": {
+     "focus": "4–24 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "120-510-beam-left",
+    "name": "120-510 · beam left",
+    "throwMin": 0.37,
+    "throwMax": 0.37,
+    "shiftVMin": -60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -31.0,
+    "shiftHMax": 31.0,
+    "fit": {
+     "protrusion": 0.215,
+     "nodal": 0,
+     "turnYaw": 90,
+     "exit": [
+      -0.2999,
+      0.0297,
+      -0.559
+     ]
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-510"
+    },
+    "info": {
+     "focus": "1.6–4.9 m",
+     "notes": [
+      "Bent lens: the beam leaves to the left, seen from behind."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "120-511-beam-left",
+    "name": "120-511 · beam left",
+    "throwMin": 0.65,
+    "throwMax": 0.85,
+    "shiftVMin": -51.0,
+    "shiftVMax": 51.0,
+    "shiftHMin": -24.0,
+    "shiftHMax": 24.0,
+    "fit": {
+     "protrusion": 0.281,
+     "nodal": 0,
+     "turnYaw": 90,
+     "exit": [
+      -0.2759,
+      0.0297,
+      -0.604
+     ]
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-511"
+    },
+    "info": {
+     "focus": "2.8–8.4 m",
+     "notes": [
+      "Bent lens: the beam leaves to the left, seen from behind."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "120-827",
+    "name": "120-827",
+    "throwMin": 0.8,
+    "throwMax": 1.16,
+    "shiftVMin": -40.0,
+    "shiftVMax": 40.0,
+    "shiftHMin": -19.0,
+    "shiftHMax": 19.0,
+    "fit": {
+     "protrusion": 0.235,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-512"
+    },
+    "info": {
+     "focus": "1.7–11 m",
+     "notes": [
+      "Same lens as 120-512, its older part number."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "105-607",
+    "name": "105-607",
+    "throwMin": 0.67,
+    "throwMax": 0.67,
+    "shiftVMin": -10.8,
+    "shiftVMax": 10.8,
+    "shiftHMin": -4.4,
+    "shiftHMax": 4.4,
+    "fit": {
+     "protrusion": 0.141,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-607"
+    },
+    "info": {
+     "focus": "1.1–10 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "105-608",
+    "name": "105-608",
+    "throwMin": 1.12,
+    "throwMax": 1.12,
+    "shiftVMin": -56.7,
+    "shiftVMax": 56.7,
+    "shiftHMin": -27.3,
+    "shiftHMax": 27.3,
+    "fit": {
+     "protrusion": 0.205,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-608"
+    },
+    "info": {
+     "focus": "3–15 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "109-236",
+    "name": "109-236",
+    "throwMin": 1.16,
+    "throwMax": 1.49,
+    "shiftVMin": -40.8,
+    "shiftVMax": 40.8,
+    "shiftHMin": -18.8,
+    "shiftHMax": 18.8,
+    "fit": {
+     "protrusion": 0.1625,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-109-236"
+    },
+    "info": {
+     "focus": "3–15 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "105-610",
+    "name": "105-610",
+    "throwMin": 1.39,
+    "throwMax": 1.87,
+    "shiftVMin": -45.0,
+    "shiftVMax": 56.7,
+    "shiftHMin": -27.3,
+    "shiftHMax": 27.3,
+    "fit": {
+     "protrusion": 0.1305,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-610"
+    },
+    "info": {
+     "focus": "4–24 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "105-612",
+    "name": "105-612",
+    "throwMin": 2.56,
+    "throwMax": 4.16,
+    "shiftVMin": -45.0,
+    "shiftVMax": 56.7,
+    "shiftHMin": -27.3,
+    "shiftHMax": 27.3,
+    "fit": {
+     "protrusion": 0.0887,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-612"
+    },
+    "info": {
+     "focus": "9.1–45 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "105-613",
+    "name": "105-613",
+    "throwMin": 4.16,
+    "throwMax": 6.96,
+    "shiftVMin": -45.0,
+    "shiftVMax": 56.7,
+    "shiftHMin": -27.3,
+    "shiftHMax": 27.3,
+    "fit": {
+     "protrusion": 0.055,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-613"
+    },
+    "info": {
+     "focus": "12–80 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "109-235",
+    "name": "109-235",
+    "throwMin": 6.92,
+    "throwMax": 10.36,
+    "shiftVMin": -45.0,
+    "shiftVMax": 56.7,
+    "shiftHMin": -27.3,
+    "shiftHMax": 27.3,
+    "fit": {
+     "protrusion": 0.1248,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-109-235"
+    },
+    "info": {
+     "focus": "12–80 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Protrusion not printed: measured in the 3D file."
+     ]
+    }
+   }
+  ],
+  "source": "https://www.digitalprojection.com/projector-spec-new.php?id=11906",
+  "chip": 0.96,
+  "body": {
+   "width": 0.65,
+   "height": 0.35,
+   "depth": 0.84,
+   "feet": 0.0315,
+   "mountX": -0.1039,
+   "mountY": 0.2047,
+   "mesh": "digital-titan47"
+  },
+  "clearance": {
+   "back": 0.5,
+   "left": 0.3,
+   "right": 0.3,
+   "top": 0.3,
+   "note": "50 cm between the ventilation outlets (at the back) and any wall, 30 cm on all other sides.",
+   "source": "https://digitalprojection.co.uk/dpdownloads/User%20Guides/Titan-Laser-II/Titan%2047000%20WU_43000%20WU_42000%20WU_41000%204K-UHD_37000%204K-UHD%20UM_01_English.pdf"
+  },
+  "info": {
+   "weightKg": 88,
+   "size": "650 × 381 × 840 mm (W × H × D)",
+   "note": "0.96″ 3-chip DLP, 42,000 ANSI lumens",
+   "geometry": "Body from the maker's 3D file.",
+   "unverified": []
+  }
+ },
+ {
+  "id": "digital-projection-titan-laser-41000-4k-uhd",
+  "brand": "Digital Projection",
+  "model": "TITAN Laser 41000 4K-UHD",
+  "series": "TITAN Laser 47000 Series",
+  "group": "Large venue · 3-chip DLP",
+  "lumens": 41000,
+  "resX": 3840,
+  "resY": 2160,
+  "outputs": [
+   {
+    "name": "Smooth Picture on",
+    "resX": 3840,
+    "resY": 2160
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1080
+   }
+  ],
+  "native": [
+   1920,
+   1200
+  ],
+  "lenses": [
+   {
+    "id": "105-611",
+    "name": "105-611",
+    "throwMin": 1.87,
+    "throwMax": 2.56,
+    "shiftVMin": -65.0,
+    "shiftVMax": 65.0,
+    "shiftHMin": -28.0,
+    "shiftHMax": 28.0,
+    "fit": {
+     "protrusion": 0.0953,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-611"
+    },
+    "info": {
+     "focus": "4–24 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "120-510-beam-left",
+    "name": "120-510 · beam left",
+    "throwMin": 0.37,
+    "throwMax": 0.37,
+    "shiftVMin": -65.0,
+    "shiftVMax": 65.0,
+    "shiftHMin": -31.0,
+    "shiftHMax": 31.0,
+    "fit": {
+     "protrusion": 0.215,
+     "nodal": 0,
+     "turnYaw": 90,
+     "exit": [
+      -0.2999,
+      0.0297,
+      -0.559
+     ]
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-510"
+    },
+    "info": {
+     "focus": "1.6–4.9 m",
+     "notes": [
+      "Bent lens: the beam leaves to the left, seen from behind."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "120-511-beam-left",
+    "name": "120-511 · beam left",
+    "throwMin": 0.65,
+    "throwMax": 0.85,
+    "shiftVMin": -62.0,
+    "shiftVMax": 62.0,
+    "shiftHMin": -25.0,
+    "shiftHMax": 25.0,
+    "fit": {
+     "protrusion": 0.281,
+     "nodal": 0,
+     "turnYaw": 90,
+     "exit": [
+      -0.2759,
+      0.0297,
+      -0.604
+     ]
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-511"
+    },
+    "info": {
+     "focus": "2.8–8.4 m",
+     "notes": [
+      "Bent lens: the beam leaves to the left, seen from behind."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "120-827",
+    "name": "120-827",
+    "throwMin": 0.8,
+    "throwMax": 1.16,
+    "shiftVMin": -51.0,
+    "shiftVMax": 51.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.235,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-512"
+    },
+    "info": {
+     "focus": "1.7–11 m",
+     "notes": [
+      "Same lens as 120-512, its older part number."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "109-236",
+    "name": "109-236",
+    "throwMin": 1.16,
+    "throwMax": 1.49,
+    "shiftVMin": -40.8,
+    "shiftVMax": 50.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.1625,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-109-236"
+    },
+    "info": {
+     "focus": "3–15 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "105-610",
+    "name": "105-610",
+    "throwMin": 1.39,
+    "throwMax": 1.87,
+    "shiftVMin": -65.0,
+    "shiftVMax": 65.0,
+    "shiftHMin": -28.0,
+    "shiftHMax": 28.0,
+    "fit": {
+     "protrusion": 0.1305,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-610"
+    },
+    "info": {
+     "focus": "4–24 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "105-612",
+    "name": "105-612",
+    "throwMin": 2.56,
+    "throwMax": 4.16,
+    "shiftVMin": -65.0,
+    "shiftVMax": 65.0,
+    "shiftHMin": -28.0,
+    "shiftHMax": 28.0,
+    "fit": {
+     "protrusion": 0.0887,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-612"
+    },
+    "info": {
+     "focus": "9.1–45 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "105-613",
+    "name": "105-613",
+    "throwMin": 4.16,
+    "throwMax": 6.96,
+    "shiftVMin": -65.0,
+    "shiftVMax": 65.0,
+    "shiftHMin": -28.0,
+    "shiftHMax": 28.0,
+    "fit": {
+     "protrusion": 0.055,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-613"
+    },
+    "info": {
+     "focus": "12–80 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "109-235",
+    "name": "109-235",
+    "throwMin": 6.92,
+    "throwMax": 10.36,
+    "shiftVMin": -45.0,
+    "shiftVMax": 65.0,
+    "shiftHMin": -28.0,
+    "shiftHMax": 28.0,
+    "fit": {
+     "protrusion": 0.1248,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-109-235"
+    },
+    "info": {
+     "focus": "12–80 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Protrusion not printed: measured in the 3D file."
+     ]
+    }
+   }
+  ],
+  "source": "https://www.digitalprojection.com/projector-spec-new.php?id=11905",
+  "chip": 0.96,
+  "body": {
+   "width": 0.65,
+   "height": 0.35,
+   "depth": 0.84,
+   "feet": 0.0315,
+   "mountX": -0.1039,
+   "mountY": 0.2047,
+   "mesh": "digital-titan47"
+  },
+  "clearance": {
+   "back": 0.5,
+   "left": 0.3,
+   "right": 0.3,
+   "top": 0.3,
+   "note": "50 cm between the ventilation outlets (at the back) and any wall, 30 cm on all other sides.",
+   "source": "https://digitalprojection.co.uk/dpdownloads/User%20Guides/Titan-Laser-II/Titan%2047000%20WU_43000%20WU_42000%20WU_41000%204K-UHD_37000%204K-UHD%20UM_01_English.pdf"
+  },
+  "info": {
+   "weightKg": 88,
+   "size": "650 × 381 × 840 mm (W × H × D)",
+   "note": "0.96″ 3-chip DLP, 36,000 ANSI lumens; the chip has 1920 × 1200 pixels, the 3840 × 2160 image uses 1920 × 1080 of them",
+   "geometry": "Body from the maker's 3D file.",
+   "unverified": []
+  }
+ },
+ {
+  "id": "digital-projection-titan-laser-37000-wuxga",
+  "brand": "Digital Projection",
+  "model": "TITAN Laser 37000 WUXGA",
+  "series": "TITAN Laser 37000 Series",
+  "group": "Large venue · 3-chip DLP",
+  "lumens": 37000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "105-611",
+    "name": "105-611",
+    "throwMin": 1.87,
+    "throwMax": 2.56,
+    "shiftVMin": -45.0,
+    "shiftVMax": 56.7,
+    "shiftHMin": -27.3,
+    "shiftHMax": 27.3,
+    "fit": {
+     "protrusion": 0.0953,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-611"
+    },
+    "info": {
+     "focus": "4–24 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "120-510-beam-left",
+    "name": "120-510 · beam left",
+    "throwMin": 0.37,
+    "throwMax": 0.37,
+    "shiftVMin": -60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -31.0,
+    "shiftHMax": 31.0,
+    "fit": {
+     "protrusion": 0.215,
+     "nodal": 0,
+     "turnYaw": 90,
+     "exit": [
+      -0.2999,
+      0.0264,
+      -0.6237
+     ]
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-510"
+    },
+    "info": {
+     "focus": "1.6–4.9 m",
+     "notes": [
+      "Bent lens: the beam leaves to the left, seen from behind."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "120-511-beam-left",
+    "name": "120-511 · beam left",
+    "throwMin": 0.65,
+    "throwMax": 0.85,
+    "shiftVMin": -51.0,
+    "shiftVMax": 51.0,
+    "shiftHMin": -24.0,
+    "shiftHMax": 24.0,
+    "fit": {
+     "protrusion": 0.281,
+     "nodal": 0,
+     "turnYaw": 90,
+     "exit": [
+      -0.2759,
+      0.0264,
+      -0.6687
+     ]
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-511"
+    },
+    "info": {
+     "focus": "2.8–8.4 m",
+     "notes": [
+      "Bent lens: the beam leaves to the left, seen from behind."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "120-827",
+    "name": "120-827",
+    "throwMin": 0.8,
+    "throwMax": 1.16,
+    "shiftVMin": -40.0,
+    "shiftVMax": 40.0,
+    "shiftHMin": -19.0,
+    "shiftHMax": 19.0,
+    "fit": {
+     "protrusion": 0.235,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-512"
+    },
+    "info": {
+     "focus": "1.7–11 m",
+     "notes": [
+      "Same lens as 120-512, its older part number."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "105-607",
+    "name": "105-607",
+    "throwMin": 0.67,
+    "throwMax": 0.67,
+    "shiftVMin": -10.8,
+    "shiftVMax": 10.8,
+    "shiftHMin": -4.4,
+    "shiftHMax": 4.4,
+    "fit": {
+     "protrusion": 0.141,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-607"
+    },
+    "info": {
+     "focus": "1.1–10 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "105-608",
+    "name": "105-608",
+    "throwMin": 1.12,
+    "throwMax": 1.12,
+    "shiftVMin": -56.7,
+    "shiftVMax": 56.7,
+    "shiftHMin": -27.3,
+    "shiftHMax": 27.3,
+    "fit": {
+     "protrusion": 0.205,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-608"
+    },
+    "info": {
+     "focus": "3–15 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "109-236",
+    "name": "109-236",
+    "throwMin": 1.16,
+    "throwMax": 1.49,
+    "shiftVMin": -40.8,
+    "shiftVMax": 40.8,
+    "shiftHMin": -18.8,
+    "shiftHMax": 18.8,
+    "fit": {
+     "protrusion": 0.1625,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-109-236"
+    },
+    "info": {
+     "focus": "3–15 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "105-610",
+    "name": "105-610",
+    "throwMin": 1.39,
+    "throwMax": 1.87,
+    "shiftVMin": -45.0,
+    "shiftVMax": 56.7,
+    "shiftHMin": -27.3,
+    "shiftHMax": 27.3,
+    "fit": {
+     "protrusion": 0.1305,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-610"
+    },
+    "info": {
+     "focus": "4–24 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "105-612",
+    "name": "105-612",
+    "throwMin": 2.56,
+    "throwMax": 4.16,
+    "shiftVMin": -45.0,
+    "shiftVMax": 56.7,
+    "shiftHMin": -27.3,
+    "shiftHMax": 27.3,
+    "fit": {
+     "protrusion": 0.0887,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-612"
+    },
+    "info": {
+     "focus": "9.1–45 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "105-613",
+    "name": "105-613",
+    "throwMin": 4.16,
+    "throwMax": 6.96,
+    "shiftVMin": -45.0,
+    "shiftVMax": 56.7,
+    "shiftHMin": -27.3,
+    "shiftHMax": 27.3,
+    "fit": {
+     "protrusion": 0.055,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-613"
+    },
+    "info": {
+     "focus": "12–80 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "109-235",
+    "name": "109-235",
+    "throwMin": 6.92,
+    "throwMax": 10.36,
+    "shiftVMin": -45.0,
+    "shiftVMax": 56.7,
+    "shiftHMin": -27.3,
+    "shiftHMax": 27.3,
+    "fit": {
+     "protrusion": 0.1248,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-109-235"
+    },
+    "info": {
+     "focus": "12–80 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Protrusion not printed: measured in the 3D file."
+     ]
+    }
+   }
+  ],
+  "source": "https://www.digitalprojection.com/projector-spec-new.php?id=11901",
+  "chip": 0.96,
+  "body": {
+   "width": 0.65,
+   "height": 0.375,
+   "depth": 0.9693,
+   "feet": 0.022,
+   "mountX": -0.1039,
+   "mountY": 0.2139,
+   "mesh": "digital-titan37"
+  },
+  "clearance": {
+   "back": 0.5,
+   "left": 0.3,
+   "right": 0.3,
+   "top": 0.3,
+   "note": "50 cm between the ventilation outlets (at the back) and any wall, 30 cm on all other sides.",
+   "source": "https://digitalprojection.co.uk/dpdownloads/User%20Guides/Titan-Laser/Titan%20Laser%20WUXGA%20User%20Manual%20119-712B%20EN.pdf"
+  },
+  "info": {
+   "weightKg": 95,
+   "size": "650 × 397.3 × 969.3 mm (W × H × D)",
+   "note": "0.96″ 3-chip DLP, 33,000 ANSI lumens",
+   "geometry": "Body from the maker's 3D file.",
+   "unverified": []
+  }
+ },
+ {
+  "id": "digital-projection-titan-laser-33000-4k-uhd",
+  "brand": "Digital Projection",
+  "model": "TITAN Laser 33000 4K-UHD",
+  "series": "TITAN Laser 37000 Series",
+  "group": "Large venue · 3-chip DLP",
+  "lumens": 33000,
+  "resX": 3840,
+  "resY": 2160,
+  "outputs": [
+   {
+    "name": "Smooth Picture on",
+    "resX": 3840,
+    "resY": 2160
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1080
+   }
+  ],
+  "native": [
+   1920,
+   1200
+  ],
+  "lenses": [
+   {
+    "id": "105-611",
+    "name": "105-611",
+    "throwMin": 1.87,
+    "throwMax": 2.56,
+    "shiftVMin": -65.0,
+    "shiftVMax": 65.0,
+    "shiftHMin": -28.0,
+    "shiftHMax": 28.0,
+    "fit": {
+     "protrusion": 0.0953,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-611"
+    },
+    "info": {
+     "focus": "4–24 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "120-510-beam-left",
+    "name": "120-510 · beam left",
+    "throwMin": 0.37,
+    "throwMax": 0.37,
+    "shiftVMin": -65.0,
+    "shiftVMax": 65.0,
+    "shiftHMin": -31.0,
+    "shiftHMax": 31.0,
+    "fit": {
+     "protrusion": 0.215,
+     "nodal": 0,
+     "turnYaw": 90,
+     "exit": [
+      -0.2999,
+      0.0264,
+      -0.6237
+     ]
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-510"
+    },
+    "info": {
+     "focus": "1.6–4.9 m",
+     "notes": [
+      "Bent lens: the beam leaves to the left, seen from behind."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "120-511-beam-left",
+    "name": "120-511 · beam left",
+    "throwMin": 0.65,
+    "throwMax": 0.85,
+    "shiftVMin": -62.0,
+    "shiftVMax": 62.0,
+    "shiftHMin": -25.0,
+    "shiftHMax": 25.0,
+    "fit": {
+     "protrusion": 0.281,
+     "nodal": 0,
+     "turnYaw": 90,
+     "exit": [
+      -0.2759,
+      0.0264,
+      -0.6687
+     ]
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-511"
+    },
+    "info": {
+     "focus": "2.8–8.4 m",
+     "notes": [
+      "Bent lens: the beam leaves to the left, seen from behind."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "120-827",
+    "name": "120-827",
+    "throwMin": 0.8,
+    "throwMax": 1.16,
+    "shiftVMin": -51.0,
+    "shiftVMax": 51.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.235,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-512"
+    },
+    "info": {
+     "focus": "1.7–11 m",
+     "notes": [
+      "Same lens as 120-512, its older part number."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "109-236",
+    "name": "109-236",
+    "throwMin": 1.16,
+    "throwMax": 1.49,
+    "shiftVMin": -40.8,
+    "shiftVMax": 50.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.1625,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-109-236"
+    },
+    "info": {
+     "focus": "3–15 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "105-610",
+    "name": "105-610",
+    "throwMin": 1.39,
+    "throwMax": 1.87,
+    "shiftVMin": -65.0,
+    "shiftVMax": 65.0,
+    "shiftHMin": -28.0,
+    "shiftHMax": 28.0,
+    "fit": {
+     "protrusion": 0.1305,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-610"
+    },
+    "info": {
+     "focus": "4–24 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "105-612",
+    "name": "105-612",
+    "throwMin": 2.56,
+    "throwMax": 4.16,
+    "shiftVMin": -65.0,
+    "shiftVMax": 65.0,
+    "shiftHMin": -28.0,
+    "shiftHMax": 28.0,
+    "fit": {
+     "protrusion": 0.0887,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-612"
+    },
+    "info": {
+     "focus": "9.1–45 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "105-613",
+    "name": "105-613",
+    "throwMin": 4.16,
+    "throwMax": 6.96,
+    "shiftVMin": -65.0,
+    "shiftVMax": 65.0,
+    "shiftHMin": -28.0,
+    "shiftHMax": 28.0,
+    "fit": {
+     "protrusion": 0.055,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-105-613"
+    },
+    "info": {
+     "focus": "12–80 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "109-235",
+    "name": "109-235",
+    "throwMin": 6.92,
+    "throwMax": 10.36,
+    "shiftVMin": -45.0,
+    "shiftVMax": 65.0,
+    "shiftHMin": -28.0,
+    "shiftHMax": 28.0,
+    "fit": {
+     "protrusion": 0.1248,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-109-235"
+    },
+    "info": {
+     "focus": "12–80 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Protrusion not printed: measured in the 3D file."
+     ]
+    }
+   }
+  ],
+  "source": "https://www.digitalprojection.com/projector-spec-new.php?id=11900",
+  "chip": 0.96,
+  "body": {
+   "width": 0.65,
+   "height": 0.375,
+   "depth": 0.9693,
+   "feet": 0.022,
+   "mountX": -0.1039,
+   "mountY": 0.2139,
+   "mesh": "digital-titan37"
+  },
+  "clearance": {
+   "back": 0.5,
+   "left": 0.3,
+   "right": 0.3,
+   "top": 0.3,
+   "note": "50 cm between the ventilation outlets (at the back) and any wall, 30 cm on all other sides.",
+   "source": "https://digitalprojection.co.uk/dpdownloads/User%20Guides/Titan-Laser/Titan%20Laser%20WUXGA%20User%20Manual%20119-712B%20EN.pdf"
+  },
+  "info": {
+   "weightKg": 95,
+   "size": "650 × 397.3 × 969.3 mm (W × H × D)",
+   "note": "0.96″ 3-chip DLP; the chip has 1920 × 1200 pixels, the 3840 × 2160 image uses 1920 × 1080 of them",
+   "geometry": "Body from the maker's 3D file.",
+   "unverified": [
+    "lumens: from the product name"
+   ]
+  }
+ },
+ {
+  "id": "digital-projection-m-vision-30000-wu",
+  "brand": "Digital Projection",
+  "model": "M-Vision 30000 WU",
+  "series": "M-Vision Series",
+  "group": "Large venue · 1-chip DLP",
+  "lumens": 30000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "124-443",
+    "name": "124-443",
+    "throwMin": 1.5,
+    "throwMax": 2,
+    "shiftVMin": -30.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -15.0,
+    "shiftHMax": 15.0,
+    "fit": {
+     "protrusion": 0.1168,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-626"
+    },
+    "info": {
+     "focus": "1.24–16.4 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 120-626, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "123-417-beam-left",
+    "name": "123-417 · beam left",
+    "throwMin": 0.38,
+    "throwMax": 0.38,
+    "shiftVMin": -50.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -2.5,
+    "shiftHMax": 2.5,
+    "fit": {
+     "protrusion": 0.3686,
+     "nodal": 0,
+     "turnYaw": 90,
+     "exit": [
+      -0.158,
+      0.002,
+      -0.6363
+     ]
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-123-417"
+    },
+    "info": {
+     "focus": "1.6–5 m",
+     "notes": [
+      "Bent lens: the beam leaves to the left, seen from behind."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Protrusion as printed on the drawing; the 3D files put it about 3 cm nearer."
+     ]
+    }
+   },
+   {
+    "id": "124-441",
+    "name": "124-441",
+    "throwMin": 0.9,
+    "throwMax": 1.2,
+    "shiftVMin": -45.0,
+    "shiftVMax": 45.0,
+    "shiftHMin": -15.0,
+    "shiftHMax": 15.0,
+    "fit": {
+     "protrusion": 0.1386,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-624"
+    },
+    "info": {
+     "focus": "0.92–10.6 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 120-624, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-442",
+    "name": "124-442",
+    "throwMin": 1.2,
+    "throwMax": 1.56,
+    "shiftVMin": -50.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -15.0,
+    "shiftHMax": 15.0,
+    "fit": {
+     "protrusion": 0.1274,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-625"
+    },
+    "info": {
+     "focus": "0.95–17.47 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 120-625, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-444",
+    "name": "124-444",
+    "throwMin": 2,
+    "throwMax": 4,
+    "shiftVMin": -30.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -15.0,
+    "shiftHMax": 15.0,
+    "fit": {
+     "protrusion": 0.1551,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-627"
+    },
+    "info": {
+     "focus": "1.82–41.8 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 120-627, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-445",
+    "name": "124-445",
+    "throwMin": 4,
+    "throwMax": 7,
+    "shiftVMin": -30.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -15.0,
+    "shiftHMax": 15.0,
+    "fit": {
+     "protrusion": 0.2131,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-628"
+    },
+    "info": {
+     "focus": "4.38–74.5 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 120-628, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "123-418",
+    "name": "123-418",
+    "throwMin": 6.9,
+    "throwMax": 10.3,
+    "shiftVMin": -50.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -15.0,
+    "shiftHMax": 15.0,
+    "fit": {
+     "protrusion": 0.286,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-123-418"
+    },
+    "info": {
+     "focus": "12–80 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   }
+  ],
+  "source": "https://www.digitalprojection.com/projector-spec-new.php?id=11819",
+  "chip": 0.96,
+  "body": {
+   "width": 0.5988,
+   "height": 0.27,
+   "depth": 0.6694,
+   "feet": 0.033,
+   "mountX": 0.01,
+   "mountY": 0.137,
+   "mesh": "digital-mv27"
+  },
+  "clearance": {
+   "back": 0.5,
+   "left": 0.3,
+   "right": 0.3,
+   "top": 0.3,
+   "note": "50 cm between the ventilation outlets (at the back) and any wall, 30 cm on all other sides.",
+   "source": "https://www.digitalprojection.com/wp-content/uploads/2025/01/M-Vision-30000-WU_27000-WU_24000-WU_21000-WU-UM_01-20241108.pdf"
+  },
+  "info": {
+   "weightKg": 48.5,
+   "size": "598.8 × 302.75 × 669.4 mm (W × H × D)",
+   "note": "0.96″ 1-chip DLP, 27,000 ANSI lumens",
+   "geometry": "Body from the maker's 3D file.",
+   "unverified": []
+  }
+ },
+ {
+  "id": "digital-projection-m-vision-27000-wu",
+  "brand": "Digital Projection",
+  "model": "M-Vision 27000 WU",
+  "series": "M-Vision Series",
+  "group": "Large venue · 1-chip DLP",
+  "lumens": 27000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "120-626",
+    "name": "120-626",
+    "throwMin": 1.5,
+    "throwMax": 2,
+    "shiftVMin": -30.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -15.0,
+    "shiftHMax": 15.0,
+    "fit": {
+     "protrusion": 0.1182,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-626"
+    },
+    "info": {
+     "focus": "1.24–16.4 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "123-417-beam-left",
+    "name": "123-417 · beam left",
+    "throwMin": 0.38,
+    "throwMax": 0.38,
+    "shiftVMin": -50.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -2.5,
+    "shiftHMax": 2.5,
+    "fit": {
+     "protrusion": 0.3686,
+     "nodal": 0,
+     "turnYaw": 90,
+     "exit": [
+      -0.158,
+      0.002,
+      -0.6363
+     ]
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-123-417"
+    },
+    "info": {
+     "focus": "1.6–5 m",
+     "notes": [
+      "Bent lens: the beam leaves to the left, seen from behind."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Protrusion as printed on the drawing; the 3D files put it about 3 cm nearer."
+     ]
+    }
+   },
+   {
+    "id": "120-624",
+    "name": "120-624",
+    "throwMin": 0.9,
+    "throwMax": 1.2,
+    "shiftVMin": -45.0,
+    "shiftVMax": 45.0,
+    "shiftHMin": -15.0,
+    "shiftHMax": 15.0,
+    "fit": {
+     "protrusion": 0.1395,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-624"
+    },
+    "info": {
+     "focus": "0.92–10.6 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "120-625",
+    "name": "120-625",
+    "throwMin": 1.2,
+    "throwMax": 1.56,
+    "shiftVMin": -50.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -15.0,
+    "shiftHMax": 15.0,
+    "fit": {
+     "protrusion": 0.1224,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-625"
+    },
+    "info": {
+     "focus": "0.95–17.47 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "120-627",
+    "name": "120-627",
+    "throwMin": 2,
+    "throwMax": 4,
+    "shiftVMin": -30.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -15.0,
+    "shiftHMax": 15.0,
+    "fit": {
+     "protrusion": 0.1421,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-627"
+    },
+    "info": {
+     "focus": "1.82–41.8 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "120-628",
+    "name": "120-628",
+    "throwMin": 4,
+    "throwMax": 7,
+    "shiftVMin": -30.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -15.0,
+    "shiftHMax": 15.0,
+    "fit": {
+     "protrusion": 0.139,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-120-628"
+    },
+    "info": {
+     "focus": "4.38–74.5 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "123-418",
+    "name": "123-418",
+    "throwMin": 6.9,
+    "throwMax": 10.3,
+    "shiftVMin": -50.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -15.0,
+    "shiftHMax": 15.0,
+    "fit": {
+     "protrusion": 0.286,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-123-418"
+    },
+    "info": {
+     "focus": "12–80 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   }
+  ],
+  "source": "https://www.digitalprojection.com/projector-spec-new.php?id=11807",
+  "chip": 0.96,
+  "body": {
+   "width": 0.5988,
+   "height": 0.27,
+   "depth": 0.6694,
+   "feet": 0.033,
+   "mountX": 0.01,
+   "mountY": 0.137,
+   "mesh": "digital-mv27"
+  },
+  "clearance": {
+   "back": 0.5,
+   "left": 0.3,
+   "right": 0.3,
+   "top": 0.3,
+   "note": "50 cm between the ventilation outlets (at the back) and any wall, 30 cm on all other sides.",
+   "source": "https://www.digitalprojection.com/wp-content/uploads/2025/01/M-Vision-30000-WU_27000-WU_24000-WU_21000-WU-UM_01-20241108.pdf"
+  },
+  "info": {
+   "weightKg": 47.2,
+   "size": "598.8 × 302.75 × 669.4 mm (W × H × D)",
+   "note": "0.96″ 1-chip DLP, 24,000 ANSI lumens",
+   "geometry": "Body from the maker's 3D file.",
+   "unverified": []
+  }
+ },
+ {
+  "id": "digital-projection-e-vision-laser-15000-wu",
+  "brand": "Digital Projection",
+  "model": "E-Vision Laser 15000 WU",
+  "series": "E-Vision Laser Series",
+  "group": "Installation · 1-chip DLP",
+  "lumens": 15000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "112-501",
+    "name": "112-501",
+    "throwMin": 1.73,
+    "throwMax": 2.27,
+    "shiftVMin": -30.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -10.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.0057,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-501"
+    },
+    "info": {
+     "focus": "1.83–14.9 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "117-341",
+    "name": "117-341",
+    "throwMin": 0.38,
+    "throwMax": 0.38,
+    "shiftVMin": 88,
+    "shiftVMax": 88,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fit": {
+     "protrusion": 0.2875,
+     "nodal": 0,
+     "turnYaw": 180,
+     "exit": [
+      0.0,
+      0.07,
+      -0.4007
+     ]
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-117-341"
+    },
+    "fixed": true,
+    "info": {
+     "focus": "0.68–2.44 m",
+     "notes": [
+      "Mirror lens: the beam leaves backwards over the projector."
+     ],
+     "unverified": [
+      "Shift \"depends on image size\" on the sheet: 88 % up used, as on a comparable mirror lens.",
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "115-339",
+    "name": "115-339",
+    "throwMin": 0.75,
+    "throwMax": 0.93,
+    "shiftVMin": -30.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -10.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.0544,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-115-339"
+    },
+    "info": {
+     "focus": "1.02–12.7 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "112-499",
+    "name": "112-499",
+    "throwMin": 0.76,
+    "throwMax": 0.76,
+    "shiftVMin": 0,
+    "shiftVMax": 0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fit": {
+     "protrusion": 0.025,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-499"
+    },
+    "fixed": true,
+    "info": {
+     "focus": "0.81–5.08 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "112-500",
+    "name": "112-500",
+    "throwMin": 1.25,
+    "throwMax": 1.79,
+    "shiftVMin": -30.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -10.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.0315,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-500"
+    },
+    "info": {
+     "focus": "1.33–11.73 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "112-502",
+    "name": "112-502",
+    "throwMin": 2.22,
+    "throwMax": 3.67,
+    "shiftVMin": -30.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -10.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.0249,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-502"
+    },
+    "info": {
+     "focus": "2.36–24.2 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "112-503",
+    "name": "112-503",
+    "throwMin": 3.58,
+    "throwMax": 5.38,
+    "shiftVMin": -30.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -10.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.0417,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-503"
+    },
+    "info": {
+     "focus": "3.8–35.35 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   },
+   {
+    "id": "112-504",
+    "name": "112-504",
+    "throwMin": 5.31,
+    "throwMax": 8.26,
+    "shiftVMin": -30.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -10.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.0823,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-504"
+    },
+    "info": {
+     "focus": "5.59–54.8 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   }
+  ],
+  "source": "https://www.digitalprojection.com/projector-spec-new.php?id=874",
+  "chip": 0.67,
+  "body": {
+   "width": 0.5,
+   "height": 0.214,
+   "depth": 0.5983,
+   "feet": 0.004,
+   "mountX": 0.0,
+   "mountY": 0.108,
+   "mesh": "digital-evl15"
+  },
+  "clearance": {
+   "back": 0.5,
+   "left": 0.3,
+   "right": 0.3,
+   "top": 0.3,
+   "note": "50 cm between the ventilation outlets (at the back) and any wall, 30 cm on all other sides.",
+   "source": "https://www.digitalprojection.com/wp-content/uploads/2026/03/E-Vision-13.5K_16K-_24K-WU_12K_15K_22K-4K-UM_06-20260313.pdf"
+  },
+  "info": {
+   "weightKg": 29.5,
+   "size": "500 × 218.5 × 598.3 mm (W × H × D)",
+   "note": "0.67″ 1-chip DLP, 13,500 ANSI lumens",
+   "geometry": "Body from the maker's 3D file.",
+   "unverified": []
+  }
+ },
+ {
+  "id": "digital-projection-e-vision-7520-wu",
+  "brand": "Digital Projection",
+  "model": "E-Vision 7520 WU",
+  "series": "E-Vision 7000 / 6000 Series",
+  "group": "Installation · 1-chip DLP",
+  "lumens": 7700,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "built-in-lens",
+    "name": "Built-in lens",
+    "throwMin": 1.15,
+    "throwMax": 1.9,
+    "shiftVMin": 45,
+    "shiftVMax": 65,
+    "shiftHMin": -2,
+    "shiftHMax": 2,
+    "builtIn": true,
+    "fit": {
+     "protrusion": -0.01,
+     "nodal": 0.039
+    },
+    "imageDiag": [
+     0.925,
+     6.35
+    ],
+    "info": {
+     "focus": "1.48–6.29 m",
+     "notes": [
+      "Fixed 115 % offset with a small shift around it.",
+      "Beam start worked out from the throw table in the manual."
+     ],
+     "unverified": [
+      "Protrusion not published: about 10 mm inside the case front, from the drawing."
+     ]
+    }
+   }
+  ],
+  "source": "https://www.digitalprojection.com/projector-spec-new.php?id=12002",
+  "chip": 0.67,
+  "body": {
+   "width": 0.496,
+   "height": 0.16,
+   "depth": 0.38,
+   "feet": 0.013,
+   "mountX": 0.0,
+   "mountY": 0.0774,
+   "mesh": "digital-ev7520"
+  },
+  "clearance": {
+   "back": 0.5,
+   "left": 0.5,
+   "right": 0.5,
+   "note": "More than 50 cm around all exhaust vents.",
+   "unverified": [
+    "The manual gives one figure for all vents: used at the back and on both sides."
+   ],
+   "source": "https://www.digitalprojection.com/wp-content/uploads/2026/03/E-Vision-7xxx-6xxx-Series-UM-20260420.pdf"
+  },
+  "info": {
+   "weightKg": 13,
+   "size": "496 × 160 × 380 mm (W × H × D)",
+   "note": "0.67″ 1-chip DLP, 6,900 ANSI lumens",
+   "geometry": "Body from a drawing: the maker has no 3D file for it.",
+   "unverified": []
+  }
+ },
+ {
+  "id": "digital-projection-e-vision-7010-wu",
+  "brand": "Digital Projection",
+  "model": "E-Vision 7010 WU",
+  "series": "E-Vision 7000 / 6000 Series",
+  "group": "Installation · 1-chip DLP",
+  "lumens": 7000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "built-in-lens",
+    "name": "Built-in lens",
+    "throwMin": 1.15,
+    "throwMax": 1.9,
+    "shiftVMin": 65,
+    "shiftVMax": 65,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "builtIn": true,
+    "fit": {
+     "protrusion": -0.0059,
+     "nodal": 0.0
+    },
+    "fixed": true,
+    "info": {
+     "focus": "1.5–5 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from."
+     ]
+    }
+   }
+  ],
+  "source": "https://www.digitalprojection.com/projector-spec-new.php?id=886",
+  "chip": 0.67,
+  "body": {
+   "width": 0.36,
+   "height": 0.1519,
+   "depth": 0.4456,
+   "feet": 0.014,
+   "mountX": -0.0805,
+   "mountY": 0.087,
+   "mesh": "digital-ev7010"
+  },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.5,
+   "note": "50 cm clear at the air outlet, 30 cm at the inlet, and 1 m from the outlet to the inlet of another projector.",
+   "unverified": [
+    "Outlet on the right seen from behind: read from the arrows on the drawing."
+   ],
+   "source": "https://www.digitalprojection.com/wp-content/uploads/2026/03/E-Vision-7xxx-6xxx-Series-UM-20260420.pdf"
+  },
+  "info": {
+   "weightKg": 12,
+   "size": "360 × 167 × 446 mm (W × H × D)",
+   "note": "0.67″ 1-chip DLP, 6,300 ANSI lumens",
+   "geometry": "Body from a drawing: the maker has no 3D file for it.",
+   "unverified": []
+  }
+ },
+ {
+  "id": "digital-projection-e-vision-6220-4k-uhd",
+  "brand": "Digital Projection",
+  "model": "E-Vision 6220 4K-UHD",
+  "series": "E-Vision 7000 / 6000 Series",
+  "group": "Installation · 1-chip DLP",
+  "lumens": 6500,
+  "resX": 3840,
+  "resY": 2160,
+  "outputs": [
+   {
+    "name": "Smooth Picture on",
+    "resX": 3840,
+    "resY": 2160
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1080
+   }
+  ],
+  "native": [
+   1920,
+   1200
+  ],
+  "lenses": [
+   {
+    "id": "built-in-lens",
+    "name": "Built-in lens",
+    "throwMin": 1.15,
+    "throwMax": 1.9,
+    "shiftVMin": 50,
+    "shiftVMax": 72.2,
+    "shiftHMin": -2,
+    "shiftHMax": 2,
+    "builtIn": true,
+    "fit": {
+     "protrusion": -0.01,
+     "nodal": 0.039
+    },
+    "imageDiag": [
+     0.925,
+     6.35
+    ],
+    "info": {
+     "focus": "1.48–6.29 m",
+     "notes": [
+      "Fixed offset (122 % at 16:9) with a small shift around it.",
+      "Beam start worked out from the throw table in the manual."
+     ],
+     "unverified": [
+      "Protrusion not published: about 10 mm inside the case front, from the drawing."
+     ]
+    }
+   }
+  ],
+  "source": "https://www.digitalprojection.com/projector-spec-new.php?id=12006",
+  "chip": 0.65,
+  "body": {
+   "width": 0.496,
+   "height": 0.16,
+   "depth": 0.38,
+   "feet": 0.013,
+   "mountX": 0.0,
+   "mountY": 0.0774,
+   "mesh": "digital-ev7520"
+  },
+  "clearance": {
+   "back": 0.5,
+   "left": 0.5,
+   "right": 0.5,
+   "note": "More than 50 cm around all exhaust vents.",
+   "unverified": [
+    "The manual gives one figure for all vents: used at the back and on both sides."
+   ],
+   "source": "https://www.digitalprojection.com/wp-content/uploads/2026/03/E-Vision-7xxx-6xxx-Series-UM-20260420.pdf"
+  },
+  "info": {
+   "weightKg": 13,
+   "size": "496 × 160 × 380 mm (W × H × D)",
+   "note": "0.65″ 1-chip DLP, 5,700 ANSI lumens; the chip has 1920 × 1200 pixels, the 3840 × 2160 image uses 1920 × 1080 of them",
+   "geometry": "Body from a drawing: the maker has no 3D file for it.",
+   "unverified": []
+  }
+ },
+ {
+  "id": "digital-projection-e-vision-6110-wu",
+  "brand": "Digital Projection",
+  "model": "E-Vision 6110 WU",
+  "series": "E-Vision 7000 / 6000 Series",
+  "group": "Installation · 1-chip DLP",
+  "lumens": 6100,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "built-in-lens",
+    "name": "Built-in lens",
+    "throwMin": 0.5,
+    "throwMax": 0.5,
+    "shiftVMin": 60.5,
+    "shiftVMax": 60.5,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "builtIn": true,
+    "fit": {
+     "protrusion": -0.0006,
+     "nodal": 0.0
+    },
+    "imageDiag": [
+     1.793,
+     3.185
+    ],
+    "fixed": true,
+    "info": {
+     "focus": "0.76–1.35 m",
+     "notes": [
+      "Offset 110.5 % in the manual, 0.6 frame on the sheet.",
+      "Beam start at the lens front: the throw table is exactly 0.5 × the width."
+     ]
+    }
+   }
+  ],
+  "source": "https://www.digitalprojection.com/projector-spec-new.php?id=883",
+  "chip": 0.67,
+  "body": {
+   "width": 0.36,
+   "height": 0.1519,
+   "depth": 0.4371,
+   "feet": 0.014,
+   "mountX": -0.0802,
+   "mountY": 0.0858,
+   "mesh": "digital-ev6110"
+  },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.5,
+   "note": "50 cm clear at the air outlet, 30 cm at the inlet, and 1 m from the outlet to the inlet of another projector.",
+   "unverified": [
+    "Outlet on the right seen from behind: read from the arrows on the drawing."
+   ],
+   "source": "https://digitalprojection.co.uk/dpdownloads/User%20Guides/E-Vision-6110/E-Vision%206110%20Series%20User%20Manual%20123-862A%20EN.pdf"
+  },
+  "info": {
+   "weightKg": 12,
+   "size": "360 × 178.3 × 437.1 mm (W × H × D)",
+   "note": "0.67″ 1-chip DLP, 5,500 ANSI lumens",
+   "geometry": "Body from a drawing: the maker has no 3D file for it.",
+   "unverified": []
+  }
+ },
+ {
+  "id": "digital-projection-e-vision-5000-ust",
+  "brand": "Digital Projection",
+  "model": "E-Vision 5000 UST",
+  "series": "E-Vision UST Series",
+  "group": "Ultra short throw · 1-chip DLP",
+  "lumens": 5000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "built-in-lens",
+    "name": "Built-in lens",
+    "throwMin": 0.234,
+    "throwMax": 0.234,
+    "shiftVMin": 70,
+    "shiftVMax": 70,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "builtIn": true,
+    "fit": {
+     "protrusion": -0.317,
+     "nodal": 0.0167
+    },
+    "imageDiag": [
+     1.778,
+     3.81
+    ],
+    "fixed": true,
+    "info": {
+     "focus": "0.336–0.739 m",
+     "notes": [
+      "The side facing the screen is the front. The beam leaves a window in the top, 317 mm behind the front.",
+      "Printed throw ratio 0.25:1; 0.234:1 from the beam start fits the table in the manual."
+     ],
+     "unverified": [
+      "Beam start worked out from the distance table and the drawing."
+     ]
+    }
+   }
+  ],
+  "source": "https://www.digitalprojection.com/projector-spec-new.php?id=864",
+  "chip": 0.48,
+  "body": {
+   "width": 0.38,
+   "height": 0.1654,
+   "depth": 0.405,
+   "feet": 0.008,
+   "mountX": -0.079,
+   "mountY": 0.0944,
+   "mesh": "digital-ust5000"
+  },
+  "clearance": {
+   "back": 0.5,
+   "left": 0.5,
+   "right": 0.5,
+   "note": "More than 50 cm around all exhaust vents.",
+   "unverified": [
+    "The manual gives one figure for all vents: used at the back and on both sides."
+   ],
+   "source": "https://www.digitalprojection.com/wp-content/uploads/2025/05/E-Vision-5000-UST-User-Manual-124-369A-EN.pdf"
+  },
+  "info": {
+   "weightKg": 9,
+   "size": "380 × 150 × 405 mm (W × H × D)",
+   "note": "0.48″ 1-chip DLP, 4,250 ANSI lumens",
+   "geometry": "Body from a drawing: the maker has no 3D file for it.",
+   "unverified": []
+  }
+ },
+ {
+  "id": "digital-projection-e-vision-24000i-wu",
+  "brand": "Digital Projection",
+  "model": "E-Vision 24000i WU",
+  "series": "E-Vision i Series",
+  "group": "Installation · 1-chip DLP",
+  "lumens": 23750,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "124-322",
+    "name": "124-322",
+    "throwMin": 1.4,
+    "throwMax": 2.11,
+    "shiftVMin": -60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": -0.0066,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-501"
+    },
+    "info": {
+     "focus": "1.47–27.86 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-501, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-318",
+    "name": "124-318",
+    "throwMin": 0.31,
+    "throwMax": 0.33,
+    "shiftVMin": -50.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.237,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-124-318"
+    },
+    "info": {
+     "focus": "0.38–3.01 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: a plain tube at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-319",
+    "name": "124-319",
+    "throwMin": 0.55,
+    "throwMax": 0.75,
+    "shiftVMin": -50.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.1131,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-115-339"
+    },
+    "info": {
+     "focus": "0.69–6.58 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 115-339, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-320",
+    "name": "124-320",
+    "throwMin": 0.74,
+    "throwMax": 1.08,
+    "shiftVMin": -50.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.0835,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-499"
+    },
+    "info": {
+     "focus": "0.75–12.19 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-499, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-321",
+    "name": "124-321",
+    "throwMin": 1.05,
+    "throwMax": 1.41,
+    "shiftVMin": -60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.1101,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-500"
+    },
+    "info": {
+     "focus": "1.06–18.94 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-500, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-323",
+    "name": "124-323",
+    "throwMin": 2.1,
+    "throwMax": 4.0,
+    "shiftVMin": -60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.1381,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-502"
+    },
+    "info": {
+     "focus": "2.24–54.19 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-502, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-446",
+    "name": "124-446",
+    "throwMin": 3.9,
+    "throwMax": 7.0,
+    "shiftVMin": -60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.1249,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-504"
+    },
+    "info": {
+     "focus": "4.3–90.57 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-504, at the maker's protrusion for this lens."
+     ]
+    }
+   }
+  ],
+  "source": "https://www.digitalprojection.com/projector-spec-new.php?id=12025",
+  "chip": 0.8,
+  "body": {
+   "width": 0.5,
+   "height": 0.214,
+   "depth": 0.5983,
+   "feet": 0.004,
+   "mountX": 0.0,
+   "mountY": 0.108,
+   "mesh": "digital-evl15"
+  },
+  "clearance": {
+   "back": 0.5,
+   "left": 0.3,
+   "right": 0.3,
+   "top": 0.3,
+   "note": "50 cm between the ventilation outlets (at the back) and any wall, 30 cm on all other sides.",
+   "source": "https://www.digitalprojection.com/wp-content/uploads/2026/03/E-Vision-13.5K_16K-_24K-WU_12K_15K_22K-4K-UM_06-20260313.pdf"
+  },
+  "info": {
+   "weightKg": 30,
+   "size": "500 × 218 × 598 mm (W × H × D)",
+   "note": "0.8″ 1-chip DLP, 20,000 ANSI lumens",
+   "geometry": "Body from the maker's 3D file.",
+   "unverified": []
+  }
+ },
+ {
+  "id": "digital-projection-e-vision-22000i-4k-plus",
+  "brand": "Digital Projection",
+  "model": "E-Vision 22000i 4K+",
+  "series": "E-Vision i Series",
+  "group": "Installation · 1-chip DLP",
+  "lumens": 21500,
+  "resX": 3840,
+  "resY": 2400,
+  "outputs": [
+   {
+    "name": "Smooth Picture on",
+    "resX": 3840,
+    "resY": 2400
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1200
+   }
+  ],
+  "native": [
+   1920,
+   1200
+  ],
+  "lenses": [
+   {
+    "id": "124-322",
+    "name": "124-322",
+    "throwMin": 1.4,
+    "throwMax": 2.11,
+    "shiftVMin": -60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": -0.0066,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-501"
+    },
+    "info": {
+     "focus": "1.47–27.86 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-501, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-318",
+    "name": "124-318",
+    "throwMin": 0.31,
+    "throwMax": 0.33,
+    "shiftVMin": -50.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.237,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-124-318"
+    },
+    "info": {
+     "focus": "0.38–3.01 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: a plain tube at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-319",
+    "name": "124-319",
+    "throwMin": 0.55,
+    "throwMax": 0.75,
+    "shiftVMin": -50.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.1131,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-115-339"
+    },
+    "info": {
+     "focus": "0.69–6.58 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 115-339, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-320",
+    "name": "124-320",
+    "throwMin": 0.74,
+    "throwMax": 1.08,
+    "shiftVMin": -50.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.0835,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-499"
+    },
+    "info": {
+     "focus": "0.75–12.19 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-499, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-321",
+    "name": "124-321",
+    "throwMin": 1.05,
+    "throwMax": 1.41,
+    "shiftVMin": -60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.1101,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-500"
+    },
+    "info": {
+     "focus": "1.06–18.94 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-500, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-323",
+    "name": "124-323",
+    "throwMin": 2.1,
+    "throwMax": 4.0,
+    "shiftVMin": -60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.1381,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-502"
+    },
+    "info": {
+     "focus": "2.24–54.19 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-502, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-446",
+    "name": "124-446",
+    "throwMin": 3.9,
+    "throwMax": 7.0,
+    "shiftVMin": -60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.1249,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-504"
+    },
+    "info": {
+     "focus": "4.3–90.57 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-504, at the maker's protrusion for this lens."
+     ]
+    }
+   }
+  ],
+  "source": "https://www.digitalprojection.com/projector-spec-new.php?id=40001",
+  "chip": 0.8,
+  "body": {
+   "width": 0.5,
+   "height": 0.214,
+   "depth": 0.5983,
+   "feet": 0.004,
+   "mountX": 0.0,
+   "mountY": 0.108,
+   "mesh": "digital-evl15"
+  },
+  "clearance": {
+   "back": 0.5,
+   "left": 0.3,
+   "right": 0.3,
+   "top": 0.3,
+   "note": "50 cm between the ventilation outlets (at the back) and any wall, 30 cm on all other sides.",
+   "source": "https://www.digitalprojection.com/wp-content/uploads/2026/03/E-Vision-13.5K_16K-_24K-WU_12K_15K_22K-4K-UM_06-20260313.pdf"
+  },
+  "info": {
+   "weightKg": 30,
+   "size": "500 × 218 × 598 mm (W × H × D)",
+   "note": "0.8″ 1-chip DLP, 19,000 ANSI lumens",
+   "geometry": "Body from the maker's 3D file.",
+   "unverified": []
+  }
+ },
+ {
+  "id": "digital-projection-e-vision-16000i-wu",
+  "brand": "Digital Projection",
+  "model": "E-Vision 16000i WU",
+  "series": "E-Vision i Series",
+  "group": "Installation · 1-chip DLP",
+  "lumens": 16000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "124-322",
+    "name": "124-322",
+    "throwMin": 1.4,
+    "throwMax": 2.11,
+    "shiftVMin": -60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": -0.0066,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-501"
+    },
+    "info": {
+     "focus": "1.47–27.86 m",
+     "notes": [
+      "Protrusion from the E-Vision 24000i drawing: the one for this model prints some values against other lenses."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-501, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-318",
+    "name": "124-318",
+    "throwMin": 0.31,
+    "throwMax": 0.33,
+    "shiftVMin": -50.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.237,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-124-318"
+    },
+    "info": {
+     "focus": "0.38–3.01 m",
+     "notes": [
+      "Protrusion from the E-Vision 24000i drawing: the one for this model prints some values against other lenses."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: a plain tube at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-319",
+    "name": "124-319",
+    "throwMin": 0.55,
+    "throwMax": 0.75,
+    "shiftVMin": -50.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.1131,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-115-339"
+    },
+    "info": {
+     "focus": "0.69–6.58 m",
+     "notes": [
+      "Protrusion from the E-Vision 24000i drawing: the one for this model prints some values against other lenses."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 115-339, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-320",
+    "name": "124-320",
+    "throwMin": 0.74,
+    "throwMax": 1.08,
+    "shiftVMin": -50.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.0835,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-499"
+    },
+    "info": {
+     "focus": "0.75–12.19 m",
+     "notes": [
+      "Protrusion from the E-Vision 24000i drawing: the one for this model prints some values against other lenses."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-499, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-321",
+    "name": "124-321",
+    "throwMin": 1.05,
+    "throwMax": 1.41,
+    "shiftVMin": -60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.1101,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-500"
+    },
+    "info": {
+     "focus": "1.06–18.94 m",
+     "notes": [
+      "Protrusion from the E-Vision 24000i drawing: the one for this model prints some values against other lenses."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-500, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-323",
+    "name": "124-323",
+    "throwMin": 2.1,
+    "throwMax": 4.0,
+    "shiftVMin": -60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.1381,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-502"
+    },
+    "info": {
+     "focus": "2.24–54.19 m",
+     "notes": [
+      "Protrusion from the E-Vision 24000i drawing: the one for this model prints some values against other lenses."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-502, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-446",
+    "name": "124-446",
+    "throwMin": 3.9,
+    "throwMax": 7.0,
+    "shiftVMin": -60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.1249,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-504"
+    },
+    "info": {
+     "focus": "4.3–90.57 m",
+     "notes": [
+      "Protrusion from the E-Vision 24000i drawing: the one for this model prints some values against other lenses."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-504, at the maker's protrusion for this lens."
+     ]
+    }
+   }
+  ],
+  "source": "https://www.digitalprojection.com/projector-spec-new.php?id=12010",
+  "chip": 0.8,
+  "body": {
+   "width": 0.5,
+   "height": 0.214,
+   "depth": 0.5983,
+   "feet": 0.004,
+   "mountX": 0.0,
+   "mountY": 0.108,
+   "mesh": "digital-evl15"
+  },
+  "clearance": {
+   "back": 0.5,
+   "left": 0.3,
+   "right": 0.3,
+   "top": 0.3,
+   "note": "50 cm between the ventilation outlets (at the back) and any wall, 30 cm on all other sides.",
+   "source": "https://www.digitalprojection.com/wp-content/uploads/2026/03/E-Vision-13.5K_16K-_24K-WU_12K_15K_22K-4K-UM_06-20260313.pdf"
+  },
+  "info": {
+   "weightKg": 29.4,
+   "size": "500 × 218 × 598 mm (W × H × D)",
+   "note": "0.8″ 1-chip DLP, 14,500 ANSI lumens",
+   "geometry": "Body from the maker's 3D file.",
+   "unverified": []
+  }
+ },
+ {
+  "id": "digital-projection-e-vision-15000i-4k-plus",
+  "brand": "Digital Projection",
+  "model": "E-Vision 15000i 4K+",
+  "series": "E-Vision i Series",
+  "group": "Installation · 1-chip DLP",
+  "lumens": 15000,
+  "resX": 3840,
+  "resY": 2400,
+  "outputs": [
+   {
+    "name": "Smooth Picture on",
+    "resX": 3840,
+    "resY": 2400
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1200
+   }
+  ],
+  "native": [
+   1920,
+   1200
+  ],
+  "lenses": [
+   {
+    "id": "124-322",
+    "name": "124-322",
+    "throwMin": 1.4,
+    "throwMax": 2.11,
+    "shiftVMin": -60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": -0.0066,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-501"
+    },
+    "info": {
+     "focus": "1.47–27.86 m",
+     "notes": [
+      "Protrusion from the E-Vision 24000i drawing: the one for this model prints some values against other lenses."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-501, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-318",
+    "name": "124-318",
+    "throwMin": 0.31,
+    "throwMax": 0.33,
+    "shiftVMin": -50.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.237,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-124-318"
+    },
+    "info": {
+     "focus": "0.38–3.01 m",
+     "notes": [
+      "Protrusion from the E-Vision 24000i drawing: the one for this model prints some values against other lenses."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: a plain tube at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-319",
+    "name": "124-319",
+    "throwMin": 0.55,
+    "throwMax": 0.75,
+    "shiftVMin": -50.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.1131,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-115-339"
+    },
+    "info": {
+     "focus": "0.69–6.58 m",
+     "notes": [
+      "Protrusion from the E-Vision 24000i drawing: the one for this model prints some values against other lenses."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 115-339, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-320",
+    "name": "124-320",
+    "throwMin": 0.74,
+    "throwMax": 1.08,
+    "shiftVMin": -50.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.0835,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-499"
+    },
+    "info": {
+     "focus": "0.75–12.19 m",
+     "notes": [
+      "Protrusion from the E-Vision 24000i drawing: the one for this model prints some values against other lenses."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-499, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-321",
+    "name": "124-321",
+    "throwMin": 1.05,
+    "throwMax": 1.41,
+    "shiftVMin": -60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.1101,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-500"
+    },
+    "info": {
+     "focus": "1.06–18.94 m",
+     "notes": [
+      "Protrusion from the E-Vision 24000i drawing: the one for this model prints some values against other lenses."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-500, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-323",
+    "name": "124-323",
+    "throwMin": 2.1,
+    "throwMax": 4.0,
+    "shiftVMin": -60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.1381,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-502"
+    },
+    "info": {
+     "focus": "2.24–54.19 m",
+     "notes": [
+      "Protrusion from the E-Vision 24000i drawing: the one for this model prints some values against other lenses."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-502, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-446",
+    "name": "124-446",
+    "throwMin": 3.9,
+    "throwMax": 7.0,
+    "shiftVMin": -60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.1249,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-504"
+    },
+    "info": {
+     "focus": "4.3–90.57 m",
+     "notes": [
+      "Protrusion from the E-Vision 24000i drawing: the one for this model prints some values against other lenses."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-504, at the maker's protrusion for this lens."
+     ]
+    }
+   }
+  ],
+  "source": "https://www.digitalprojection.com/projector-spec-new.php?id=12015",
+  "chip": 0.8,
+  "body": {
+   "width": 0.5,
+   "height": 0.214,
+   "depth": 0.5983,
+   "feet": 0.004,
+   "mountX": 0.0,
+   "mountY": 0.108,
+   "mesh": "digital-evl15"
+  },
+  "clearance": {
+   "back": 0.5,
+   "left": 0.3,
+   "right": 0.3,
+   "top": 0.3,
+   "note": "50 cm between the ventilation outlets (at the back) and any wall, 30 cm on all other sides.",
+   "source": "https://www.digitalprojection.com/wp-content/uploads/2026/03/E-Vision-13.5K_16K-_24K-WU_12K_15K_22K-4K-UM_06-20260313.pdf"
+  },
+  "info": {
+   "weightKg": 29.4,
+   "size": "500 × 218 × 598 mm (W × H × D)",
+   "note": "0.8″ 1-chip DLP, 13,500 ANSI lumens",
+   "geometry": "Body from the maker's 3D file.",
+   "unverified": []
+  }
+ },
+ {
+  "id": "digital-projection-e-vision-12000i-4k-plus",
+  "brand": "Digital Projection",
+  "model": "E-Vision 12000i 4K+",
+  "series": "E-Vision i Series",
+  "group": "Installation · 1-chip DLP",
+  "lumens": 12000,
+  "resX": 3840,
+  "resY": 2400,
+  "outputs": [
+   {
+    "name": "Smooth Picture on",
+    "resX": 3840,
+    "resY": 2400
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1200
+   }
+  ],
+  "native": [
+   1920,
+   1200
+  ],
+  "lenses": [
+   {
+    "id": "124-322",
+    "name": "124-322",
+    "throwMin": 1.4,
+    "throwMax": 2.11,
+    "shiftVMin": -60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": -0.0066,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-501"
+    },
+    "info": {
+     "focus": "1.47–27.86 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-501, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-318",
+    "name": "124-318",
+    "throwMin": 0.31,
+    "throwMax": 0.33,
+    "shiftVMin": -50.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.237,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-124-318"
+    },
+    "info": {
+     "focus": "0.38–3.01 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: a plain tube at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-319",
+    "name": "124-319",
+    "throwMin": 0.55,
+    "throwMax": 0.75,
+    "shiftVMin": -50.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.1131,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-115-339"
+    },
+    "info": {
+     "focus": "0.69–6.58 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 115-339, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-320",
+    "name": "124-320",
+    "throwMin": 0.74,
+    "throwMax": 1.08,
+    "shiftVMin": -50.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.0835,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-499"
+    },
+    "info": {
+     "focus": "0.75–12.19 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-499, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-321",
+    "name": "124-321",
+    "throwMin": 1.05,
+    "throwMax": 1.41,
+    "shiftVMin": -60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.1101,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-500"
+    },
+    "info": {
+     "focus": "1.06–18.94 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-500, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-323",
+    "name": "124-323",
+    "throwMin": 2.1,
+    "throwMax": 4.0,
+    "shiftVMin": -60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.1381,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-502"
+    },
+    "info": {
+     "focus": "2.24–54.19 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-502, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-446",
+    "name": "124-446",
+    "throwMin": 3.9,
+    "throwMax": 7.0,
+    "shiftVMin": -60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.1249,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-504"
+    },
+    "info": {
+     "focus": "4.3–90.57 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-504, at the maker's protrusion for this lens."
+     ]
+    }
+   }
+  ],
+  "source": "https://www.digitalprojection.com/projector-spec-new.php?id=12016",
+  "chip": 0.8,
+  "body": {
+   "width": 0.5,
+   "height": 0.214,
+   "depth": 0.5983,
+   "feet": 0.004,
+   "mountX": 0.0,
+   "mountY": 0.108,
+   "mesh": "digital-evl15"
+  },
+  "clearance": {
+   "back": 0.5,
+   "left": 0.3,
+   "right": 0.3,
+   "top": 0.3,
+   "note": "50 cm between the ventilation outlets (at the back) and any wall, 30 cm on all other sides.",
+   "source": "https://www.digitalprojection.com/wp-content/uploads/2026/03/E-Vision-13.5K_16K-_24K-WU_12K_15K_22K-4K-UM_06-20260313.pdf"
+  },
+  "info": {
+   "size": "500 × 218 × 598 mm (W × H × D)",
+   "note": "0.8″ 1-chip DLP, 10,800 ANSI lumens",
+   "geometry": "Body from the maker's 3D file.",
+   "unverified": [
+    "size: not on its sheet, taken from the E-Vision 15000i 4K+ (same CAD drawing on its page)"
+   ]
+  }
+ },
+ {
+  "id": "digital-projection-e-vision-10000i-4k-plus-rgb",
+  "brand": "Digital Projection",
+  "model": "E-Vision 10000i 4K+ RGB",
+  "series": "E-Vision i Series",
+  "group": "Installation · 1-chip DLP",
+  "lumens": 10000,
+  "resX": 3840,
+  "resY": 2400,
+  "outputs": [
+   {
+    "name": "Smooth Picture on",
+    "resX": 3840,
+    "resY": 2400
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1200
+   }
+  ],
+  "native": [
+   1920,
+   1200
+  ],
+  "lenses": [
+   {
+    "id": "124-322",
+    "name": "124-322",
+    "throwMin": 1.4,
+    "throwMax": 2.11,
+    "shiftVMin": -60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": -0.0066,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-501"
+    },
+    "info": {
+     "focus": "1.47–27.86 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-501, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-318",
+    "name": "124-318",
+    "throwMin": 0.31,
+    "throwMax": 0.33,
+    "shiftVMin": -50.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.237,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-124-318"
+    },
+    "info": {
+     "focus": "0.38–3.01 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: a plain tube at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-319",
+    "name": "124-319",
+    "throwMin": 0.55,
+    "throwMax": 0.75,
+    "shiftVMin": -50.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.1131,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-115-339"
+    },
+    "info": {
+     "focus": "0.69–6.58 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 115-339, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-320",
+    "name": "124-320",
+    "throwMin": 0.74,
+    "throwMax": 1.08,
+    "shiftVMin": -50.0,
+    "shiftVMax": 50.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.0835,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-499"
+    },
+    "info": {
+     "focus": "0.75–12.19 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-499, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-321",
+    "name": "124-321",
+    "throwMin": 1.05,
+    "throwMax": 1.41,
+    "shiftVMin": -60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.1101,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-500"
+    },
+    "info": {
+     "focus": "1.06–18.94 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-500, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-323",
+    "name": "124-323",
+    "throwMin": 2.1,
+    "throwMax": 4.0,
+    "shiftVMin": -60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.1381,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-502"
+    },
+    "info": {
+     "focus": "2.24–54.19 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-502, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-446",
+    "name": "124-446",
+    "throwMin": 3.9,
+    "throwMax": 7.0,
+    "shiftVMin": -60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -20.0,
+    "shiftHMax": 20.0,
+    "fit": {
+     "protrusion": 0.1249,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-504"
+    },
+    "info": {
+     "focus": "4.3–90.57 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-504, at the maker's protrusion for this lens."
+     ]
+    }
+   }
+  ],
+  "source": "https://www.digitalprojection.com/projector-spec-new.php?id=12020",
+  "chip": 0.8,
+  "body": {
+   "width": 0.5,
+   "height": 0.214,
+   "depth": 0.5983,
+   "feet": 0.004,
+   "mountX": 0.0,
+   "mountY": 0.108,
+   "mesh": "digital-evl15"
+  },
+  "clearance": {
+   "back": 0.5,
+   "left": 0.3,
+   "right": 0.3,
+   "top": 0.3,
+   "note": "50 cm between the ventilation outlets (at the back) and any wall, 30 cm on all other sides.",
+   "source": "https://www.digitalprojection.com/wp-content/uploads/2026/03/E-Vision-13.5K_16K-_24K-WU_12K_15K_22K-4K-UM_06-20260313.pdf"
+  },
+  "info": {
+   "weightKg": 27,
+   "size": "500 × 218 × 598 mm (W × H × D)",
+   "note": "0.8″ 1-chip DLP, 9,000 ANSI lumens",
+   "geometry": "Body from the maker's 3D file.",
+   "unverified": []
+  }
+ },
+ {
+  "id": "digital-projection-e-vision-10000i-wu",
+  "brand": "Digital Projection",
+  "model": "E-Vision 10000i WU",
+  "series": "E-Vision i Series",
+  "group": "Installation · 1-chip DLP",
+  "lumens": 10000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "124-322",
+    "name": "124-322",
+    "throwMin": 1.67,
+    "throwMax": 2.51,
+    "shiftVMin": -45.0,
+    "shiftVMax": 65.0,
+    "shiftHMin": -12.0,
+    "shiftHMax": 12.0,
+    "fit": {
+     "protrusion": -0.0066,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-501"
+    },
+    "info": {
+     "focus": "1.75–33.16 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-501, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-318",
+    "name": "124-318",
+    "throwMin": 0.368,
+    "throwMax": 0.39,
+    "shiftVMin": -45.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -2.5,
+    "shiftHMax": 2.5,
+    "fit": {
+     "protrusion": 0.237,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-124-318"
+    },
+    "info": {
+     "focus": "0.45–3.58 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: a plain tube at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-319",
+    "name": "124-319",
+    "throwMin": 0.65,
+    "throwMax": 0.89,
+    "shiftVMin": -45.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -12.0,
+    "shiftHMax": 12.0,
+    "fit": {
+     "protrusion": 0.1131,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-115-339"
+    },
+    "info": {
+     "focus": "0.82–7.83 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 115-339, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-320",
+    "name": "124-320",
+    "throwMin": 0.88,
+    "throwMax": 1.28,
+    "shiftVMin": -45.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -12.0,
+    "shiftHMax": 12.0,
+    "fit": {
+     "protrusion": 0.0835,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-499"
+    },
+    "info": {
+     "focus": "0.89–14.51 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-499, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-321",
+    "name": "124-321",
+    "throwMin": 1.25,
+    "throwMax": 1.68,
+    "shiftVMin": -45.0,
+    "shiftVMax": 65.0,
+    "shiftHMin": -12.0,
+    "shiftHMax": 12.0,
+    "fit": {
+     "protrusion": 0.1101,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-500"
+    },
+    "info": {
+     "focus": "1.26–22.54 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-500, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-323",
+    "name": "124-323",
+    "throwMin": 2.5,
+    "throwMax": 4.7,
+    "shiftVMin": -45.0,
+    "shiftVMax": 65.0,
+    "shiftHMin": -12.0,
+    "shiftHMax": 12.0,
+    "fit": {
+     "protrusion": 0.1381,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-502"
+    },
+    "info": {
+     "focus": "2.66–64.51 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-502, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-446",
+    "name": "124-446",
+    "throwMin": 4.64,
+    "throwMax": 8.4,
+    "shiftVMin": -45.0,
+    "shiftVMax": 65.0,
+    "shiftHMin": -12.0,
+    "shiftHMax": 12.0,
+    "fit": {
+     "protrusion": 0.1249,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-504"
+    },
+    "info": {
+     "focus": "5.12–107.8 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-504, at the maker's protrusion for this lens."
+     ]
+    }
+   }
+  ],
+  "source": "https://www.digitalprojection.com/projector-spec-new.php?id=12000",
+  "chip": 0.67,
+  "body": {
+   "width": 0.5,
+   "height": 0.214,
+   "depth": 0.5983,
+   "feet": 0.004,
+   "mountX": 0.0,
+   "mountY": 0.108,
+   "mesh": "digital-evl15"
+  },
+  "clearance": {
+   "back": 0.5,
+   "left": 0.3,
+   "right": 0.3,
+   "top": 0.3,
+   "note": "50 cm between the ventilation outlets (at the back) and any wall, 30 cm on all other sides.",
+   "source": "https://www.digitalprojection.com/wp-content/uploads/2026/03/E-Vision-13.5K_16K-_24K-WU_12K_15K_22K-4K-UM_06-20260313.pdf"
+  },
+  "info": {
+   "weightKg": 27.5,
+   "size": "500 × 218 × 598 mm (W × H × D)",
+   "note": "0.67″ 1-chip DLP, 9,000 ANSI lumens",
+   "geometry": "Body from the maker's 3D file.",
+   "unverified": []
+  }
+ },
+ {
+  "id": "digital-projection-e-vision-8000i-wu",
+  "brand": "Digital Projection",
+  "model": "E-Vision 8000i WU",
+  "series": "E-Vision i Series",
+  "group": "Installation · 1-chip DLP",
+  "lumens": 8000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "124-322",
+    "name": "124-322",
+    "throwMin": 1.67,
+    "throwMax": 2.51,
+    "shiftVMin": -45.0,
+    "shiftVMax": 65.0,
+    "shiftHMin": -12.0,
+    "shiftHMax": 12.0,
+    "fit": {
+     "protrusion": -0.0066,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-501"
+    },
+    "info": {
+     "focus": "1.75–33.16 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-501, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-318",
+    "name": "124-318",
+    "throwMin": 0.368,
+    "throwMax": 0.39,
+    "shiftVMin": -45.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -2.5,
+    "shiftHMax": 2.5,
+    "fit": {
+     "protrusion": 0.237,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-124-318"
+    },
+    "info": {
+     "focus": "0.45–3.58 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: a plain tube at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-319",
+    "name": "124-319",
+    "throwMin": 0.65,
+    "throwMax": 0.89,
+    "shiftVMin": -45.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -12.0,
+    "shiftHMax": 12.0,
+    "fit": {
+     "protrusion": 0.1131,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-115-339"
+    },
+    "info": {
+     "focus": "0.82–7.83 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 115-339, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-320",
+    "name": "124-320",
+    "throwMin": 0.88,
+    "throwMax": 1.28,
+    "shiftVMin": -45.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": -12.0,
+    "shiftHMax": 12.0,
+    "fit": {
+     "protrusion": 0.0835,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-499"
+    },
+    "info": {
+     "focus": "0.89–14.51 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-499, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-321",
+    "name": "124-321",
+    "throwMin": 1.25,
+    "throwMax": 1.68,
+    "shiftVMin": -45.0,
+    "shiftVMax": 65.0,
+    "shiftHMin": -12.0,
+    "shiftHMax": 12.0,
+    "fit": {
+     "protrusion": 0.1101,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-500"
+    },
+    "info": {
+     "focus": "1.26–22.54 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-500, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-323",
+    "name": "124-323",
+    "throwMin": 2.5,
+    "throwMax": 4.7,
+    "shiftVMin": -45.0,
+    "shiftVMax": 65.0,
+    "shiftHMin": -12.0,
+    "shiftHMax": 12.0,
+    "fit": {
+     "protrusion": 0.1381,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-502"
+    },
+    "info": {
+     "focus": "2.66–64.51 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-502, at the maker's protrusion for this lens."
+     ]
+    }
+   },
+   {
+    "id": "124-446",
+    "name": "124-446",
+    "throwMin": 4.64,
+    "throwMax": 8.4,
+    "shiftVMin": -45.0,
+    "shiftVMax": 65.0,
+    "shiftHMin": -12.0,
+    "shiftHMax": 12.0,
+    "fit": {
+     "protrusion": 0.1249,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "digital-lens-112-504"
+    },
+    "info": {
+     "focus": "5.12–107.8 m",
+     "unverified": [
+      "Beam start not published: taken at the lens front, where the maker measures the throw from.",
+      "Shape not published: drawn like the 112-504, at the maker's protrusion for this lens."
+     ]
+    }
+   }
+  ],
+  "source": "https://www.digitalprojection.com/projector-spec-new.php?id=12005",
+  "chip": 0.67,
+  "body": {
+   "width": 0.5,
+   "height": 0.214,
+   "depth": 0.5983,
+   "feet": 0.004,
+   "mountX": 0.0,
+   "mountY": 0.108,
+   "mesh": "digital-evl15"
+  },
+  "clearance": {
+   "back": 0.5,
+   "left": 0.3,
+   "right": 0.3,
+   "top": 0.3,
+   "note": "50 cm between the ventilation outlets (at the back) and any wall, 30 cm on all other sides.",
+   "source": "https://www.digitalprojection.com/wp-content/uploads/2026/03/E-Vision-13.5K_16K-_24K-WU_12K_15K_22K-4K-UM_06-20260313.pdf"
+  },
+  "info": {
+   "weightKg": 27.5,
+   "size": "500 × 218 × 598 mm (W × H × D)",
+   "note": "0.67″ 1-chip DLP, 7,200 ANSI lumens",
+   "geometry": "Body from the maker's 3D file.",
+   "unverified": []
+  }
+ }
+]

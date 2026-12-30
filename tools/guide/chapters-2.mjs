@@ -1,5 +1,5 @@
 // Pictures of chapters 08 on. See shots.mjs.
-import { blank, flat, empty, town, zones, plainTown, goView, bars, eventDome, longLens, sideOn, VIEW, DIALOG } from './scenes.mjs';
+import { blank, flat, empty, town, zones, plainTown, goView, bars, eventDome, longLens, sideBySide, sideOn, VIEW, DIALOG } from './scenes.mjs';
 import { here, IMG } from './lib.mjs';
 import { readFileSync } from 'node:fs';
 
@@ -193,6 +193,8 @@ export default {
     await s.page.locator('.library .lenses summary').first().click(); await s.wait();
     await s.shot('13-library', { clip: LEFT, marks: [[s.page.getByLabel('Search projectors'), 1], [s.page.locator('.library .model-add').first(), 2, 'r'], [s.page.locator('.library .lens').first(), 3, 'r']] });
     s = await flat(); await s.select('PJ 1'); await s.sections('Projector'); await s.insp().getByLabel('Model', { exact: true }).click(); await s.page.keyboard.press('Control+a'); await s.page.keyboard.type('MZ88'); await s.wait(); await s.shot('13-find', { clip: { x: 1290, y: 78, width: 310, height: 330 } });
+    s = await empty({ width: 1600, height: 860 }); await s.run(sideBySide, ['insight-laser-8k-gen-ii', 'titan-laser-47000-wuxga', 'titan-luma-37000-wuxga', 'm-vision-27000-wu', 'e-vision-15000i-4k-plus', 'e-vision-7520-wu', 'e-vision-7010-wu', 'e-vision-5000-ust'].map((id) => 'digital-projection-' + id));
+    await s.run(({ vp }) => vp.sync.whenDrawn()); await s.cam([6.05, 4.3, 2.1], [3.8, 0, 0.1]); await s.wait(1500); await s.shot('13-digital-projection', { clip: VIEW });
   },
   '14': async () => {
     let s = await flat({ width: 1600, height: 900 }); await s.select('PJ 1'); const p = (n) => s.section(n);
