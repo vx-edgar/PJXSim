@@ -224,7 +224,7 @@ Each page has its picture in the strip. Pages made of several parts let you swit
 - **Each projector on each face**: distance, angle, image width, pixel size and lux of every projector on every face it reaches.
 - **Blend**: how much two images overlap, in metres and in pixels.
 - **Plan and section**: a section for each side of the building that is lit.
-- **Checks** judge the weakest face, so a dark wing can't hide behind a bright one.
+- **Checks** judge the weakest face, so a dark wing can't hide behind a bright one. **Curved and small parts** (ledges, window sides, brackets) are listed but don't decide pass or fail, unless most of the light lands on them.
 - Light that only glances off a side wall is not a face; the note under the table says how much there is. Curved parts are one face without a size; a dome or a globe has [pages of its own](#domes-inside-and-outside).
 
 ![Each projector on each face, and the blends](img/25-tech-blend.jpg)

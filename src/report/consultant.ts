@@ -1,7 +1,7 @@
 // The pages of the Technical report a consultant, a rigger and an electrician ask for: the faces of the building one by one, nine points to
 // measure, how much room the lenses have left, power and weight, and the approval page. Loaded with the report.
 import type { Tri, Face, Hit, Spot } from './faces';
-import { blends, cornersOf, depthOfLight, evenness, findFaces, levelShift, mean, ninePoints, place, projectorsOn, views, zoomRoom } from './faces';
+import { blends, cornersOf, depthOfLight, evenness, findFaces, judged, levelShift, mean, ninePoints, place, projectorsOn, views, zoomRoom } from './faces';
 import { ballsOf, content, darkParts, domePages, domePoints, sideStudy } from './dome';
 import { frameFrom, lines, textOf } from './design';
 import { esc } from './report';
@@ -65,7 +65,8 @@ export async function study(prj: Projector[], shown: Surface[], facts: Facts, pa
   });
   const lens = prj.map((x, i) => { const m = findModel(x.ref.modelId), l = m?.lenses.find((k) => k.id === x.ref.lensId); return { x, m, l, p: projectors[i], glass: glass(x), depth: depthOfLight(projectors[i], i, faces), facts: facts.get(x.id)! }; });
   // with several faces every target is judged on the weakest one, so a dim wing can't hide behind a bright one
-  const weakest = (of: (r: (typeof rows)[number]) => number | null | undefined, sign = 1) => rows.flatMap((r) => { const v = of(r); return v == null ? [] : [{ value: v, face: faces.length > 1 ? r.f.key : '' }]; }).reduce<{ value: number; face: string } | null>((a, b) => (a && a.value * sign <= b.value * sign ? a : b), null);
+  const count = new Set(judged(faces));
+  const weakest = (of: (r: (typeof rows)[number]) => number | null | undefined, sign = 1) => rows.flatMap((r) => { const v = of(r); return v == null || !count.has(r.f) ? [] : [{ value: v, face: faces.length > 1 ? r.f.key : '' }]; }).reduce<{ value: number; face: string } | null>((a, b) => (a && a.value * sign <= b.value * sign ? a : b), null);
   const worst = { even: weakest((r) => evenness(r.spots)), ...(faces.length > 1 && { lit: weakest((r) => r.share?.coveredPct), lux: weakest((r) => r.lux), pixel: weakest((r) => r.pix, -1) }) };
   return { prj, faces, stray, rows, on, overlaps, lens, worst, ambient: s.ambient ?? 0, shown, page };
 }

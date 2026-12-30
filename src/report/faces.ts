@@ -22,6 +22,11 @@ export interface Face {
   round?: { ball: Ball; side: Side }; // the inside or the outside of a dome or a globe
   light: number; hits: Hit[];        // light: what lands on it, lux × m²
 }
+// The faces a target is judged on. Curved and small parts (ledges, window sides, brackets) don't count, unless most of the light lands on them.
+export const judged = <T extends Pick<Face, 'flat' | 'round' | 'light'>>(faces: T[]): T[] => {
+  const loose = (f: T) => !f.flat && !f.round, all = faces.reduce((a, f) => a + f.light, 0);
+  return faces.reduce((a, f) => a + (loose(f) ? f.light : 0), 0) > all / 2 ? faces : faces.filter((f) => !loose(f));
+};
 export interface View { n: Vec3; u: Vec3; v: Vec3; faces: Face[] } // faces that look the same way
 
 const cos = (deg: number) => Math.cos((deg * Math.PI) / 180), sum = <T,>(l: T[], f: (x: T) => number) => l.reduce((a, x) => a + f(x), 0);

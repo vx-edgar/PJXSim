@@ -528,6 +528,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] A building with parts at different depths: the **Faces** page gives each a letter, its size and how far it stands out. Compare one step with the **Measure** tool.
 - [ ] **Each projector on each face**: the distances match the 3D view, also with different lenses.
 - [ ] Fill in **Light loss to allow** and **Evenness of 9 points**: page 1 checks them and names the weakest face; **To close before approval** lists what is open.
+- [ ] A building with ledges and window sides: **Curved and small parts** is in the **Faces** table, but no check on page 1 names its letter.
 - [ ] **Room left in each lens**: a zoom outside its range is red.
 - [ ] **Loads**: compare the power and weight of one projector with the maker's sheet.
 - [ ] The last page has your assumptions, revision and room to sign.

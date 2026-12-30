@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { blends, depthOfLight, evenness, findFaces, levelShift, ninePoints, projectorsOn, views, zoomRoom, type Hit, type Tri } from '../src/report/faces';
+import { blends, depthOfLight, evenness, findFaces, judged, levelShift, ninePoints, projectorsOn, views, zoomRoom, type Hit, type Tri } from '../src/report/faces';
 import { targetChecks } from '../src/report/checks';
 import { createProjector } from '../src/model/projector';
 import power from '../src/library/data/power.json';
@@ -94,6 +94,14 @@ test('focus over two depths, zoom room and the shift that keeps a tilted project
 test('with several faces a target is judged on the weakest one', () => {
   const r = targetChecks({ lux: 100, loss: 20, even: 60 }, { lit: 95, lux: 180, contrast: null, pixel: 5, worst: { lux: { value: 110, face: 'C' }, even: { value: 59, face: 'B' } } });
   expect(r.map((x) => [x.item, x.pass])).toEqual([['Average brightness, darkest face (C)', true], [expect.stringContaining('light loss'), false], [expect.stringContaining('least even face (B)'), false]]);
+});
+
+test('curved and small parts are not judged, unless most of the light lands on them', () => {
+  const f = (key: string, flat: boolean, light: number, round?: any) => ({ key, flat, light, round }), keys = (...l: ReturnType<typeof f>[]) => judged(l).map((x) => x.key).join('');
+  expect(keys(f('A', true, 80), f('B', true, 9), f('G', false, 11))).toBe('AB');
+  expect(keys(f('A', true, 30), f('B', false, 70))).toBe('AB'); // a curved stage
+  expect(keys(f('A', false, 100))).toBe('A');
+  expect(keys(f('A', false, 60, {}), f('B', true, 40))).toBe('AB'); // a dome is a face of its own
 });
 
 test('the makers’ power figures belong to projectors of the library', () => {
