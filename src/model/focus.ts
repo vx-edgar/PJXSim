@@ -13,13 +13,12 @@ export interface Glass { focal: number; stop: number; reach: number } // mm, F-n
 const pair = (s?: string) => { const n = (s?.match(/[\d.]+/g) ?? []).map(Number); return n.length ? [n[0], n[n.length - 1]] : null; };
 
 // null when the maker's figures are not in the library.
-export function glassOf(p: Projector, m?: Pick<ProjectorModel, 'chip'>, l?: Pick<LensSpec, 'info'>): Glass | null {
+export function glassOf(p: Projector, m?: Pick<ProjectorModel, 'chip' | 'resX' | 'resY' | 'native'>, l?: Pick<LensSpec, 'info'>): Glass | null {
   const f = pair(l?.info?.focal), n = pair(l?.info?.fNumber), { throwMin, throwMax } = p.limits;
   if (!f || !n || !m?.chip) return null;
   const t = throwMax > throwMin ? Math.min(1, Math.max(0, (p.throwRatio - throwMin) / (throwMax - throwMin))) : 0;
   const focal = f[0] + (f[1] - f[0]) * t, stop = n[0] + (n[1] - n[0]) * t;
-  const across = p.resX === 3840 ? 1920 : p.resX; // every 3840-wide model shifts a 1920-wide chip about; the chip's own pixels count
-  const pixel = (m.chip * 25.4) / Math.hypot(1, p.resY / p.resX) / across;
+  const pixel = (m.chip * 25.4) / Math.hypot(1, m.resY / m.resX) / (m.native?.[0] ?? m.resX); // the chip's own pixels count, not the shifted ones
   return { focal, stop, reach: (focal * focal) / (stop * pixel) / 1000 };
 }
 
