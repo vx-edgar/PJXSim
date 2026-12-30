@@ -1,5 +1,9 @@
 # What's new
 
+## 30 December 2026
+
+- **Duplicate in the shared folder:** projects under **Shared folder** on Home have the copy button too, as thumbnails and in the list. See [Duplicate a shared project](34-shared-folder.md#duplicate-a-shared-project).
+
 ## 29 December 2026
 
 - **A smaller Brightness legend:** one row per colour, filled to its share of the lit surface, with the percentage. **Scale** opens the range and the number of colours. See [The legend](18-analysis.md#the-legend).
