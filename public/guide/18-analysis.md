@@ -123,6 +123,16 @@ For the effect of room and street light, see [Ambient light](19-ambient-and-blen
 
 Yellow is one arc-minute of the viewer's sight, the limit of a good eye. Red is two or more.
 
+## Map colours
+
+**What it is for:** calmer maps with fewer colours, where darker always means a lower value.
+
+**How to use it:** open **Settings › Look › Map colours** and pick **Rainbow** (the default, seven colours from blue to red) or **Ember** (dark red, orange, cream).
+
+![Brightness in Ember (estimate)](img/18-ember.jpg)
+
+It colours Brightness, Pixel size and Pixel density, with their legend and histogram, in every project, the reports and the share preview. Stretch, Sharpness, Acuity and Overlap keep green, yellow and red.
+
 ## The legend
 
 **What it is for:** reading the colours, and seeing how much of the surface gets each value.

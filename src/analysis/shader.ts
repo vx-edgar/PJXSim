@@ -2,8 +2,8 @@
 // Per-point maths mirrors src/model/photometry.ts (luxAt, pixelSizeAt, pixelShapeAt, acuityAt): keep them in step.
 // Projector data lives in a float texture (one row per projector), so there's no fixed projector count.
 import * as THREE from 'three';
-import { rangeFor, coverageLook } from '../core/view-prefs';
-import { lookUniforms, STRIPE } from './looks';
+import { rangeFor, coverageLook, mapRamp } from '../core/view-prefs';
+import { lookUniforms, rampBar, rampHex, STRIPE } from './looks';
 import { globeClock, globeIndex } from './globe-patterns';
 import type { AnalysisMode, Project, Projector, Vec3 } from '../model/types';
 import { basis } from '../model/projector';
@@ -13,15 +13,14 @@ import { SHARP_HEX } from '../model/focus';
 
 // Cameras is Coverage with the cameras as the lenses (scene/sync.ts passes them instead of the projectors).
 export const MODE_INDEX: Record<AnalysisMode, number> = { coverage: 0, overlap: 1, pixels: 2, brightness: 3, acuity: 4, cameras: 0 };
-// The analysis ramp, low to high: strong, clearly different hues so stepped bands read apart. sRGB hex; the shader
-// gets the same stops in linear light (built below), so view, legend and report agree.
-const RAMP_HEX = ['#3a2fbf', '#1e7bff', '#00c8d7', '#2fc84a', '#f2e01c', '#ff8c00', '#e8202a'];
-export const RAMP_CSS = `linear-gradient(90deg, ${RAMP_HEX.join(', ')})`;
+// The colours of Pixels and Brightness (RAMPS in looks.ts) as picked in Settings. The shader gets the same stops in linear light, so view, legend and report agree.
 const rgbs = (l: string[]) => l.map((h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16) / 255));
-export const RAMP_STOPS = rgbs(RAMP_HEX), SHARP_STOPS = rgbs(SHARP_HEX); // sRGB 0–1, blended in sRGB
+export const SHARP_STOPS = rgbs(SHARP_HEX); // sRGB 0–1, blended in sRGB
+export const rampStops = () => rgbs(rampHex(mapRamp.value)).map((c) => new THREE.Vector3(...c));
+export const rampBand = () => rampBar(mapRamp.value);
 export function rampCss(t: number) {
-  const n = RAMP_STOPS.length - 1, x = Math.min(Math.max(t, 0), 1) * n, i = Math.min(n - 1, Math.floor(x)), f = x - i;
-  return `rgb(${RAMP_STOPS[i].map((a, k) => Math.round((a + (RAMP_STOPS[i + 1][k] - a) * f) * 255)).join(',')})`;
+  const stops = rgbs(rampHex(mapRamp.value)), n = stops.length - 1, x = Math.min(Math.max(t, 0), 1) * n, i = Math.min(n - 1, Math.floor(x)), f = x - i;
+  return `rgb(${stops[i].map((a, k) => Math.round((a + (stops[i + 1][k] - a) * f) * 255)).join(',')})`;
 }
 // Colour of band i of n: the bands spread over the whole ramp (first = low end, last = high end), so neighbours stay apart.
 // The view blends smoothly through these same colours, each reached at its band's middle (see the shader).
@@ -102,12 +101,12 @@ in vec2 vUv;
 
 vec4 px(int k, int i) { return texelFetch(uData, ivec2(k, i), 0); }
 
-${glslStops('RAMP', RAMP_STOPS)}
+uniform vec3 uRamp[7];       // the colours of Pixels and Brightness, sRGB
 ${glslStops('SHARP', SHARP_STOPS)}
 vec3 ramp(float t) {
-  float x = clamp(t, 0.0, 1.0) * float(RAMP.length() - 1);
-  int i = min(RAMP.length() - 2, int(floor(x)));
-  return pow(mix(RAMP[i], RAMP[i + 1], x - float(i)), vec3(2.2)); // stops are sRGB; the shader works in linear light
+  float x = clamp(t, 0.0, 1.0) * float(uRamp.length() - 1);
+  int i = min(uRamp.length() - 2, int(floor(x)));
+  return pow(mix(uRamp[i], uRamp[i + 1], x - float(i)), vec3(2.2)); // stops are sRGB; the shader works in linear light
 }
 
 vec3 sharpColour(float t) { // good (1) to bad (0): sharpness, stretch and acuity
@@ -383,7 +382,7 @@ export function createAnalysisMaterial(shadow: THREE.Texture) {
       uRange: { value: new THREE.Vector2(0, 1) }, uEfficiency: { value: 1 }, uAmbient: { value: 0 }, uShine: { value: new THREE.Vector3(1, 0, 0) }, uThrough: { value: 0 }, uHasPanes: { value: 0 }, uPanes: { value: null }, uBrightest: { value: 0 },
       uData: { value: data }, uShadow: { value: shadow }, uPatterns: { value: null },
       uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 }, uSteps: { value: 8 }, uBlend: { value: 0 },
-      uLook: { value: 0 }, uLookC: { value: lookUniforms('aurora').colours }, uLookK: { value: new THREE.Vector3() },
+      uRamp: { value: rampStops() }, uLook: { value: 0 }, uLookC: { value: lookUniforms('aurora').colours }, uLookK: { value: new THREE.Vector3() },
       uContent: { value: null }, uHasContent: { value: 0 }, uSkin: { value: null }, uHasSkin: { value: 0 }, uOpacity: { value: 1 }, uXray: { value: 0 }, uRear: { value: 0 }, uRearOn: { value: 1 }, uStripes: { value: 1 }, uOut: { value: -1 }, uGrid: { value: 0 },
       uTime: { value: 0 }, uGlobe0: { value: null }, uGlobe1: { value: null }, uGlobe2: { value: null },
     },
@@ -468,6 +467,7 @@ export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Proje
   u.uBlend.value = s.blend ? 1 : 0;
   u.uRearOn.value = s.mode === 'cameras' ? 0 : 1;
   const look = lookUniforms(s.mode === 'cameras' ? 'projector' : coverageLook.value); // Cameras tells the cameras apart by colour
+  u.uRamp.value = rampStops();
   u.uLook.value = look.pattern; u.uLookC.value = look.colours; u.uLookK.value.set(...look.dir, look.overMix);
   u.uShadow.value = shadow;
   if (patterns) u.uPatterns.value = patterns.texture;

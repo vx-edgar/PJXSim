@@ -5,7 +5,7 @@ import {
   Fn, Loop, If, Continue, Discard, uniform, texture, textureLoad, positionWorld, normalWorldGeometry, faceDirection, cameraPosition, cross, dFdx, dFdy,
   int, float, vec2, vec3, vec4, ivec2, select, mix, clamp, smoothstep, exp, exp2, log2, ceil, length, dot, normalize, abs, step, fract, pow, min, max, sqrt, atan, asin, acos, round, normalGeometry, varying, uv as meshUv,
 } from 'three/tsl';
-import { RAMP_STOPS, SHARP_STOPS, PIXEL_UNIT, MODE_INDEX, ROW, REAR_BACK, PAPER, INK, gainFor, throughOn, seeThrough, writeProjectorRows } from './shader';
+import { rampStops, SHARP_STOPS, PIXEL_UNIT, MODE_INDEX, ROW, REAR_BACK, PAPER, INK, gainFor, throughOn, seeThrough, writeProjectorRows } from './shader';
 import type { Project, Projector, Vec3 } from '../model/types';
 import { rangeFor, coverageLook } from '../core/view-prefs';
 import { lookUniforms, STRIPE } from './looks';
@@ -29,8 +29,8 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
   const dataTex = texture(data), shadowTex = texture(shadow), paneTex = texture(blankArray()), patternTex = texture(blankArray());
   const globeTex = GLOBE_PATTERNS.slice(0, 3).map(() => { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; return texture(t); });
   const px = (k: number, i: any) => textureLoad(dataTex, ivec2(int(k), i));
-  const S = RAMP_STOPS.map((c) => vec3(...c)), K = SHARP_STOPS.map((c) => vec3(...c));
-  const ramp = (t: any, stops = S) => {
+  const rampC = rampStops().map((c) => uniform(c)), K = SHARP_STOPS.map((c) => vec3(...c));
+  const ramp = (t: any, stops: any[] = rampC) => {
     const x = clamp(t, 0, 1).mul(stops.length - 1);
     let c: any = mix(stops[0], stops[1], clamp(x, 0, 1));
     for (let i = 1; i < stops.length - 1; i++) c = select(x.greaterThanEqual(i), mix(stops[i], stops[i + 1], clamp(x.sub(i), 0, 1)), c);
@@ -246,7 +246,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
   const withPlan = (content: THREE.Texture | null, plan: THREE.Texture, lit: boolean) => make(content && texture(content), null, null, false, texture(plan), lit);
   const withGlobe = (content: THREE.Texture | null, axes: Vec3, own: number) => make(content && texture(content), null, { axes, own });
   const asPane = (base: THREE.Material) => { const [a, b = null, c = null, d = false, e = null, f = true] = base.userData.made as Make; return seeThrough(make(a, b, c, d, e, f, true)); }; // as shader.ts
-  return { material, u, globeTex, withGlobe, withPlan, asPane, dataTex, shadowTex, paneTex, patternTex, withContent, withSkin, lookC };
+  return { material, u, globeTex, withGlobe, withPlan, asPane, dataTex, shadowTex, paneTex, patternTex, withContent, withSkin, lookC, rampC };
 }
 export type NodeAnalysis = ReturnType<typeof createNodeAnalysisMaterial>;
 
@@ -266,6 +266,7 @@ export function updateNodeAnalysis(a: NodeAnalysis, project: Project, projectors
   u.blend.value = s.blend ? 1 : 0;
   u.rearOn.value = s.mode === 'cameras' ? 0 : 1;
   const look = lookUniforms(s.mode === 'cameras' ? 'projector' : coverageLook.value);
+  rampStops().forEach((c, i) => { a.rampC[i].value = c; });
   u.look.value = look.pattern; u.lookK.value.set(...look.dir, look.overMix); look.colours.forEach((c, i) => { a.lookC[i].value = c; });
   a.shadowTex.value = shadow;
   if (patterns) a.patternTex.value = patterns.texture;

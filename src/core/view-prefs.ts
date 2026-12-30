@@ -2,7 +2,7 @@
 import { signal } from '@preact/signals';
 import { CONTRAST_RANGE } from '../model/photometry';
 import { ROOT_PX } from './root-px';
-import type { LookId } from '../analysis/looks';
+import type { LookId, RampId } from '../analysis/looks';
 
 export const SIZES = { tight: ['Tight', 1], airy: ['Airy', 1.25], comfy: ['Comfy', 1.5] } as const;
 export type UiSize = keyof typeof SIZES;
@@ -18,6 +18,7 @@ export const solo = signal<string | null>(null); // id of the only projector tha
 export const GUIDE_COLOR = '#f2f2f2'; // tape guides with no colour of their own
 export const measureColor = signal('#c6ff00'); // dimensions with no colour of their own
 export const coverageLook = signal<LookId>('aurora'); // how Coverage paints the light (analysis/looks.ts)
+export const mapRamp = signal<RampId>('rainbow'); // the colours of Pixels and Brightness (RAMPS in analysis/looks.ts)
 export const structureWire = signal(false); // the X-ray button: truss, scaffold and projector bodies as lines, surfaces see-through with their edges; shadows stay
 export const shadowsOn = signal(true); // stripes where the light is blocked, in the 3D view; off: those places stay plain, never lit. Not saved: on again with every project opened (store.ts). Reports and exported pictures always have them
 export const proxyBodies = signal(false); // library projectors drawn as a plain box + lens of the same size: fast to move and orbit
