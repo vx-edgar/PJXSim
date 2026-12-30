@@ -1,4 +1,5 @@
 // Every user action in one place, shared by toolbar, keys, context menu, library and sprinkles.
+import { held } from './share/on-stage';
 import { assetsOf } from './model/picture';
 import { aimCentreAt } from './model/frustum';
 import * as THREE from 'three';
@@ -628,7 +629,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     // Only a project that has a file of its own, with changes: a first save asks where, and a plain browser would download a copy each time.
     async autosaveFile() {
       const { id } = store.project.value, e = file.entry(id);
-      if (file.saving.value || !file.unsaved.value || looking.value || paused === id) return;
+      if (held() || file.saving.value || !file.unsaved.value || looking.value || paused === id) return;
       if (e?.path || (driveConfig.value && e?.drive)) await actions.saveProjectFile(false, true);
     },
     // The scene as a standard 3D file (SketchUp, DXF, FBX, OBJ, DAE, STL, GLB) for other apps.

@@ -6,6 +6,7 @@ import { app } from '../ui/app-parts';
 import { SURFACE_LAYER } from '../analysis/shadowmaps';
 import { clientOptions } from '../share/client-project';
 import { changes, toItems, type Cursor, type Items } from '../share/live';
+import { held as staged } from '../share/on-stage';
 import { everyOption, inOption } from '../model/options';
 import type { Project, Share, Vec3 } from '../model/types';
 import { NeedSignIn, Offline, me, signedIn, token } from './auth';
@@ -52,6 +53,7 @@ const links = (p: Project): Share[] => (p.shares ?? []).filter((s) => s.kind ===
 export function pageRenewed(s: Share, stamp: number) { if (s.room) { pages.set(s.room, stamp); wake(); } }
 
 async function tick() {
+  if (staged()) return; // a snapshot or another option is on stage for a picture
   const p = app.store.project.value, mine = signedIn.value && editing(p), on = mine && !livePaused.value, team = mine ? teamRoom.value : ''; // team: a colleague who looks on sees the whole project, also while the clients' links are paused
   const rooms: { room: string; share?: Share }[] = [...(on ? links(p).map((share) => ({ room: share.room!, share })) : []), ...(team ? [{ room: team }] : [])], keep = new Set(rooms.map((x) => x.room));
   for (const room of [...open.keys()]) if (!keep.has(room)) { open.delete(room); await send('DELETE', room).catch(() => {}); }

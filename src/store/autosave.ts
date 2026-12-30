@@ -42,6 +42,9 @@ export async function fillAssets(p: Project, have: Project['assets'] = {}) {
     if (!have[k]) storedAssets.add(k);
   }
 }
+// Snapshots made by hand (snapshots.ts): a list, and each one's project without its models.
+export interface SnapInfo { id: string; name: string; at: number }
+export const snapsKey = (id: string) => `snaps:${id}`, snapKey = (id: string, snap: string) => `snap:${id}:${snap}`, textOf = (p: Project) => ser(p);
 type History = { past: Project[]; future: Project[] };
 
 // The page is going away: only what is asked for before it is gone gets done, so the version and the list go in one transaction, closed at once.
@@ -236,7 +239,7 @@ const filesOf = (x: unknown): string[] => typeof x === 'string' ? Object.keys(JS
 
 export async function forgetRecent(id: string) {
   if (left()?.id === id) localStorage.removeItem(LEFT);
-  const own = (k: IDBValidKey) => typeof k === 'string' && (k.startsWith(`ver:${id}:`) || k === `undo:${id}`), names = (k: IDBValidKey) => typeof k === 'string' && /^(ver:|undo:|drive:waiting$)/.test(k);
+  const own = (k: IDBValidKey) => typeof k === 'string' && (k.startsWith(`ver:${id}:`) || k.startsWith(`snap:${id}:`) || k === `undo:${id}`), names = (k: IDBValidKey) => typeof k === 'string' && /^(ver:|snap:|undo:|drive:waiting$)/.test(k);
   const all = (await keys()).filter(names), read = async (k: IDBValidKey) => { const x = await get(k); return x ? filesOf(x) : []; };
   // Its files go with it, unless another project here has them too. An unreadable save: they stay.
   const gone = await (async () => {
@@ -247,6 +250,7 @@ export async function forgetRecent(id: string) {
   await Promise.all((await listHistory(id)).map((v) => del(verKey(id, v.at))));
   await del(`versions:${id}`);
   await del(`undo:${id}`);
+  await Promise.all([del(snapsKey(id)), ...((await get<SnapInfo[]>(snapsKey(id))) ?? []).map((x) => del(snapKey(id, x.id)))]);
   index.delete(id);
   await set(RECENT, (await listRecent()).filter((r) => r.id !== id));
   await Promise.all(gone.map((k) => del(`asset:${k}`)));

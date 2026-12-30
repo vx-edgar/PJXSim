@@ -102,6 +102,7 @@ async function boot() {
   // ---- a live link: the editor's cursor and changes ----
   const editor = signal<{ by: string; option: number | null; newer: boolean } | null>(null);
   if (d.live) {
+    parent.postMessage('pjx-live', '*'); // view.html leaves a new save to the button above
     const hand = createHand(vp);
     let shown: Record<string, string> | undefined;
     const has = { asset: (id: string) => !!d.assets[id], video: (n: string) => parts.has(n), person: (id: string) => personFiles(id as PersonId).every((f) => d.files[f]) };

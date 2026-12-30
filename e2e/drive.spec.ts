@@ -622,6 +622,41 @@ test('share links: a snapshot stays, a live link follows, the client sees only t
   await guest.close(); await ana.context.close();
 });
 
+test('a snapshot link shows another version: the same link and PIN, an open page follows, and the old version can come back', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page;
+  await signIn(page); await saveShared(page, 'Festival'); const own = await project(page);
+  // a snapshot by hand, of what is not saved yet
+  const versions = () => page.evaluate(() => { (window as any).__pjx.overlay.value = 'versions'; });
+  await rename(page, 'Snap wall'); await versions(); await page.getByLabel('Name of the snapshot').fill('Client meeting'); await page.getByRole('button', { name: 'Add snapshot' }).click();
+  await expect(page.locator('.snapshots li', { hasText: 'Client meeting' })).toContainText('Ana Cruz'); expect([...drive.files.values()].find((f) => f.properties.pjxName)!.data.toString()).toContain('Snap wall'); await page.keyboard.press('Escape'); await page.evaluate(() => { (window as any).__pjx.overlay.value = null; });
+  await rename(page, 'First wall');
+  await (await fileItem(page, 'Share preview')).click(); await page.getByLabel('Name of the share').fill('Venue'); await page.getByLabel('PIN code').fill('4821'); await page.getByRole('button', { name: 'Get the link' }).click();
+  await expect(page.getByRole('heading', { name: 'The link is ready' })).toBeVisible({ timeout: 90_000 }); const link = await page.getByLabel('Link of Venue').inputValue(); await page.getByRole('button', { name: 'Done' }).click();
+  const guest = await browser.newContext({ viewport: { width: 1200, height: 800 } }); await drive.connect(guest, 'Nobody', false);
+  const c = await guest.newPage(), f = c.frameLocator('iframe[title="Share preview"]');
+  const enter = async (wall: string) => { await f.getByLabel('PIN').fill('4821'); await f.getByRole('button', { name: 'Open' }).click(); await expect(f.getByRole('button', { name: 'Reset view' })).toBeVisible({ timeout: 40_000 }); expect(await c.frames()[1].evaluate(() => JSON.stringify((window as any).__viewer.store.project.value))).toContain(wall); };
+  await c.goto(link); await enter('First wall');
+  await rename(page, 'Second wall');
+  const row = page.locator('.shared li', { hasText: 'Venue' }), to = async (version: string) => {
+    if (!await row.count()) await (await fileItem(page, 'Share preview')).click();
+    await row.getByRole('button', { name: 'Change version' }).click(); await page.getByRole('radio', { name: version }).click(); await expect(page.getByRole('radio', { name: version })).toBeChecked({ timeout: 20_000 });
+    await page.getByRole('button', { name: 'Change the link' }).click(); await expect(row).toContainText('now shows', { timeout: 60_000 }); await expect(page.getByLabel('Link of Venue')).toHaveValue(link);
+  };
+  // the stage as it is now: the open page changes by itself
+  await to('The stage as it is now'); await expect(f.getByLabel('PIN')).toBeVisible({ timeout: 25_000 }); await enter('Second wall');
+  await to('Venue'); await expect(row).toContainText('now shows Venue'); await expect(f.getByLabel('PIN')).toBeVisible({ timeout: 25_000 }); await enter('First wall');
+  await to('Client meeting'); await expect(f.getByLabel('PIN')).toBeVisible({ timeout: 25_000 }); await enter('Snap wall');
+  // a new share straight from a snapshot
+  await page.getByLabel('Your client sees').selectOption({ index: 1 }); await expect(page.getByLabel('Your client sees')).not.toHaveValue(''); await page.getByRole('button', { name: 'Preview', exact: true }).click();
+  await expect(page.locator('iframe[title="What your client will see"]')).toHaveAttribute('srcdoc', /Festival/, { timeout: 60_000 }); await page.frameLocator('iframe[title="What your client will see"]').getByRole('button', { name: 'Reset view' }).waitFor({ timeout: 40_000 });
+  const look = page.frames().find((x) => x !== page.mainFrame())!; expect(await look.evaluate(() => JSON.stringify((window as any).__viewer.store.project.value))).toContain('Snap wall'); await page.getByRole('button', { name: 'Back', exact: true }).click(); await page.keyboard.press('Escape');
+  // the project itself is as it was
+  const now = await project(page); expect(now.id).toBe(own.id); expect(now.surfaces[0].name).toBe('Second wall'); expect(await page.locator('#app').getAttribute('inert')).toBeNull(); expect(now.shares).toHaveLength(1);
+  await rename(page, 'Still mine'); expect(await wall(page)).toBe('Still mine');
+  await guest.close(); await ana.context.close();
+});
+
 test('live link: the client sees the editor’s cursor and changes as they happen; paused, nothing passes', async ({ browser }) => {
   test.setTimeout(150_000);
   const base = new FakeDatabase(); await base.start();

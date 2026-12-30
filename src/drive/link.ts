@@ -1,15 +1,17 @@
 // Share previews as links: each is a file in the shared folder's "Client links", open to anyone who has the link; view.html shows it.
 import { app } from '../ui/app-parts';
 import { progress, toast } from '../core/platform';
-import type { Project, Share } from '../model/types';
+import type { Project, Share, Version } from '../model/types';
+import { borrow } from '../share/on-stage';
 import { clientPage, shareFileName, type ClientPage } from '../share/client-file';
+import { lockPage, unlockPage } from '../share/lock';
+import { pagesOf, sharesOf, showing, type Page } from '../share/versions';
 import { driveConfig } from './config';
 import * as api from './api';
 import { NeedSignIn } from './auth';
 
 const WEB = 'https://vx-edgar.github.io/PJXSim/', FOLDER = 'Client links';
 export const linkOf = (fileId: string) => `${WEB}view.html#${fileId}.${driveConfig.value!.apiKey}`;
-export const sharesOf = (p: Project): Share[] => (p.shares ?? []).filter((s) => s.project === p.id); // a copy of a project carries the list but doesn't own the links
 
 export const what = (s: Share, stamp = Date.now()) => ({ pin: s.pin, options: s.options.map((o) => o.id), live: s.room && driveConfig.value?.liveUrl ? { url: driveConfig.value.liveUrl, room: s.room, stamp } : undefined });
 async function send(id: string | undefined, info: object, html: Blob) {
@@ -24,12 +26,32 @@ export async function makeLink(s: Share, made: ClientPage): Promise<string> {
   return f.id;
 }
 // Only a file we made for this very share: a project file from someone else can't point us at another file of yours.
-const ours = async (s: Share) => { if ((await api.meta(s.fileId!)).properties?.pjxShare !== s.id) throw new api.Gone(); };
+const ours = async (s: Pick<Share, 'id' | 'fileId'>) => { if ((await api.meta(s.fileId!)).properties?.pjxShare !== s.id) throw new api.Gone(); };
 export async function renewLink(s: Share): Promise<boolean> {
   await ours(s);
   const stamp = Date.now(), made = await clientPage(what(s, stamp));
   if (made) { await send(s.fileId, {}, made.html); if (driveConfig.value!.liveUrl) (await import('./live')).pageRenewed(s, stamp); }
   return !!made;
+}
+// Another version behind the same link and PIN: an earlier page, a snapshot of the project, or (none) the stage as it is now. What the link showed is kept first, unless another link has it too.
+export async function changeLink(s: Share, version: Version, from: Page | Project | undefined, kept: (page: Version & { fileId: string }) => void): Promise<boolean> {
+  const p = app.store.project.value, was = showing(s);
+  await ours(s);
+  let html: Blob | undefined;
+  if (from && 'fileId' in from) {
+    try { await ours({ id: from.of.id, fileId: from.fileId }); html = await (await api.content(from.fileId)).blob(); } catch (e) { throw e instanceof api.Gone ? new Error(`the page of “${version.name}” is gone from the shared folder`) : e; }
+    if (from.of.pin !== s.pin) { if (from.of.pin) html = await unlockPage(html, from.of.pin); if (s.pin) html = await lockPage(html, s.pin); }
+  } else {
+    const make = () => clientPage(what({ ...s, options: version.options }));
+    html = (await (from ? borrow(from, make) : make()))?.html;
+  }
+  if (!html) return false;
+  if (!pagesOf(p).some((x) => x.version.id === was.id && x.fileId !== s.fileId)) {
+    const copy = await (await api.copy(s.fileId!, { name: shareFileName(`${p.name} - ${was.name} (kept)`), properties: { pjxShare: s.id } })).json();
+    kept({ ...was, fileId: copy.id });
+  }
+  await send(s.fileId, {}, html);
+  return true;
 }
 // The file stays, closed, so the same link can start again. False: it can't, the file is gone.
 export async function stopLink(s: Share): Promise<boolean> {
