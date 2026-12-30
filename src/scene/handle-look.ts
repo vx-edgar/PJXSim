@@ -30,13 +30,13 @@ function cube(size: number) {
   return g.setAttribute('color', new THREE.Float32BufferAttribute(shade.flatMap((s) => new Array(12).fill(s)), 3));
 }
 
-// a cut stone along +Y, half as wide as r, reaching down and up from its waist; its sides in shades like the cube
-function gem(r: number, down: number, up = down, shaded = true) {
-  const whole = mergeGeometries([new THREE.ConeGeometry(r, up, 4, 1, true).translate(0, up / 2, 0), new THREE.ConeGeometry(r, down, 4, 1, true).rotateX(Math.PI).translate(0, -down / 2, 0)]);
-  if (!shaded) return whole;
-  const g = whole.toNonIndexed();
-  const shade = Array.from({ length: g.attributes.position.count / 3 }, (_, i) => [1, 0.72, 0.55, 0.85][(i >> 1) % 4]);
-  return g.setAttribute('color', new THREE.Float32BufferAttribute(shade.flatMap((v) => new Array(9).fill(v)), 3));
+// a diamond along +Y in one flat colour, reaching down and up from its waist
+const gem = (r: number, down: number, up = down) => mergeGeometries([new THREE.ConeGeometry(r, up, 12).translate(0, up / 2, 0), new THREE.ConeGeometry(r, down, 12).rotateX(Math.PI).translate(0, -down / 2, 0)]);
+const outline = (q: THREE.Vector3[], r: number) => mergeGeometries(q.flatMap((v, i) => [seg(v, q[(i + 1) % q.length], r), ball(v, r)]));
+// the twelve edges of a cube
+function frame(size: number, r: number) {
+  const h = size / 2, end = (y: number) => outline([[-h, -h], [h, -h], [h, h], [-h, h]].map(([x, z]) => new THREE.Vector3(x, y, z)), r);
+  return mergeGeometries([end(-h), end(h), ...[[-h, -h], [h, -h], [h, h], [-h, h]].map(([x, z]) => seg(new THREE.Vector3(x, -h, z), new THREE.Vector3(x, h, z), r))]);
 }
 // the middle of the half ring that faces the camera
 function onRing(axis: Axis, g: THREE.BufferGeometry) {
@@ -86,28 +86,35 @@ export function dressHandles(handles: TransformControls, solid: boolean) {
   }
 
   function fineLine() {
-    const B = (globalThis as any).__moveLook === 'b', T = L * 0.72;
+    const B = (globalThis as any).__moveLook === 'b', T = 0.0028, thin = (e: number) => T + e * 0.4, small = (e: number) => e * 0.5;
     for (const n of AXES) {
-      const c = AXIS_COLOUR[n], out = (g: THREE.BufferGeometry, d: number) => turnedTo(g, DIR[n]).translate(...at(n, d).toArray());
-      line('translate', n, (e) => seg(at(n, 0.06), at(n, B ? 0.7 : 0.58), T + e * 0.7), c);
-      if (B) line('translate', n, (e) => out(gem(0.034 + e, 0.062 + 2 * e), 0.4), c, { shaded: true });
-      line('translate', n, (e) => out(B ? new THREE.ConeGeometry(0.02 + e, 0.075 + 2 * e, 4) : gem(0.036 + e, 0.05 + e, 0.115 + 2 * e), B ? 0.72 : 0.6), c, { shaded: !B });
-      line('scale', n, (e) => seg(at(n, 0.07), at(n, 0.64), T + e * 0.7), c);
-      line('scale', n, (e) => cube(0.062 + 2 * e).translate(...at(n, 0.67).toArray()), c, { shaded: true });
-      line('rotate', n, (e) => arc(n, T + e * 0.7, -Math.PI / 2, Math.PI), c);
-      line('rotate', n, (e) => onRing(n, gem(0.034 + e, 0.07 + 2 * e)), c, { shaded: true });
+      const c = AXIS_COLOUR[n], side = DIR[n === 'Y' ? 'X' : 'Y'], out = (g: THREE.BufferGeometry, d: number) => turnedTo(g, DIR[n]).translate(...at(n, d).toArray());
+      const mark = (d: number, w: number, e: number) => seg(at(n, d).addScaledVector(side, -w), at(n, d).addScaledVector(side, w), thin(e));
+      // marks along the line, like a rule
+      line('translate', n, (e) => mergeGeometries([seg(at(n, 0.045), at(n, B ? 0.7 : 0.6), thin(e)), ...[0.15, 0.25, 0.35, 0.45, 0.55].filter((d) => !B || d !== 0.45).map((d) => mark(d, 0.011, e))]), c);
+      if (B) line('translate', n, (e) => out(gem(0.02 + small(e), 0.042 + e), 0.45), c);
+      line('translate', n, (e) => out(B ? new THREE.ConeGeometry(0.013 + small(e), 0.065 + e, 12) : gem(0.021 + small(e), 0.03 + small(e), 0.075 + e), B ? 0.72 : 0.64), c);
+      line('scale', n, (e) => seg(at(n, 0.05), at(n, 0.635), thin(e)), c);
+      line('scale', n, (e) => frame(0.055, thin(e)).translate(...at(n, 0.6625).toArray()), c);
+      line('rotate', n, (e) => arc(n, thin(e), -Math.PI / 2, Math.PI), c);
+      line('rotate', n, (e) => onRing(n, gem(0.02 + small(e), 0.048 + e)), c);
     }
-    // two axes at once: a small diamond lying in its plane
+    // two axes at once: an open corner square lying in its plane
     for (const [name, [n, a, b]] of Object.entries(PLANES)) {
-      const mid = 0.25, r = 0.062, p = (x: number, y: number) => at(a, mid + x).add(at(b, mid + y)), q = [p(-r, -r), p(r * 0.62, -r * 0.62), p(r, r), p(-r * 0.62, r * 0.62)];
-      put('translate', name, new THREE.BufferGeometry().setFromPoints([q[0], q[1], q[2], q[0], q[2], q[3]]), paint(AXIS_COLOUR[n], 0.28, { side: THREE.DoubleSide }), { held: HELD[n], heldOpacity: 0.6 });
-      line('translate', name, (e) => mergeGeometries(q.flatMap((v, i) => [seg(v, q[(i + 1) % 4], T * 0.9 + e * 0.7), ball(v, T * 0.9 + e * 0.7)])), AXIS_COLOUR[n], { held: HELD[n] });
+      const p = (x: number, y: number) => at(a, x).add(at(b, y)), q = [p(0.2, 0.2), p(0.3, 0.2), p(0.3, 0.3), p(0.2, 0.3)];
+      put('translate', name, new THREE.BufferGeometry().setFromPoints([q[0], q[1], q[2], q[0], q[2], q[3]]), paint(AXIS_COLOUR[n], 0.12, { side: THREE.DoubleSide }), { held: HELD[n], heldOpacity: 0.4 });
+      line('translate', name, (e) => outline(q, thin(e)), AXIS_COLOUR[n], { held: HELD[n] });
     }
-    line('translate', 'XYZ', (e) => new THREE.TorusGeometry(0.04, T + e * 0.7, 10, 48), INK, { faces: true });
-    const s = 0.04, square = [[-s, -s], [s, -s], [s, s], [-s, s]].map(([x, y]) => new THREE.Vector3(x, y, 0));
-    line('scale', 'XYZ', (e) => mergeGeometries(square.flatMap((q, i) => [seg(q, square[(i + 1) % 4], T + e * 0.7), ball(q, T + e * 0.7)])), INK, { faces: true });
-    put('rotate', 'rim', new THREE.TorusGeometry(RING, T * 0.8, 10, 128), paint('#a9abb2', 0.7), { faces: true, under: true });
-    line('rotate', 'E', (e) => mergeGeometries([new THREE.TorusGeometry(OUTER, T * 0.9 + e * 0.7, 10, 128), ...[0, 1, 2, 3].map((k) => new THREE.ConeGeometry(0.017 + e * 0.7, 0.055 + e, 4).rotateX(Math.PI).translate(0, OUTER - 0.028, 0).rotateZ(k * Math.PI / 2))]), AMBER, { held: '#ffe08a', opacity: 0.6, faces: true });
+    // the middle: a crosshair in a circle or a square
+    const cross = (r: number) => [0, 1, 2, 3].map((k) => seg(new THREE.Vector3(0.022, 0, 0), new THREE.Vector3(0.05, 0, 0), r).rotateZ(k * Math.PI / 2));
+    line('translate', 'XYZ', (e) => mergeGeometries([new THREE.TorusGeometry(0.036, thin(e), 10, 48), ...cross(thin(e))]), INK, { faces: true });
+    const s = 0.032, square = [[-s, -s], [s, -s], [s, s], [-s, s]].map(([x, y]) => new THREE.Vector3(x, y, 0));
+    line('scale', 'XYZ', (e) => mergeGeometries([outline(square, thin(e)), ...cross(thin(e))]), INK, { faces: true });
+    put('rotate', 'rim', new THREE.TorusGeometry(RING, T * 0.9, 10, 128), paint('#a9abb2', 0.6), { faces: true, under: true });
+    // the ring that turns in the view: a mark each 5 degrees, longer each 15, a triangle each 90
+    line('rotate', 'E', (e) => mergeGeometries([new THREE.TorusGeometry(OUTER, thin(e), 10, 128),
+      ...Array.from({ length: 72 }, (_, k) => seg(new THREE.Vector3(OUTER, 0, 0), new THREE.Vector3(OUTER - (k % 3 ? 0.012 : 0.024), 0, 0), T * 0.7 + e * 0.2).rotateZ(k * Math.PI / 36)),
+      ...[0, 1, 2, 3].map((k) => new THREE.ConeGeometry(0.012 + small(e), 0.045 + small(e), 12).rotateX(Math.PI).translate(0, OUTER - 0.024, 0).rotateZ(k * Math.PI / 2))]), AMBER, { held: '#ffe08a', opacity: 0.65, faces: true });
     put('rotate', 'XYZE', new THREE.CircleGeometry(0.25, 48), paint(INK, 0), { heldOpacity: 0.14, faces: true }); // turning freely: shows only under the mouse
   }
   // Every piece bulges outwards, so drawing the far ones first is enough and the scene's depth can stay as it is.
@@ -144,20 +151,20 @@ export function dressHandles(handles: TransformControls, solid: boolean) {
   for (const o of look.picker.rotate.children as THREE.Mesh[]) { const k = o.name === 'E' ? OUTER / 0.75 : o.name === 'XYZE' ? 1 : RING / 0.5; o.geometry.scale(k, k, k); }
 
   // ---- while dragging: a dotted trail from where it was, and a dial with a mark each 15 degrees ----
-  const D = solid ? 0.009 : L * 0.8, extra = (geo: THREE.BufferGeometry, mat: THREE.MeshBasicMaterial, i: number) => { const m = new THREE.Mesh(geo, mat); m.renderOrder = 910 + i; m.frustumCulled = false; return m; };
+  const D = solid ? 0.009 : 0.0028, halo = solid ? 0.007 : 0.0028, W = solid ? 0.006 : 0.0035, extra = (geo: THREE.BufferGeometry, mat: THREE.MeshBasicMaterial, i: number) => { const m = new THREE.Mesh(geo, mat); m.renderOrder = 910 + i; m.frustumCulled = false; return m; };
   const dash = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255, 255, 255, 255, 0]), 1, 2);
   dash.wrapT = THREE.RepeatWrapping; dash.needsUpdate = true;
-  const trail = new THREE.Group(), dots = extra(new THREE.CylinderGeometry(0.006, 0.006, 1, 10, 1, true).translate(0, 0.5, 0), paint(INK, 0.95, { map: dash }), 1), from = extra(new THREE.TorusGeometry(0.036, 0.007, 10, 40), paint(INK), 2);
+  const trail = new THREE.Group(), dots = extra(new THREE.CylinderGeometry(W, W, 1, 10, 1, true).translate(0, 0.5, 0), paint(INK, 0.95, { map: dash }), 1), from = extra(new THREE.TorusGeometry(0.036, solid ? 0.007 : W, 10, 40), paint(INK), 2);
   trail.add(dots, from);
 
-  const dial = new THREE.Group(), hand = new THREE.Group(), lit = paint(INK), edge = paint(EDGE, 0.5), fill = paint(INK, 0.34, { side: THREE.DoubleSide }), O = new THREE.Vector3();
+  const dial = new THREE.Group(), hand = new THREE.Group(), lit = paint(INK), edge = paint(EDGE, 0.5), fill = paint(INK, solid ? 0.34 : 0.28, { side: THREE.DoubleSide }), O = new THREE.Vector3();
   const on = (r: number, a = 0) => new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, 0);
   const STEPS = 48, wedge = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(STEPS * 9), 3));
   dial.add(extra(wedge, fill, 0));
-  for (const [e, mat, i] of [[0.007, edge, 1], [0, lit, 2]] as const) {
+  for (const [e, mat, i] of [[halo, edge, 1], [0, lit, 2]] as const) {
     const marks = Array.from({ length: 24 }, (_, k) => seg(on(RING + 0.02, k * Math.PI / 12), on(RING + (k % 6 ? 0.05 : 0.085), k * Math.PI / 12), D * 0.8 + e));
     dial.add(extra(mergeGeometries([new THREE.TorusGeometry(RING, D + e, 10, 128), seg(O, on(RING), D + e), ...marks]), mat, i));
-    hand.add(extra(mergeGeometries([seg(O, on(RING + 0.1), D + e), solid ? ball(on(RING + 0.1), 0.03 + e) : gem(0.03 + e, 0.055 + 2 * e, undefined, false).rotateZ(-Math.PI / 2).translate(RING + 0.1, 0, 0)]), mat, i + 2));
+    hand.add(extra(mergeGeometries([seg(O, on(RING + 0.1), D + e), solid ? ball(on(RING + 0.1), 0.03 + e) : gem(0.02 + e, 0.042 + e).rotateZ(-Math.PI / 2).translate(RING + 0.1, 0, 0)]), mat, i + 2));
   }
   dial.add(hand); look.add(trail, dial);
 
