@@ -61,16 +61,17 @@ export function aimAt(p: Pick<Projector, 'position'>, target: Vec3) {
 import type { ProjectorModel } from '../library/types';
 import type { LensLimits } from './types';
 import { clampShift } from './shift';
+import { chipPart, limitsFor, outputFields } from './output';
 import { caseOffset } from './hardware';
 
 // New model and lens, with what had to be clamped to fit the new lens (for the inspector's warning).
 export function changeModel(p: Projector, m: ProjectorModel, lensId: string) {
   const lens = m.lenses.find((l) => l.id === lensId) ?? m.lenses[0];
-  const { throwMin, throwMax, shiftHMin, shiftHMax, shiftVMin, shiftVMax, shiftCutH, shiftCutV } = lens;
-  const limits: LensLimits = { throwMin, throwMax, shiftHMin, shiftHMax, shiftVMin, shiftVMax };
-  if (shiftCutH && shiftCutV) Object.assign(limits, { shiftCutH, shiftCutV });
-  const next: Projector = { ...p, brand: m.brand, model: m.model, lensName: lens.name, lumens: m.lumens, resX: m.resX, resY: m.resY,
+  const out = p.ref.modelId === m.id ? p : m; // another lens on the same projector keeps the output it is set to
+  const limits = limitsFor(lens, chipPart(out, m));
+  const next: Projector = { ...p, brand: m.brand, model: m.model, lensName: lens.name, lumens: m.lumens, ...outputFields(out, m),
     limits, ref: { modelId: m.id, lensId: lens.id } };
+  if (!next.chip) delete next.chip;
   // the real body and lens: the case sits where the pairing puts it, the beam start (position) stays put
   if (m.body) {
     next.hardware = { body: m.body, ...(lens.shape && { lens: lens.shape }), ...(lens.fit && { fit: lens.fit }) };

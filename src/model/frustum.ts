@@ -27,9 +27,9 @@ export function imageOutside(img: { width: number; height: number }, limits?: [n
 }
 
 // The maker's range comes from the library, told here as for glass() (model/focus.ts): share previews carry no library.
-let limitsOf: (ref: Projector['ref']) => [number, number] | undefined = () => undefined;
+let limitsOf: (p: Pick<Projector, 'ref' | 'resX' | 'resY'>) => [number, number] | undefined = () => undefined;
 export const useImageLimits = (fn: typeof limitsOf) => { limitsOf = fn; };
-export const makerLimits = (p: Pick<Projector, 'ref'>) => (p.ref.lensId === 'custom' ? undefined : limitsOf(p.ref));
+export const makerLimits = (p: Pick<Projector, 'ref' | 'resX' | 'resY'>) => (p.ref.lensId === 'custom' ? undefined : limitsOf(p));
 
 // The image has reached the maker's smallest or largest diagonal (m) for the lens, or is past it.
 export function atSizeLimit(img: { width: number; height: number }, limits?: [number, number]): boolean {
