@@ -6,7 +6,7 @@ There are six tabs. Each row shows its name and what it is set to; press it to o
 
 | Tab | What is in it |
 |---|---|
-| **Look** | Interface size, window style, accent colour, dimension colour, coverage look |
+| **Look** | Interface size, window style, accent colour, dimension colour, coverage look, map colours |
 | **View** | Projector beams, fast view, plain bodies while moving, renderer |
 | **Working** | Units, snapping, autosave, inspector sections |
 | **Shortcuts** | The key of every button |
@@ -80,6 +80,12 @@ Tablets always use Classic.
 **What it is for:** the colours that Coverage paints the light in.
 
 **How to use it:** open **Look › Coverage look** and pick one of the strips. Each shows lit, overlap and shadow. See [Change the look](18-analysis.md#change-the-look).
+
+## Map colours
+
+**What it is for:** the colours of Brightness, Pixel size and Pixel density.
+
+**How to use it:** open **Look › Map colours** and pick **Rainbow** or **Ember**, which has fewer colours. See [Map colours](18-analysis.md#map-colours).
 
 ## Graphics
 

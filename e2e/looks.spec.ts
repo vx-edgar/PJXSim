@@ -4,14 +4,14 @@ import { freshPreset, openSettings, closeSettings } from './helpers';
 
 const LOOKS = ['aurora', 'soft', 'ice', 'lagoon', 'glow', 'blueprint', 'hologram', 'halftone', 'champagne', 'pearl', 'projector'];
 // Average colour of a patch of wall, lit by one projector.
-const patch = (page: Page) => page.evaluate(async () => {
+const patch = (page: Page, mode = 'coverage') => page.evaluate(async (mode) => {
   const { app } = (window as any).__pjx;
-  const img = new Image(); img.src = app.vp.snapshot({ kind: 'persp', name: 'x', position: [-1, 2, 5], target: [-1, 2, 0], up: [0, 1, 0], zoom: 1, mode: 'coverage' }, 400, 300); await img.decode();
+  const img = new Image(); img.src = app.vp.snapshot({ kind: 'persp', name: 'x', position: [-1, 2, 5], target: [-1, 2, 0], up: [0, 1, 0], zoom: 1, mode }, 400, 300); await img.decode();
   const c = document.createElement('canvas'); c.width = 400; c.height = 300; const g = c.getContext('2d')!; g.drawImage(img, 0, 0);
   const d = g.getImageData(100, 60, 60, 60).data, s = [0, 0, 0];
   for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) s[k] += d[i + k] / (d.length / 4);
   return s;
-});
+}, mode);
 
 test('Settings lists the looks, the pick shows at once and stays; the test pattern panel has none of them', async ({ page }) => {
   await freshPreset(page);
@@ -49,4 +49,28 @@ test('both renderers draw every look alike', async ({ browser }, info) => {
     return out;
   }));
   LOOKS.forEach((l, i) => shots[0][i].forEach((v, k) => expect(Math.abs(v - shots[1][i][k]), `${l} ${shots[0][i]} / ${shots[1][i]}`).toBeLessThan(6)));
+});
+
+test('Map colours: Ember paints Brightness, its legend and the histogram, alike in both renderers, and stays', async ({ browser }, info) => {
+  test.skip(info.project.name !== 'chromium', 'opens both renderers itself');
+  const shots = await Promise.all(['webgl', 'webgpu'].map(async (renderer) => {
+    const page = await (await browser.newContext()).newPage();
+    await page.addInitScript((r) => { localStorage.setItem('pjx:forceWebGL', '1'); if (!localStorage.getItem('pjx:defaults')) localStorage.setItem('pjx:defaults', JSON.stringify({ renderer: r })); }, renderer);
+    await freshPreset(page);
+    await page.evaluate(() => (window as any).__pjx.app.store.commit('m', (d: any) => { d.settings.mode = 'brightness'; d.settings.autoRange = false; d.settings.ranges.brightness = [0, 1e6]; }));
+    const cold = await patch(page, 'brightness'); // everything at the low end: blue
+    await openSettings(page, 'Map colours');
+    const group = page.getByRole('radiogroup', { name: 'Map colours' });
+    await expect(group.getByRole('radio', { name: 'Rainbow' })).toHaveAttribute('aria-checked', 'true');
+    await group.getByRole('radio', { name: 'Ember' }).click();
+    await closeSettings(page);
+    const warm = await patch(page, 'brightness'); // dark red
+    expect(cold[2]).toBeGreaterThan(cold[0] + 40); expect(warm[0]).toBeGreaterThan(warm[2] + 20);
+    await expect(page.locator('.legend .bands li').last()).toHaveAttribute('style', /74, ?16, ?32/);
+    await page.evaluate(() => (window as any).__pjx.app.store.commit('m', (d: any) => { d.settings.steps = 0; }));
+    await expect(page.locator('.legend .histogram stop').first()).toHaveAttribute('stop-color', 'rgb(74,16,32)');
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pjx:defaults')!).ramp)).toBe('ember');
+    return warm;
+  }));
+  shots[0].forEach((v, k) => expect(Math.abs(v - shots[1][k]), `${shots}`).toBeLessThan(6));
 });

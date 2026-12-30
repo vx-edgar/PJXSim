@@ -127,6 +127,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Sharpness](18-analysis.md#sharpness) | Seeing which parts are in focus, in % |
 | [Brightness](18-analysis.md#brightness) | Checking that the picture is bright enough and even |
 | [Acuity](18-analysis.md#acuity) | Checking if people can see single pixels |
+| [Map colours](18-analysis.md#map-colours) | Fewer colours in the brightness and pixel maps |
 | [The legend](18-analysis.md#the-legend) | Reading the colours, and seeing how much of the surface gets each value; it folds to its title |
 | [Surface stats](18-analysis.md#surface-stats) | The totals in numbers |
 | [Ambient light](19-ambient-and-blend.md#ambient-light) | Planning for the light that is already there, such as street lamps or room lights, which washes the image out |
@@ -225,6 +226,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Window style](28-settings.md#window-style) | A window arranged like a Mac or a Windows 11 app |
 | [Units and view](28-settings.md#units-and-view) | Working in the unit of your drawings, and the accent colour of the app |
 | [Coverage look](28-settings.md#coverage-look) | The colours that Coverage paints the light in |
+| [Map colours](28-settings.md#map-colours) | The colours of Brightness, Pixel size and Pixel density |
 | [Graphics](28-settings.md#graphics) | A smoother view on a slow computer |
 | [Order of the inspector](28-settings.md#order-of-the-inspector) | The order of the inspector's sections, for each kind of item |
 | [Snapping](28-settings.md#snapping) | The steps new projects start with |

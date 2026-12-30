@@ -875,3 +875,10 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] On a Mac: the stage goes on under the panels; the two panel buttons hide and show them.
 - [ ] Close the app and open it again: the choice is kept.
 - [ ] On the iPad: no **Window style** in Settings, and nothing has changed.
+
+## Map colours: Ember (30 December)
+
+- [ ] **Settings**, **Look**, **Map colours**, pick **Ember**: Brightness, Pixel size and Density go from dark red to cream, with the legend and histogram.
+- [ ] Open the report: its pictures and scales are in the same colours.
+- [ ] Make a share preview with Brightness: it opens in the same colours.
+- [ ] Pick **Rainbow**: everything is back as before.

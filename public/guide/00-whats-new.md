@@ -2,6 +2,7 @@
 
 ## 30 December 2026
 
+- **Fewer colours in the maps:** pick **Ember** under **Settings › Look › Map colours**, and Brightness, Pixel size and Pixel density run from dark red to cream in place of seven colours. The legend, histogram, reports and share previews follow. See [Map colours](18-analysis.md#map-colours).
 - **Duplicate in the shared folder:** projects under **Shared folder** on Home have the copy button too, as thumbnails and in the list. See [Duplicate a shared project](34-shared-folder.md#duplicate-a-shared-project).
 - **Invert a floor plan:** a drawing with white lines on black becomes black on white, or the other way round. See [Edit the picture](08-surfaces.md#edit-the-picture).
 - **Silver and metallic surfaces from a seat:** **From seat** now shows how bright each projector looks from there, so you see hot spots and a blend that no longer matches. New **Half-gain angle** under Gain. See [Shiny surfaces from a seat](08-surfaces.md#shiny-surfaces-from-a-seat).

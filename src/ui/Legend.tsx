@@ -2,13 +2,13 @@
 import { app } from './app-parts';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { IconChevron } from './icons';
-import { RAMP_CSS, bandCss } from '../analysis/shader';
+import { rampBand, bandCss } from '../analysis/shader';
 import { histogramSvg } from '../analysis/histogram';
 import { bandShares, type SurfaceStats } from '../analysis/stats';
 import type { LitSample } from '../analysis/lit-samples';
 import { contrastRatio, nitsFromLux, AMBIENT_PRESETS, STRETCH_MAX, STRETCH_OK } from '../model/photometry';
 import { computeStats } from './StatsPanel';
-import { autoFit, coverageLook, held, rangeFor, shadowsOn, solo } from '../core/view-prefs';
+import { autoFit, coverageLook, held, mapRamp, rangeFor, shadowsOn, solo } from '../core/view-prefs';
 import { lookCss } from '../analysis/looks';
 import { fitRange, sharpSpan, stretchShares } from '../analysis/stats';
 import { GOOD_FIRST_CSS, SHARP, SHARP_CSS } from '../model/focus';
@@ -141,7 +141,7 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
       {pix ? pixelKinds : units}
       {(!steps || readOnly) && stats && stats.lit.length > 0 && <Histogram values={stats.lit.map((x) => ({ v: value(x), area: x.area }))} lo={lo} hi={hi} label={steps ? label : undefined} />}
       {steps > 0 ? (
-        <ol class="bands" aria-label="Colour steps, highest first: share of the lit surface in each">
+        <ol class={`bands ${mapRamp.value}`} aria-label="Colour steps, highest first: share of the lit surface in each">
           {bands.map((i) => (
             <li key={i} style={{ '--c': bandCss(i, steps), '--share': `${shares ? (100 * shares[i]) / top : 0}%` }}>
               <span class="range">{i === steps - 1 ? `≥ ${label(edge(i))}` : i === 0 ? `< ${label(edge(1))}` : <>{label(edge(i))}<span class="to"> – {label(edge(i + 1))}</span></>}</span>
@@ -150,7 +150,7 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
           ))}
         </ol>
       ) : <>
-        <span class="ramp" style={{ background: RAMP_CSS }} />
+        <span class="ramp" style={{ background: rampBand() }} />
         <div class="ticks" aria-hidden="true">{[0, 0.25, 0.5, 0.75, 1].map((t, i) => <span key={i}>{label(lo + (hi - lo) * t)}</span>)}</div>
       </>}
       {!pix && !readOnly && <>
