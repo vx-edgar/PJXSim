@@ -85,11 +85,20 @@ function shutOff() {
   };
 }
 
+// What stands in the light, for the report: the same for every surface it asks about, so worked out once for a project as it stands.
+let blocks: { p: unknown; key: string; res: Promise<[Awaited<ReturnType<typeof createOcclusionTester>>, ReturnType<typeof shutOff>]> } | undefined;
+function blocking(projectors: Projector[]) {
+  const p = app.store.project.value, key = app.vp.sync.modelsLoaded() + '|' + solo.value;
+  if (blocks?.p !== p || blocks.key !== key) blocks = { p, key, res: createOcclusionTester(app.vp.renderer, app.vp.scene, projectors).then((x) => [x, shutOff()]) };
+  blocks.res.catch(() => { blocks = undefined; }); // tried again next time
+  return blocks.res;
+}
+
 // For the report's pages by face: every lit point with the projectors that light it, and the shares lit, in blend and in shadow of any set of points on the stage.
 export async function faceLight(ids: string[]) {
   const s = app.store.project.value.settings, projectors = app.actions.litProjectors(), roots = new Set(ids.map((id) => app.vp.sync.objectFor(id)).filter((o): o is THREE.Object3D => !!o));
   const hits = await litSamples(app.vp.renderer, app.vp.scene, projectors, roots, s.efficiency, 128, !!s.blend, undefined, true);
-  const occluded = await createOcclusionTester(app.vp.renderer, app.vp.scene, projectors), hidden = shutOff();
+  const [occluded, hidden] = await blocking(projectors);
   return { projectors, hits, occluded, samples: await samplesFor(ids), shares: (samples: Sample[]) => surfaceStats(samples, projectors, occluded, s.efficiency, !!s.blend, hidden) };
 }
 
@@ -104,9 +113,9 @@ async function compute(ids?: string[], stale: () => boolean = () => false): Prom
   const projectors = app.actions.litProjectors();
   // the panel's own run draws one lens at a time and waits while something is being dragged; the report's draws them all at once
   const pause = ids ? undefined : async () => { do await new Promise((r) => setTimeout(r, held.value ? 100 : 0)); while (held.value && !stale()); };
-  const occluded = await createOcclusionTester(app.vp.renderer, app.vp.scene, projectors, 256, pause);
+  const [occluded, hidden] = ids ? await blocking(projectors) : [await createOcclusionTester(app.vp.renderer, app.vp.scene, projectors, 256, pause), shutOff()] as const;
   if (stale()) return undefined;
-  const shares = await surfaceStatsSliced(stale, await samplesFor(chosen), projectors, occluded, p.settings.efficiency, !!p.settings.blend, shutOff());
+  const shares = await surfaceStatsSliced(stale, await samplesFor(chosen), projectors, occluded, p.settings.efficiency, !!p.settings.blend, hidden);
   if (!shares) return undefined;
   // lux, pixel size and the legend's shares from what each lens actually lights (see lit-samples.ts)
   const roots = new Set(chosen.map((id) => app.vp.sync.objectFor(id)).filter((o): o is THREE.Object3D => !!o));

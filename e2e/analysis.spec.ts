@@ -347,3 +347,19 @@ test('behind the tab of a report the figures wait for no timer, and stay the sam
   expect(seen.points).toBeGreaterThan(0); expect(hidden).toEqual(seen);
   if (!node) expect(waits).toBe(0); // the async read waits on a timer, and a hidden tab's run once a second
 });
+
+test('surfaces asked one after another share what stands in the light, with the same figures', async ({ page }) => {
+  await freshPreset(page);
+  const [alone, after, first, second, node] = await page.evaluate(async () => {
+    const { app, computeStats } = (window as any).__pjx, r = app.vp.renderer, id = app.store.project.value.surfaces[0].id, read = r.readRenderTargetPixelsAsync; let reads = 0;
+    r.readRenderTargetPixelsAsync = (...a: any[]) => { reads++; return read.apply(r, a); };
+    const ask = async (ids: string[]) => { reads = 0; const { lit, ...s } = (await computeStats(ids)).stats; return [{ ...s, points: lit.length }, reads] as const; };
+    const [alone, first] = await ask([id]);
+    app.store.commit('same again', (d: any) => { d.name += ' 2'; });
+    await ask([id, 'none']); // another question first
+    const [after, second] = await ask([id]);
+    return [alone, after, first, second, !!r.isWebGPURenderer] as const;
+  });
+  expect(alone.points).toBeGreaterThan(0); expect(after).toEqual(alone);
+  if (!node) expect(second).toBeLessThan(first);
+});
