@@ -39,6 +39,7 @@
 - **Choose the dimensions in a share:** in **Share preview**, untick the measurements your client should not see. See [Choose the dimensions](26-share-preview.md#choose-the-dimensions).
 - **Projector border and Projector ID in the share preview:** your client turns them on and off. They start as in your project. See [What the client can do](26-share-preview.md#what-the-client-can-do).
 - **Panasonic lenses put right:** **ET-C1U090** is bent and turns the beam, **ET-DLE035** projects above the RZ990 family, **ET-D3LES250** is in the lists, and every lens now has its real shape. Projects keep the lens they were saved with. See [True size and shape](13-adding-projectors.md#true-size-and-shape).
+- **Barco projectors:** 26 models in the library, the G62, G100, I600, I65 and QDX series, with their lenses, lens shift and throw, and bodies drawn from Barco's own 3D files. See [The projector library](13-adding-projectors.md#the-projector-library).
 
 ## 29 December 2026
 

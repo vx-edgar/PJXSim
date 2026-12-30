@@ -119,9 +119,9 @@ test('Panasonic library: each lens sits where the sheet says (3D protrusion with
   expect(compared).toBeGreaterThan(400);
 });
 
-test('Panasonic bodies have no holes you can see into (not counting the lens opening, which the lens fills)', async () => {
+test.each(['panasonic', 'barco'])('%s bodies have no holes you can see into (not counting the lens opening, which the lens fills)', async (brand) => {
   const fs = await import('fs');
-  const meshes: Record<string, { p: string; i: string; i32?: boolean; q: number }> = JSON.parse(fs.readFileSync('public/library/panasonic-meshes.json', 'utf8')).meshes;
+  const meshes: Record<string, { p: string; i: string; i32?: boolean; q: number }> = JSON.parse(fs.readFileSync(`public/library/${brand}-meshes.json`, 'utf8')).meshes;
   for (const [key, m] of Object.entries(meshes)) {
     if (key.includes('-lens-')) continue;
     const b = Buffer.from(m.i, 'base64'), ab = b.buffer.slice(b.byteOffset, b.byteOffset + b.length);

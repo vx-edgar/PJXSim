@@ -949,3 +949,10 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Open the lens list of a PT-RQ35K2 or PT-RQ25K: **ET-D3LES250** is there.
 - [ ] Add a PT-REQ15 with **ET-C1T700**, a PT-MZ20KL with **ET-EMT850** and a PT-RQ7L with **ET-DLE020G**: each lens looks like the real one, not like a tube.
 - [ ] Add a PT-VW360, a PT-LB426 and a PT-TW381R: the lens sits where the front of the real projector has it, and the TW381R has its hood.
+
+## Barco projectors (30 December)
+
+- [ ] In the library choose **Barco**: the G62, G100, I600, I65 and QDX series are there.
+- [ ] Add an **I600-4K15** and try its lenses: each has its own shape, and with **ILD 0.37 UST 90°** the beam leaves on the right, seen from behind.
+- [ ] Add a **QDX-4K45**: the lens sits left of the middle, seen from behind, and no maker's logo is on the case.
+- [ ] Open the lenses of a G100-W22: each has its name and throw ratio.

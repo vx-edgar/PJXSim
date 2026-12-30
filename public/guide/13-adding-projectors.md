@@ -24,7 +24,7 @@
 
 ## The projector library
 
-**What it is for:** real projectors and lenses, with the zoom, shift and size from the maker's own sheets. Panasonic comes first: all 93 projectors of its lineup and 721 projector and lens pairs, under Panasonic's own series names.
+**What it is for:** real projectors and lenses, with the zoom, shift and size from the maker's own sheets. Panasonic comes first: all 93 projectors of its lineup and 721 projector and lens pairs, under Panasonic's own series names. Barco has 26: the G62, G100, I600, I65 and QDX series.
 
 **How to use it**
 
@@ -61,13 +61,14 @@ Anything the sheets don't state, or state unclearly, is listed in orange under *
 
 **What it is for:** knowing if the projector fits, and which shadows it casts.
 
-Bodies and lenses are drawn from Panasonic's own 3D files, made lighter so the scene stays quick.
+Bodies and lenses are drawn from Panasonic's and Barco's own 3D files, made lighter so the scene stays quick.
 
 ![Panasonic projectors side by side, each at its true size](img/13-lineup.jpg)
 
 - **Periscope lenses** (ET-D3LEW200, ET-D3LEW201, ET-D3LEU100, ET-D3LEU101, ET-D3QW200, ET-C1U090) are listed four times, once for each way the head can turn the beam: up, down, left or right, seen from behind.
 - **Mirror lenses** (ET-D75LE95, ET-C1U200, ET-DLE035) throw the beam back over the body, so the projector faces away from the screen.
 - A few models and lenses have no published 3D file. The body is then a box of the sheet's size, the lens is modelled from the sheet's drawing, and the library says so.
+- **Barco:** all eight ILD lenses of the I600 and I65 have their real shape. In the G62, G100 and QDX series one lens has; the others stand in with a simpler shape for now. The ultra short throw lenses of those series, and the ILD 0.35 of the I65, are not in yet.
 - Projectors with a built-in lens have no lens choice.
 - A project keeps the lens it was saved with. If the library lens was corrected later, the **Lens** list says **old, pick it again**, or choose another lens and then this one again.
 
