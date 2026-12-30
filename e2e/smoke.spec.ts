@@ -377,7 +377,7 @@ test('a dome slices by degrees, undoes, and an old dome without an angle reads 3
   await expect(slice).toHaveValue('360');
 });
 
-test('Fine line handles: arrows on one side only, a trail while moving, a dial while turning', async ({ page }) => {
+test('handles with a mouse: arms on one side only, a trail while moving, a dial while turning', async ({ page }) => {
   await freshPreset(page);
   const c = await viewportCentre(page);
   await page.mouse.click(c.x, c.y);

@@ -756,8 +756,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 ## New Move, Rotate and Scale handles (29 December)
 
-- [ ] Select a wall and press **M**, **R**, then **E**: thin arrows, rings and boxes. Red is X, green is Y, blue is Z, and each arrow points the way that axis counts up.
-- [ ] Drag an arrow: it lights up, the others fade, and a dotted line shows where the wall came from.
+- [ ] Select a wall and press **M**, **R**, then **E**: thin flat lines with a diamond at the end, half rings with a diamond and a yellow ring with degree marks outside, and open boxes. Red is X, green is Y, blue is Z, and each line points the way that axis counts up.
+- [ ] Drag a line: it lights up, the others fade, and a dashed line shows where the wall came from.
 - [ ] Drag a ring: a dial with marks opens, and the filled part grows as you turn.
 - [ ] On the iPad: the same handles are solid and thicker. Drag one with your finger.
 - [ ] On the iPad, choose **From seat** and push the joystick at the bottom left: the view turns that way, faster the further you push, and stops when you let go. A tap elsewhere goes back.
