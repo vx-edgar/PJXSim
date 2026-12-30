@@ -586,6 +586,7 @@ function ProjectorFields({ p }: { p: Projector }) {
       <div class="xyz">
         <Num label="Lumens" step={100} digits={0} reset={model?.lumens} value={p.lumens} onCommit={(v) => set('Lumens', { lumens: Math.max(1, v) })} />
         <label class="f"><span>Colour</span><input type="color" class="swatch" value={p.color} onChange={(e) => set('Colour', { color: e.currentTarget.value })} /></label>
+        <label class="f"><span>Body colour</span><input type="color" class="swatch" value={p.bodyColor ?? p.color} onChange={(e) => set('Body colour', { bodyColor: e.currentTarget.value })} /></label>
       </div>
     </Group>
     <MirrorFields list={[p]} />

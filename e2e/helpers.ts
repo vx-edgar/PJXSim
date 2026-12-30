@@ -58,7 +58,7 @@ export async function openLib(page: Page, row: string) {
   return lib;
 }
 // Open Settings on one of its rows.
-const PAGES = { Look: ['Interface size', 'Window style', 'Accent colour', 'Dimension colour', 'Coverage look', 'Map colours'], View: ['Renderer'], Working: ['Units', 'Snapping', 'Autosave', 'Inspector sections'], Shortcuts: ['Tools', 'View', 'Analysis', 'Edit', 'Add', 'Arrange', 'File and app'], Sharing: ['Shared folder', 'Access codes', 'Claude connector'], About: ['Version', 'Open source licenses', 'Reset'] };
+const PAGES = { Look: ['Interface size', 'Window style', 'Accent colour', 'Dimension colour', 'Scene background', 'Coverage look', 'Map colours'], View: ['Renderer'], Working: ['Units', 'Snapping', 'Autosave', 'Inspector sections'], Shortcuts: ['Tools', 'View', 'Analysis', 'Edit', 'Add', 'Arrange', 'File and app'], Sharing: ['Shared folder', 'Access codes', 'Claude connector'], About: ['Version', 'Open source licenses', 'Reset'] };
 export async function settingsRow(page: Page, row: string) {
   const tab = Object.entries(PAGES).find(([, rows]) => rows.includes(row))![0];
   await page.getByRole('tab', { name: tab, exact: true }).click();

@@ -42,6 +42,8 @@
 - **Panasonic lenses put right:** **ET-C1U090** is bent and turns the beam, **ET-DLE035** projects above the RZ990 family, **ET-D3LES250** is in the lists, and every lens now has its real shape. Projects keep the lens they were saved with. See [True size and shape](13-adding-projectors.md#true-size-and-shape).
 - **Epson projectors, true to size:** 39 models and 533 projector and lens pairs, with bodies and lenses modelled from the drawings in Epson's sheets, without logos. Zoom, lens shift, image size, free space and how far each lens sticks out come from the same sheets. The ultra-short ELPLX01, ELPLX02 and ELPLX03 now throw back over the projector, as the real ones do. In a saved project, pick the lens again to get the new figures. See [The projector library](13-adding-projectors.md#the-projector-library).
 - **Christie projectors:** 28 models, from the Captiva to the Eclipse G3, with 245 projector and lens pairs at their true size. Bent and mirror lenses send the beam the way the real ones do. See [True size and shape](13-adding-projectors.md#true-size-and-shape).
+- **Grey projectors:** a new projector has a dark grey body, and no longer starts in red. Change it with **Body colour**; projectors in saved projects keep theirs. See [Light](14-projector-settings.md#light).
+- **Scene background:** make the 3D view darker or brighter under **Settings › Look**. See [Scene background](28-settings.md#scene-background).
 
 ## 29 December 2026
 
