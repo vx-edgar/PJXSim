@@ -203,7 +203,7 @@ Each page has its picture in the strip. Pages made of several parts let you swit
 ![Plan and section, measured from the zero point](img/25-tech-plan.jpg)
 
 - **Light and pixels**: brightness, contrast, pixel size, pixel stretch and sharpness with their scales, each with its own tick. The contrast page needs an ambient light above 0 lx.
-- **Surface table**: gain, light, contrast and pixel size of each surface, under the tables of the faces.
+- **Surfaces**: a table with the gain, light, contrast and pixel size of each surface. It is off until you tick it: see [Surfaces page](#surfaces-page).
 - **Projector schedule**: a column for every projector with its model, lens, position, aim, zoom, shift and lumens. Up to four projectors stand beside the plan, each with the picture through its own lens.
 - **Projectors and lenses list**: how many of each, for hire, with the throw ratio of each projector and then the range of its lens.
 - **Room left in each lens**: see [Lens room](#lens-room).
@@ -211,6 +211,20 @@ Each page has its picture in the strip. Pages made of several parts let you swit
 - **Through each lens**: the view from every projector, on a page of their own when there are more than four.
 - **Structures**: the truss and scaffold pull list.
 - **Calibration cameras**: the cameras and what they see.
+
+## Surfaces page
+
+**What it is for:** the figures of every surface by itself, such as each part of a building.
+
+**How to use it**
+
+1. In the **Technical** report, tick **Surfaces** in the strip. It is off in every new report, and **All pages** leaves it as it is.
+2. A message says how much time it adds. Every surface is worked out by itself, so a model in hundreds of parts takes longest. The same message stays in the panel when you choose the page.
+3. Press **Open report**. The table has a line for each surface: gain, lit, blend, shadow, light, contrast and pixel size.
+
+The average over all surfaces is on the Summary page, with or without this page.
+
+![Surfaces ticked, with the time it adds](img/25-tech-surfaces.jpg)
 
 ## Facades with several faces
 

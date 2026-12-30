@@ -1,6 +1,6 @@
 // Presentation layout: picked and filled in the Report dialog, kept with the project, opens as 16:9 pages with saved views.
 import { test, expect } from '@playwright/test';
-import { freshPreset, viewportCentre, report, layout, strip, reportRow, pickPage, reportMore } from './helpers';
+import { freshPreset, viewportCentre, report, layout, strip, reportRow, pickPage, reportMore, panel } from './helpers';
 
 test('presentation report', async ({ page, context }) => {
   await freshPreset(page);
@@ -252,6 +252,7 @@ test('technical report on a dome lit inside and outside: each side on its own', 
     d.settings.ambient = 1; d.settings.blend = true;
   }));
   await report(page);
+  await strip(page).getByRole('checkbox', { name: 'Surfaces', exact: true }).check();
   const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
   const sheet = (title: string) => tab.locator('.sheet', { has: tab.getByRole('heading', { name: title, exact: true }) }).first();
   const both = sheet('Inside and outside').locator('table.sides');
@@ -371,6 +372,20 @@ test('a project with a lot in it keeps everything inside the pages, light and da
     if (layout === 'technical') await expect(tab.locator('.pno').last()).toHaveText(String(await pages.count()));
     await tab.close();
   }
+});
+
+test('technical report: Surfaces is a page of its own, off until it is ticked, with a word about the time', async ({ page, context }) => {
+  await freshPreset(page);
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('parts', (d: any) => { for (let i = 0; i < 45; i++) d.surfaces.push({ ...JSON.parse(JSON.stringify(d.surfaces[0])), scale: [0.1, 0.1, 0.1], id: `part${i}`, name: `Part ${i}`, position: [i % 9, 0, -1 - i / 10] }); }));
+  await report(page);
+  const tick = strip(page).getByRole('checkbox', { name: 'Surfaces', exact: true }), time = /adds (a few seconds|about .*) to making the report: it works out each of the 46 surfaces/;
+  await expect(tick).not.toBeChecked(); await expect(strip(page).getByRole('checkbox', { name: 'Faces', exact: true })).toBeChecked();
+  const open = async () => { const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]); await expect(tab.locator('html')).toHaveAttribute('data-laid-out', 'yes', { timeout: 90_000 }); return tab; };
+  let tab = await open(); await expect(tab.locator('table.surfaces')).toHaveCount(0); await expect(tab.getByRole('heading', { name: 'Faces', exact: true }).first()).toBeVisible(); await tab.close();
+  await tick.check(); await expect(page.locator('.toast', { hasText: time })).toBeVisible();
+  await pickPage(page, 'Surfaces'); await expect(panel(page).locator('.warn')).toHaveText(time);
+  await page.screenshot({ path: 'test-results/report-surfaces.jpg', quality: 85 });
+  tab = await open(); await expect(tab.locator('table.surfaces tr:has(td:nth-child(5))')).toHaveCount(46);
 });
 
 test('projection on glass: a page for each type in use, with pictures of it, in both layouts; none without glass', async ({ page, context }) => {

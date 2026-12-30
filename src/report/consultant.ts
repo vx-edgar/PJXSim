@@ -110,8 +110,8 @@ function drawing(st: Study, shoot: Shoot, place: (i: number) => [number, number]
   });
 }
 
-export function facesPages(st: Study, shoot: Shoot, after: Block[] = []): string[] { // after: tables that go on in the room left below the last one
-  if (!st.faces.length) return flow(after);
+export function facesPages(st: Study, shoot: Shoot): string[] {
+  if (!st.faces.length) return [];
   const size = (f: Face) => (f.box[1] - f.box[0]) * (f.box[3] - f.box[2]), ways = views(st.faces).length, one = ways === 1, page = st.page;
   const grids = gridPages(ways, 6, page.w, page.h, 7), place = (i: number): [number, number] => { if (one) return [page.w, page.w / Math.max(55, page.h - 25 - 5 * (st.faces.length + 2))]; const g = grids.find((x) => i < x.from + x.count)!, lead = i === g.from; return [(page.w / g.cols) * (lead ? g.first : 1), lead ? g.firstAspect : g.aspect]; };
   const amb = st.ambient, main = new Map(views(st.faces).flatMap((w) => { const m = w.faces.reduce((a, b) => (size(b) > size(a) ? b : a)); return w.faces.map((f) => [f, m] as const); }));
@@ -134,7 +134,7 @@ export function facesPages(st: Study, shoot: Shoot, after: Block[] = []): string
   const beside = st.overlaps.filter((o) => o.side === 'side by side' || o.side === 'one above the other'), listed = st.overlaps.length <= 40 ? st.overlaps : beside.slice(0, 40), unlisted = st.overlaps.length - listed.length;
   const blend: Block = { title: 'Blend', head: heads(['Between', 'Face', 'How', 'Overlap m', 'Share of the smaller image', 'Overlap px'], 3),
     rows: listed.map((o) => cells([`${dot_(st.prj[o.a])} and ${dot_(st.prj[o.b])}`, o.face.key, o.side, n(o.metres, 2), `${n(o.share)}%`, o.side === 'same area' ? 'all' : `about ${Math.round(o.pixels / 10) * 10}`], 3)), note: `Overlap in pixels of the first projector.${unlisted ? ` ${unlisted} more overlaps are not listed, most of them of images that lie on each other.` : ''}` };
-  return [...domePages(st), ...pages, ...flow([...(under ? [] : [table]), by, blend, ...after])];
+  return [...domePages(st), ...pages, ...flow([...(under ? [] : [table]), by, blend])];
 }
 
 export function pointsPages(st: Study, shoot: Shoot): string[] {

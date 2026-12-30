@@ -30,7 +30,7 @@ export const TECH_TEXT: TextKey[] = [...DETAILS, 'change', 'excluded']; // the l
 // The pages of the Technical report as the report window lists them, each with its parts: a part is a tick of its own, a page with one part has just the page's.
 export const TECH_PAGES = [
   ['summary', 'Summary', [['summary', '']]], ['views', 'Views', [['views', '']]], ['plan', 'Plan and section', [['settingOut', '']]],
-  ['faces', 'Faces and surfaces', [['faces', 'Faces, blend and canvas'], ['surfaces', 'Surface table']]], ['points', 'Nine points to measure', [['points', '']]],
+  ['faces', 'Faces', [['faces', '']]], ['surfaces', 'Surfaces', [['surfaces', '']]], ['points', 'Nine points to measure', [['points', '']]],
   ['light', 'Light and pixels', [['brightness', 'Brightness'], ['contrast', 'Contrast'], ['sizes', 'Pixel size and stretch'], ['sharp', 'Sharpness']]],
   ['glass', GLASS, [['glass', '']]],
   ['schedule', 'Projector schedule', [['schedule', 'Every parameter'], ['lensViews', 'Through each lens']]], ['lenses', 'Projectors and lenses', [['lenses', 'List'], ['lensRoom', 'Room left in each lens']]],
@@ -39,6 +39,7 @@ export const TECH_PAGES = [
 export type TechPage = (typeof TECH_PAGES)[number][0];
 export type TechPart = (typeof TECH_PAGES)[number][2][number][0];
 export const TECH_PARTS: TechPart[] = TECH_PAGES.flatMap(([, , parts]) => parts.map(([k]) => k));
+export const TECH_START = TECH_PARTS.filter((k) => k !== 'surfaces'); // ticked in a new report: the table of every surface takes long on a model in hundreds of parts
 export const partsOf = (page: TechPage): TechPart[] => TECH_PAGES.find((x) => x[0] === page)![2].map(([k]) => k);
 export const ticksOf = (on: TechPart[]) => Object.fromEntries(TECH_PARTS.map((k) => [k, on.includes(k)])) as Record<TechPart, boolean>;
 // The ticks that make just this page: its own as they are, or all of its parts when it is not in the report.

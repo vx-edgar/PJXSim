@@ -22,7 +22,7 @@ import { setApp, overlay, app, settingsRow, settingsTab, upright } from './ui/ap
 import { App } from './ui/App';
 import { libVersion } from './ui/Library';
 import { settingsOver } from './ui/update';
-import { computeStats, eachSurface } from './ui/StatsPanel';
+import { computeStats } from './ui/StatsPanel';
 import { installShortcuts, RUN } from './ui/run-keys';
 import { KEY_GROUPS } from './core/keys';
 import { ring, stick } from './scene/interact';
@@ -68,7 +68,7 @@ async function boot() {
   if (last) { try { const p = await openRecent(last.id); store.load(p, await loadHistory(p)); vp.sync.whenLoaded().then(() => vp.frameAll()); if (p.id === settingsOver) { settingsTab.value = 'about'; settingsRow.value = 'version'; overlay.value = 'defaults'; } } catch { /* stays on Home */ } }
   loadCustomModels().then(() => { libVersion.value++; }).catch(() => {});
 
-  if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug') || navigator.webdriver) (window as any).__pjx = { app, KEY_GROUPS, RUN, THREE, handles: interaction.handles, computeStats, eachSurface, ring, stick, helpFor, controlName, overlay, findModel, SECTIONS, connector: { handlers: async () => (await import('./connector/handlers')).HANDLERS, connectorOn, connectorKey, connectorState } };
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug') || navigator.webdriver) (window as any).__pjx = { app, KEY_GROUPS, RUN, THREE, handles: interaction.handles, computeStats, eachSurface: (...a: Parameters<typeof import('./report/each-surface').eachSurface>) => import('./report/each-surface').then((m) => m.eachSurface(...a)), ring, stick, helpFor, controlName, overlay, findModel, SECTIONS, connector: { handlers: async () => (await import('./connector/handlers')).HANDLERS, connectorOn, connectorKey, connectorState } };
   installHelp(); installShortcuts();
   render(<App viewportHost={host} />, document.getElementById('app')!);
   effect(() => { if (driveConfig.value) void import('./drive/drive').then((m) => m.start()); }); // Settings → Shared folder

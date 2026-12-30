@@ -303,6 +303,10 @@ export default {
     const [t] = await Promise.all([s.page.context().waitForEvent('page'), s.page.getByRole('button', { name: 'Preview Projection coverage' }).click()]); await t.locator('.pg').waitFor({ timeout: 60000 }); await t.setViewportSize({ width: 1440, height: 810 }); await t.waitForTimeout(800);
     await t.screenshot({ path: `${IMG}/25-page-preview.jpg`, type: 'jpeg', quality: 80 }); await t.close();
   },
+  '25-surfaces': async () => {
+    const s = await town({ width: 1600, height: 950 }); await (await s.file('Report')).click(); await s.wait();
+    const tick = s.page.getByRole('group', { name: 'Pages of the report' }).getByRole('checkbox', { name: 'Surfaces', exact: true }); await tick.check(); await s.page.getByRole('button', { name: 'Select Surfaces', exact: true }).click(); await settled(s); await s.shot('25-tech-surfaces', { marks: [[tick]] });
+  },
   '25-pptx': async () => {
     const s = await town({ width: 1600, height: 950 }); await (await s.file('Report')).click(); await lay(s, /Presentation/); await settled(s);
     await s.page.getByRole('button', { name: 'More of the report' }).click(); const item = s.page.getByRole('menuitem', { name: 'Save as PowerPoint' }); await item.hover(); await s.wait(); await s.shot('25-pptx', { clip: { x: 1180, y: 640, width: 420, height: 310 }, marks: [[item]] });

@@ -131,6 +131,7 @@ test('structures report: a Structures page with totals and per structure', async
   await page.screenshot({ path: 'test-results/structures/pages-none.jpg', quality: 85 });
   await every.check();
   await expect(strip(page).getByRole('checkbox', { name: 'Structures' })).toBeChecked();
+  await expect(strip(page).getByRole('checkbox', { name: 'Surfaces', exact: true })).not.toBeChecked(); // the slow one has its own tick
   await layout(page, 'Presentation'); await reportRow(page, 'Pages');
   await every.uncheck();
   expect((await P(page)).report.pages.every((x: any) => !x.on)).toBe(true);
