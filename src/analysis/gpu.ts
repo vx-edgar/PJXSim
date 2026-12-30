@@ -42,14 +42,22 @@ export function distanceMaterial(r: AnyRenderer) {
   if (!d) distanceCache.set(r, d = makeDistanceMaterial(r));
   return d;
 }
-function makeDistanceMaterial(r: AnyRenderer) {
+// The same for glass, with the share of light it lets through in green (throughOn in shader.ts).
+const paneCache: typeof distanceCache = new WeakMap();
+export function paneMaterial(r: AnyRenderer) {
+  let d = paneCache.get(r);
+  if (!d) paneCache.set(r, d = makeDistanceMaterial(r, true));
+  return d;
+}
+function makeDistanceMaterial(r: AnyRenderer, pane = false) {
   const lens = new THREE.Vector3();
-  if (isNodeRenderer(r)) return { material: kit.node!.nodeDistanceMaterial(lens), lens };
+  if (isNodeRenderer(r)) return { material: kit.node!.nodeDistanceMaterial(lens, pane), lens };
   const m = new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
-    uniforms: { uLens: { value: lens } },
+    uniforms: { uLens: { value: lens }, uThrough: { value: 0 } },
     vertexShader: 'varying vec3 vWorld; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vWorld = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-    fragmentShader: 'uniform vec3 uLens; varying vec3 vWorld; void main(){ gl_FragColor = vec4(1.0 / (1.0 + length(vWorld - uLens)), 0.0, 0.0, 1.0); }',
+    fragmentShader: 'uniform vec3 uLens; uniform float uThrough; varying vec3 vWorld; void main(){ gl_FragColor = vec4(1.0 / (1.0 + length(vWorld - uLens)), uThrough, 0.0, 1.0); }',
   });
+  m.userData.pane = pane;
   return { material: m as THREE.Material, lens };
 }

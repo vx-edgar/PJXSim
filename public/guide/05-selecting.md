@@ -28,6 +28,8 @@ While the left panel is folded away, the dropdown and the active layer are in th
 
 ![Projectors chosen in the selection dropdown](img/05-dropdown.jpg)
 
+**Model parts** is for the parts of an imported model: it starts empty, a click picks one and **Shift-click** adds more. See [Work with a model's parts](09-models.md#work-with-a-model-s-parts).
+
 With several projectors selected, one change goes to all of them: see [Several projectors at once](14-projector-settings.md#several-projectors-at-once). **Effectors** and **Anchors and groups** have no body of their own: click anything that belongs to one. Parts of a component stay protected; double-click the component first.
 
 ## The Scene list

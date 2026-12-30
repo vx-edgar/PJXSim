@@ -82,7 +82,7 @@ export type SurfaceKind = 'wall' | 'box' | 'column' | 'curved' | 'dome' | 'spher
 export type Units = 'mm' | 'cm' | 'm' | 'in' | 'ft';
 // The file itself lives once in project.assets; several part-surfaces can point at it.
 export interface Asset { format: string; fileName: string; data: string | Blob; } // a model: its file's own bytes, which the browser keeps out of the page's memory; a picture: base64 text
-export interface SurfaceModel { assetId: string; units: Units; upAxis: 'y' | 'z'; part?: string; }
+export interface SurfaceModel { assetId: string; units: Units; upAxis: 'y' | 'z'; part?: string; without?: string[]; } // part: only the meshes of that name; without: all but these, which were taken out as surfaces of their own
 export interface Surface {
   id: string; name: string; kind: SurfaceKind; visible: boolean;
   position: Vec3; rotation: Vec3; params: Record<string, number>; // metres; angles inside params in degrees
@@ -97,6 +97,7 @@ export interface Surface {
   screen?: string; // motorized screen: the catalogue size it was set to (library/data/screens.ts); its measures are in params
   noLight?: boolean; // takes no projected light: drawn plain dark, left out of the numbers; still blocks light
   gain?: number; // how much light it sends back, against a matte white reference (none = the screen fabric's own, else 1): scales nits and how bright it looks, never lux
+  through?: number; // see-through (glass): the share of light that goes on to what is behind it, 0 to 1 (none = 0, it stops the light)
   fabric?: string; // where the gain was taken from: a motorized screen's fabric (library/data/screens.ts) or a usual material (materials.ts); none = a typed gain
   rear?: boolean; // wall or motorized screen for rear projection: the image shows on the side away from the projector
   roomPart?: RoomPart; // which wall of a ready-made room this is (its anchor holds the sizes, model/room.ts)

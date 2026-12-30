@@ -1,6 +1,6 @@
 // Model unit / up-axis / placement helpers. Pure, so the inspector and tests share them.
 import * as THREE from 'three';
-import type { Units, Vec3 } from '../model/types';
+import type { SurfaceModel, Units, Vec3 } from '../model/types';
 
 const SCALE: Record<Units, number> = { mm: 0.001, cm: 0.01, m: 1, in: 0.0254, ft: 0.3048 };
 export const unitScale = (u: Units) => SCALE[u];
@@ -24,3 +24,5 @@ export function placementOffset(box: THREE.Box3, mode: 'floor' | 'centre' | 'non
 }
 
 export const partName = (o: THREE.Object3D) => o.name || o.parent?.name || 'Part';
+// Is the part of this name in the surface?
+export const hasPart = (m: SurfaceModel, name: string) => (m.part ? name === m.part : !m.without?.includes(name));

@@ -3,7 +3,7 @@
 import { effect, untracked } from '@preact/signals';
 import { lengthUnit } from '../core/length';
 import { solo, showBeams, beamInfo, measureColor, structureWire, proxyBodies, shadowsOn, simplify, splitView, type PaneLook } from '../core/view-prefs';
-import { isStructure } from '../model/structures';
+import { isStructure, takesLight } from '../model/structures';
 import { shadedMaterial } from './projector-mesh';
 import * as THREE from 'three';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
@@ -16,11 +16,11 @@ import { stackOffsets } from '../model/stack';
 import { resolveScene, measureOffset, matrixOf, effectorOfCopy, descendants, withContents, ancestors, viewLayerOn } from '../model/scene';
 import { buildSurfaceGeometry, screenFrame, doorFrame } from './primitives';
 import { parseEmbedded } from '../importers/load';
-import { unitScale, upAxisRotation, partName } from '../importers/helper';
+import { unitScale, upAxisRotation } from '../importers/helper';
 import { createProjectorGizmo, updateProjectorGizmo, paintGizmo, createSeatGizmo, updateSeatGizmo, createCameraGizmo, updateCameraGizmo, createMeasureGizmo } from './gizmos';
-import { createShadowMaps, MOVING_SIZE, placeCamera, SURFACE_LAYER, HELPER_LAYER, LIGHT_LAYER } from '../analysis/shadowmaps';
+import { createShadowMaps, MOVING_SIZE, placeCamera, SURFACE_LAYER, HELPER_LAYER, LIGHT_LAYER, PANE_LAYER, panes } from '../analysis/shadowmaps';
 import { createGlobeTextures, globeAxes, globeIndex, isGlobe } from '../analysis/globe-patterns';
-import { createAnalysisMaterial, gainOn, tintOver, updateAnalysisUniforms, useGain, withContent, withGlobe, withPlan, withSkin } from '../analysis/shader';
+import { asPane, createAnalysisMaterial, gainOn, tintOver, updateAnalysisUniforms, useGain, withContent, withGlobe, withPlan, withSkin } from '../analysis/shader';
 import { isNodeRenderer, kit, type AnyRenderer } from '../analysis/gpu';
 import { createPatternTextures, drawSurfacePattern, MOVING } from '../analysis/patterns';
 import { rayDirection, cornersAt, atSizeLimit, imageSizeAt, makerLimits } from '../model/frustum';
@@ -35,7 +35,7 @@ import { cameraLens, cameraLenses } from '../model/camera';
 import { createPeople } from './people';
 import { atShiftEdge } from '../model/shift';
 import { isBig, quickRays } from './parts';
-import { joinParts } from './join-parts';
+import { joinParts, keepParts } from './join-parts';
 
 // Ray casts against big models go through a bounding-volume tree: milliseconds instead of a pass over every triangle.
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
@@ -138,7 +138,8 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   let inside: 0 | 1 | 2 = 0;
   function xray(m: THREE.Material) {
     const on = wire, solid = inside > 0 && m !== darkMat;
-    m.transparent = on; m.opacity = on && !solid ? XRAY : 1; m.depthWrite = !on || solid; m.alphaTest = solid && nodeAnalysis ? 0.5 : 0; m.forceSinglePass = true; m.needsUpdate = true;
+    if (!m.userData.glass) { m.transparent = on; m.depthWrite = !on || solid; } // glass always is
+    m.opacity = on && !solid ? XRAY : 1; m.alphaTest = solid && nodeAnalysis ? 0.5 : 0; m.forceSinglePass = true; m.needsUpdate = true;
   }
   const edgeCache = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>(), edgeLine = new THREE.LineBasicMaterial({ color: 0xd8dbe0, transparent: true, opacity: 0.75 });
   const netCache: typeof edgeCache = new WeakMap(), netLine = new THREE.LineBasicMaterial({ color: 0xd8dbe0, transparent: true, opacity: 0.22 });
@@ -167,6 +168,13 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   function rearMaterial() { // rear projection without content of its own
     let m = contentMaterials.get('rear');
     if (!m) { contentMaterials.set('rear', m = analysisWith(null, true)); xray(m); }
+    return m;
+  }
+  // Any of the materials above on glass (asPane in analysis/shader.ts).
+  function paneMaterial(of: THREE.Material) {
+    const k = `pane:${of.uuid}`;
+    let m = contentMaterials.get(k);
+    if (!m) { m = nodeAnalysis ? nodeAnalysis.asPane(of) : asPane(of as THREE.ShaderMaterial); m.userData.glass = true; contentMaterials.set(k, m); xray(m); }
     return m;
   }
   function ndiTexture(name: string) {
@@ -290,6 +298,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       m.material = hasPlan(s) ? planMaterial(s!, size) : s?.noLight ? darkMaterial() : s && isGlobe(s) ? globeMaterial(s, size) : contentKey(s) ? contentMaterial(s!, size) : s?.rear ? rearMaterial() : material;
       m.onBeforeRender = useGain as typeof m.onBeforeRender;
       m.layers.set(SURFACE_LAYER);
+      if (seeThrough(s)) { m.material = paneMaterial(m.material as THREE.Material); panes.add(m); m.layers.enable(PANE_LAYER); }
     });
   }
 
@@ -320,9 +329,11 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     return p;
   }
 
+  const seeThrough = (s?: Surface) => (s && takesLight(s) ? s.through ?? 0 : 0); // set to take no light: it blocks it all
+
   function syncSurface(project: Project, s: Surface) {
-    const key = (s.kind === 'model' ? `${s.model!.assetId}:${s.model!.part ?? ''}:${s.model!.units}:${s.model!.upAxis}` : `${s.kind}:${s.person ?? ''}:${JSON.stringify(s.params)}:${s.levels ?? ''}:${s.holes ?? ''}`)
-      + `|${!!s.noLight}|${!!s.rear}|${hasPlan(s) ? s.plan : ''}|${contentKey(s)}|${contentKey(s) || isGlobe(s) ? s.flip ?? '' : ''}`; // new content (or a mirror of it) rebuilds the surface with its material
+    const key = (s.kind === 'model' ? `${s.model!.assetId}:${s.model!.part ?? ''}:${s.model!.without ?? ''}:${s.model!.units}:${s.model!.upAxis}` : `${s.kind}:${s.person ?? ''}:${JSON.stringify(s.params)}:${s.levels ?? ''}:${s.holes ?? ''}`)
+      + `|${!!s.noLight}|${!!seeThrough(s)}|${!!s.rear}|${hasPlan(s) ? s.plan : ''}|${contentKey(s)}|${contentKey(s) || isGlobe(s) ? s.flip ?? '' : ''}`; // new content (or a mirror of it) rebuilds the surface with its material
     let e = surfaces.get(s.id);
     if (!e || e.key !== key) {
       if (e) dispose(e.root);
@@ -333,14 +344,10 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       surfaces.set(s.id, e);
       if (s.kind === 'model') {
         const entry = e, m = s.model!;
-        const job = (!m.part && !contentKey(s) ? loadJoined : loadAsset)(project, m.assetId).then((obj) => { // content is laid on each part by itself
+        const job = (contentKey(s) ? loadAsset : loadJoined)(project, m.assetId).then((obj) => { // content is laid on each part by itself
           if (surfaces.get(s.id) !== entry) return; // replaced meanwhile
           const copy = obj.clone(true);
-          if (m.part) {
-            const drop: THREE.Object3D[] = [];
-            copy.traverse((c) => { if ((c as THREE.Mesh).isMesh && partName(c) !== m.part) drop.push(c); });
-            drop.forEach((c) => c.removeFromParent());
-          }
+          keepParts(copy, m);
           const inner = new THREE.Group();
           inner.scale.setScalar(unitScale(m.units));
           inner.rotation.set(...upAxisRotation(m.upAxis));
@@ -386,6 +393,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     e.root.scale.set(k[0] * fl[0], k[1] * fl[1], k[2] * fl[2]);
     e.root.visible = s.visible;
     e.root.userData.gain = gainOf(s);
+    e.root.userData.through = seeThrough(s); e.root.userData.rear = s.rear;
   }
 
   // A surface that takes no light, a screen's case and border: plain dark, whatever shines on it.
@@ -401,7 +409,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   }
 
   async function addLight(root: THREE.Group, inner: THREE.Object3D, s: Surface) {
-    const m = s.model!, drawn = !!contentKey(s), k = [m.assetId, m.part, m.units, m.upAxis, drawn && `uv${s.flip ?? ''}`].join('|'); // copies of a model share one; a mirrored one lays its content the other way
+    const m = s.model!, drawn = !!contentKey(s), k = [m.assetId, m.part, m.without, m.units, m.upAxis, drawn && `uv${s.flip ?? ''}`].join('|'); // copies of a model share one; a mirrored one lays its content the other way
     let job = lightCache.get(k);
     if (!job) lightCache.set(k, job = import('./light-model').then((x) => x.lightModel(root, drawn)));
     const g = await job;
@@ -411,6 +419,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     const mesh = new THREE.Mesh(g, mat);
     mesh.onBeforeRender = useGain as typeof mesh.onBeforeRender;
     mesh.layers.set(LIGHT_LAYER); mesh.matrixAutoUpdate = mesh.visible = false; mesh.raycast = () => {};
+    if (seeThrough(s)) { panes.add(mesh); mesh.layers.enable(PANE_LAYER); }
     scene.add(mesh);
     lights.set(root, { inner, mesh }); lightEdges(root); lightDirty = true;
     updateSelection(true);
@@ -455,7 +464,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     lightOn = on && simplify.value && lights.size > 0;
     for (const [root, { inner, mesh }] of lights) {
       inner.visible = !lightOn; mesh.visible = lightOn && root.visible;
-      mesh.matrix.copy(root.matrixWorld); mesh.matrixWorld.copy(root.matrixWorld); mesh.userData.gain = root.userData.gain;
+      mesh.matrix.copy(root.matrixWorld); mesh.matrixWorld.copy(root.matrixWorld); mesh.userData.gain = root.userData.gain; mesh.userData.through = root.userData.through;
     }
     plainNext = on && simplify.value; if (!on) showPlain(false);
   }
@@ -481,8 +490,9 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   function dispose(o: THREE.Object3D) {
     const l = lights.get(o);
-    if (l) { (l.mesh.children[0] as THREE.LineSegments | undefined)?.geometry.dispose(); l.mesh.removeFromParent(); lights.delete(o); } // the copy itself is shared
+    if (l) { (l.mesh.children[0] as THREE.LineSegments | undefined)?.geometry.dispose(); l.mesh.removeFromParent(); panes.delete(l.mesh); lights.delete(o); } // the copy itself is shared
     if (!o.userData.person) o.traverse((c) => { // people share theirs
+      panes.delete(c);
       dropShape((c as THREE.Mesh).geometry);
       if (c instanceof THREE.Sprite) { c.material.map?.dispose(); c.material.dispose(); } // a label's picture
     });
@@ -548,10 +558,11 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     (o.line.material as THREE.LineBasicMaterial).color.set(atLimit(x) ? 0xff9f43 : 0xffffff);
   }
   // Where light lands. People don't stop it: someone walking through the beam must not move the + or the throw distance.
-  const probe: Probe = (origin, dir) => {
+  // pastGlass: glass seen from the front does not count, as the eye goes through it.
+  const probe = (origin: Vec3, dir: Vec3, pastGlass = false): ReturnType<Probe> => {
     raycaster.set(new THREE.Vector3(...origin), new THREE.Vector3(...dir).normalize());
     raycaster.far = Infinity;
-    const hit = raycaster.intersectObjects(surfaceRoots().filter((r) => !r.userData.person), true)[0];
+    const hit = raycaster.intersectObjects(surfaceRoots().filter((r) => !r.userData.person && !(pastGlass && r.userData.through && !r.userData.rear)), true)[0];
     return hit ? toSample(hit, raycaster.ray.direction) : null;
   };
   // A ray of a projector's light: a folded one (model/fold.ts) starts where it leaves the mirror; distance still counts from the lens.
@@ -798,6 +809,9 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       shadowsDirty = left.size ? left : false;
     }
     const shadowTex = lightOn ? lightShadows.texture : shadows.texture;
+    const paneTex = (lightOn ? lightShadows : shadows).panes;
+    if (nodeAnalysis) { nodeAnalysis.u.hasPanes.value = Number(!!paneTex); if (paneTex) nodeAnalysis.paneTex.value = paneTex; }
+    else { const u = (material as THREE.ShaderMaterial).uniforms; u.uHasPanes.value = Number(!!paneTex); u.uPanes.value = paneTex; }
     const still = p.settings.mode !== 'coverage', due = !still && animDue(), t0 = performance.now();
     if (due) { animFrame++; animAt = t0; }
     if (!still) globes.need([...list.map((x) => x.pattern), ...(list.some((x) => x.pattern === 'surface') ? ownGlobes : [])]);
@@ -867,7 +881,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     },
     setOnly: (ids: Set<string> | null) => { only = ids; redrawShadows(); },
     adopt: (assetId: string, o: THREE.Object3D) => { assetCache.set(assetId, Promise.resolve(o)); }, // a model just read by its import: not read a second time
-    modelOf: ({ model: m }: Surface) => m && (m.part ? assetCache.get(m.assetId) : joinedCache.get(m.assetId) ?? assetCache.get(m.assetId)), // a model already read, if it is
+    modelOf: ({ model: m }: Surface) => m && (joinedCache.get(m.assetId) ?? assetCache.get(m.assetId))?.then((o) => { if (!m.part && !m.without) return o; const c = o.clone(true); keepParts(c, m); return c; }), // a model already read, if it is
     whenLoaded: async () => { while (loading.size) await Promise.all([...loading]); }, // also what came in while waiting, such as the editor's stage on a project just opened to look
     resync: () => { redrawShadows(); syncAll(store.project.value); },
   };

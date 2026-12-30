@@ -19,9 +19,20 @@ You can also type the model's **Position** and **Rotation** on the card.
 
 ## Work with a model's parts
 
-**What it is for:** giving one façade its own content, or switching off a part you don't need.
+**What it is for:** giving one façade its own content, or switching off a part you don't need, or turning only the windows to glass.
 
 **How to use it:** each import goes into a group named after the file. Click it to move everything together; pick one part in the Scene list to work on that part alone.
+
+To pick parts in the 3D view:
+
+1. At the bottom of the left panel, change **Everything** to **Model parts** (1).
+2. Click a part. **Shift-click** more parts to add them; Shift-click one again to let it go. On an iPad, just tap them. Dragging still turns the view.
+3. Change them together in the inspector, for example **Material › Glass** (2). See [Glass](08-surfaces.md#glass).
+4. Go back to **Everything** when you are done.
+
+![Windows of a model picked with Shift-click and turned to glass](img/09-parts.jpg)
+
+A model of more than 200 parts is one item in the Scene list. A part you click is taken out of it and gets a line of its own there; **Undo** puts it back. Only what the 3D file names as a separate part can be picked: if the windows are one part with the wall, split them in your 3D program first.
 
 ## Fix the size or direction later
 

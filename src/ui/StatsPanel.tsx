@@ -57,7 +57,7 @@ export function computeStats(ids?: string[]) {
 export async function lightMeter(ids: string[]): Promise<(camera: THREE.Camera, through?: boolean) => ReturnType<typeof averageInView>> {
   const s = app.store.project.value.settings, roots = new Set(ids.map((id) => app.vp.sync.objectFor(id)).filter((o): o is THREE.Object3D => !!o));
   const lit = await litSamples(app.vp.renderer, app.vp.scene, app.actions.litProjectors(), roots, s.efficiency, 128, !!s.blend, undefined, true);
-  return (camera, through) => averageInView(camera, lit, app.vp.probe, new Set(resolveScene(app.store.project.value).surfaces.filter((s) => s.rear).map((s) => s.id)), undefined, through);
+  return (camera, through) => averageInView(camera, lit, (o, d) => app.vp.probe(o, d, true), new Set(resolveScene(app.store.project.value).surfaces.filter((s) => s.rear).map((s) => s.id)), undefined, through);
 }
 
 // Is a shadowed point shut off from a projector's light altogether (inside a building), not just behind something in the beam?

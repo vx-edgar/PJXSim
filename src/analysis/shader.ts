@@ -66,9 +66,12 @@ uniform vec2 uRange;
 uniform float uEfficiency;
 uniform float uAmbient;      // lux already on the surfaces (Settings.ambient), only for the contrast and the washed-out picture
 uniform float uGain;         // of the surface being drawn (useGain): scales nits and how bright Coverage looks, never lux or contrast
+uniform float uThrough;      // see-through glass (asPane): the share of what is behind it that shows; 0 on every other surface
 uniform float uBrightest;    // Coverage: light of the brightest projector (photometry.ts brightestLux), the others are dimmer; 0 = all the same
 uniform sampler2D uData;
 uniform sampler2DArray uShadow;
+uniform int uHasPanes;       // 1 = there is glass on stage: uPanes holds the first one each ray meets (shadowmaps.ts)
+uniform sampler2DArray uPanes;
 uniform sampler2DArray uPatterns; // one layer per projector showing a test pattern (see patterns.ts)
 uniform vec3 uEye;
 uniform int uHasEye;
@@ -119,7 +122,7 @@ float sharpOf(float blur) {
   return max(0.0, 1.0 - q / 2.0 * (1.0 - q / 6.0 * (1.0 - q / 12.0 * (1.0 - q / 20.0 * (1.0 - q / 30.0 * (1.0 - q / 42.0))))));
 }
 
-float dimmed(float lux) { return uBrightest > 0.0 ? clamp(lux * uGain / uBrightest, ${DIMMEST}, 1.0) : 1.0; } // in linear light, as the eye would get it
+float dimmed(float lux) { return uBrightest > 0.0 ? clamp(lux * uGain / uBrightest, uThrough > 0.0 ? 0.0 : ${DIMMEST}, 1.0) : 1.0; } // in linear light, as the eye would get it; on glass a ghost image stays a ghost
 
 // Long side ÷ short side of a pixel on the surface (model/photometry.ts, pixelShapeAt), from how fast its two coordinates change.
 float pixelStretch(vec3 a, vec3 b, vec3 n) {
@@ -216,6 +219,7 @@ void main() {
   if (uHasSkin == 1) { vec4 skin = texture(uSkin, vUv); if (skin.a < 0.35) discard; base = skin.rgb * (0.3 + shade); }
   float ink = 1.0;
   if (uHasSkin == 2) { vec4 plan = texture(uSkin, vUv); plan.rgb = mix(vec3(1.0), plan.rgb, plan.a); base = plan.rgb * shade * ${PAPER.toFixed(2)}; ink = mix(${INK.toFixed(2)}, 1.0, dot(plan.rgb, vec3(0.2126, 0.7152, 0.0722))); }
+  base *= 1.0 - uThrough;
   vec3 wall = base; // under the room's light
   if (uBrightest > 0.0 && uHasSkin == 0) base *= mix(${UNLIT}, 1.0, uAmbient / (uAmbient + uBrightest));
 
@@ -267,6 +271,8 @@ void main() {
     float occluder = s > 0.0 ? 1.0 / s - 1.0 : 1e9;
     float bias = 0.02 + dist * 0.004 / max(cosT, 0.15);
     if (occluder < dist - bias) { shadowed = true; continue; }
+    float passed = 1.0; // the light left after a pane of glass on the way
+    if (uHasPanes == 1) { vec2 pane = texture(uPanes, vec3(uv, float(i))).rg; if (pane.r > 0.0 && 1.0 / pane.r - 1.0 < dist - bias) passed = pane.g; }
     vec4 c = px(5, i), t = px(6, i);
     count++;
     cover = max(cover, fade);
@@ -294,7 +300,7 @@ void main() {
     if (i == uOut) { outC = pv; outW = w; }
     float area = z * z * (fr.y - fr.x) * (fr.w - fr.z);
     float cosA = z / dist;
-    float l = a.w * uEfficiency / area * cosT / cosA;
+    float l = passed * a.w * uEfficiency / area * cosT / cosA;
     lux += l; luxW += w * l;
     if (uMode == 2 && uPixelUnit == 3) {
       float by = uBlend == 1 ? w * l : l;
@@ -356,6 +362,10 @@ void main() {
   if (uHasSkin == 1) col = mix(base, col, 0.4); // light tints a person, who stays recognisable
   fragColor = vec4(col * uDim, uOpacity);
   fragColor = linearToOutputTexel(fragColor);
+  if (uThrough > 0.0) { // the light on glass adds to what is seen through it; a map covers it, so its colours match the legend
+    fragColor.a = count > 0 && uMode > 0 ? 1.0 : 1.0 - uThrough;
+    fragColor *= uOpacity;
+  }
 }`;
 
 export function createAnalysisMaterial(shadow: THREE.Texture) {
@@ -364,7 +374,7 @@ export function createAnalysisMaterial(shadow: THREE.Texture) {
     glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader, fragmentShader,
     uniforms: {
       uCount: { value: 0 }, uMode: { value: 0 }, uPixelUnit: { value: 0 }, uBrightUnit: { value: 0 },
-      uRange: { value: new THREE.Vector2(0, 1) }, uEfficiency: { value: 1 }, uAmbient: { value: 0 }, uGain: { value: 1 }, uBrightest: { value: 0 },
+      uRange: { value: new THREE.Vector2(0, 1) }, uEfficiency: { value: 1 }, uAmbient: { value: 0 }, uGain: { value: 1 }, uThrough: { value: 0 }, uHasPanes: { value: 0 }, uPanes: { value: null }, uBrightest: { value: 0 },
       uData: { value: data }, uShadow: { value: shadow }, uPatterns: { value: null },
       uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 }, uSteps: { value: 8 }, uBlend: { value: 0 },
       uLook: { value: 0 }, uLookC: { value: lookUniforms('aurora').colours }, uLookK: { value: new THREE.Vector3() },
@@ -379,11 +389,22 @@ export function gainOn(o: THREE.Object3D | null): number {
   for (; o; o = o.parent) if (o.userData.gain) return o.userData.gain;
   return 1;
 }
-// A mesh's onBeforeRender on WebGL (the node shader reads gainOn itself).
+// The share of light that goes through it: kept there too.
+export function throughOn(o: THREE.Object3D | null): number {
+  for (; o; o = o.parent) if (o.userData.through) return o.userData.through;
+  return 0;
+}
+// A mesh's onBeforeRender on WebGL (the node shader reads gainOn and throughOn itself).
 export function useGain(this: THREE.Object3D, _r: unknown, _s: unknown, _c: unknown, _g: unknown, material: THREE.Material) {
   const m = material as THREE.ShaderMaterial, u = m.uniforms?.uGain, g = u && gainOn(this);
   if (u && u.value !== g) { u.value = g; m.uniformsNeedUpdate = true; }
+  if (m.userData.pane) { m.uniforms.uThrough.value = throughOn(this); m.uniformsNeedUpdate = true; }
 }
+
+// Any of these materials on a see-through surface (glass). The picture is added over what is behind: see the end of the shader.
+export const seeThrough = <T extends THREE.Material>(m: T) => Object.assign(m, { transparent: true, depthWrite: false, forceSinglePass: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
+export const asPane = (base: THREE.ShaderMaterial) => { const m = seeThrough(new THREE.ShaderMaterial({ defines: { ...base.defines }, glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader: base.vertexShader, fragmentShader: base.fragmentShader,
+  uniforms: { ...base.uniforms, uThrough: { value: 0 } } })); m.userData.pane = true; return m; };
 
 // The same material for a surface with its own content, for rear projection, or both: every other uniform is shared by reference, so it updates with the base.
 export function withContent(base: THREE.ShaderMaterial, content: THREE.Texture | null, rear = false) {

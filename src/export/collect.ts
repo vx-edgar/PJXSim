@@ -48,10 +48,11 @@ export function collectMeshes(sync: Sync, project: Project, opts: { beams: boole
     root.traverse((c) => { if ((c as THREE.Mesh).isMesh && shown(c)) parts.push(c as THREE.Mesh); });
     const self: { id: string; parentId?: string; viewLayerId?: string } = posed.get(id) ?? { id }, at = placeOf(self), own = name.get(id) ?? 'Surface';
     if (parts.length > 1 || parts[0]?.geometry.userData.parts) at.groups = [...at.groups, { id, name: own, layer: layerName(self) }]; // a model's parts sit in a group named after it
+    const glass = root.userData.through ? { opacity: 1 - root.userData.through } : {};
     parts.forEach((m, k) => {
       const g = bake(m), names = m.geometry.userData.parts as PartRange[] | undefined;
-      if (g && names) for (const x of names) out.push({ name: x.name, ...at, color: [0.85, 0.85, 0.85], ...cut(g, x) }); // joined for the view: each part on its own again
-      else if (g) out.push({ name: parts.length > 1 ? m.name || `${own} ${k + 1}` : own, ...at, color: [0.85, 0.85, 0.85], ...g });
+      if (g && names) for (const x of names) out.push({ name: x.name, ...at, ...glass, color: [0.85, 0.85, 0.85], ...cut(g, x) }); // joined for the view: each part on its own again
+      else if (g) out.push({ name: parts.length > 1 ? m.name || `${own} ${k + 1}` : own, ...at, ...(m.userData.structure ? {} : glass), color: [0.85, 0.85, 0.85], ...g });
     });
   }
   const pj = new Map(scene.projectors.map((x) => [x.id, x]));

@@ -825,3 +825,13 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Make the window small: when the panel would cover more than 20% of the 3D view, it turns low and wide by itself.
 - [ ] iPad: one rail under the cube; tap 3D / ISO and World / Object: the icon changes to what is on. With a mouse the controls are as in 1.7.2.
 - [ ] iPad: press zoom or speed in the rail and slide: a big slider (75 % of the view) pops out and closes when let go.
+
+## Glass (30 December)
+
+- [ ] Select a wall, **Material › Glass**: **Clear** is picked, gain 0.05 and transparency 87 % fill in, and you see through it.
+- [ ] Press **Frosted**, then **Perforated sticker**: gain and transparency change by themselves.
+- [ ] Put a person or a wall behind the glass, in the beam: it gets light through the glass, less through the sticker than through clear glass.
+- [ ] **Frosted** with **Projection › Rear**: the image is bright from the side away from the projector.
+- [ ] Type your own **Transparency (%)**. **Undo** brings the old one back.
+- [ ] Import a model, choose **Model parts** at the bottom of the left panel, click a window, Shift-click two more, press **Glass**: only those turn to glass.
+- [ ] iPad: the same with taps, without Shift.

@@ -77,3 +77,50 @@ test('material: a group, then the slider set the gain; one undo step per slide, 
   await page.evaluate(() => (window as any).__pjx.app.actions.addSurface('screen'));
   await expect(box.getByLabel('Fabric')).toBeVisible(); await expect(box.getByRole('radio', { name: 'Facades' })).toHaveCount(0);
 });
+
+for (const renderer of ['webgl', 'webgpu']) test(`glass sets gain and transparency, and passes light on (${renderer})`, async ({ browser }, info) => {
+  test.skip(info.project.name !== 'chromium', 'picks its own renderer');
+  const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage(), errors: string[] = [];
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.addInitScript((r) => { localStorage.setItem('pjx:forceWebGL', '1'); localStorage.setItem('pjx:defaults', JSON.stringify({ renderer: r, sections: { surface: { shut: [] } } })); }, renderer);
+  await freshPreset(page);
+  // a pane over the left half of the beam, 2 m in front of a wall
+  await page.evaluate(() => {
+    const a = (window as any).__pjx.app;
+    a.store.commit('pane', (d: any) => {
+      const w = d.surfaces[0]; w.params = { ...w.params, width: 8, height: 4 };
+      d.surfaces = [{ ...w, id: 'back', name: 'Back', position: [0, 0, 0] }, { ...w, id: 'pane', name: 'Pane', params: { ...w.params, width: 3 }, position: [-1.5, 0, 2] }];
+      d.projectors = [Object.assign(d.projectors[0], { position: [0, 1.5, 8], pan: 0, tilt: 0, roll: 0, shiftH: 0, shiftV: 0, throwRatio: 1.2, pattern: 'white' })]; delete d.projectors[0].aimLock;
+      d.settings.autoRange = false; d.settings.ranges.brightness = [0, 1200]; d.settings.steps = 0;
+    });
+    a.actions.select(['pane']);
+  });
+  const pane = () => page.evaluate(() => { const { gain, through, fabric } = (window as any).__pjx.app.store.project.value.surfaces[1]; return { gain, through, fabric }; });
+  const lux = () => page.evaluate(async () => { const { computeStats } = (window as any).__pjx, of = async (id: string) => (await computeStats([id])).stats.lux; return { back: await of('back'), pane: await of('pane') }; });
+  // the wall behind, seen from between the two: left is behind the pane, right is in the open light
+  const behind = () => page.evaluate(async () => {
+    const { app } = (window as any).__pjx, img = new Image();
+    img.src = app.vp.snapshot({ kind: 'persp', name: 'x', position: [0, 1.5, 1.9], target: [0, 1.5, 0], up: [0, 1, 0], zoom: 1, mode: 'coverage' }, 400, 300); await img.decode();
+    const c = document.createElement('canvas'); c.width = 400; c.height = 300; const g = c.getContext('2d')!; g.drawImage(img, 0, 0);
+    return [80, 300].map((x) => g.getImageData(x, 150, 1, 1).data[1]);
+  });
+  const box = page.locator('.inspector'), solid = await behind();
+  await box.getByRole('radio', { name: 'Glass', exact: true }).click();
+  expect(await pane()).toEqual({ gain: 0.05, through: 0.87, fabric: 'Clear glass' });
+  await page.waitForTimeout(300);
+  const clear = await behind(), clearLux = await lux();
+  await box.getByRole('radio', { name: 'Perforated sticker' }).click();
+  expect(await pane()).toEqual({ gain: 0.43, through: 0.44, fabric: 'Perforated sticker' });
+  await expect(box.getByLabel('Transparency (%)')).toHaveValue('44');
+  await page.waitForTimeout(300);
+  const film = await behind(), filmLux = await lux();
+  expect(solid[0]).toBeLessThan(film[0] - 40); expect(film[0]).toBeLessThan(clear[0] - 20); expect(clear[0]).toBeLessThan(clear[1]);
+  expect(filmLux.back.min / clearLux.back.min).toBeCloseTo(0.44 / 0.87, 1); // what is behind it gets that share
+  expect(filmLux.back.max / clearLux.back.max).toBeCloseTo(1, 1); expect(filmLux.pane.avg / clearLux.pane.avg).toBeCloseTo(1, 2);
+  // frosted: faint in front, bright from behind
+  await box.getByRole('radio', { name: 'Frosted glass' }).click(); expect((await pane()).gain).toBe(0.08);
+  await box.getByRole('radio', { name: 'Rear' }).click(); expect((await pane()).gain).toBe(0.75);
+  // any other material stops the light again
+  await box.getByRole('radio', { name: 'Facades' }).click(); expect((await pane()).through).toBeUndefined();
+  expect(errors.filter((e) => /shader|WebGL|GL_|TSL/i.test(e))).toEqual([]);
+});

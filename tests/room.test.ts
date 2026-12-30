@@ -87,7 +87,7 @@ test('motorized screens carry the gain their maker publishes', () => {
 
 test('usual materials: names are unique, darkest first, and a group starts at the nearest gain', () => {
   const names = MATERIALS.flatMap((g) => g.items.map((x) => x.name));
-  expect(names.length).toBe(32); expect(new Set(names).size).toBe(32);
+  expect(names.length).toBe(34); expect(new Set(names).size).toBe(34);
   for (const g of MATERIALS) expect(g.items.map((x) => x.gain)).toEqual(g.items.map((x) => x.gain).sort((a, b) => a - b));
   expect(nearestMaterial(MATERIALS[2], 1).name).toBe('White facade'); expect(materialOf('Concrete')).toMatchObject({ gain: 0.3, group: { name: 'Facades' } });
   expect(materialOf(undefined)).toBeUndefined(); expect(materialOf('Datalux')).toBeUndefined(); // a maker's fabric is not one of these

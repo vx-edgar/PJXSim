@@ -1,5 +1,10 @@
 # What's new
 
+## 30 December 2026
+
+- **Glass:** set a surface to **Clear**, **Frosted** or **Perforated sticker** under Material. Gain and transparency are filled in, you see through it, and the rest of the light lands behind it. See [Glass](08-surfaces.md#glass).
+- **Pick parts of a model in the 3D view:** choose **Model parts** at the bottom of the left panel, click a part and Shift-click more, then turn just those to glass. See [Work with a model's parts](09-models.md#work-with-a-model-s-parts).
+
 ## 29 December 2026
 
 - **A smaller Brightness legend:** one row per colour, filled to its share of the lit surface, with the percentage. **Scale** opens the range and the number of colours. See [The legend](18-analysis.md#the-legend).

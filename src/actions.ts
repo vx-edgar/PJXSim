@@ -462,6 +462,16 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     },
     deleteView(id: string) { commit('Delete view', (d) => { d.views = d.views.filter((x) => x.id !== id); if (d.defaultViewId === id) delete d.defaultViewId; }); },
     setDefaultView(id: string) { commit('Default view', (d) => { if (d.defaultViewId === id) delete d.defaultViewId; else d.defaultViewId = id; }); }, // pressing the star again clears it
+    // One part of a model of very many, which is a single item: it becomes an item of its own beside the rest.
+    takeOutPart(id: string, part: string) {
+      let own: string | null = null;
+      commit(`Take out ${part}`, (d) => {
+        const s = d.surfaces.find((x) => x.id === id); if (!s?.model) return;
+        const { without = [], ...model } = s.model, one = { ...structuredClone(s), id: (own = newId('srf')), name: part, model: { ...model, part } };
+        s.model.without = [...without, part]; d.surfaces.push(one);
+      });
+      return own;
+    },
     bake(id: string) {
       let g: string | null = null;
       commit('Bake', (d) => { g = bakeEffector(d, id, newId); });

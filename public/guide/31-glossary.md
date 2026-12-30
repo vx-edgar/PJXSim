@@ -24,6 +24,7 @@
 | **Nits** | Light coming off a surface (luminance): lux × gain ÷ π. |
 | **Nodal point** | Where the beam starts, behind the lens front. |
 | **Optical efficiency** | The share of a projector's lumens that reaches the surface in the estimate. |
+| **Perforated sticker** | A window film with small holes: white in front for the image, see-through from inside. Also called one-way vision. |
 | **Pixel size** | The size of one projector pixel on the surface, in millimetres. |
 | **Pixel stretch** | The long side of a pixel on the surface ÷ its short side. 1 is square. |
 | **Protrusion** | How far the lens front stands out from the case front (Panasonic's L1). |

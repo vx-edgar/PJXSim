@@ -40,6 +40,41 @@ const stepped = ({ commit }) => {
 
 const lay = async (s, n) => { await s.page.getByRole('button', { name: 'Report layout' }).click(); await s.page.getByRole('menuitemradio', { name: n }).click(); await s.wait(); }, row = async (s, n) => { const b = s.page.locator('.report-panel').getByRole('button', { name: n, exact: true }); if (await b.getAttribute('aria-expanded') !== 'true') await b.click(); await s.wait(); }, pick = (s, n) => s.page.getByRole('button', { name: `Select ${n}`, exact: true }).click(),
   settled = async (s) => { await s.page.mouse.move(5, 5); await s.page.waitForFunction(() => document.querySelectorAll('.strip-page .page-pic-in iframe').length === document.querySelectorAll('.strip-page').length, undefined, { timeout: 180000 }); await s.wait(1500); }; // the report's layout, a row of its panel, a page, and all page pictures there
+// The same picture on a white wall, clear, frosted and stickered glass, with people behind.
+async function glassShot() {
+  const s = await flat({ width: 1900, height: 860 });
+  await s.run(({ commit }) => {
+    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 900;
+    const l = g.createLinearGradient(0, 0, 900, 900); ['#ff2d6f', '#ffb400', '#12b5ff'].forEach((x, i) => l.addColorStop(i / 2, x)); g.fillStyle = l; g.fillRect(0, 0, 900, 900);
+    for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(450, 450, 400 - i * 70, 0, 7); g.fillStyle = i % 2 ? 'rgba(255,255,255,.85)' : 'rgba(40,0,90,.75)'; g.fill(); }
+    commit((d) => {
+      const w = JSON.parse(JSON.stringify(d.surfaces[0])), wall = (id, name, x, z, params, more) => ({ ...w, id, name, position: [x, 0, z], params, ...more });
+      d.assets.pic = { format: 'image/png', fileName: 'p.png', data: c.toDataURL().split(',')[1] };
+      d.surfaces = [['White wall', 1], ['Clear glass', 0.05, 0.87], ['Frosted glass', 0.08, 0.09], ['Perforated sticker', 0.43, 0.44]].map(([n, gain, through], i) => wall(`g${i}`, n, (i - 1.5) * 3.2, 0, { width: 3, height: 3 }, { gain, image: 'pic', ...(through && { through, fabric: n }) }));
+      d.surfaces.push(wall('bk', 'Back wall', 0, -4, { width: 16, height: 4 }, { gain: 0.8 }), wall('fl', 'Floor', 0, 0, { width: 16, depth: 9 }, { kind: 'floor', gain: 0.35 }));
+      ['man', 'woman', 'child'].forEach((p, i) => d.surfaces.push(wall(p, p, i * 3.2 - 1.6, -1.6, {}, { kind: 'person', person: `${p}-standing` })));
+      const p = d.projectors[0]; d.projectors = [p]; delete p.aimLock; Object.assign(p, { position: [0, 1.5, 11], pan: 0, tilt: 0, roll: 0, shiftH: 0, shiftV: 0, throwRatio: 0.8, resX: 3840, resY: 1200, pattern: 'surface', lumens: 20000 }); d.settings.ambient = 30;
+    });
+  });
+  await s.select('Perforated sticker'); await s.sections('Surface'); await s.cam([-0.8, -10.6, 2.6], [0, 0, 1.3]); await s.page.keyboard.press('q'); await s.wait(1200); const i = s.insp();
+  await s.shot('08-glass', { clip: ['.centre', RIGHT], marks: [[i.getByRole('radio', { name: 'Glass', exact: true }), 1, 't'], [i.getByRole('radiogroup', { name: 'Glass', exact: true }), 2], [i.getByLabel('Transparency (%)'), 3]] });
+}
+// A shop front whose windows are parts of the model.
+async function partsShot() {
+  const s = await flat({ width: 1900, height: 860 }, { place: false }), out = []; let at = 1;
+  const box = (name, x, y, z, w, h, d) => { out.push(`o ${name}`); for (const [a, b, c] of [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1], [0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]]) out.push(`v ${x + a * w} ${y + b * h} ${z + c * d}`); for (const f of [[1, 2, 3, 4], [6, 5, 8, 7], [2, 6, 7, 3], [5, 1, 4, 8], [4, 3, 7, 8], [5, 6, 2, 1]]) out.push(`f ${f.map((k) => k + at - 1).join(' ')}`); at += 8; };
+  box('Plinth', -5, 0, 0, 10, 0.4, 0.4); box('Cornice', -5, 6.6, 0, 10, 0.4, 0.6); box('Band', -5, 3.4, 0, 10, 0.4, 0.4); box('Back wall', -5, 0, -4, 10, 7, 0.2); box('Counter', -2.5, 0.4, -3, 5, 1.1, 0.8);
+  for (let i = 0; i < 5; i++) box(`Pier ${i + 1}`, -5 + i * 2.4, 0.4, 0, 0.4, 6.2, 0.4);
+  for (let j = 0; j < 2; j++) for (let i = 0; i < 4; i++) box(`Window ${j * 4 + i + 1}`, -4.6 + i * 2.4, j ? 3.8 : 0.4, 0.15, 2, j ? 2.8 : 3, 0.03);
+  await s.run(({ commit, A }, t) => { commit((d) => { d.surfaces = []; }); return A.importFiles([new File([t], 'shop-front.obj')]); }, out.join('\n')); await s.wait(1200);
+  await s.page.getByRole('button', { name: 'Confirm size' }).click(); await s.page.getByLabel('What clicks select').selectOption('part'); await s.cam([4, -13, 5], [0, 0, 3.2]); await s.wait(2000);
+  const click = async (x, y) => { const q = await s.page.evaluate(([x, y]) => { const { app } = window.__pjx, v = app.vp.scene.position.clone().set(x, y, 0.18).project(app.vp.camera), r = app.vp.pad.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; }, [x, y]); await s.page.mouse.click(q.x, q.y); await s.wait(300); };
+  await click(-3.6, 1.9); await s.page.keyboard.down('Shift'); for (const x of [-1.2, 1.2, 3.6]) await click(x, 1.9); await s.page.keyboard.up('Shift');
+  await s.sections('Surface');
+  await s.insp().getByRole('radio', { name: 'Glass', exact: true }).click(); await s.wait(800);
+  await s.shot('09-parts', { clip: ['.left-foot', '.centre', RIGHT], marks: [[s.page.locator('.left-foot select'), 1, 't'], [s.insp().getByRole('radio', { name: 'Glass', exact: true }), 2, 't']] });
+}
+
 export default {
   '08': async () => {
     let s = await empty();
@@ -83,6 +118,7 @@ export default {
     await s.select(at.surfaces[0]); await s.sections('Surface'); await s.cam([5.2, -5, 3.6], [0.4, 1.4, 1.6]); await s.shot('08-rear', { clip: ['.centre', RIGHT], marks: [[s.insp().getByRole('radio', { name: 'Rear' })]] });
     await s.insp().getByRole('radio', { name: 'Front' }).click(); await s.cam([3.6, 5, 2.6], [0.4, 0, 1.7]); await s.shot('08-gain', { clip: ['.centre', RIGHT], marks: [[s.insp().getByLabel('Fabric'), 1], [s.insp().getByLabel('Gain', { exact: true }), 2, 't']] });
     await s.run(({ A }) => A.addSurface('wall')); await s.insp().getByRole('radio', { name: 'Facades' }).click(); await s.insp().getByRole('slider', { name: 'Material' }).fill('1'); await s.shot('08-material', { clip: RIGHT, marks: [[s.insp().getByRole('radiogroup', { name: 'Material group' }), 1], [s.insp().getByRole('slider', { name: 'Material' }), 2]] });
+    await glassShot();
   },
   '09': async () => {
     const s = await flat({ width: 1900, height: 860 }, { place: false });
@@ -92,6 +128,7 @@ export default {
     const c = s.page.locator('.import-check'); await c.getByRole('radio', { name: 'cm', exact: true }).or(c.getByRole('button', { name: 'cm', exact: true })).first().click(); await s.cam([8, -26, 9], [4, 0, 3]); await s.wait(900);
     await s.shot('09-size-check', { clip: VIEW, marks: [[c.getByText('Import units').or(c.locator('.seg').first()).first(), 1], [c.locator('.seg').nth(1), 2], [c.getByRole('button', { name: 'Confirm size' }), 3]] });
     await c.getByRole('button', { name: 'Confirm size' }).click(); await s.run(({ A, P }) => A.select([P().surfaces.at(-1).id])); await s.wait(); await s.sections('Geometry'); await s.shot('09-fields', { clip: s.section('Geometry'), pad: 8 });
+    await partsShot();
   },
   '10': async () => {
     let s = await town(); await s.select('Facade'); await s.sections('Content'); await s.shot('10-content', { clip: ['.centre', RIGHT], marks: [[s.section('Content')]] });
