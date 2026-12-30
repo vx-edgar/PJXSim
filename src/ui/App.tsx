@@ -9,7 +9,7 @@ import { rem, uiScale } from '../core/view-prefs';
 import { app, overlay, reportOpen, setShut, shut, sprinklePanels, upright } from './app-parts';
 import { driveAsk, looking, turnAsk } from '../drive/config';
 import { defaults } from '../store/defaults';
-import { stored, toast } from '../core/platform';
+import { isDesktop, stored, toast } from '../core/platform';
 import { importCheck } from '../actions';
 import type { ComponentChild } from 'preact';
 import { TopBar, ActionBar } from './TopBar';
@@ -97,8 +97,8 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
     return () => { window.removeEventListener('dragenter', enter); window.removeEventListener('dragleave', leave); window.removeEventListener('dragover', over); window.removeEventListener('drop', drop); };
   }, []);
 
-  // Settings › Window style. Classic stays on screen until Modern has loaded.
-  const modern = defaults.value.windowStyle === 'modern' && !document.documentElement.classList.contains('touch') && !upright.value;
+  // Settings › Window style, in the desktop app only: the web is always Classic (Edgar), whatever the account's settings say. Classic stays on screen until Modern has loaded.
+  const modern = isDesktop && defaults.value.windowStyle === 'modern' && !document.documentElement.classList.contains('touch') && !upright.value;
   const [Shell, setShell] = useState<(() => ComponentChild) | null>(null);
   useEffect(() => { if (modern && !Shell) import('./Modern').then((m) => setShell(() => m.Modern), (e) => toast(`Could not load the Modern look: ${e.message}`)); }, [modern]);
   const own = modern && Shell, { vp } = app, mac = /Mac/.test(navigator.platform);
