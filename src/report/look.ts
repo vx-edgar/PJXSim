@@ -6,9 +6,11 @@ import { GRID_CSS, themeCss } from './layout';
 const PRINT_CSS = '.print { position: fixed; top: 8px; right: 8px; padding: 6px 12px; z-index: 9; } @media print { .print { display: none; } }';
 const SCALE_CSS = `.hist-ticks { display: flex; justify-content: space-between; font-size: 7.5pt; color: var(--soft); } table.scale td { border: 0; } td.barc { width: 40%; vertical-align: middle; } span.bar { display: block; min-width: .4mm; }`;
 
+const GLASS_CSS = '.warn { color: var(--bad); font-weight: 600; } ul.glass li { margin-bottom: .6mm; } table.glass th { font-weight: 400; color: var(--soft); white-space: nowrap; } table.glass td { font-weight: 600; white-space: normal; }';
+
 // Technical. The paper has no margins of its own, or the browser prints its date and address in them; the sheet keeps 10 mm free instead.
 export function technicalCss(classic: boolean, dark: boolean, paper: ReturnType<typeof sheetOf>, portrait: boolean, shared: string) {
-  return `${themeCss(dark, classic)} ${KEY_CSS} ${shared} ${GRID_CSS} ${SCALE_CSS}
+  return `${themeCss(dark, classic)} ${KEY_CSS} ${shared} ${GRID_CSS} ${SCALE_CSS} ${GLASS_CSS}
 @page { size: ${paper.page}; margin: 0; } * { box-sizing: border-box; } body { font: 8.5pt/1.35 system-ui, -apple-system, sans-serif; color: var(--ink); margin: 0; }
 .sheet { width: ${paper.w}mm; height: ${paper.h}mm; padding: 10mm; box-sizing: content-box; background: var(--bg); display: flex; flex-direction: column; overflow: hidden; contain: layout; break-after: page; }
 .sheet > * { zoom: ${paper.zoom.toFixed(4)}; } .sheet > section { flex: 1; min-height: 0; overflow: hidden; }
@@ -57,7 +59,7 @@ const UPRIGHT_BOTH = ` .points, section.cols2, .drawings:has(.drawing) { grid-te
 const UPRIGHT_SHEET = ` .split > .side { border-left: 0; border-top: var(--hair) solid var(--line); } .summary .side, .photo .side:has(.blk + .blk) { display: grid; grid-template-columns: 1fr 1fr; } .side .blk { border-bottom: 0; } header { flex-wrap: wrap; } header > .long { flex-basis: 46mm; } header > :not(.long) { flex-grow: 1; border-top: var(--hair) solid var(--line); }`;
 
 // Presentation: 16:9 pages, a picture as high as the page beside its words.
-export const presentationCss = (classic: boolean, dark: boolean) => `${themeCss(dark, classic)} ${KEY_CSS} ${GRID_CSS} ${SCALE_CSS}
+export const presentationCss = (classic: boolean, dark: boolean) => `${themeCss(dark, classic)} ${KEY_CSS} ${GRID_CSS} ${SCALE_CSS} ${GLASS_CSS}
 @page { size: 338.67mm 190.5mm; margin: 0; } * { box-sizing: border-box; } body { margin: 0; font: 10.5pt/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--ink); background: var(--desk); }
 .pg { width: 338.67mm; height: 190.5mm; background: var(--bg); position: relative; overflow: hidden; break-after: page; display: flex; flex-direction: column; } .pg > .body { flex: 1; min-height: 0; overflow: hidden; } .sim-note { color: color-mix(in srgb, var(--ink) 75%, var(--bg)); }
 .kick { color: var(--soft); } .acc { color: var(--acc); font-weight: 600; } .muted { color: var(--soft); } .small { font-size: 8.5pt; } h1, h2, h4, h5 { margin: 0; } h4 { margin-bottom: 2mm; } p { margin: 0 0 2mm; } p:last-child { margin-bottom: 0; } ul { margin: 0; padding-left: 5mm; } li { margin-bottom: 1.6mm; } .lead { font-size: 12.5pt; }

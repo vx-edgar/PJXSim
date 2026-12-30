@@ -22,7 +22,7 @@ import { placementOffset, unitScale, upAxisRotation } from './importers/helper';
 import { newId } from './core/ids';
 import { toast, progress, pickFiles, download, writeAt, fileTime, filePaths } from './core/platform';
 import { createProjectFile } from './store/project-file';
-import { pageAssets } from './report/pages';
+import { pageAssets } from './report/page-assets';
 import { driveConfig, looking } from './drive/config';
 export { isDesktop, toasts, toast, progress, pickFiles, download } from './core/platform';
 import { isProjectorTable, parseProjectorTable } from './importers/projector-table';

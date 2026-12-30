@@ -894,3 +894,10 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Open a shared project, **Save as** with a new name, then press **Undo**: the last edit goes, the new name stays.
 - [ ] Type the name of another shared project in the title bar and save: yours gets a number.
+
+## Projection on glass in the reports (30 December)
+
+- [ ] Set a window to **Material › Glass** and open the Technical report: **Projection on glass** shows it in two pictures, with its figures, downsides and what helps.
+- [ ] Use clear glass, frosted glass and the sticker in one project: a page for each. In the Presentation too.
+- [ ] Frosted glass set to **Front**: the page says so in red. Set it to **Rear** with the projector behind: the red line goes.
+- [ ] A project without glass: no such page.

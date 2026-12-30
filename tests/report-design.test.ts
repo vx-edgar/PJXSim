@@ -2,7 +2,8 @@ import { gridPages, whole } from '../src/report/layout';
 import { onDarkPage } from '../src/report/plate';
 import { test, expect } from 'vitest';
 import { resolveDesign, stacks, planFrame, frameFrom, closeIn, range, textOf, PRES_PAGES, PAPERS, sheetOf, isDark } from '../src/report/design';
-import { copyPage, newPage, pageAssets, tableRows, textPages, withoutJob } from '../src/report/pages';
+import { copyPage, newPage, tableRows, textPages, withoutJob } from '../src/report/pages';
+import { pageAssets } from '../src/report/page-assets';
 
 test('every page once, in order, new pages switched on; saved order and toggles kept', () => {
   const all = resolveDesign();
