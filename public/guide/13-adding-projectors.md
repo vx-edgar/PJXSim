@@ -24,7 +24,7 @@
 
 ## The projector library
 
-**What it is for:** real projectors and lenses, with the zoom, shift and size from the maker's own sheets. Panasonic comes first: all 93 projectors of its lineup and 721 projector and lens pairs, under Panasonic's own series names. **Christie** has 28 projectors and 245 pairs: Eclipse, Griffyn, Sapphire, M, HS, Jazz, Korus, GS, Inspire and Captiva.
+**What it is for:** real projectors and lenses, with the zoom, shift and size from the maker's own sheets. Panasonic comes first: all 93 projectors of its lineup and 721 projector and lens pairs, under Panasonic's own series names. Then Epson: 39 projectors with interchangeable or built-in lenses, from the EB-L690 to the 30,000 lm EB-L30000U, and 533 pairs. Then Christie: 28 projectors, from the Captiva to the Eclipse G3, and 245 pairs.
 
 **How to use it**
 
@@ -61,13 +61,15 @@ Anything the sheets don't state, or state unclearly, is listed in orange under *
 
 **What it is for:** knowing if the projector fits, and which shadows it casts.
 
-Panasonic bodies and lenses are drawn from the maker's own 3D files, made lighter so the scene stays quick. Christie publishes no 3D files, so those are our own models, built from its dimensioned drawings.
+Panasonic bodies and lenses are drawn from Panasonic's own 3D files, made lighter so the scene stays quick. Epson publishes no 3D files, so its bodies and lenses are modelled from the drawings in its spec sheets, without logos. Christie's are our own models too, built from its dimensioned drawings, or from published sizes and photos where it shows none.
 
 ![Panasonic projectors side by side, each at its true size](img/13-lineup.jpg)
 
 - **Periscope lenses** (ET-D3LEW200, ET-D3LEW201, ET-D3LEU100, ET-D3LEU101, ET-D3QW200, ET-C1U090) are listed four times, once for each way the head can turn the beam: up, down, left or right, seen from behind.
-- **Mirror lenses** (ET-D75LE95, ET-C1U200, ET-DLE035) throw the beam back over the body, so the projector faces away from the screen.
-- A few models and lenses have no published 3D file. The body is then a box of the sheet's size, the lens is modelled from the sheet's drawing, and the library says so.
+- **Mirror lenses** (ET-D75LE95, ET-C1U200, ET-DLE035, ELPLX01, ELPLX02, ELPLX03) throw the beam back over the body, so the projector faces away from the screen.
+![Epson projectors, modelled from the drawings in Epson's sheets](img/13-epson.jpg)
+
+- A few Panasonic models and lenses have no published 3D file. The body is then a box of the sheet's size, the lens is modelled from the sheet's drawing, and the library says so.
 - Projectors with a built-in lens have no lens choice.
 - A project keeps the lens it was saved with. If the library lens was corrected later, the **Lens** list says **old, pick it again**, or choose another lens and then this one again.
 
