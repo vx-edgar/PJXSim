@@ -936,3 +936,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Draw three dimensions, open **File › Share preview** and untick one: **Preview** shows the other two, and all three are still in your project.
 - [ ] Make a **Live link** with one unticked, draw another and Save: the client sees the new one, not the unticked one.
+
+## Projector border and ID in a share (30 December)
+
+- [ ] Give one projector **Border round the image**, make a share preview and open it: **Projector border** is on. Press it: the border goes, press again: it is back on that projector only.
+- [ ] Press **Projector ID**: every image shows its projector's name.

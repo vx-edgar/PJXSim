@@ -79,7 +79,7 @@ async function buildShow(page: Page) {
       b.gain = 0.5;
       Object.assign(hidden, { name: 'Secret wall', visible: false, position: [0, 0, 2] });
       const lens = { pan: 0, tilt: 0, roll: 0, shiftH: 0, shiftV: 0, throwRatio: 1.5, pattern: 'surface' };
-      Object.assign(p, { ...lens, position: [-1, 2, 7] }); Object.assign(q, { ...lens, position: [1, 2, 7], stack: { units: 2, side: 'top' } }); Object.assign(r, { ...lens, position: [7, 1.5, 7] });
+      Object.assign(p, { ...lens, position: [-1, 2, 7] }); Object.assign(q, { ...lens, position: [1, 2, 7], stack: { units: 2, side: 'top' } }); Object.assign(r, { ...lens, position: [7, 1.5, 7], throwRatio: 2, patternOptions: { border: true, borderWidth: 40 } });
       Object.assign(person, { position: [0, 0, 2], rotation: [0, 0, 0] });
       d.surfaces.find((s: any) => s.kind === 'model').position = [-6, 0, 0];
       d.surfaces.push({ ...JSON.parse(JSON.stringify(a)), id: 'ledge', name: 'Ledge', image: undefined, position: [2.45, 2.2, 0.11], params: { width: 0.9, height: 0.5 } }); // 11 cm off the wall: a shallow shadow
@@ -280,6 +280,25 @@ test.describe('the file', () => {
     await btn(page, 'Report').click(); await page.getByRole('button', { name: 'Close' }).click(); await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.getByRole('button', { name: 'Licenses' }).click(); await expect(page.getByRole('dialog', { name: 'Open source licenses' })).toContainText(/three [\d.]+ \(MIT\)[^]*Permission is hereby granted/);
     await page.keyboard.press('Escape'); await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect(bad).toEqual([]);
+    await context.close();
+  });
+
+  test('projector border and ID: as in the project at first, then the client\'s own switch', async ({ browser }) => {
+    const { page, bad, context } = await open(browser, show.file);
+    await ready(page); await btn(page, 'Pause').click();
+    const marks = (k: string) => page.evaluate((k) => (window as any).__viewer.store.project.value.projectors.map((p: any) => !!p.patternOptions?.[k]), k), picture = () => page.evaluate(() => (window as any).__viewer.vp.screenshot().length as number);
+    const border = btn(page, 'Projector border'), id = btn(page, 'Projector ID'), press = async (b: typeof border, on: boolean) => { const was = await picture(); await b.click(); await expect(b).toHaveAttribute('aria-pressed', String(on)); await page.waitForTimeout(300); expect(await picture()).not.toBe(was); };
+    await expect(border).toHaveAttribute('aria-pressed', 'true'); await expect(id).toHaveAttribute('aria-pressed', 'false');
+    await press(border, false); expect(await marks('border')).toEqual([false, false, false]);
+    await press(border, true); expect(await marks('border')).toEqual([false, false, true]); // back to the one that has it in the project
+    await press(id, true); expect(await marks('showId')).toEqual([true, true, true]); // none has it there: all of them
+    await btn(page, 'Lux').click(); await expect(id).toHaveAttribute('aria-pressed', 'false'); // a map draws no images
+    await id.click(); await expect(btn(page, 'Lux')).toHaveAttribute('aria-pressed', 'false'); await expect(id).toHaveAttribute('aria-pressed', 'true');
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/both.png` });
+    await page.setViewportSize({ width: 1100, height: 700 }); await expect(btn(page, 'Reset view')).toBeInViewport({ ratio: 1 }); // a mouse can't swipe the bar
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/small.png` });
+    await press(id, false); expect(await marks('border')).toEqual([false, false, true]);
     expect(bad).toEqual([]);
     await context.close();
   });

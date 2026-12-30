@@ -563,7 +563,7 @@ test('share links: a snapshot stays, a live link follows, the client sees only t
   await signIn(page); await saveShared(page, 'Festival');
   // options B (two projectors more) and C (secret)
   const opts = await page.evaluate(() => { const { store } = (window as any).__pjx.app; store.commit('Options', (d: any) => {
-    const p = d.projectors[0], stage = (id: string, name: string) => ({ surfaces: structuredClone(d.surfaces), projectors: [{ ...structuredClone(p), id, name }], seats: [], cameras: [], measurements: [], nodes: [], effectors: [], instances: [] });
+    const p = d.projectors[0]; p.pattern = 'surface'; const stage = (id: string, name: string) => ({ surfaces: structuredClone(d.surfaces), projectors: [{ ...structuredClone(p), id, name }], seats: [], cameras: [], measurements: [], nodes: [], effectors: [], instances: [] });
     d.layers.push({ id: 'B', name: 'Option B', stage: stage('b1', 'B one') }, { id: 'C', name: 'Secret C', stage: stage('c1', 'Hidden one') });
   }); return store.project.value.activeLayerId; });
   await save(page); await expect(page.locator('.toast', { hasText: 'Saved Festival' })).toBeVisible();
@@ -595,8 +595,9 @@ test('share links: a snapshot stays, a live link follows, the client sees only t
   await f.getByLabel('PIN').fill('4821'); await f.getByRole('button', { name: 'Open' }).click();
   await expect(f.getByRole('heading', { name: 'Festival' })).toBeVisible({ timeout: 30_000 }); await expect(f.getByRole('button', { name: 'Reset view' })).toBeVisible({ timeout: 40_000 }); await expect(f.locator('#poster')).toHaveCount(0, { timeout: 30_000 });
   const a = await names(); expect(a.text).not.toMatch(/Later wall|Hidden one|Secret C/); expect(a.own).toBeGreaterThan(1);
+  const id = f.getByRole('button', { name: 'Projector ID' }); await expect(id).toHaveAttribute('aria-pressed', 'false'); await id.click();
   await f.getByRole('button', { name: /^Option: / }).click(); await expect(f.getByRole('group', { name: 'Options' }).getByRole('button')).toHaveCount(2);
-  await f.getByRole('button', { name: 'Option B', exact: true }).click(); const b = await names(); expect(b.own).toBe(1); expect(b.text).toContain('B one');
+  await f.getByRole('button', { name: 'Option B', exact: true }).click(); const b = await names(); expect(b.own).toBe(1); expect(b.text).toContain('B one'); await expect(id).toHaveAttribute('aria-pressed', 'true'); // the client's switch stays on in the other option
   await f.getByRole('button', { name: 'Equipment' }).click(); await expect(f.locator('.v-eq tr.total td').nth(1)).toHaveText('1');
   await c.goto('about:blank'); await c.goto(live);
   await expect(f.getByRole('button', { name: 'Reset view' })).toBeVisible({ timeout: 40_000 }); await expect(f.locator('#poster')).toHaveCount(0, { timeout: 40_000 }); expect((await names()).text).toContain('Later wall'); await expect(f.getByRole('button', { name: /^Option: / })).toHaveCount(0);

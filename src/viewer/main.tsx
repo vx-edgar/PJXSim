@@ -19,6 +19,7 @@ import { createViewport, createRenderer } from '../scene/viewport';
 import { personFiles, useFiles } from '../scene/people';
 import type { PersonId } from '../model/people';
 import { gainOn } from '../analysis/shader';
+import { patternOptions } from '../analysis/patterns';
 import { createOcclusionTester, SURFACE_LAYER } from '../analysis/shadowmaps';
 import { shadowsOn, solo, structureWire } from '../core/view-prefs';
 import { addVideo, isPlaying, togglePlay } from '../core/video';
@@ -66,6 +67,21 @@ async function boot() {
   const inUnit = (s: typeof p.settings, unit: Unit) => { s.brightnessUnit = unit; if (unit !== 'contrast') s.ranges.brightness = [...ranges[unit]]; };
   const set = (fn: (s: typeof p.settings) => void) => store.commit('view', (q) => fn(q.settings), { amend: true });
 
+  // ---- the border and the ID on the projectors' images: as in the project until the client switches one ----
+  type Mark = 'border' | 'showId';
+  const marks: Partial<Record<Mark, boolean>> = {};
+  const imaged = () => store.project.value.projectors.filter((x) => x.pattern); // only an image or a test pattern can carry them
+  function dress(q: typeof p) { // on = the projectors that have it in the project, or all of them where none has
+    const list = Object.entries(marks) as [Mark, boolean][], own = list.map(([k]) => q.projectors.some((x) => x.pattern && patternOptions(x)[k]));
+    return list.length ? q.projectors.map((x) => ({ ...x, patternOptions: { ...x.patternOptions, ...Object.fromEntries(list.map(([k, on], i) => [k, on && (!own[i] || patternOptions(x)[k])])) } })) : q.projectors;
+  }
+  const hasMark = (k: Mark) => showing('coverage') && imaged().some((x) => patternOptions(x)[k]); // the maps draw no images
+  function mark(k: Mark) {
+    marks[k] = !hasMark(k);
+    store.commit('view', (q) => { q.projectors = dress(projects[option.value]); if (marks[k]) q.settings.mode = 'coverage'; }, { amend: true });
+    hide();
+  }
+
   // ---- views ----
   const now = signal(''), list = signal<'' | 'views' | 'options'>(''), tip = signal<Tip | null>(null);
   function go(v: OpeningView, id = '') {
@@ -96,7 +112,7 @@ async function boot() {
   function put(q: typeof p) { // on stage, with the client's own switches
     const { mode, brightnessUnit, blend, ambient, ranges } = store.project.value.settings;
     hide(); shadows = null;
-    load({ ...q, settings: { ...q.settings, mode, brightnessUnit, blend, ambient, ranges } });
+    load({ ...q, projectors: dress(q), settings: { ...q.settings, mode, brightnessUnit, blend, ambient, ranges } });
     p = store.project.value; ({ lights, marked } = facts());
   }
 
@@ -225,6 +241,7 @@ async function boot() {
           <B on={!!s.blend} go={() => { set((x) => { x.blend = !x.blend; }); hide(); }}>Edge blending</B>
           <B on={room.value} go={() => { room.value = !room.value; }}>Ambient light</B>
           <B on={defaults.value.beams} go={toggleBeams}>Beams</B>
+          {imaged().length > 0 && <><B on={hasMark('border')} go={() => mark('border')}>Projector border</B><B on={hasMark('showId')} go={() => mark('showId')}>Projector ID</B></>}
           <B on={structureWire.value} go={() => { structureWire.value = !structureWire.value; }}>X-ray</B><i />
           <B on={equipment.value} go={() => { equipment.value = !equipment.value; }}>Equipment</B>
           <B on={report.value} go={() => { report.value = true; }}>Report</B><i />
