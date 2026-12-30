@@ -191,8 +191,7 @@ export default {
   '13': async () => {
     let s = await flat({ width: 1600, height: 900 }); await s.page.getByRole('tab', { name: 'Add' }).click(); await s.wait(); await s.shot('13-add', { clip: LEFT }); await s.lib('Projectors'); await s.page.getByLabel('Search projectors').fill('RQ35K2'); await s.wait();
     await s.page.locator('.library .lenses summary').first().click(); await s.wait();
-    await s.shot('13-library', { clip: LEFT, marks: [[s.page.getByLabel('Search projectors'), 1], [s.page.locator('.library .model-add').first(), 2, 'r'], [s.page.locator('.library .lens').first(), 3, 'r'], [s.page.locator('.library .lens-facts summary').first(), 4, 'r']] });
-    await s.page.locator('.library .lens-facts summary').first().click(); await s.wait(); await s.page.locator('.library details.lens-facts').first().scrollIntoViewIfNeeded(); await s.shot('13-specs', { clip: LEFT });
+    await s.shot('13-library', { clip: LEFT, marks: [[s.page.getByLabel('Search projectors'), 1], [s.page.locator('.library .model-add').first(), 2, 'r'], [s.page.locator('.library .lens').first(), 3, 'r']] });
     s = await flat(); await s.select('PJ 1'); await s.sections('Projector'); await s.insp().getByLabel('Model', { exact: true }).click(); await s.page.keyboard.press('Control+a'); await s.page.keyboard.type('MZ88'); await s.wait(); await s.shot('13-find', { clip: { x: 1290, y: 78, width: 310, height: 330 } });
   },
   '14': async () => {

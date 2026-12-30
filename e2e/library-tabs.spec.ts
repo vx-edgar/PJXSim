@@ -24,6 +24,10 @@ test('projector series start folded; a click or a search opens them', async ({ p
   await expect(series.first().locator('.model-add').first()).toBeVisible();
   await lib.getByLabel('Search projectors').fill('RQ35K2');
   await expect(lib.locator('.model-add', { hasText: 'RQ35K2' }).first()).toBeVisible();
+  const lenses = lib.locator('details.lenses').first(); // under Lenses: only each lens's name and throw ratio
+  await lenses.locator('summary').click();
+  expect(await lenses.innerText()).toMatch(/^Lenses(\s+\S.*\s+[\d.]+(–[\d.]+)?:1)+\s*$/);
+  await expect(lenses.locator('details, a, p')).toHaveCount(0);
   await lib.getByLabel('Search projectors').fill('');
   await expect(open).toHaveCount(0);
 });
