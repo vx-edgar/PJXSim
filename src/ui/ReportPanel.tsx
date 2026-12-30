@@ -14,7 +14,7 @@ import { newId } from '../core/ids';
 import { projectTitle } from '../model/options';
 import { copyPage, emptyPage, PAGE_PARTS } from '../report/pages';
 import { PageEditor, StandardEditor } from './PageEditor';
-import { busy, choose, designOf, include, pageNow, pagesOf, powerPoint, row, run, save, shots, skip, startReport, ticks } from './report-state';
+import { busy, choose, designOf, include, pageNow, pagesOf, powerPoint, row, run, save, shots, skip, startReport, surfacesWarning, ticks } from './report-state';
 import { moveBeside, sortProps } from './sections';
 import { ViewName } from './ViewBar';
 import { IconChevron, IconClose, IconGrip, IconPencil, IconPlus } from './icons';
@@ -96,6 +96,7 @@ export function ReportPanel() {
     {d.targets.contrast != null && !p.settings.ambient && <p class="muted small">Contrast is checked once an ambient light is set in the Brightness legend.</p>}</>
   : here === 'approval' ? fields(TECH_TEXT.filter((k) => !DETAILS.includes(k)))
   : here === 'views' ? <p class="muted small">{p.views.length ? 'Choose the views under Views below.' : 'No saved views yet, so the report uses a standard set: 3D, plan and elevation. Add your own under Views below.'}</p>
+  : here === 'surfaces' ? <><p class="warn">{surfacesWarning(p)}</p><p class="muted small">Off until you tick it. One line for each surface: gain, light, contrast and pixel size.</p></>
   : parts.length > 1 ? parts.map(([k, label]) => { const why = emptyPage(p, k)?.[0]; return <label key={k} class="check"><input type="checkbox" data-help="report.part" checked={ticks.value[k]} disabled={!!why} onChange={(e) => { ticks.value = { ...ticks.value, [k]: e.currentTarget.checked }; }} /> {label}{why && <i class="muted">{why}</i>}</label>; })
   : <p class="muted small">Made from the project. Nothing to set here.</p>;
 

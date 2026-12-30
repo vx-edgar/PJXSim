@@ -882,3 +882,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Open the report: its pictures and scales are in the same colours.
 - [ ] Make a share preview with Brightness: it opens in the same colours.
 - [ ] Pick **Rainbow**: everything is back as before.
+
+## Surfaces page in the Technical report (30 December)
+
+- [ ] Open **File › Report**, Technical: **Surfaces** is a page of its own in the strip, not ticked. **Open report**: no table of surfaces.
+- [ ] Tick **Surfaces**: a message says how much time it adds. **Open report**: the table is there.
+- [ ] With the Ajman project: the report without Surfaces opens quickly; with it, the bar keeps moving and the message was about right.

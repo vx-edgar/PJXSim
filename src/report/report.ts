@@ -5,7 +5,8 @@ import * as THREE from 'three';
 import { emptyPage } from './pages';
 import { takesLight, structureReport } from '../model/structures';
 import { app } from '../ui/app-parts';
-import { computeStats, eachSurface, lightMeter } from '../ui/StatsPanel';
+import { computeStats, lightMeter } from '../ui/StatsPanel';
+import { eachSurface } from './each-surface';
 import { reportSections, createAppApi } from '../sprinkles/host';
 import { contrastRatio, contrastWord, STRETCH_MAX, STRETCH_OK } from '../model/photometry';
 import { gainOf } from '../library/data/screens';
@@ -32,7 +33,7 @@ export const sizeNote = (f: { imageW: number | null; imageH: number | null }, x:
 };
 import { presentationHtml } from './presentation';
 import { logoHtml } from './logo';
-import { closeIn, DETAILS, isDark, onlyPage, resolveDesign, sheetOf, TECH_PARTS, TEXT_FIELDS, textOf, ticksOf, type TechPage, type TechPart, type TextKey } from './design';
+import { closeIn, DETAILS, isDark, onlyPage, resolveDesign, sheetOf, TECH_START, TEXT_FIELDS, textOf, ticksOf, type TechPage, type TechPart, type TextKey } from './design';
 import { gridHtml, gridPages, layOut, whole } from './layout';
 import { technicalCss } from './look';
 import type { Block } from './consultant';
@@ -58,7 +59,7 @@ export const deg = (r: number) => (r * 180 / Math.PI).toFixed(1);
 export const n = (v: number | null | undefined, d = 2) => (v == null || !Number.isFinite(v) ? '–' : v.toFixed(d));
 
 export interface ReportOptions extends Record<TechPart, boolean> { viewIds: string[] | 'standard' }
-export const defaultReportOptions = (p: Project): ReportOptions => ({ ...ticksOf(TECH_PARTS), viewIds: p.views.length ? p.views.map((v) => v.id) : 'standard' });
+export const defaultReportOptions = (p: Project): ReportOptions => ({ ...ticksOf(TECH_START), viewIds: p.views.length ? p.views.map((v) => v.id) : 'standard' });
 
 // The corners of what the projectors shine on, and of the projectors too when `all`.
 export function litPoints(all = false): Vec3[] {
@@ -191,7 +192,7 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
   const some = views.length ? views : standardViews(), base = some.find((v) => v.kind === 'persp') ?? some[0]; // no view ticked: the maps and page 1 still need one
   const maps = [...(opts.brightness ? [['brightness', p]] : []), ...(opts.contrast && amb ? [['brightness', inContrast(p)]] : []), ...(opts.sizes ? [['pixels', p], ['pixels', inMap(p, 'stretch')]] : []), ...(opts.sharp && all && sharpSpan(all.lit) ? [['pixels', inMap(p, 'sharp')]] : [])] as ['brightness' | 'pixels', Project][];
   const photo: { mode: 'brightness' | 'pixels'; q: Project; con: boolean; own: number; unit: ShotUnit; img: string }[] = [], lensShots: { x: Projector; img: string }[] = [], lensOf = opts.lensViews ? prj : [];
-  const steps = (opts.views ? views.length : 0) + maps.length + lensOf.length + (opts.surfaces ? shown.length : 0) + 5; // the pictures, a step for each surface, and five for the other figures
+  const steps = (opts.views ? views.length : 0) + maps.length + lensOf.length + (opts.surfaces ? Math.min(shown.length, small < 1 ? 40 : Infinity) : 0) + 5; // the pictures, a step for each surface, and five for the other figures
   let done = 0;
   const next = () => step(++done / steps);
   await next();
@@ -255,17 +256,16 @@ ${roomy ? blk(close) : ''}${blk(extra)}</div></section>`);
   if (opts.settingOut && drawn) pages.push(...drawn.pages);
   says('plan', 'Plan and section', 'place'); await next();
 
-  // 2c face by face, and the surface table in the room below its tables
-  const surfaces: Block[] = [];
+  if (opts.faces) pages.push(...pro.facesPages(seen, shoot)); // 2c face by face
+  says('faces', 'Faces', 'figures');
   if (opts.surfaces && shown.length) {
     const rows: { name: string; gain: number; r: SurfaceStats | undefined }[] = [];
-    const table = await eachSurface(shown.map((x) => x.id), next);
+    const table = await eachSurface(shown.slice(0, small < 1 ? 40 : undefined).map((x) => x.id), next); // the small picture of the page shows its first sheet only
     for (const x of shown) for (const y of pro.sidesOf(seen, x.id) ?? [null]) rows.push(y ? { ...y, gain: gainOf(x) } : { name: `${x.name}${x.rear ? ' (rear projection)' : ''}${x.through ? ` (${Math.round(100 * x.through)}% see-through)` : ''}`, gain: gainOf(x), r: table.get(x.id) });
-    surfaces.push({ title: 'Surfaces', cls: 'surfaces', head: `<tr><th>Surface</th><th class="n">Gain</th><th class="n">Lit</th><th class="n">Blend</th><th class="n">Shadow</th><th class="n">Min ${nits ? 'nits' : 'lux'}</th><th class="n">Avg</th><th class="n">Max</th>${amb ? '<th class="n">Min contrast</th><th class="n">Avg</th>' : ''}<th class="n">Min pixel mm</th><th class="n">Avg</th><th class="n">Max</th><th class="n">Avg stretch</th></tr>`,
-      rows: rows.map(({ name, gain, r }) => r ? `<tr><td>${esc(name)}</td><td class="n">${gain}</td><td class="n">${r.coveredPct.toFixed(0)}%</td><td class="n">${r.blendPct.toFixed(0)}%</td><td class="n">${r.shadowPct.toFixed(0)}%</td><td class="n">${b(r, 'min')}</td><td class="n">${b(r, 'avg')}</td><td class="n">${b(r, 'max')}</td>${amb ? `<td class="n">${ratio(r.lux.min, amb)}</td><td class="n">${ratio(r.lux.avg, amb)}</td>` : ''}<td class="n">${r.pixelMm.min.toFixed(1)}</td><td class="n">${r.pixelMm.avg.toFixed(1)}</td><td class="n">${r.pixelMm.max.toFixed(1)}</td><td class="n">${r.stretch.avg.toFixed(1)}</td></tr>` : '') });
+    pages.push(...pro.flow([{ title: 'Surfaces', cls: 'surfaces', head: `<tr><th>Surface</th><th class="n">Gain</th><th class="n">Lit</th><th class="n">Blend</th><th class="n">Shadow</th><th class="n">Min ${nits ? 'nits' : 'lux'}</th><th class="n">Avg</th><th class="n">Max</th>${amb ? '<th class="n">Min contrast</th><th class="n">Avg</th>' : ''}<th class="n">Min pixel mm</th><th class="n">Avg</th><th class="n">Max</th><th class="n">Avg stretch</th></tr>`,
+      rows: rows.map(({ name, gain, r }) => r ? `<tr><td>${esc(name)}</td><td class="n">${gain}</td><td class="n">${r.coveredPct.toFixed(0)}%</td><td class="n">${r.blendPct.toFixed(0)}%</td><td class="n">${r.shadowPct.toFixed(0)}%</td><td class="n">${b(r, 'min')}</td><td class="n">${b(r, 'avg')}</td><td class="n">${b(r, 'max')}</td>${amb ? `<td class="n">${ratio(r.lux.min, amb)}</td><td class="n">${ratio(r.lux.avg, amb)}</td>` : ''}<td class="n">${r.pixelMm.min.toFixed(1)}</td><td class="n">${r.pixelMm.avg.toFixed(1)}</td><td class="n">${r.pixelMm.max.toFixed(1)}</td><td class="n">${r.stretch.avg.toFixed(1)}</td></tr>` : small < 1 ? `<tr><td>${esc(name)}</td></tr>` : '') }]));
   }
-  pages.push(...(opts.faces ? pro.facesPages(seen, shoot, surfaces) : pro.flow(surfaces)));
-  says('faces', opts.faces && seen.faces.length ? 'Faces and surfaces' : 'Surfaces', 'figures'); await next();
+  says('surfaces', 'Surfaces', 'figures'); await next();
   if (opts.points) pages.push(...pro.pointsPages(seen, shoot)); // 2d nine points
   says('points', 'Points to measure', 'light'); await next();
 

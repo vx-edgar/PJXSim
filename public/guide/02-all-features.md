@@ -179,6 +179,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [A report for every zone](25-reports.md#a-report-for-every-zone) | Handing each area of a big project its own document |
 | [The main picture](25-reports.md#the-main-picture) | Choosing the big picture on the first page of both reports with a star |
 | [Technical report](25-reports.md#technical-report) | Building the rig and checking every number |
+| [Surfaces page](25-reports.md#surfaces-page) | The figures of every surface by itself, when you want them |
 | [Facades with several faces](25-reports.md#facades-with-several-faces) | Buildings that step in and out, lit from several distances with different lenses |
 | [Domes inside and outside](25-reports.md#domes-inside-and-outside) | A dome or globe lit from inside, from outside or both, with content sizes |
 | [Nine points to measure](25-reports.md#nine-points-to-measure) | Comparing the design with a light meter on site |

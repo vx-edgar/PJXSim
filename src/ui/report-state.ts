@@ -3,20 +3,23 @@ import { signal } from '@preact/signals';
 import { app, reportOpen } from './app-parts';
 import { defaultReportOptions, laidOut, openReport, reportHtml, type ReportOptions } from '../report/report';
 import { presentationHtml } from '../report/presentation';
-import { onlyPage, partsOf, PRES_PAGES, resolveDesign, TECH_PAGES, TECH_PARTS, ticksOf, type TechPage, type TechPart } from '../report/design';
+import { onlyPage, partsOf, PRES_PAGES, resolveDesign, TECH_PAGES, TECH_PARTS, TECH_START, ticksOf, type TechPage, type TechPart } from '../report/design';
 import { loadDefaultDesign } from '../report/design-store';
 import { toast } from '../core/platform';
+import { resolveScene } from '../model/scene';
+import { takesLight } from '../model/structures';
+import { surfacesTime } from '../report/each-surface';
 import { emptyPage } from '../report/pages';
 import type { Project, ReportDesign } from '../model/types';
 
-export const ticks = signal(ticksOf(TECH_PARTS)), skip = signal<string[]>([]); // skip: views unticked; a view saved meanwhile is in
+export const ticks = signal(ticksOf(TECH_START)), skip = signal<string[]>([]); // skip: views unticked; a view saved meanwhile is in
 export const at = signal({ technical: 'summary', presentation: 'cover' }); // the page chosen in each layout
 export const row = signal('page'); // the open row of the panel
 export const busy = signal(false);
 // The first sheet of each page, as HTML of its own, its size, and how many sheets the page has.
 export type Shot = { html: string; w: number; h: number; count: number };
 export const shots = signal<{ of: string; by: Record<string, Shot> }>({ of: '', by: {} });
-export const startReport = () => { ticks.value = ticksOf(TECH_PARTS); skip.value = []; row.value = 'page'; shots.value = { of: '', by: {} }; };
+export const startReport = () => { ticks.value = ticksOf(TECH_START); skip.value = []; row.value = 'page'; shots.value = { of: '', by: {} }; };
 
 export const designOf = (p: Project) => resolveDesign(p.report, loadDefaultDesign());
 export const save = (label: string, fn: (x: Required<ReportDesign>, draft: Project) => void, merge = label) =>
@@ -32,9 +35,14 @@ export function pagesOf(p: Project): ReportPage[] {
 }
 export const pageNow = (p: Project) => { const all = pagesOf(p).filter((x) => !x.empty), id = at.value[designOf(p).layout]; return all.find((x) => x.id === id) ?? all[0]; };
 export const choose = (id: string) => { at.value = { ...at.value, [designOf(app.store.project.value).layout]: id }; row.value = 'page'; };
+export function surfacesWarning(p: Project) {
+  const n = resolveScene(p).surfaces.filter((x) => x.visible && takesLight(x)).length;
+  return `The Surfaces page adds ${surfacesTime(n)} to making the report: it works out ${n === 1 ? '1 surface' : `each of the ${n} surfaces`} by itself.`;
+}
 export function include(p: Project, ids: string[], on: boolean) {
   if (designOf(p).layout === 'presentation') return save('Report pages', (x) => { for (const pg of x.pages) if (ids.includes(pg.id)) pg.on = on; }, ids.length > 1 ? 'all' : `on${ids[0]}`);
   if (on && ids.includes('views')) skip.value = [];
+  if (on && ids.includes('surfaces') && !ticks.value.surfaces && !emptyPage(p, 'surfaces')) toast(surfacesWarning(p), 9000);
   ticks.value = { ...ticks.value, ...Object.fromEntries(ids.flatMap((id) => partsOf(id as TechPage)).map((k) => [k, on])) };
 }
 export async function run(everyZone: boolean, page?: string) {
