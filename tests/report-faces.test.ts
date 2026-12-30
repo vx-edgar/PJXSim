@@ -3,7 +3,8 @@ import { behindFront, blends, depthOfLight, evenness, findFaces, judged, levelSh
 import { targetChecks } from '../src/report/checks';
 import { createProjector } from '../src/model/projector';
 import power from '../src/library/data/power.json';
-import library from '../src/library/data/panasonic.json';
+import panasonic from '../src/library/data/panasonic.json';
+import christie from '../src/library/data/christie.json';
 import type { Vec3 } from '../src/model/types';
 
 // a wall facing the audience (+z) lit all over, from x0 to x1, at depth z, and its two triangles
@@ -137,7 +138,7 @@ test('curved and small parts are not judged, unless most of the light lands on t
 });
 
 test('the makers’ power figures belong to projectors of the library', () => {
-  const ids = new Set((library as any).models?.map((m: any) => m.id) ?? (library as any).map((m: any) => m.id)), bad = Object.keys(power).filter((k) => !ids.has(k));
+  const ids = new Set([...panasonic, ...christie].map((m) => m.id)), bad = Object.keys(power).filter((k) => !ids.has(k));
   expect(bad).toEqual([]);
   for (const x of Object.values(power as Record<string, { w: number; db: number }>)) { expect(x.w).toBeGreaterThan(100); expect(x.db).toBeGreaterThan(15); }
 });

@@ -168,7 +168,7 @@ const Src = ({ href, text = 'source' }: { href?: string; text?: string }) => (hr
 // The case as the maker's sheet gives it, and where its 3D shape came from.
 function BodyFacts({ m }: { m: ProjectorModel }) {
   const i = m.info!;
-  return <p class="lens-facts small muted">{[i.size, i.weightKg && `${i.weightKg} kg`, i.note].filter(Boolean).join(' · ')}{i.geometry && <><br />{i.geometry}</>} <Src href={i.geometrySource} text="3D file" /> <Src href={m.source} text="spec sheet" /></p>;
+  return <p class="lens-facts small muted">{[i.size, i.weightKg && `${i.weightKg} kg`, i.note].filter(Boolean).join(' · ')}{i.geometry && <><br />{i.geometry}</>} <Src href={i.geometrySource} text={/CAD/.test(i.geometry ?? '') ? '3D file' : 'drawings'} /> <Src href={m.source} text="spec sheet" /></p>;
 }
 
 // A lens on this body: what it can do, how far it sticks out and where its beam starts; facts not published are marked.

@@ -39,6 +39,7 @@
 - **Choose the dimensions in a share:** in **Share preview**, untick the measurements your client should not see. See [Choose the dimensions](26-share-preview.md#choose-the-dimensions).
 - **Projector border and Projector ID in the share preview:** your client turns them on and off. They start as in your project. See [What the client can do](26-share-preview.md#what-the-client-can-do).
 - **Panasonic lenses put right:** **ET-C1U090** is bent and turns the beam, **ET-DLE035** projects above the RZ990 family, **ET-D3LES250** is in the lists, and every lens now has its real shape. Projects keep the lens they were saved with. See [True size and shape](13-adding-projectors.md#true-size-and-shape).
+- **Christie projectors:** 28 models, from the Captiva to the Eclipse G3, with 245 projector and lens pairs at their true size. Bent and mirror lenses send the beam the way the real ones do. See [True size and shape](13-adding-projectors.md#true-size-and-shape).
 
 ## 29 December 2026
 

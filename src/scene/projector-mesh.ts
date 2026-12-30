@@ -72,7 +72,8 @@ export function hardwareGeometry(h: Hardware) {
   const raw = buildInBodyFrame(h);
   g = { body: raw.body.applyMatrix4(rot), lens: raw.lens?.applyMatrix4(rot) ?? null };
   // maker's meshes: smooth shading across faces closer than 30°, so simplified flat panels read flat and chamfers stay crisp
-  const shade = (geo: THREE.BufferGeometry, mesh?: string) => (mesh ? toCreasedNormals(geo, Math.PI / 6) : (geo.computeVertexNormals(), geo));
+  // (in mm while at it: toCreasedNormals takes corners on the same 1/100 of a unit for one, which in metres is 1 cm)
+  const shade = (geo: THREE.BufferGeometry, mesh?: string) => (mesh ? toCreasedNormals(geo.scale(1000, 1000, 1000), Math.PI / 6).scale(0.001, 0.001, 0.001) : (geo.computeVertexNormals(), geo));
   g = { body: shade(g.body, h.body.mesh), lens: g.lens && shade(g.lens, h.lens?.mesh) };
   const waiting = (h.body.mesh && !meshGeometry(h.body.mesh)) || (h.lens?.mesh && !meshGeometry(h.lens.mesh));
   if (!waiting) cache.set(key, g); // a CAD mesh not loaded yet: build again once it is
