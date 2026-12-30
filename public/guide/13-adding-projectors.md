@@ -24,13 +24,13 @@
 
 ## The projector library
 
-**What it is for:** real projectors and lenses, with the zoom, shift and size from the maker's own sheets. Panasonic comes first: all 93 projectors of its lineup and 721 projector and lens pairs, under Panasonic's own series names. Then Epson: 39 projectors with interchangeable or built-in lenses, from the EB-L690 to the 30,000 lm EB-L30000U, and 533 pairs. **Digital Projection** has 23 projectors, from the E-Vision 5000 UST to the TITAN Laser 47000 and the INSIGHT 8K.
+**What it is for:** real projectors and lenses, with the zoom, shift and size from the maker's own sheets. Panasonic comes first: all 93 projectors of its lineup and 721 projector and lens pairs, under Panasonic's own series names. Barco has 26: the G62, G100, I600, I65 and QDX series. Then Epson: 39 projectors with interchangeable or built-in lenses, from the EB-L690 to the 30,000 lm EB-L30000U, and 533 pairs. Then Christie: 28 projectors, from the Captiva to the Eclipse G3, and 245 pairs. **Digital Projection** has 23 projectors, from the E-Vision 5000 UST to the TITAN Laser 47000 and the INSIGHT 8K.
 
 **How to use it**
 
 1. Open the **Add** tab and press **Projectors**.
 2. Type part of a name in **Search projectors** (1), for example `RQ35K2`, or pick a brand.
-3. The projectors are listed under their series, such as **PT-RQ25K Series**, in the order of Panasonic's lineup. Each series starts folded: click its name to open or fold it. A search opens the series that match.
+3. The projectors are listed under their series, such as **PT-RQ25K Series**, in the order of the maker's lineup. Each series starts folded: click its name to open or fold it. A search opens the series that match.
 4. Click a model (2) to add it with its standard zoom lens.
 5. Or open **Lenses** and click a lens (3) to add it with that one. The list shows each lens's name and its throw ratio on that projector.
 
@@ -44,7 +44,7 @@ Already placed one? Select it and type in **Model** in the inspector to swap it.
 
 **What it is for:** knowing if the projector fits, and which shadows it casts.
 
-Panasonic and Digital Projection bodies and lenses are drawn from the maker's own 3D files, or its drawings where there is none, made lighter so the scene stays quick. Epson publishes no 3D files, so its bodies and lenses are modelled from the drawings in its spec sheets. None of them carries a logo.
+Panasonic, Barco and Digital Projection bodies and lenses are drawn from the makers' own 3D files, made lighter so the scene stays quick; the Digital Projection models without one are modelled from its drawings. Epson publishes no 3D files, so its bodies and lenses are modelled from the drawings in its spec sheets. Christie's are our own models too, built from its dimensioned drawings, or from published sizes and photos where it shows none. None of them carries a logo.
 
 ![Panasonic projectors side by side, each at its true size](img/13-lineup.jpg)
 
@@ -58,10 +58,21 @@ Panasonic and Digital Projection bodies and lenses are drawn from the maker's ow
 ![Digital Projection projectors side by side, each at its true size](img/13-digital-projection.jpg)
 
 - A few Panasonic models and lenses have no published 3D file. The body is then a box of the sheet's size, the lens is modelled from the sheet's drawing.
+- **Barco:** all eight ILD lenses of the I600 and I65 have their real shape. In the G62, G100 and QDX series one lens has; the others stand in with a simpler shape for now. The ultra short throw lenses of those series, and the ILD 0.35 of the I65, are not in yet.
 - Projectors with a built-in lens have no lens choice.
 - A project keeps the lens it was saved with. If the library lens was corrected later, the **Lens** list says **old, pick it again**, or choose another lens and then this one again.
 
 ![A periscope lens set to beam up: to throw level, the body stands on its front](img/13-periscope.jpg)
+
+**Christie projectors:**
+
+![Christie projectors and lenses at their true size](img/13-christie.jpg)
+
+- **Eclipse G3, Griffyn, Sapphire and M:** Christie shows the dimensioned drawings of these only to its partners. Their size is as published; the place of the lens and how far each lens stands out are read off product photos, about 10 to 15 mm either way. The Eclipse uses the Griffyn's throw figures.
+- **Bent lenses** (0.38:1 and 0.46:1 on HS and Jazz, 0.37:1 on GS and M, 0.38:1 on Griffyn, Sapphire and Eclipse) send the beam to the left of the projector, seen from behind. The 0.34:1 lens of Korus and Jazz lifts it 223 mm.
+- **Mirror lens** 0.36:1 of the GS throws the beam back over the body, so the projector faces away from the screen. The **Captiva** has its mirror inside: the side with the connectors faces the screen. Christie doesn't print how high its image sits, so check that on site.
+- **Lens shift:** Christie prints it as a share of half the image. PJxSim shows it as a share of the whole image, so 100 % on Christie's sheet is 50 % here.
+- **Lumens** are Christie's ISO lumens; the Eclipse G3 has only an ANSI figure.
 
 ## Projectors from a table
 
