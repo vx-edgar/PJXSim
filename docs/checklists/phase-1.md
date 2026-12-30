@@ -956,3 +956,10 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Add an **I600-4K15** and try its lenses: each has its own shape, and with **ILD 0.37 UST 90°** the beam leaves on the right, seen from behind.
 - [ ] Add a **QDX-4K45**: the lens sits left of the middle, seen from behind, and no maker's logo is on the case.
 - [ ] Open the lenses of a G100-W22: each has its name and throw ratio.
+
+## Epson projectors (30 December)
+
+- [ ] **Add › Projectors**, brand **Epson**. Expect 39 models in series, from EB-PU2220 to EB-L890, each with its lenses and their throw ratios.
+- [ ] Add an EB-PU2220B. Expect the real case with the ELPLM15 standing 26 mm out, and no logos.
+- [ ] Change its lens to ELPLX02. Expect the mirror head over the case and the beam going back over the projector, with the image starting level with the lens.
+- [ ] Search `QL7000`. Expect 3840×2160 and the ELPLX02S.

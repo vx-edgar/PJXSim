@@ -41,6 +41,7 @@
 - **Resolution and aspect ratio of a projector:** pick 4K with Quad Pixel Drive on or the projector's native resolution, and a 16:10, 16:9 or 4:3 image. See [Resolution and aspect ratio](14-projector-settings.md#resolution-and-aspect-ratio).
 - **Panasonic lenses put right:** **ET-C1U090** is bent and turns the beam, **ET-DLE035** projects above the RZ990 family, **ET-D3LES250** is in the lists, and every lens now has its real shape. Projects keep the lens they were saved with. See [True size and shape](13-adding-projectors.md#true-size-and-shape).
 - **Barco projectors:** 26 models in the library, the G62, G100, I600, I65 and QDX series, with their lenses, lens shift and throw, and bodies drawn from Barco's own 3D files. See [The projector library](13-adding-projectors.md#the-projector-library).
+- **Epson projectors, true to size:** 39 models and 533 projector and lens pairs, with bodies and lenses modelled from the drawings in Epson's sheets, without logos. Zoom, lens shift, image size, free space and how far each lens sticks out come from the same sheets. The ultra-short ELPLX01, ELPLX02 and ELPLX03 now throw back over the projector, as the real ones do. In a saved project, pick the lens again to get the new figures. See [The projector library](13-adding-projectors.md#the-projector-library).
 
 ## 29 December 2026
 
