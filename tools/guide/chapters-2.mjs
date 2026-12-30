@@ -198,6 +198,8 @@ export default {
   '14': async () => {
     let s = await flat({ width: 1600, height: 900 }); await s.select('PJ 1'); const p = (n) => s.section(n);
     await s.shot('14-inspector', { clip: RIGHT });
+    await s.sections('Projector'); const m = s.insp().getByLabel('Model', { exact: true }); await m.fill('RQ35K2'); await s.page.keyboard.press('Enter'); await s.wait(); await s.insp().getByRole('combobox', { name: 'Aspect ratio', exact: true }).selectOption('16:9 (3840 × 2160)'); await s.wait(); await s.shot('14-output', { clip: p('Projector'), pad: 8 });
+    s = await flat({ width: 1600, height: 900 }); await s.select('PJ 1');
     await s.sections('Lens'); const l = p('Lens'); await s.shot('14-lens', { clip: l, pad: 14, marks: [[l.locator('input[type=range]').first(), 1], [l.locator('.shift-pad').first(), 2], [l.locator('input[type=range]').nth(1), 3], [l.locator('input[type=number]').first(), 4]] });
     await s.sections('Aim / Rotation'); const lock = p('Aim / Rotation').getByRole('checkbox', { name: 'Lock aim' }); await lock.check(); await s.shot('14-aim', { clip: p('Aim / Rotation'), pad: 8 }); await lock.uncheck();
     s = await town({ width: 1600, height: 1100 }, null); await s.run(longLens); await s.select('PJ 1'); await s.sections('Lens'); await s.section('Lens').getByText('Focus on the image centre').scrollIntoViewIfNeeded(); await s.wait(); await s.shot('14-focus', { clip: s.page.getByRole('group', { name: 'Focus', exact: true }), pad: 10 });

@@ -9,6 +9,8 @@ import { reportSections, createAppApi } from '../sprinkles/host';
 import { contrastRatio, contrastWord } from '../model/photometry';
 import { resolveScene } from '../model/scene';
 import { countUnits, totalLumens } from '../model/stack';
+import { outputText } from '../model/output';
+import { findModel } from '../library/library';
 import { projectorFacts } from './facts';
 import { esc, GUARD, PRINT, standardViews, pageViews, scaleHtml, legendRow, fitAutoRanges, inLight, inContrast, litPoints, ratio, photographer, GAIN_NOTE } from './report';
 import { gridHtml, gridPages, whole } from './layout';
@@ -154,7 +156,7 @@ ${chip('Simulation study', 'prop')}</div><p class="meta">${[raw('docNo'), rev, d
 <dt>Output</dt><dd>${esc(range(prj.map((x) => x.lumens)))} lm per projector (rated)</dd><dt>Throw distance</dt><dd>${range(throws, 1)} m</dd></dl>${chip('Proposed', 'prop')}`));
     } else if (id === 'equipment') {
       const card = (kind: string, name: string, qty: number, rows: [string, string][]) => `<div class="card"><div class="lab">${kind}</div><div class="ch"><b>${esc(name)}</b><span class="acc">× ${qty}</span></div><table>${rows.map(([a, b]) => `<tr><th>${a}</th><td>${b.split('\n').map((l) => `<span>${esc(l)}</span>`).join(' ')}</td></tr>`).join('')}</table></div>`;
-      const byModel = models.map((m) => { const xs = prj.filter((x) => `${x.brand} ${x.model}`.trim() === m), x = xs[0]; return card('Projector', m, countUnits(xs), [['Resolution', `${x.resX} × ${x.resY}`], ['Light output', `${x.lumens.toLocaleString()} lm`], ['Used on', once(xs.map((y) => y.name)).join(', ')]]); });
+      const byModel = models.map((m) => { const xs = prj.filter((x) => `${x.brand} ${x.model}`.trim() === m), x = xs[0]; return card('Projector', m, countUnits(xs), [['Resolution', once(xs.map((y) => `${y.resX} × ${y.resY} (${outputText(y, findModel(y.ref.modelId))})`)).join('\n')], ['Light output', `${x.lumens.toLocaleString()} lm`], ['Used on', once(xs.map((y) => y.name)).join(', ')]]); });
       const byLens = [...new Set(prj.map((x) => x.lensName))].map((l) => { const xs = prj.filter((x) => x.lensName === l), L = xs[0].limits; return card('Lens', l || '–', countUnits(xs), [['Throw ratio used', once(xs.map((x) => `${xs.length > 12 ? '' : `${x.name} · `}${x.throwRatio.toFixed(2)}:1`)).join('\n')], ['Throw ratio range', `${L.throwMin} – ${L.throwMax}:1`], ['Lens shift V', `${L.shiftVMin} to ${L.shiftVMax} %`], ['Lens shift H', `${L.shiftHMin} to ${L.shiftHMax} %`], ...(xs.length > 12 ? [['Used on', once(xs.map((y) => y.name)).join(', ')] as [string, string]] : [])]); });
       add(id, `<div class="cards">${[...byModel, ...byLens].join('')}</div><p class="note">Specifications as entered in the project, from the manufacturers' public data.</p>`);
     } else if (id === 'positioning') {
