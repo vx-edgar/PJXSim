@@ -34,10 +34,10 @@ test('the report stands beside the stage: orbit, add the view on screen, preview
 test('page pictures: one for each page, how many sheets there are, and they follow a tick and the paper', async ({ page }) => {
   await freshPreset(page); await report(page);
   const pics = strip(page).locator('iframe'), sheets = async () => parseInt(await panel(page).locator('footer .muted').innerText()) || 0;
-  await expect(pics).toHaveCount(10, { timeout: 60_000 }); const all = await sheets(); expect(all).toBeGreaterThan(10);
+  await expect(pics).toHaveCount(11, { timeout: 60_000 }); const all = await sheets(); expect(all).toBeGreaterThan(10);
   await expect(strip(page).locator('.strip-page').first().frameLocator('iframe').locator('.sheet')).toContainText('Projectors used');
   expect(await page.locator('#app').getAttribute('inert')).toBeNull(); await expect(page.locator('.report-maker')).toHaveCount(0);
-  await strip(page).getByRole('checkbox', { name: 'Light and pixels' }).uncheck(); await expect.poll(sheets).toBeLessThan(all); await expect(pics).toHaveCount(10); // the page stays in the strip
+  await strip(page).getByRole('checkbox', { name: 'Light and pixels' }).uncheck(); await expect.poll(sheets).toBeLessThan(all); await expect(pics).toHaveCount(11); // the page stays in the strip
   await reportRow(page, 'Settings'); await page.getByRole('radio', { name: 'Portrait' }).click();
   await expect.poll(async () => { const b = (await strip(page).locator('.page-pic-in').first().boundingBox())!; return b.height > b.width; }, { timeout: 60_000 }).toBe(true);
 });

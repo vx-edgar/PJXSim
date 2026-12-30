@@ -218,7 +218,7 @@ Each page has its picture in the strip. Pages made of several parts let you swit
 
 **How to use it**
 
-1. In the **Technical** report, tick **Surfaces** in the strip. It is off in every new report.
+1. In the **Technical** report, tick **Surfaces** in the strip. It is off in every new report, and **All pages** leaves it as it is.
 2. A message says how much time it adds. Every surface is worked out by itself, so a model in hundreds of parts takes longest. The same message stays in the panel when you choose the page.
 3. Press **Open report**. The table has a line for each surface: gain, lit, blend, shadow, light, contrast and pixel size.
 

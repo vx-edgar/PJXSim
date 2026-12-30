@@ -127,7 +127,7 @@ export function ReportPanel() {
         </Row>
         <Row id="page" name={page.name} value="this page">{thisPage}</Row>
         <Row id="pages" name="Pages" value={`${full.filter((x) => x.on).length} of ${full.length}`}>
-          <label class="check"><input type="checkbox" data-help="report.all" checked={full.every((x) => x.on)} onChange={(e) => include(p, pages.map((x) => x.id), e.currentTarget.checked)} /> All pages</label>
+          <label class="check"><input type="checkbox" data-help="report.all" checked={full.every((x) => x.on || (!pres && x.id === 'surfaces'))} onChange={(e) => { const on = e.currentTarget.checked; include(p, pages.map((x) => x.id).filter((id) => pres || !on || id !== 'surfaces'), on); }} /> All pages</label>
           {empty.length > 0 && <><h5>Nothing to show in this project</h5><ul class="report-none">{empty.map((x) => <li key={x.id} title={emptyPage(p, x.id)![1]}>{x.name}<i class="muted">{x.empty}</i></li>)}</ul></>}
         </Row>
         <Row id="views" name="Views" value={pres ? String(p.views.length) : p.views.length ? `${views} of ${p.views.length}` : 'Standard'}>
@@ -160,7 +160,7 @@ for (const [id, name, tip, desc] of [
   ['report.row.views', 'Views', 'The views in the report', 'Your saved views as pictures, in the order of the report. Drag one to move it; the pencil renames it. Add what the 3D view shows now with This view.'],
   ['report.part', 'Part of this page', 'Tick to include it', undefined],
   ['report.view', 'View in the report', 'Tick to include this view', undefined],
-  ['report.all', 'All pages', 'All pages in the report, or none', 'Tick single pages in the strip under the 3D view.'],
+  ['report.all', 'All pages', 'All pages in the report, or none', 'Tick single pages in the strip under the 3D view. The Surfaces page of the Technical report takes time, so it only comes with its own tick.'],
   ['report.zone', 'Zone', 'Choose the zone to work on', 'Its scene comes on the stage, and the report shows its views, pages, texts and paper. The same as picking it under Zone at the top of the app.'],
   ['report.snapshot', 'Snapshot this view', 'Add what the 3D view shows now to the report', 'Saves the camera, the analysis and the look as a saved view, ticked for the report. The report takes the picture fresh and sharp when you open it. Rename it with the pencil on its picture.'],
   ['view.move', 'Move this view', 'Drag to move this view', 'The report and the Saved views list follow this order. With a view\'s picture focused, Alt + ← / → does the same. On a tablet, drag it by these dots.'],
