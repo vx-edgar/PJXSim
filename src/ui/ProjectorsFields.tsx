@@ -3,8 +3,9 @@
 import { useState } from 'preact/hooks';
 import { app, deg, rad } from './app-parts';
 import { Num, Group } from './fields';
-import { AimLock, CLAMP_TEXT, CUSTOM_LIMITS, ModelPicker, StackFields } from './Inspector';
+import { AimLock, CLAMP_TEXT, CUSTOM_LIMITS, ModelPicker, OutputFields, StackFields } from './Inspector';
 import { findModel } from '../library/library';
+import { sameShape, setOutput } from '../model/output';
 import { changeModel, clampToLens, startThrow } from '../model/projector';
 import { fromAnchor, originAnchor, toWorld, turnAboutPivot } from '../model/scene';
 import { toUp, fromUp } from '../core/axes';
@@ -54,6 +55,7 @@ export function ProjectorsFields({ list }: { list: Projector[] }) {
           {oneModel && !model && oneLens && !custom && <option value="">{first.lensName}</option>}
           {model && oneLens && !custom && first.ref.lensId && !model.lenses.some((l) => l.id === first.ref.lensId) && <option value={first.ref.lensId}>{first.lensName} (old, pick it again)</option>}
           <option value="custom">Custom lens (no limits)</option></select></label>
+      {model && <OutputFields list={list} model={model} set={(label, r, o) => set(label, (x) => setOutput(x, model, r ?? sameShape(x, o!)))} />}
       {!oneModel && <p class="muted small">Different models: pick one model for all to choose its lens.</p>}
       {warn && <p class="warn" role="status">{warn}</p>}
       <StackFields ids={list.map((x) => x.id)} />

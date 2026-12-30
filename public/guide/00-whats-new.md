@@ -38,6 +38,7 @@
 - **Borders stay visible over the blend:** with **Border round the image** on, the border no longer fades where images overlap. See [Pattern options](15-test-patterns.md#pattern-options).
 - **Choose the dimensions in a share:** in **Share preview**, untick the measurements your client should not see. See [Choose the dimensions](26-share-preview.md#choose-the-dimensions).
 - **Projector border and Projector ID in the share preview:** your client turns them on and off. They start as in your project. See [What the client can do](26-share-preview.md#what-the-client-can-do).
+- **Resolution and aspect ratio of a projector:** pick 4K with Quad Pixel Drive on or the projector's native resolution, and a 16:10, 16:9 or 4:3 image. See [Resolution and aspect ratio](14-projector-settings.md#resolution-and-aspect-ratio).
 - **Panasonic lenses put right:** **ET-C1U090** is bent and turns the beam, **ET-DLE035** projects above the RZ990 family, **ET-D3LES250** is in the lists, and every lens now has its real shape. Projects keep the lens they were saved with. See [True size and shape](13-adding-projectors.md#true-size-and-shape).
 - **Digital Projection in the library:** 23 projectors with their lenses, at their true size: E-Vision, M-Vision, TITAN and INSIGHT. Pick the brand in **Add › Projectors**. See [True size and shape](13-adding-projectors.md#true-size-and-shape).
 

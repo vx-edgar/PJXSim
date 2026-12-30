@@ -523,6 +523,22 @@
   "lumens": 42000,
   "resX": 3840,
   "resY": 2400,
+  "outputs": [
+   {
+    "name": "Quad Pixel Drive on",
+    "resX": 3840,
+    "resY": 2400
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1200
+   }
+  ],
+  "native": [
+   1920,
+   1200
+  ],
   "lenses": [
    {
     "name": "ET-D3LES250",
@@ -2447,6 +2463,22 @@
   "lumens": 30500,
   "resX": 3840,
   "resY": 2400,
+  "outputs": [
+   {
+    "name": "Quad Pixel Drive on",
+    "resX": 3840,
+    "resY": 2400
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1200
+   }
+  ],
+  "native": [
+   1920,
+   1200
+  ],
   "lenses": [
    {
     "name": "ET-D3LES20",
@@ -5867,6 +5899,22 @@
   "lumens": 20000,
   "resX": 3840,
   "resY": 2400,
+  "outputs": [
+   {
+    "name": "Quad Pixel Drive on",
+    "resX": 3840,
+    "resY": 2400
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1200
+   }
+  ],
+  "native": [
+   1920,
+   1200
+  ],
   "lenses": [
    {
     "name": "ET-D3LEW10",
@@ -9277,6 +9325,22 @@
   "lumens": 16000,
   "resX": 3840,
   "resY": 2400,
+  "outputs": [
+   {
+    "name": "Quad Pixel Drive on",
+    "resX": 3840,
+    "resY": 2400
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1200
+   }
+  ],
+  "native": [
+   1920,
+   1200
+  ],
   "lenses": [
    {
     "name": "ET-D3LEW10",
@@ -14392,6 +14456,22 @@
   "lumens": 20000,
   "resX": 3840,
   "resY": 2400,
+  "outputs": [
+   {
+    "name": "Quad Pixel Drive on",
+    "resX": 3840,
+    "resY": 2400
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1200
+   }
+  ],
+  "native": [
+   1920,
+   1200
+  ],
   "lenses": [
    {
     "name": "ET-D3LES250",
@@ -15383,6 +15463,22 @@
   "lumens": 15000,
   "resX": 3840,
   "resY": 2400,
+  "outputs": [
+   {
+    "name": "Quad Pixel Drive on",
+    "resX": 3840,
+    "resY": 2400
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1200
+   }
+  ],
+  "native": [
+   1920,
+   1200
+  ],
   "lenses": [
    {
     "name": "ET-C1S600",
@@ -16049,6 +16145,22 @@
   "lumens": 15000,
   "resX": 3840,
   "resY": 2400,
+  "outputs": [
+   {
+    "name": "Quad Pixel Drive on",
+    "resX": 3840,
+    "resY": 2400
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1200
+   }
+  ],
+  "native": [
+   1920,
+   1200
+  ],
   "lenses": [
    {
     "name": "ET-C1S600",
@@ -16715,6 +16827,22 @@
   "lumens": 12000,
   "resX": 3840,
   "resY": 2400,
+  "outputs": [
+   {
+    "name": "Quad Pixel Drive on",
+    "resX": 3840,
+    "resY": 2400
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1200
+   }
+  ],
+  "native": [
+   1920,
+   1200
+  ],
   "lenses": [
    {
     "name": "ET-C1S600",
@@ -17381,6 +17509,22 @@
   "lumens": 12000,
   "resX": 3840,
   "resY": 2400,
+  "outputs": [
+   {
+    "name": "Quad Pixel Drive on",
+    "resX": 3840,
+    "resY": 2400
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1200
+   }
+  ],
+  "native": [
+   1920,
+   1200
+  ],
   "lenses": [
    {
     "name": "ET-C1S600",
@@ -18047,6 +18191,22 @@
   "lumens": 10000,
   "resX": 3840,
   "resY": 2400,
+  "outputs": [
+   {
+    "name": "Quad Pixel Drive on",
+    "resX": 3840,
+    "resY": 2400
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1200
+   }
+  ],
+  "native": [
+   1920,
+   1200
+  ],
   "lenses": [
    {
     "name": "ET-C1S600",
@@ -18713,6 +18873,22 @@
   "lumens": 10000,
   "resX": 3840,
   "resY": 2400,
+  "outputs": [
+   {
+    "name": "Quad Pixel Drive on",
+    "resX": 3840,
+    "resY": 2400
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1200
+   }
+  ],
+  "native": [
+   1920,
+   1200
+  ],
   "lenses": [
    {
     "name": "ET-C1S600",
@@ -19379,6 +19555,22 @@
   "lumens": 8000,
   "resX": 3840,
   "resY": 2400,
+  "outputs": [
+   {
+    "name": "Quad Pixel Drive on",
+    "resX": 3840,
+    "resY": 2400
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1200
+   }
+  ],
+  "native": [
+   1920,
+   1200
+  ],
   "lenses": [
    {
     "name": "ET-C1S600",
@@ -20045,6 +20237,22 @@
   "lumens": 8000,
   "resX": 3840,
   "resY": 2400,
+  "outputs": [
+   {
+    "name": "Quad Pixel Drive on",
+    "resX": 3840,
+    "resY": 2400
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1200
+   }
+  ],
+  "native": [
+   1920,
+   1200
+  ],
   "lenses": [
    {
     "name": "ET-C1S600",
@@ -26039,6 +26247,22 @@
   "lumens": 7500,
   "resX": 3840,
   "resY": 2160,
+  "outputs": [
+   {
+    "name": "Quad Pixel Drive on",
+    "resX": 3840,
+    "resY": 2160
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1080
+   }
+  ],
+  "native": [
+   1920,
+   1080
+  ],
   "lenses": [
    {
     "name": "ET-DLE170",
@@ -26521,6 +26745,22 @@
   "lumens": 6500,
   "resX": 3840,
   "resY": 2160,
+  "outputs": [
+   {
+    "name": "Quad Pixel Drive on",
+    "resX": 3840,
+    "resY": 2160
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1080
+   }
+  ],
+  "native": [
+   1920,
+   1080
+  ],
   "lenses": [
    {
     "name": "ET-DLE170",
@@ -31831,6 +32071,22 @@
   "lumens": 6000,
   "resX": 3840,
   "resY": 2160,
+  "outputs": [
+   {
+    "name": "Quad Pixel Drive on",
+    "resX": 3840,
+    "resY": 2160
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1080
+   }
+  ],
+  "native": [
+   1920,
+   1080
+  ],
   "lenses": [
    {
     "name": "Built-in lens",
@@ -31910,6 +32166,22 @@
   "lumens": 5200,
   "resX": 3840,
   "resY": 2160,
+  "outputs": [
+   {
+    "name": "Quad Pixel Drive on",
+    "resX": 3840,
+    "resY": 2160
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1080
+   }
+  ],
+  "native": [
+   1920,
+   1080
+  ],
   "lenses": [
    {
     "name": "Built-in lens",
@@ -35961,6 +36233,22 @@
   "lumens": 8000,
   "resX": 3840,
   "resY": 2400,
+  "outputs": [
+   {
+    "name": "Quad Pixel Drive on",
+    "resX": 3840,
+    "resY": 2400
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1200
+   }
+  ],
+  "native": [
+   1920,
+   1200
+  ],
   "lenses": [
    {
     "name": "Built-in lens",
@@ -36039,6 +36327,22 @@
   "lumens": 7300,
   "resX": 3840,
   "resY": 2400,
+  "outputs": [
+   {
+    "name": "Quad Pixel Drive on",
+    "resX": 3840,
+    "resY": 2400
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1200
+   }
+  ],
+  "native": [
+   1920,
+   1200
+  ],
   "lenses": [
    {
     "name": "Built-in lens",
@@ -36117,6 +36421,22 @@
   "lumens": 6500,
   "resX": 3840,
   "resY": 2400,
+  "outputs": [
+   {
+    "name": "Quad Pixel Drive on",
+    "resX": 3840,
+    "resY": 2400
+   },
+   {
+    "name": "native resolution",
+    "resX": 1920,
+    "resY": 1200
+   }
+  ],
+  "native": [
+   1920,
+   1200
+  ],
   "lenses": [
    {
     "name": "Built-in lens",

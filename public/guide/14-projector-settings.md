@@ -15,6 +15,19 @@ Select a projector and everything about it is in the inspector, in sections. Cli
 
 If a new lens can't keep the old zoom or shift, the value moves to its nearest limit and a note tells you. **Custom lens** removes all limits so you can plan what a lens *would need*; the inspector then lists library lenses that can do it.
 
+## Resolution and aspect ratio
+
+**What it is for:** planning with what the projector really sends out: 4K or its native resolution, and a 16:10, 16:9 or 4:3 image.
+
+**How to use it:** in the **Projector** section, pick a **Resolution** and an **Aspect ratio**.
+
+![Resolution and aspect ratio of a projector](img/14-output.jpg)
+
+- **Resolution** lists what the maker's sheet gives. Panasonic projectors with Quad Pixel Drive have two: 4K with it on, and their native resolution, WUXGA or Full HD. The image keeps its size, only the pixels change. A projector with one resolution just shows it.
+- **Aspect ratio** starts with the shape of the projector's own chip. Another shape uses only part of the chip: the image gets lower or narrower at the same zoom, and that part's share of the light reaches it (an estimate).
+- The throw range and shift range follow the shape, as in the makers' sheets, so the **Throw ratio** changes while the lens itself stays where it is.
+- Pixel size, brightness, test patterns, reports and CSV use what you picked. **Lumens** stays the projector's rated figure.
+
 ## Zoom and lens shift
 
 **What it is for:** the size of the image, and sliding it into place without turning the projector, so it stays a clean rectangle.
