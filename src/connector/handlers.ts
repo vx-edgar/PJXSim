@@ -100,7 +100,7 @@ function editSurface(id: string, a: Args, label: string, amend = false) {
 }
 
 async function screenshot(a: Args) {
-  await app.vp.sync.whenLoaded();
+  await app.vp.sync.whenDrawn();
   app.vp.screenshot(); // draws the view; the canvas is read straight after, before the browser clears it
   const src = app.vp.renderer.domElement;
   if (!src.width || !src.height) throw new Error('The 3D view is not showing: bring the PJxSim window to the front.');
@@ -129,7 +129,7 @@ export const HANDLERS: Record<string, (a: Args) => unknown> = {
   async get_stats(a) {
     const p = project();
     const ids: string[] = a.surface_ids?.length ? a.surface_ids : p.surfaces.filter((s) => s.visible).map((s) => s.id);
-    await app.vp.sync.whenLoaded();
+    await app.vp.sync.whenDrawn();
     const r = ids.length ? await computeStats(ids) : null;
     if (!r) return { note: 'No visible surfaces.' };
     const s = r.stats, sharp = sharpSpan(s.lit), span = (x: { min: number; avg: number; max: number }, d = 0) => ({ min: +x.min.toFixed(d), avg: +x.avg.toFixed(d), max: +x.max.toFixed(d) });

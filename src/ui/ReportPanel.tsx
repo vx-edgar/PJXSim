@@ -30,7 +30,7 @@ function ViewPicture({ v }: { v: SavedView }) {
   const [src, setSrc] = useState('');
   useEffect(() => {
     let on = true;
-    const t = setTimeout(async () => { await app.vp.sync.whenLoaded(); if (on) setSrc(app.vp.snapshot(v, 320, 206)); }); // after this frame, so the panel is up first
+    const t = setTimeout(async () => { await app.vp.sync.whenDrawn(); if (on) setSrc(app.vp.snapshot(v, 320, 206)); }); // after this frame, so the panel is up first
     return () => { on = false; clearTimeout(t); };
   }, [JSON.stringify([v.position, v.target, v.up, v.zoom, v.kind, v.mode, v.look])]);
   return src ? <img alt="" draggable={false} src={src} /> : <i />;

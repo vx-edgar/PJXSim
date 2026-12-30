@@ -5,6 +5,7 @@ import { lengthUnit } from '../core/length';
 import { solo, showBeams, beamInfo, measureColor, structureWire, proxyBodies, shadowsOn, simplify, splitView, type PaneLook } from '../core/view-prefs';
 import { isStructure, takesLight } from '../model/structures';
 import { shadedMaterial } from './projector-mesh';
+import { meshesIn, meshesReading } from '../library/meshes';
 import * as THREE from 'three';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import { progress } from '../core/platform';
@@ -863,7 +864,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   }
   effect(() => { const on = structureWire.value; untracked(() => { setWire(on); onRedraw?.(); }); });
   effect(() => { void shadowsOn.value; untracked(() => onRedraw?.()); });
-  effect(() => { void proxyBodies.value; void splitView.value; void structureWire.value; untracked(() => { redrawShadows(); syncAll(store.project.value); onRedraw?.(); }); }); // the case shape or its wireframe changed: shadows too
+  effect(() => { void meshesIn.value; void proxyBodies.value; void splitView.value; void structureWire.value; untracked(() => { redrawShadows(); syncAll(store.project.value); onRedraw?.(); }); }); // the case shape (or its 3D file came in) or its wireframe changed: shadows too
   syncAll(store.project.value);
 
   return {
@@ -906,6 +907,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     adopt: (assetId: string, o: THREE.Object3D) => { assetCache.set(assetId, Promise.resolve(o)); }, // a model just read by its import: not read a second time
     modelOf: ({ model: m }: Surface) => m && (joinedCache.get(m.assetId) ?? assetCache.get(m.assetId))?.then((o) => { if (!m.part && !m.without) return o; const c = o.clone(true); keepParts(c, m); return c; }), // a model already read, if it is
     whenLoaded: async () => { while (loading.size) await Promise.all([...loading]); }, // also what came in while waiting, such as the editor's stage on a project just opened to look
+    whenDrawn: async () => { while (loading.size || meshesReading().length) await Promise.all([...loading, ...meshesReading()]); }, // also the projectors' 3D shapes: for a picture, a file or a figure
     resync: () => { redrawShadows(); syncAll(store.project.value); },
   };
 }

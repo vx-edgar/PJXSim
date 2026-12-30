@@ -115,7 +115,7 @@ async function makePage({ pin = '', options = [], hidden, live, count }: ShareWh
   let ids = options.filter((id) => everyOption(p).some((l) => l.id === id));
   if (options.length && !ids.length) throw new Error('its options are no longer in the project');
   if (!ids.length) ids = [p.activeLayerId];
-  await vp.sync.whenLoaded();
+  await vp.sync.whenDrawn();
   const { projects, videos: refs } = clientOptions(ids.map((id) => inOption(p, id)));
   const videos: ClientVideo[] = [], missing: string[] = [];
   for (const [i, v] of refs.entries()) await packVideo(v, (at) => void step((i + at) / refs.length, 'Making the videos smaller…')).then((x) => videos.push(x), () => missing.push(v.ref.name));
@@ -137,7 +137,7 @@ async function makePage({ pin = '', options = [], hidden, live, count }: ShareWh
     files[path] = `data:${path.endsWith('.glb') ? 'model/gltf-binary' : 'image/jpeg'};base64,${await base64(await (await asset(path)).blob())}`;
   }));
   const show: ClientData = { shows, nits, live, count, assets: {}, view, look, pictures: [], solo: only, units: lengthUnit.value, measureColor: measureColor.value, coverageLook: coverageLook.value, ramp: mapRamp.value, date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
-    meshes: packedMeshes(new Set(bodies)), files };
+    meshes: await packedMeshes(new Set(bodies)), files };
   // What is left of the limit goes to the pictures (half of it at most) and then to the imported models.
   const models = new Set(surfaces.map((s) => s.model?.assetId)), images = Object.entries(all).filter(([id]) => !models.has(id)), reported = [...at.keys()];
   let room = LIMIT - page.length - (await pack(show)).length - videos.reduce((n, v) => n + v.b64.reduce((m, b) => m + b.length, 0), 0);
