@@ -2,6 +2,7 @@
 
 ## 30 December 2026
 
+- **Duplicate in the shared folder:** projects under **Shared folder** on Home have the copy button too, as thumbnails and in the list. See [Duplicate a shared project](34-shared-folder.md#duplicate-a-shared-project).
 - **Invert a floor plan:** a drawing with white lines on black becomes black on white, or the other way round. See [Edit the picture](08-surfaces.md#edit-the-picture).
 
 ## 29 December 2026

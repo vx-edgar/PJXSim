@@ -58,6 +58,16 @@ Everyone who uses the folder sees it: on **Home**, when you have a project open,
 
 Everyone who uses the folder can do this, also while someone has the project open: theirs takes the new name at their next Save. If the folder has a project with that name already, the new one gets a number. You need internet and to be signed in. A name changed under **On this device** goes to the shared folder at the next Save.
 
+## Duplicate a shared project
+
+**What it is for:** starting the next job from the last one, or trying a big change, without touching the original.
+
+**How to use it:** on **Home**, in **Shared folder**, point at a project and press the copy button at its top right (on an iPad it is always there). You need internet and to be signed in.
+
+![The copy button on a shared project](img/34-duplicate.jpg)
+
+The copy, named "… copy", is a file of its own in the shared folder, with you as its author. It holds what was last saved there, so if someone has the project open, their newest changes are not in it yet. A project of yours that is still waiting to upload gets the button once it is up.
+
 ## Delete a project
 
 **What it is for:** clearing old projects out of the shared folder without opening Google Drive.

@@ -1,6 +1,10 @@
 // The projects in the shared folder, as Home shows them. Works in the main window and in the desktop's own Home window.
 import { signal } from '@preact/signals';
 import { get, set, update } from 'idb-keyval';
+import { newId } from '../core/ids';
+import { progress } from '../core/platform';
+import { projectBlob, readProject } from '../model/file';
+import { everyOption } from '../model/options';
 import { driveConfig } from './config';
 import * as api from './api';
 import { NeedSignIn, Offline, me, setMe } from './auth';
@@ -135,6 +139,18 @@ export async function renameFile(id: string, to: string): Promise<string> {
   drive.entries.value = drive.entries.value.map((x) => (x.id === id ? { ...x, name } : x));
   await set(LIST(), { at: drive.listedAt.value, entries: drive.entries.value } satisfies Kept);
   return name;
+}
+
+// A project of its own beside the original, as it was last saved there. Not Drive's own copy: that would keep the project's id, and two files would count as one project here.
+export async function duplicateFile(e: DriveEntry) {
+  const bar = progress(`Copying ${e.name}…`);
+  try {
+    const p = await readProject(await api.read(await api.meta(e.id), (at) => bar.step(at / 2)));
+    const name = await freeName(`${e.name.replace(/ copy( \d+)?$/, '')} copy`), copy = { ...p, id: newId('prj'), name };
+    const f = await api.upload(undefined, { name: fileName(name), parents: [driveConfig.value!.folder], properties: { ...byMe(), pjxAt: Date.now().toString(36), pjxOptions: String(everyOption(p).length) } }, projectBlob(copy), (at) => bar.step(0.5 + at / 2));
+    if (e.thumb) await putPicture(f.id, e.thumb).catch(() => {}); // it comes with the next save
+  } finally { bar.close(); }
+  await refresh();
 }
 
 // Delete: into the folder's Archive, which Home doesn't list. pjxArchive says which folder that is, so a file moved back out by hand counts as a project again.

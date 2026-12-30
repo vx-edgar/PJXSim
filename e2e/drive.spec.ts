@@ -480,6 +480,23 @@ test('Save a copy into the shared folder: a second project with its models and a
   await ana.context.close();
 });
 
+test('duplicate from Home: a project of its own in the shared folder, with its picture; the original stays as it is', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), ben = await person(browser, drive, 'Ben Lee'), page = ben.page;
+  await signIn(ana.page); await saveShared(ana.page, 'Opera'); await expect.poll(() => drive.named(`${drive.named('Opera.pjx')!.id}.jpg`)).toBeTruthy();
+  const { id } = await project(ana.page), rev = drive.named('Opera.pjx')!.headRevisionId;
+  await signIn(page); await card(page, 'Opera').click(); await page.getByRole('button', { name: 'Open to look' }).click(); await expect(page.locator('.home')).toHaveCount(0); // so his device knows the original
+  await toolBtn(page, 'Home').click(); await expect(card(page, 'Opera').locator('img')).toBeVisible();
+  await card(page, 'Opera').hover(); await page.getByRole('button', { name: 'Duplicate Opera', exact: true }).click();
+  await expect(page.locator('.drive-list .recent-name')).toHaveText(['Opera copy', 'Opera']); await expect(card(page, 'Opera copy').locator('img')).toBeVisible();
+  const copy = drive.named('Opera copy.pjx')!; expect(copy).toMatchObject({ owner: 'Ben Lee', parents: [FOLDER] }); expect(copy.properties.pjxOpen).toBeUndefined();
+  await card(page, 'Opera copy').hover(); await page.getByRole('button', { name: 'Duplicate Opera copy', exact: true }).click(); await expect(card(page, 'Opera copy 2')).toBeVisible();
+  // it opens to edit, and what is saved in it stays out of the original
+  await card(page, 'Opera copy').filter({ hasNotText: 'copy 2' }).click(); await expect(page.getByLabel('Project name')).toHaveValue('Opera copy'); expect((await project(page)).id).not.toBe(id);
+  await rename(page, 'Only in the copy'); await save(page); await expect.poll(() => drive.named('Opera copy.pjx')!.data.toString()).toContain('Only in the copy');
+  expect(drive.named('Opera.pjx')!.headRevisionId).toBe(rev);
+  await ana.context.close(); await ben.context.close();
+});
+
 test('every control of the shared folder has help', async ({ browser }) => {
   const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page;
   const missing = () => page.evaluate(() => { const { controlName, helpFor } = (window as any).__pjx;
