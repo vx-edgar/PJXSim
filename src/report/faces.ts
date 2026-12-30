@@ -5,7 +5,7 @@ import type { Projector, Vec3 } from '../model/types';
 import type { LitSample } from '../analysis/lit-samples';
 import { basis } from '../model/projector';
 import { frustumAtUnit, projectPoint } from '../model/frustum';
-import { luxAt, optics, pixelSizeAt } from '../model/photometry';
+import { luxAt, nitsFromLux, optics, pixelSizeAt } from '../model/photometry';
 import { cross, dot, length, normalize, sub } from '../core/vec';
 import { sideOf, strike, type Ball, type Side } from './ball';
 
@@ -27,6 +27,12 @@ export const judged = <T extends Pick<Face, 'flat' | 'round' | 'light'>>(faces: 
   const loose = (f: T) => !f.flat && !f.round, all = faces.reduce((a, f) => a + f.light, 0);
   return faces.reduce((a, f) => a + (loose(f) ? f.light : 0), 0) > all / 2 ? faces : faces.filter((f) => !loose(f));
 };
+// Those faces taken together, each point counted by its area; lit, blend and shadow (in %) come from the faces that have such figures.
+export interface Together { lit: number; blend: number; shadow: number; lux: number; nits: number; pixel: number }
+export function together(rows: { f: Pick<Face, 'hits'>; share?: { coveredPct: number; blendPct: number; shadowPct: number } | null }[]): Together {
+  const hits = rows.flatMap((r) => r.f.hits), known = rows.flatMap((r) => (r.share?.coveredPct ? [{ s: r.share, area: sum(r.f.hits, (h) => h.area) / (r.share.coveredPct / 100) }] : [])); // area: of the whole face, from its lit part
+  return { lit: mean(known, (x) => x.s.coveredPct), blend: mean(known, (x) => x.s.blendPct), shadow: mean(known, (x) => x.s.shadowPct), lux: mean(hits, (h) => h.lux), nits: mean(hits, (h) => nitsFromLux(h.lux, h.gain)), pixel: mean(hits, (h) => h.pix) };
+}
 export interface View { n: Vec3; u: Vec3; v: Vec3; faces: Face[] } // faces that look the same way
 
 const cos = (deg: number) => Math.cos((deg * Math.PI) / 180), sum = <T,>(l: T[], f: (x: T) => number) => l.reduce((a, x) => a + f(x), 0);

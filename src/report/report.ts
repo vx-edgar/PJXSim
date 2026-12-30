@@ -211,7 +211,7 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
   const pages: string[] = [], { checksHtml, settingOutPages, SETTING_OUT_CSS } = await import('./setting-out'), { CONSULTANT_CSS, DOME_CSS, ...pro } = await import('./consultant'), { disclaimer, DISCLAIMER_CSS } = await import('./disclaimer');
   const about: { page: string; name: string; sim?: Simulated }[] = [], says = (page: TechPage, name: string, sim?: Simulated) => { while (about.length < pages.length) about.push({ page, name, sim }); }; // the pages just added: the page of the report window they are, their name in the title block, and what they say above it
   const seen = await pro.study(prj, shown, facts, room);
-  const checks = checksHtml(design, prj, facts, resolveScene(p).surfaces, all ? { lit: all.coveredPct, lux: all.lux.avg, contrast: amb ? contrastRatio(all.lux.avg, amb) : null, pixel: all.pixelMm.avg, ambient: amb, worst: seen.worst } : null);
+  const checks = checksHtml(design, prj, facts, resolveScene(p).surfaces, all ? { lit: all.coveredPct, lux: all.lux.avg, contrast: amb ? contrastRatio(all.lux.avg, amb) : null, pixel: all.pixelMm.avg, ambient: amb, worst: seen.worst, mean: seen.mean } : null);
   const logo = await logoHtml(p, design.logo, dark);
 
   const sides = pro.sidesTable(seen); // a dome lit inside and outside has no single average
@@ -222,13 +222,14 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
 
   // 1 summary
   if (opts.summary) {
+    const walls = all ? seen.mean : undefined, top = !all || sides ? null : walls ?? { lit: all.coveredPct, blend: all.blendPct, shadow: all.shadowPct, lux: all.lux.avg, nits: all.nits.avg, pixel: all.pixelMm.avg }; // several faces: the walls lead, as in the checks
     const todo = pro.toClose(seen, checks.fails), close = todo.length ? `<h2>To close before approval</h2><ol class="close">${todo.map((x) => `<li>${x}</li>`).join('')}</ol>` : '';
     const most = Math.max(3, Math.min(12, 13 - checks.rows - (logo ? 3 : 0) - (extra ? 4 : 0))); // the kinds that fit under the checks
     const roomy = checks.rows + Math.min(used.length, 12) + 2 * todo.length + (sides ? 9 : 0) + (extra ? 6 : 0) <= (logo ? 10 : 13); // else the list takes the place of the drawings
     const picture = hero ? `<img src="${hero.img}" alt="${esc(hero.name)}">` : '', kpis = `<div class="kpis"><div><b>${countUnits(prj)}</b>projectors</div><div><b>${totalLm.toLocaleString()}</b>lumens in total</div>
-${all && !sides ? `<div><b>${all.coveredPct.toFixed(0)}%</b>lit</div><div><b>${all.blendPct.toFixed(0)}%</b>in blend</div><div><b>${all.shadowPct.toFixed(0)}%</b>in shadow</div>
-<div><b>${b(all, 'avg')} ${nits ? 'nits' : 'lux'}</b>average, estimate</div>${amb ? `<div><b>${ratio(all.lux.avg, amb)}</b>contrast in ${amb} lx, estimate</div>` : ''}<div><b>${all.pixelMm.avg.toFixed(1)} mm</b>average pixel</div>` : ''}</div>${sides}
-${all && !sides ? '<p class="note">Of the area the projectors can face, without backs and insides.</p>' : ''}`, usedHtml = `<h2>Projectors used</h2><table class="used"><tr><th>Projector</th><th>Lens</th><th class="n">Qty</th><th class="n">Total lumens</th></tr>
+${top ? `<div><b>${top.lit.toFixed(0)}%</b>lit</div><div><b>${top.blend.toFixed(0)}%</b>in blend</div><div><b>${top.shadow.toFixed(0)}%</b>in shadow</div>
+<div><b>${(nits ? top.nits : top.lux).toFixed(0)} ${nits ? 'nits' : 'lux'}</b>average, estimate</div>${amb ? `<div><b>${ratio(top.lux, amb)}</b>contrast in ${amb} lx, estimate</div>` : ''}<div><b>${top.pixel.toFixed(1)} mm</b>average pixel</div>` : ''}</div>${sides}
+${top ? `<p class="note">${walls ? `Averages of faces ${walls.keys.length > 2 ? `${walls.keys[0]} to ${walls.keys[walls.keys.length - 1]}` : walls.keys.join(', ')}.${walls.all ? '' : ` With curved and small parts too: ${all!.coveredPct.toFixed(0)}% lit, ${b(all!, 'avg')} ${nits ? 'nits' : 'lux'} (estimate), ${all!.pixelMm.avg.toFixed(1)} mm.`}` : 'Of the area the projectors can face, without backs and insides.'}</p>` : ''}`, usedHtml = `<h2>Projectors used</h2><table class="used"><tr><th>Projector</th><th>Lens</th><th class="n">Qty</th><th class="n">Total lumens</th></tr>
 ${used.slice(0, most).map(({ x, n: c, lumens }) => `<tr><td>${esc(`${x.brand} ${x.model}`)}</td><td>${esc(x.lensName)}</td><td class="n b">${c}</td><td class="n">${lumens.toLocaleString()}</td></tr>`).join('')}
 ${used.length > most ? `<tr><td colspan="4">and ${used.length - most} more kinds, on the Projectors and lenses page</td></tr>` : ''}<tr class="total"><td colspan="2">Total</td><td class="n">${countUnits(prj)}</td><td class="n">${totalLm.toLocaleString()}</td></tr></table>`;
     pages.push(`<section class="page summary split"><div class="left"><div class="hero">${picture}</div>${roomy ? (drawn ? `<div class="strip">${drawn.pics.slice(0, 2).join('')}</div>` : '') : blk(close)}</div><div class="side">

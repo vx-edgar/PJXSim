@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { blends, depthOfLight, evenness, findFaces, judged, levelShift, ninePoints, projectorsOn, views, zoomRoom, type Hit, type Tri } from '../src/report/faces';
+import { blends, depthOfLight, evenness, findFaces, judged, levelShift, ninePoints, projectorsOn, together, views, zoomRoom, type Hit, type Tri } from '../src/report/faces';
 import { targetChecks } from '../src/report/checks';
 import { createProjector } from '../src/model/projector';
 import power from '../src/library/data/power.json';
@@ -94,6 +94,20 @@ test('focus over two depths, zoom room and the shift that keeps a tilted project
 test('with several faces a target is judged on the weakest one', () => {
   const r = targetChecks({ lux: 100, loss: 20, even: 60 }, { lit: 95, lux: 180, contrast: null, pixel: 5, worst: { lux: { value: 110, face: 'C' }, even: { value: 59, face: 'B' } } });
   expect(r.map((x) => [x.item, x.pass])).toEqual([['Average brightness, darkest face (C)', true], [expect.stringContaining('light loss'), false], [expect.stringContaining('least even face (B)'), false]]);
+});
+
+test('with an average of the faces both figures are judged, side by side', () => {
+  const f = { lit: 70, lux: 49, contrast: null, pixel: 18, mean: { lit: 97, lux: 160, pixel: 6.5 }, worst: { lux: { value: 90, face: 'E' }, pixel: { value: 7.1, face: 'E' }, even: { value: 59, face: 'B' } } };
+  const [lux, even, pixel] = targetChecks({ lux: 100, pixel: 10, even: 50 }, f);
+  expect(lux).toMatchObject({ item: 'Brightness, estimate', avg: { text: '160 lux', pass: true }, design: '90 lux (E)', weakPass: false, pass: false });
+  expect(pixel).toMatchObject({ avg: { text: '6.5 mm', pass: true }, design: '7.1 mm (E)', pass: true });
+  expect(even).toMatchObject({ avg: undefined, design: '59% (B)', pass: true });
+});
+
+test('faces together: each counts by its size', () => {
+  const [a, b] = scene(wall(-3, 0, 0, 6, 100), wall(0, 9, 2, 6, 200)).faces, share = (coveredPct: number) => ({ coveredPct, blendPct: 0, shadowPct: 100 - coveredPct });
+  const t = together([{ f: a, share: share(50) }, { f: b, share: share(100) }]);
+  expect(t.lux).toBeCloseTo(175); expect(t.lit).toBeCloseTo(80); expect(t.shadow).toBeCloseTo(20); // 18 m² lit of 36, and 54 of 54
 });
 
 test('curved and small parts are not judged, unless most of the light lands on them', () => {
