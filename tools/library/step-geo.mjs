@@ -8,17 +8,21 @@ await S.ready;
 
 // .bin from step2bin.py: a JSON header line, then float32 positions + uint32 indices per group. Turned into the body
 // orientation on the way in: the CAD has the lens towards +Z, so x' = -x, z' = -z. `turn` keeps the CAD's own x, z
-// (half a turn more), for a body whose screen side is the CAD's -Z (PT-CMZ50).
-export function read(file, turn = false) {
+// (half a turn more), for a body whose screen side is the CAD's -Z (PT-CMZ50). Or `turn` = [front, up]: those directions
+// in the CAD's own axes, for files drawn any other way round.
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const axes = (turn) => (Array.isArray(turn) ? [cross(turn[0], turn[1]), turn[1], turn[0].map((v) => -v)] : [[turn ? 1 : -1, 0, 0], [0, 1, 0], [0, 0, turn ? 1 : -1]]);
+// `skip`: parts of the file to leave out, by number (surfaces that came out broken).
+export function read(file, turn = false, skip = []) {
   const buf = fs.readFileSync(file), nl = buf.indexOf(10), hdr = JSON.parse(buf.subarray(0, nl).toString());
-  let o = nl + 1; const P = [], I = [], G = []; // G: the file's part (STEP solid) of each triangle
+  let o = nl + 1; const ax = axes(turn), P = [], I = [], G = []; // G: the file's part (STEP solid) of each triangle
   for (const [g, [nv, nt]] of hdr.groups.entries()) {
-    for (let t = 0; t < nt; t++) G.push(g);
     const p = new Float32Array(buf.buffer.slice(buf.byteOffset + o, buf.byteOffset + o + nv * 12)); o += nv * 12;
     const ix = new Uint32Array(buf.buffer.slice(buf.byteOffset + o, buf.byteOffset + o + nt * 12)); o += nt * 12;
+    if (skip.includes(g)) continue;
+    for (let t = 0; t < nt; t++) G.push(g);
     const base = P.length / 3;
-    const f = turn ? 1 : -1;
-    for (let i = 0; i < p.length; i += 3) P.push(f * p[i], p[i + 1], f * p[i + 2]);
+    for (let i = 0; i < p.length; i += 3) for (const a of ax) P.push(a[0] * p[i] + a[1] * p[i + 1] + a[2] * p[i + 2]);
     for (const i of ix) I.push(i + base);
   }
   return { P: Float32Array.from(P), I: Uint32Array.from(I), G: Uint32Array.from(G) };
@@ -210,13 +214,14 @@ const moved = (m, d) => { const P = Float32Array.from(m.P); for (let i = 0; i < 
 // case front (everything ahead of it on the lens axis is lens). Returns the case-centred mesh and the case centre.
 export function body(src, [W, H, D], opt = {}) {
   let m, verts;
-  if (src.file) { m = read(src.file, opt.turn); verts = vertSet(m); }
+  if (src.file) { m = read(src.file, opt.turn, opt.skip); verts = vertSet(m); }
   else if (src.pair) { const a = read(src.pair[0]), b = read(src.pair[1]); verts = vertSet(b); m = split(a, verts, true); verts = vertSet(m); }
   else throw new Error('body source');
   const b = bbox(m), px = casePair(m, 0, W), py = casePair(m, 1, H), pz = casePair(m, 2, D);
   const mid = (p, k) => (p ? (p.lo + p.hi) / 2 : (b.mn[k] + b.mx[k]) / 2);
   let c = [mid(px, 0), mid(py, 1), mid(pz, 2)];
   if (opt.bottom != null) c[1] = b.mn[1] + opt.bottom + H / 2; // sizes that include the feet: case bottom = feet up
+  if (opt.at) c = axes(opt.turn).map((a) => a[0] * opt.at[0] + a[1] * opt.at[1] + a[2] * opt.at[2]); // the case centre in the CAD's own axes, when no pair of flat faces shows it (a bowed front)
   // single file: drop the parts (STEP solids) that sit near the lens axis and reach ahead of the case front: that is the
   // lens, its rear inside the lens bay included (cutting at the case front left its stub in the bay)
   const cutAhead = (m) => {
@@ -234,7 +239,7 @@ export function body(src, [W, H, D], opt = {}) {
   if (opt.cutAhead) ({ keep, cut } = cutAhead(m));
   // what is drawn comes from the same CAD with its vent holes filled (step2bin.py with a vent area), when given
   if (src.cad) {
-    const a = read(src.cad[0], opt.turn); keep = src.cad[1] ? shared(a, vertSet(read(src.cad[1]))) : a;
+    const a = read(src.cad[0], opt.turn, opt.skip); keep = src.cad[1] ? shared(a, vertSet(read(src.cad[1]))) : a;
     if (opt.cutAhead) keep = cutAhead(keep).keep;
   }
   const s = moved(direct(keep), c), bb = bbox(s);
