@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import * as THREE from 'three';
 import type { BodyShape, LensShape, LensFit, Hardware } from '../model/types';
 import { beamStart, beamDirection, bodyToBeam, NO_FIT } from '../model/hardware';
+import { meshesIn } from '../library/meshes';
 import { hardwareGeometry, shadedMaterial } from '../scene/projector-mesh';
 
 const mm = (m: number | undefined) => (m == null ? '' : +(m * 1000).toFixed(1));
@@ -80,7 +81,7 @@ export function LensShapeFields({ shape, fit, builtIn, onChange }: { shape?: Len
 // A small 3D view of the body and one lens, with the beam start (orange dot), the beam direction.
 export function HardwarePreview({ hw }: { hw: Hardware }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const key = JSON.stringify(hw);
+  const key = JSON.stringify(hw) + meshesIn.value; // again once the maker's 3D shapes are read
   useEffect(() => {
     const canvas = ref.current!;
     const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });

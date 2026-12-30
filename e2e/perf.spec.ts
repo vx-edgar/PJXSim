@@ -8,7 +8,7 @@ test('dragging one of 16 projectors redraws one shadow layer per frame, all of t
     const { app } = (window as any).__pjx;
     for (let i = 0; i < 14; i++) app.actions.addProjector();
     app.store.commit('spread', (d: any) => d.projectors.forEach((p: any, i: number) => { p.position = [-8 + i, 1.5, 8]; }));
-    await new Promise((res) => setTimeout(res, 800));
+    await app.vp.sync.whenDrawn(); await new Promise((res) => setTimeout(res, 800)); // a 3D shape that arrives during the drag redraws every layer
     const R = app.vp.renderer, orig = R.render.bind(R);
     let layers = 0;
     R.render = (s: any, c: any) => { if (R.getRenderTarget()) layers++; orig(s, c); };
@@ -47,6 +47,7 @@ test('Boxy draws library projectors as a plain box and lens of the same size', a
     const s = box.geometry.boundingBox.max.clone().sub(box.geometry.boundingBox.min).toArray().map((v: number) => +v.toFixed(3));
     return { tris: tris(box.geometry) + tris(lens.geometry), shadow: tris(solid.geometry), size: s, hw: !!app.store.project.value.projectors[0].hardware };
   });
+  await page.evaluate(() => (window as any).__pjx.app.vp.sync.whenDrawn());
   const real = await look();
   expect(real.hw).toBe(true);
   await page.getByRole('button', { name: 'Boxy' }).click();

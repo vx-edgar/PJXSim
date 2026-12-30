@@ -68,7 +68,7 @@ async function take() {
   if (busy.value || (!first && inUse())) return void (wait = window.setTimeout(take, 900));
   const old = () => mine !== turn || busy.value || !reportOpen.value, pause = async () => { await new Promise((r) => setTimeout(r)); if (old()) throw 0; };
   try {
-    await app.vp.sync.whenLoaded(); await pause();
+    await app.vp.sync.whenDrawn(); await pause();
     const o = optionsOf(p), all = pagesOf(p).filter((x) => !x.on).map((x) => x.id as TechPage);
     const small = d.layout === 'presentation' ? presentationHtml(undefined, pause, 0.25)
       : reportHtml({ ...o, ...ticksOf(TECH_PARTS.filter((k) => o[k] || all.some((id) => onlyPage(o, id)[k]))), ...(all.includes('views') && { viewIds: defaultReportOptions(p).viewIds }) }, pause, 0.35);

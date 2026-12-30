@@ -469,7 +469,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     async exportView(id: string) { // the view as it was saved, whatever is on screen now
       const p = store.project.value, v = p.views.find((x) => x.id === id);
       if (!v) return;
-      await vp.sync.whenLoaded();
+      await vp.sync.whenDrawn();
       const png = await (await fetch(vp.snapshot(v, 1920, 1080, p.settings.brightnessUnit, 'image/png'))).arrayBuffer();
       if (await download(`${p.name} - ${v.name}.png`.replace(/[\\/:*?"<>|]/g, '_'), new Uint8Array(png), 'image/png')) toast(`Exported “${v.name}”`, 1500);
     },
@@ -637,7 +637,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       const bar = progress(`Writing ${format.toUpperCase()}…`);
       try {
         const [{ collectMeshes }, { export3d }] = await Promise.all([import('./export/collect'), import('./export/formats')]);
-        await vp.sync.whenLoaded(); await bar.step(null);
+        await vp.sync.whenDrawn(); await bar.step(null);
         const p = store.project.value, meshes = collectMeshes(vp.sync, p, { beams });
         if (!meshes.length) return toast('Nothing to export: the view is empty');
         const { data, type } = await export3d(format, meshes);

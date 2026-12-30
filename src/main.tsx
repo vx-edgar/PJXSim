@@ -17,7 +17,6 @@ import { createActions, toast, isDesktop } from './actions';
 import { createInteraction } from './scene/interact';
 import { startAutosave, recoverLeft, listRecent, openRecent, loadHistory } from './store/autosave';
 import { loadCustomModels, findModel, loadLibrary } from './library/library';
-import { loadMeshes } from './library/meshes';
 import { setApp, overlay, app, settingsRow, settingsTab, upright } from './ui/app-parts';
 import { App } from './ui/App';
 import { libVersion } from './ui/Library';
@@ -36,7 +35,7 @@ async function boot() {
   }
   if (location.hash === '#home') { installHelp(); return (await import('./ui/home-window')).bootHomeWindow(document.getElementById('app')!); } // desktop: the Home window
   if (document.querySelector('meta[name=pjx-access]')) await (await import('./ui/AccessLock')).unlock(document.getElementById('app')!); // builds with access codes
-  await Promise.all([loadMeshes(), loadLibrary()]); // library data and real projector bodies and lenses, before any projector is drawn
+  await loadLibrary();
   const store = createStore(emptyProject(), applyAimLocks);
   let told = 0;
   store.guard = { on: () => looking.value, refused: () => {
