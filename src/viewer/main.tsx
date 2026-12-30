@@ -31,6 +31,7 @@ import type { OpeningView } from '../share/client-project';
 import { contrastRatio, contrastWord, nitsFromLux } from '../model/photometry';
 import { hoverValue } from './hover';
 import { listen } from './live';
+import { countView } from './count';
 import { createHand } from './hand';
 import { withItems, type Room } from '../share/live';
 import { STOPS, luxAtStop, nearestStop, stopOfLux } from './ambient';
@@ -98,6 +99,8 @@ async function boot() {
     load({ ...q, settings: { ...q.settings, mode, brightnessUnit, blend, ambient, ranges } });
     p = store.project.value; ({ lights, marked } = facts());
   }
+
+  if (d.count) void countView(d.count);
 
   // ---- a live link: the editor's cursor and changes ----
   const editor = signal<{ by: string; option: number | null; newer: boolean } | null>(null);

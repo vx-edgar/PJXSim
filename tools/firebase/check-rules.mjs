@@ -31,4 +31,12 @@ await yes('the owner sends live', ask(owner, 'PUT', 'rooms/r', { at: 1 })); awai
 await yes('Ana keeps her shortcuts', ask(ana, 'PUT', 'users/u1/keys', '{"move":["r"]}')); assert.equal(await ask(ana, 'GET', 'users/u1/keys'), '{"move":["r"]}');
 await no('Ben reads them', ask(ben, 'GET', 'users/u1/keys')); await no('Ben changes them', ask(ben, 'PUT', 'users/u1/keys', '{}')); await no('without signing in', ask('', 'GET', 'users/u1/keys'));
 await no('something else than shortcuts', ask(ana, 'PUT', 'users/u1/more', 'x')); await no('too much', ask(ana, 'PUT', 'users/u1/keys', 'x'.repeat(8001))); await no('all people at once', ask(ana, 'GET', 'users'));
+// the views of a share: a client without an account may only add one, now, to a share the owner switched on
+const seen = (share, id, by = {}, who = '') => ask(who, 'PATCH', `views/${share}`, { last: { at: now, id }, [`times/${id}`]: now, ...by }), wait = () => new Promise((r) => setTimeout(r, 2200));
+await no('a view of a share nobody made', seen('s', 'a')); await no('a client switches counting on', ask('', 'PUT', 'views/s/on', true)); await no('Ana switches it on', ask(ana, 'PUT', 'views/s/on', true));
+await yes('the owner switches it on', ask(owner, 'PUT', 'views/s/on', true)); await yes('a view', seen('s', 'a')); await no('another at once', seen('s', 'b')); await wait();
+await no('two in one go', seen('s', 'b', { 'times/c': now })); await no('with a time of its own', seen('s', 'b', { 'times/b': 5 })); await no('without the mark', ask('', 'PUT', 'views/s/times/b', now)); await no('something more', seen('s', 'b', { name: 'x' })); await no('a text in the mark', seen('s', 'b', { last: { at: now, id: 'b', more: 'x' } }));
+await no('an old one again', seen('s', 'a')); await yes('a second view', seen('s', 'b')); await wait();
+await no('a client takes a view away', ask('', 'DELETE', 'views/s/times/a')); await no('wipes the share', ask('', 'DELETE', 'views/s')); await no('wipes the mark', ask('', 'DELETE', 'views/s/last')); await no('reads the views', ask('', 'GET', 'views/s')); await no('Ana reads them', ask(ana, 'GET', 'views/s')); await no('all shares at once', ask(owner, 'GET', 'views'));
+assert.equal(Object.keys((await ask(owner, 'GET', 'views/s')).times).length, 2);
 console.log('All rules hold.');

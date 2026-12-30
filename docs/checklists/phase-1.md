@@ -918,3 +918,11 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Save a share preview of a project with towers and trusses, open it, press **Equipment**: one line for each type and size, with how many.
 - [ ] Click **All pieces**: jacks, standards, ledgers and truss lengths open below. Click again: they fold.
 - [ ] Technical report, **Structures** page: the same summary on top, then the pieces.
+
+## Views of each share (30 December)
+
+- [ ] Publish the new database rules once (guide: Shared folder, The live cursor).
+- [ ] Make a snapshot link and open it in another browser: **File › Share preview** says **Viewed once**, with the time.
+- [ ] Click it: the date and hour of each view.
+- [ ] Reload the page at once: still once. **Preview** in PJxSim: not counted.
+- [ ] Stop and start the link: the count goes on.

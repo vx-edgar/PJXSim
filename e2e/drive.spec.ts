@@ -657,6 +657,40 @@ test('a snapshot link shows another version: the same link and PIN, an open page
   await guest.close(); await ana.context.close();
 });
 
+test('views: each opening counts with its time, after the PIN; the owner’s Preview, a quick reload and a new version don’t', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const base = new FakeDatabase(); await base.start(); base.old = true;
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz', base.url), page = ana.page, times = () => Object.values(base.views).flatMap((v) => Object.keys(v.times ?? {})).length;
+  try {
+    await signIn(page); await saveShared(page, 'Harbour');
+    await page.evaluate(() => (window as any).__pjx.app.store.commit('x', (d: any) => { d.shares = [{ id: 'old', project: d.id, name: 'Before', kind: 'snapshot', options: [{ id: d.activeLayerId, name: 'A' }], at: 1, fileId: 'gone' }]; }));
+    await (await fileItem(page, 'Share preview')).click();
+    await page.getByLabel('Name of the share').fill('Client'); await page.getByLabel('PIN code').fill('4821');
+    await page.getByRole('button', { name: 'Preview', exact: true }).click(); const look = page.frameLocator('iframe[title="What your client will see"]');
+    await expect(look.getByRole('button', { name: 'Reset view' })).toBeVisible({ timeout: 40_000 });
+    await page.getByRole('button', { name: 'Get the link' }).click(); await expect(page.getByRole('heading', { name: 'The link is ready' })).toBeVisible({ timeout: 60_000 });
+    const link = await page.getByLabel('Link of Client').inputValue(); await page.getByRole('button', { name: 'Done' }).click();
+    // rules from before: the share works all the same, and the list says what is missing
+    await (await fileItem(page, 'Share preview')).click(); await expect(page.locator('.shared')).toContainText('needs its new rules'); expect(base.views).toEqual({}); await page.keyboard.press('Escape');
+    // the new rules: the list switches the count on by itself
+    base.old = false; const row = page.locator('.shared li', { hasText: 'Client' });
+    await (await fileItem(page, 'Share preview')).click(); await expect(row).toContainText('Not viewed yet'); await expect(page.locator('.shared li', { hasText: 'Before' })).toContainText('not counted'); expect(Object.values(base.views)).toEqual([{ on: true }]); await page.keyboard.press('Escape');
+
+    const guest = await browser.newContext({ viewport: { width: 1200, height: 800 } }); await drive.connect(guest, 'Nobody', false);
+    const visit = async () => { const c = await guest.newPage(), f = c.frameLocator('iframe[title="Share preview"]'), open = async () => { await expect(f.getByLabel('PIN')).toBeVisible(); await f.getByLabel('PIN').fill('4821'); await f.getByRole('button', { name: 'Open' }).click(); await expect(f.getByRole('button', { name: 'Reset view' })).toBeVisible({ timeout: 40_000 }); };
+      await c.goto(link); await expect(f.getByLabel('PIN')).toBeVisible(); const before = times(); await open(); await expect.poll(times).toBe(before + 1); return { c, open }; };
+    const { c, open } = await visit(); await expect.poll(() => c.evaluate(() => sessionStorage.length)).toBe(1); /* the page has heard that it is counted: a slow machine reloads sooner */ await c.reload(); await open(); await c.waitForTimeout(1500); expect(times()).toBe(1);
+    const second = await visit();
+    // another version behind the link: the open page changes, still the same view, and the next one counts for this share too
+    await (await fileItem(page, 'Share preview')).click(); await row.getByRole('button', { name: 'Change version' }).click(); await page.getByRole('button', { name: 'Change the link' }).click(); await expect(row).toContainText('Shows', { timeout: 60_000 }); await page.keyboard.press('Escape');
+    await expect(second.c.frameLocator('iframe[title="Share preview"]').getByLabel('PIN')).toBeVisible({ timeout: 25_000 }); await second.open(); await second.c.waitForTimeout(1500); expect(times()).toBe(2); expect(Object.keys(base.views)).toHaveLength(1); await guest.close();
+    await (await fileItem(page, 'Share preview')).click(); await expect(row.locator('summary')).toContainText('Viewed 2 times · last'); await row.locator('summary').click(); await expect(row.locator('ol li')).toHaveCount(2);
+    if (process.env.SHOTS) { const v = Object.values(base.views)[0], n = Date.now(); v.times = Object.fromEntries([0.4, 5.2, 26, 27.5].map((h, i) => [i, n - h * 3_600_000])); await page.keyboard.press('Escape'); await (await fileItem(page, 'Share preview')).click(); await row.locator('summary').click(); await row.locator('ol').scrollIntoViewIfNeeded(); await page.locator('.dialog.share').screenshot({ path: process.env.SHOTS }); }
+    await row.getByRole('switch').click(); await expect(row).toContainText('Stopped'); await expect(row.locator('summary')).toContainText('Viewed');
+    await ana.context.close();
+  } finally { base.stop(); }
+});
+
 test('live link: the client sees the editor’s cursor and changes as they happen; paused, nothing passes', async ({ browser }) => {
   test.setTimeout(150_000);
   const base = new FakeDatabase(); await base.start();

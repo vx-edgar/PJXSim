@@ -22,12 +22,19 @@ const WAYS: [Share['kind'], string, string][] = [
 ];
 const day = (t: number) => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
+function Views({ times }: { times?: number[] }) {
+  if (!times?.length) return <p class="views muted small">{times ? 'Not viewed yet' : 'Views are not counted: shared before PJxSim could'}</p>;
+  return <details class="views small"><summary data-help="share.views">Viewed {times.length === 1 ? 'once' : `${times.length} times`}<span class="muted"> · last {day(times[0])}</span></summary><ol reversed>{times.map((t) => <li key={t}>{day(t)}</li>)}</ol></details>;
+}
+
 export function ShareDialog() {
   const { store } = app, p = store.project.value, linkable = !!driveConfig.value?.apiKey, shares = sharesOf(p);
   const [kind, setKind] = useState<Share['kind']>(linkable ? 'snapshot' : 'file'), [name, setName] = useState(nextName(p)), [pin, setPin] = useState('');
   const [seen, setSeen] = useState<{ s: Share; page: ClientPage; html: string } | null>(null); // the client's page, looked at before it goes out
   const [ticked, setTicked] = useState([p.activeLayerId]), [busy, setBusy] = useState(false), [made, setMade] = useState('');
   const [snaps, setSnaps] = useState<Snapshot[]>([]), [old, setOld] = useState<{ of: Snapshot; p: Project } | null>(null), all = everyOption(old?.p ?? p); // old: the snapshot chosen for a link
+  const [views, setViews] = useState<Record<string, number[]> | string>('');
+  useEffect(() => { if (linkable && shares.length) void import('../drive/views').then((m) => m.readViews(shares)).then(setViews, (e) => setViews(`The views can’t be shown: ${(e as Error).message}`)); }, [shares.length]);
   const findSnaps = () => { void listSnapshots(p).then((x) => setSnaps(x.list), () => {}); };
   useEffect(findSnaps, []);
   const [change, setChange] = useState<{ id: string; to: string } | null>(null); // the link that gets another version; to: which one, '' = the stage as it is now
@@ -40,7 +47,7 @@ export function ShareDialog() {
   const token = async () => { const a = await import('../drive/auth'); try { await a.token(); } catch (e) { if (!(e instanceof a.NeedSignIn)) throw e; await a.signIn(); } };
   const run = async (work: () => Promise<void>, not = 'make the share preview') => { setBusy(true); try { await work(); } catch (e) { toast(`Could not ${not}: ${(e as Error).message ?? e}`, 8000); } setBusy(false); };
   const make = async () => {
-    const s: Share = { id: newId('shr'), project: p.id, name: name.trim() || `Version ${shares.length + 1}`, kind, options: options.map(({ id, name }) => ({ id, name })), at: Date.now(), ...(code ? { pin: code } : {}), ...(kind === 'live' ? { room: crypto.randomUUID() } : {}) };
+    const s: Share = { id: newId('shr'), project: p.id, name: name.trim() || `Version ${shares.length + 1}`, kind, options: options.map(({ id, name }) => ({ id, name })), at: Date.now(), ...(code ? { pin: code } : {}), ...(kind === 'live' ? { room: crypto.randomUUID() } : { views: crypto.randomUUID() }) };
     const [{ clientPage }, { what }] = await Promise.all([import('../share/client-file'), import('../drive/link')]);
     const page = await (old ? (await import('../share/on-stage')).borrow(old.p, () => clientPage(what(s))) : clientPage(what(s)));
     return page && { s, page };
@@ -51,7 +58,7 @@ export function ShareDialog() {
     const m = seen ?? await make();
     if (!m) return;
     const { s, page } = m;
-    if (kind === 'file') { if (!await (await import('../share/client-file')).saveClientFile(page)) return; }
+    if (kind === 'file') { if (!await (await import('../share/client-file')).saveClientFile(page)) return; void import('../drive/views').then((m) => m.countOn(s)); }
     else s.fileId = await (await import('../drive/link')).makeLink(s, page);
     keep((list) => [...list, s]); setSeen(null);
     if (kind === 'file') close(); else setMade(s.id);
@@ -91,7 +98,7 @@ export function ShareDialog() {
   if (seen) return <div class="overlay share-look" role="dialog" aria-modal="true" aria-label="What your client will see" onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape' && !busy) setSeen(null); }}>
     <header><b>This is what your client will see</b><span class="muted small">{code ? `after typing the PIN ${code}` : 'as soon as they open it'}</span><span class="spacer" />
       <button class="btn" data-help="share.back" disabled={busy} ref={(b) => { if (b && document.activeElement === document.body) b.focus(); }} onClick={() => setSeen(null)}>Back</button><button class="btn primary" data-help="share.go" disabled={busy} onClick={go}>{send}</button></header>
-    <iframe title="What your client will see" sandbox="allow-scripts allow-popups allow-modals allow-downloads" srcdoc={seen.html} />
+    <iframe name="pjx-counted" title="What your client will see" sandbox="allow-scripts allow-popups allow-modals allow-downloads" srcdoc={seen.html} />
   </div>;
   return <div class="overlay" role="dialog" aria-modal="true" aria-label="Share preview" onClick={(e) => e.target === e.currentTarget && !busy && close()}
     onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape' && !busy) close(); }}>
@@ -135,11 +142,13 @@ export function ShareDialog() {
               <button class="btn primary" data-help="share.go" disabled={busy || short || !options.length} onClick={go}>{send}</button></div>
           </section>
           <section class="shared"><h3>Shared so far{shares.length > 0 && <span class="muted"> {shares.length}</span>}</h3>
+            {typeof views === 'string' && views && <p class="muted small">{views}</p>}
             {!shares.length ? <p class="share-none muted">Nothing yet. What you share is listed here, so you can copy a link again, change what it shows, or stop it.</p>
               : <ul>{[...shares].reverse().map((s) => { const v = showing(s); return <li key={s.id} class={s.stopped ? 'stopped' : undefined}>
                 <header><b>{s.name}</b><i class={`tag ${s.kind}`}>{KIND[s.kind]}</i>
                   {s.fileId && <label class="check"><span>{s.stopped ? 'Stopped' : 'Sharing'}</span><input type="checkbox" role="switch" data-help={s.stopped ? 'share.start' : 'share.stop'} aria-label={`Share ${s.name}`} checked={!s.stopped} disabled={busy || !linkable} onClick={(e) => { e.preventDefault(); void (s.stopped ? start(s) : stop(s)); }} /></label>}</header>
                 <p class="muted small">{s.shows ? <>Shows <span class="shows">{v.name}</span> · </> : ''}{said(v.options)} · {day(s.at)}{s.stopped && ` · stopped ${day(s.stopped)}`}</p>
+                {typeof views === 'object' && <Views times={views[s.id]} />}
                 <footer>{s.fileId && !s.stopped && linkable && <button class="btn small" data-help="share.copy" onClick={() => copy(s)}><IconCopy size={13} />Copy link</button>}
                   {s.kind === 'snapshot' && s.fileId && <button class="btn small" data-help="share.change" disabled={busy || !linkable} onClick={() => begin(s)}>Change version</button>}
                   {!s.fileId && <button class="btn small" data-help="share.remove" disabled={busy} onClick={() => drop(s)}>Remove from list</button>}
@@ -170,6 +179,7 @@ for (const [id, name, tip, desc] of [
   ['share.snap', 'Snapshot', 'Show this snapshot behind the link', 'One you added under File › Versions, or that PJxSim kept when someone released the project.'],
   ['share.swap', 'Change the link', 'Put the chosen version behind the link', 'What the link showed until now is kept as a version, so you can go back to it.'],
   ['share.start', 'Stopped', 'Switch on to share again with the same link', 'The link your client already has works again, with the same PIN. A snapshot shows the stage as it was; a live link shows the project as it is now.'],
+  ['share.views', 'Views', 'When it was opened', 'How many times the page was opened, after the PIN if it has one. Click for the date and hour of each. Opening it again in the same tab within ten minutes counts once, and Preview doesn’t count. Only the time is kept, nothing about who looked.'],
   ['share.remove', 'Remove from list', 'Take this line away', 'Files you sent yourself can’t be taken back: this only removes the line here.'],
   ['share.setup', 'Set it up', 'Open Settings → Sharing → Shared folder', undefined],
 ] as const) registerHelp(id, { name, tip, desc });

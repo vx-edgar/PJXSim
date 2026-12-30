@@ -2,6 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { emptyProject } from '../src/model/project';
 import type { Share } from '../src/model/types';
 import { lockPage, unlockPage } from '../src/share/lock';
+import { clientHtml, countFor, pack, unpack, type ClientData } from '../src/share/payload';
 import { nextName, versionsOf } from '../src/share/versions';
 
 it('every version is offered once, also one its own link no longer shows', () => {
@@ -18,3 +19,9 @@ it('a locked page opens again with its PIN only', async () => {
   expect(await (await unlockPage(locked, '4821')).text()).toBe(html);
   await expect(unlockPage(locked, '0000')).rejects.toThrow();
 }, 30_000);
+it('a version taken from another share counts its views for the share it goes to', async () => {
+  const data = { date: '30 December', count: { url: 'u', id: 'one' } } as ClientData, x = { title: 'T', poster: 'p', data: await pack(data), videos: [] };
+  const page = '<title>PJxSim</title><!--pjx-client-data--><p>end</p>', html = await (await countFor(clientHtml(page, x), { url: 'u', id: 'two' })).text();
+  expect(html).toBe(await clientHtml(page, { ...x, data: await pack({ ...data, count: { url: 'u', id: 'two' } }) }).text());
+  expect((await unpack(/id="pjx-data">([^<]*)</.exec(html)![1])).count!.id).toBe('two');
+});
