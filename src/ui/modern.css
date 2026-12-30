@@ -1,0 +1,148 @@
+/* Settings › Window style › Modern (ui/Modern.tsx). Loaded with it, so nothing here touches Classic; every rule starts at .modern.
+   Neutral greys only: the projectors' colours are the only colour, the accent stays for the current view, map and tool. */
+.modern { --hair: rgba(255, 255, 255, .09); --soft: rgba(255, 255, 255, .08); --muted: #a6a6a6; --off: #c4c4c4; font-size: 13px; }
+.modern > .overlay .home-frame { --muted: #8f8f8f; --off: #a0a2a8; font: 12.5px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; } /* Home keeps its look */
+.modern .small { font-size: 12px; }
+.modern .grab { display: none; } .modern .splitter:not(:hover, :active) { background: none; border: 0; }
+
+/* ---------- shared: menus */
+.modern .menubar { display: flex; } .modern .mb { position: relative; }
+.modern .mb > button { height: 30px; padding: 0 10px; border: 0; border-radius: var(--r-c); background: none; cursor: default; }
+.modern .mb > button:is(:hover, [aria-expanded=true]) { background: var(--soft); }
+.modern .menu-list { min-width: 224px; max-height: calc(100vh - 64px); overflow-y: auto; background: var(--menu); border: 0; border-radius: var(--r-menu); padding: var(--pad-menu); box-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 10px 34px rgba(0, 0, 0, .5); }
+.modern .menu-item { flex: none; height: var(--h-item); gap: 10px; padding: 0 10px; border-radius: var(--r-c); } .modern .menu-item:hover:not(:disabled) { background: rgba(255, 255, 255, .1); }
+.modern .menu-item > svg:first-child { color: var(--muted); }
+.modern .menu-item kbd { border: 0; padding: 0 0 0 26px; font: inherit; color: var(--muted); }
+.modern .menubar .menu-item[aria-expanded] > svg:first-child:not(:last-child) { display: none; }
+.modern .menu-list hr { width: calc(100% - 20px); margin: 5px 10px; border-color: var(--hair); }
+.modern .menu-list h5 { margin: 0; padding: 8px 10px 4px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.modern .menu-item.fold > svg, .modern .menu-item[aria-expanded] > svg:last-child { margin-left: auto; color: var(--muted); } .modern .menu-list .under { display: flex; flex-direction: column; padding-left: 14px; }
+.modern .menu-item[role=menuitemradio][aria-checked=true] { color: var(--on); background: var(--on-fill); }
+.modern .menu-list .menu-row { width: 100%; }
+/* a switch: on is light grey, never the accent */
+.modern .sw { flex: none; position: relative; width: 32px; height: 18px; margin-left: auto; border-radius: 9px; background: rgba(255, 255, 255, .2); } .modern kbd + .sw { margin-left: 0; }
+.modern .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: transform .12s; }
+.modern [aria-checked=true] > .sw { background: #cfcfcf; } .modern [aria-checked=true] > .sw::after { background: #1b1b1b; transform: translateX(14px); }
+.modern .menu-list.insert { width: 312px; } .modern .insert .add-panel { flex: none; overflow: visible; padding: 0 6px 6px; } .modern .insert .tile { background: var(--soft); } .modern .insert .tile:hover { background: rgba(255, 255, 255, .14); } .modern .insert .add-panel > h4 { padding-left: 2px; }
+
+/* ---------- shared: the bars */
+.modern .mtop { grid-area: top; position: relative; z-index: 9; display: flex; align-items: center; } .modern .notes { display: flex; align-items: center; gap: 6px; margin-left: auto; padding: 0 10px; }
+.modern .grow { flex: 1; }
+.modern .mtools { display: flex; align-items: center; min-width: 0; z-index: 7; }
+.modern .mtools .btn { height: var(--h-tool); gap: 7px; padding: 0 9px; border: 0; border-radius: var(--r-tool); background: none; } .modern .mtools .btn:is(:hover, [aria-expanded=true]):not(:disabled) { background: var(--soft); } .modern .mtools .btn svg:last-child:not(:first-child) { color: var(--muted); }
+.modern .msegs { display: flex; gap: 2px; } .modern .msegs button { display: flex; align-items: center; gap: 7px; height: var(--h-tool); padding: 0 11px; border: 0; border-radius: var(--r-tool); background: none; white-space: nowrap; cursor: pointer; } .modern .msegs button:hover { background: rgba(255, 255, 255, .06); }
+.modern :is(.msegs button, .mode-pick .btn).on { color: var(--on); background: color-mix(in srgb, var(--on) 13%, transparent); }
+.modern .mode-pick { display: none; } .modern .tight .msegs { display: none; } .modern .tight .mode-pick { display: block; }
+.modern .panel-btn { font-size: 17px; width: 36px; justify-content: center; }
+.modern .mtitle { display: flex; align-items: center; gap: 2px; min-width: 0; } .modern .mtitle .project-name { width: auto; field-sizing: content; min-width: 60px; max-width: 260px; font-weight: 600; text-overflow: ellipsis; } .modern .mtitle .btn { min-width: 0; color: var(--muted); border: 0; background: none; padding: 0 6px; }
+.modern .mtitle .menu span { overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
+
+/* ---------- shared: the stage and the tools floating on it */
+.modern .toolbar { position: absolute; z-index: 4; left: 50%; bottom: 12px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); justify-content: center; border: 0; padding: 4px; column-gap: 11px; background: none; font-size: inherit; border-radius: var(--r-bar); }
+.modern .toolbar.toolbar :is(.seg > button, .menu > button) { min-width: 34px; height: 32px; justify-content: center; padding: 0 9px; border-radius: var(--r-tool); font-size: inherit; } .modern .toolbar .hint.idle { display: none; } .modern .toolbar .hint { display: block; padding-right: 8px; }
+.modern .toolbar > .seg::before { left: -6px; top: 7px; bottom: 7px; }
+.modern .toolbar .seg[aria-label=Light] { display: none; } /* Blend, Shadows and Clearance: under Show */
+.modern .centre-foot { position: relative; flex: none; } .modern .centre-foot:has(.report-strip) .toolbar { bottom: calc(100% + 12px); }
+.modern .viewport-wrap { --foot: 12px; } .modern .viewport-wrap > :is(.legend, .clearance-panel) { bottom: calc(var(--foot) + var(--strip)); } .modern .viewport-wrap > .import-check { bottom: calc(66px + var(--strip)); }
+.modern .viewport-wrap:has(> .pane) ~ .centre-foot:not(:has(.report-strip)) { height: 56px; } /* split view: the tools have a row of their own */
+/* the legend stands beside the tools when both fit, else above them */
+.modern .legend { flex-direction: column; align-items: stretch; gap: 6px; min-width: 220px; padding: 10px 13px; border: 0; border-radius: var(--r-card); } .modern .legend.folded { min-width: 0; } .modern .legend:not(.scale) > .legend-fold { position: absolute; top: 5px; right: 6px; } .modern .legend.folded > .legend-fold { position: static; } .modern .legend .key i { width: 26px; height: 11px; }
+@container (max-width: 1060px) { .modern .viewport-wrap { --foot: 66px; } }
+@container (max-width: 1400px) { .modern .viewport-wrap:has(> .legend.scale), .modern.left-shut .viewport-wrap { --foot: 66px; } }
+.modern .centre:has(.toolbar [aria-label="Measure snapping"]) .viewport-wrap { --foot: 66px; }
+.modern .toasts:not(.works) { bottom: 72px; } .modern .toast { border-radius: var(--r-card); }
+
+/* ---------- shared: the panels */
+.modern .panel { border: 0; } .modern aside { min-width: 0; }
+.modern .tabs [role=tab]:last-child { display: none; } /* new things are under Insert */
+.modern .left-foot { padding: 7px 10px; background: none; border-top: 1px solid var(--hair); }
+.modern .tree-head { padding: 12px 10px 4px; font-size: 11.5px; letter-spacing: 0; text-transform: none; }
+.modern .tree-head > :last-child { display: none; }
+.modern .tree .row { border-radius: var(--r-c); }
+.modern .scroll.tree, .modern .scroll.layers { padding-inline: 8px; }
+.modern .find-row { margin: 0 10px 6px; } .modern .find-row .filter { height: 30px; }
+.modern aside.right { overflow: hidden; }
+.modern .right > .inspector { flex: 1 1 0; min-height: 0; } .modern .inspector > .scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.modern .right > .sprinkle { flex: none; max-height: 34%; overflow-y: auto; border-top: 1px solid var(--hair); } .modern .right > .stats { flex: none; border-top: 1px solid var(--hair); }
+.modern .info { margin: 0; background: none; border-color: var(--hair); }
+.modern .section-value { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.modern .inspector [data-section] > summary { overflow: hidden; } .modern .inspector [data-section] > summary > h4 { flex: none; } .modern .inspector [data-section] > summary > .section-chev { margin-left: 0; } .modern .inspector [data-section][open] > summary > .grip, .modern .section-value:empty { margin-left: auto; } .modern .inspector [data-section] > summary > .grip { display: none; } .modern .inspector [data-section][open] > summary > .section-chev { margin-left: auto; }
+.modern .section-icon { color: var(--muted); } .modern .inspector .fold-all { border: 0; }
+.modern .inspector [data-section] > :not(summary) { margin-left: 0; }
+/* one value to a row: its name on the left, the field on the right. Three in a line (X, Y, Z) stay so. */
+.modern .inspector [data-section] > .f:not(.slider, :has(> .field.wide, > textarea, > .combo, > .seg, > .pat-field, > .choose, > :nth-child(3))), .modern .inspector .sub-block > .f:not(.slider, :has(> :nth-child(3), > .combo)) { flex-direction: row; align-items: center; gap: 10px; } .modern .inspector [data-section] .f:not(.slider) > span:first-child { flex: 1 1 0; font-size: 12.5px; color: var(--text); } .modern .inspector .xyz .f > span:first-child { flex: none; color: var(--muted); }
+.modern .inspector .f > :is(input, select).field { border: 1px solid transparent; border-radius: var(--r-field); background: var(--field); height: 28px; padding-inline: 8px; } .modern .inspector [data-section] > .f:not(.slider) > input.field, .modern .inspector .sub-block > .f > input.field { flex: 0 0 104px; } .modern .inspector [data-section] > .f:not(.slider) > select.field { flex: 0 1 170px; width: 170px; }
+.modern .inspector .f > .field:hover { background: rgba(255, 255, 255, .12); } .modern .inspector select.field option { background: #2b2b2b; }
+.modern .inspector .readonly { row-gap: 7px; } .modern .inspector .readonly dt { overflow: visible; white-space: normal; }
+/* the lens shift is dragged on the pad and typed under it: the two sliders would say it a third time */
+.modern [data-section=Lens]:has(.shift-pad) .slider:has(input[aria-label^=Shift]) { display: none; } .modern [data-section=Lens] .slider output { display: none; }
+.modern .shift-pad svg { background: rgba(0, 0, 0, .16); } .modern .meter-track { display: none; }
+/* the figures at the foot: four on a line, the table behind the arrow */
+.modern .stats { padding: 10px 14px 12px; } .modern .stats h3 { padding: 0 0 6px; align-items: center; font-size: 12px; } .modern .stats h3 .small:first-of-type { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .modern .stats-more { margin-left: auto; width: 24px; height: 20px; flex: none; } .modern .stats-more svg { transform: rotate(180deg); } .modern .stats.more .stats-more svg { transform: none; }
+.modern .meters { grid-template-columns: repeat(3, auto) minmax(0, 1.2fr); gap: 10px; padding: 0; justify-content: space-between; } .modern .meters > p { display: none; } .modern .meter { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0; } .modern .meter-value { font-size: 15.5px; } .modern .meter-label { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.modern .stats:not(.more) .mma { display: none; } .modern .mma { width: 100%; margin: 10px 0 0; }
+.modern .viewport-wrap > .empty-stage { inset-block-start: 36%; }
+
+/* ================= macOS ================= */
+.modern.mac { --r-c: 7px; --r-menu: 13px; --pad-menu: 6px; --h-item: 27px; --menu: #2e2e2e; --r-tool: 15px; --h-tool: 30px; --r-bar: 21px; --r-card: 14px; --r-field: 6px; --field: rgba(255, 255, 255, .08); --glass: rgba(43, 43, 43, .8);
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif; grid-template: "top top top" 30px "left centre right" 1fr / var(--left) 1fr var(--right); background: #1b1b1b;
+  --left: calc(var(--lw) + 8px); --right: calc(var(--rw) + 8px); }
+.modern.mac.left-shut { --left: 0px; } .modern.mac.right-shut { --right: 0px; }
+.modern.mac svg[viewBox="0 0 16 16"] { stroke-width: 1.4; }
+.modern.mac .mtop { background: #181818; padding: 0 6px; } .modern.mac .mb > button { height: 24px; } .modern.mac .mb:first-child > button { font-weight: 700; }
+/* glass on a layer of its own: a blur on the panel itself would hold the lists that open from it */
+.modern.mac :is(aside, .mtools .cap:not(.plain), .toolbar)::after { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none; background: var(--glass); -webkit-backdrop-filter: blur(30px) saturate(.35); backdrop-filter: blur(30px) saturate(.35); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), inset 0 1px 0 rgba(255, 255, 255, .08), 0 6px 24px rgba(0, 0, 0, .28); }
+.modern.mac aside { position: relative; z-index: 4; border: 0; background: none; border-radius: 16px; margin: 8px 0; } .modern.mac aside.left { margin-left: 8px; } .modern.mac aside.right { margin-right: 8px; }
+.modern.mac .mtools { grid-area: centre; align-self: start; position: relative; gap: 8px; height: 60px; padding: 0 10px; } .modern.mac .mtools .cap { position: relative; z-index: 0; flex: none; display: flex; align-items: center; gap: 1px; height: 38px; padding: 0 4px; border-radius: 19px; } .modern.mac .mtools .cap:has([aria-expanded=true]) { z-index: 1; } .modern.mac .mtools .cap.plain { padding: 0; }
+.modern.mac .mtools .msegs svg, .modern.mac .mtools .cap .menu:not(:first-child) .word { display: none; } .modern.mac .mode-pick .word { display: inline; } .modern.mac .mtools .cap .views, .modern.mac .mtools .cap > .menu:first-child > .btn > svg:first-child:not(:only-child) { display: none; } .modern.mac .mtools .cap .menu-list.views { display: flex; } .modern.mac .mtools .cap .menu:not(:first-child) > .btn > svg:last-child { display: none; }
+.modern.mac .mtitle { flex: 0 1 auto; display: grid; grid-template-columns: auto auto; justify-items: start; line-height: 1.15; } .modern.mac .mtitle .unsaved-dot { grid-row: 1; grid-column: 2; margin-left: 4px; } .modern.mac .mtitle .project-name { grid-row: 1; grid-column: 1; max-width: 190px; font-size: 14px; font-weight: 700; padding: 0 5px; height: 20px; } .modern.mac .mtitle > :is(.menu, .layer-rename) { grid-row: 2; grid-column: 1 / 3; } .modern.mac .mtitle .menu > .btn { height: 18px; padding: 0 5px; font-size: 11.5px; }
+.modern.mac .centre { padding-top: 60px; } .modern.mac .viewport-wrap { margin-bottom: 0; }
+.modern.mac.wide .viewport { inset: -60px calc(-1 * var(--right)) 0 calc(-1 * var(--left)); }
+.modern.mac.wide .viewcube { top: 4px; }
+.modern.mac .legend { background: var(--glass); backdrop-filter: blur(30px) saturate(.35); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 6px 24px rgba(0, 0, 0, .28); }
+.modern.mac .tabs { margin: 10px 12px 10px; padding: 2px; border-radius: 9px; background: rgba(255, 255, 255, .07); } .modern.mac .tabs button { flex: 1; height: 26px; padding: 0; border-radius: 7px; } .modern.mac .tabs button svg { display: none; } .modern.mac .tabs button.on { background: rgba(255, 255, 255, .13); }
+.modern.mac .find-row .filter { border-radius: 9px; background: rgba(255, 255, 255, .07); }
+.modern.mac .row.on { background: rgba(255, 255, 255, .11); } .modern.mac .row:not(.on):hover { background: rgba(255, 255, 255, .05); }
+.modern.mac .inspector > h3 { padding: 14px 16px 8px; } .modern.mac .inspector .scroll { padding: 0 12px 12px; }
+.modern.mac .inspector [data-section] > summary { height: 34px; padding: 0 4px; } .modern.mac .inspector [data-section]:not([open]) > summary > .section-chev { transform: rotate(-90deg); }
+.modern.mac .inspector [data-section][open] { padding: 0 11px 9px; margin: 2px 0 6px; border-radius: 11px; background: rgba(255, 255, 255, .055); } .modern.mac .inspector [data-section][open] > summary { margin: 0 -7px; }
+.modern.mac .sw { height: 16px; } .modern.mac .sw::after { top: 2px; left: 2px; width: 18px; height: 12px; border-radius: 6px; } .modern.mac [aria-checked=true] > .sw::after { transform: translateX(10px); background: #fff; } .modern.mac [aria-checked=true] > .sw { background: #8f8f8f; }
+.modern.mac .inspector .slider input[type=range]::-webkit-slider-thumb { width: 20px; height: 14px; border-radius: 7px; box-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
+/* Settings: tabs with a picture on top, the rows in one group */
+.modern.mac .dialog.settings { width: min(700px, 100%); border-radius: 18px; border: 0; background: #262626; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 30px 90px rgba(0, 0, 0, .7); }
+.modern.mac .settings > header { padding: 10px 12px 6px 48px; } .modern.mac .settings > header h2 { flex: 1; text-align: center; font-size: 13px; }
+.modern.mac .set-tabs { padding-bottom: 10px; border-bottom: 1px solid var(--hair); } .modern.mac .set-tabs button { flex-direction: column; justify-content: center; gap: 4px; width: 80px; height: 50px; padding: 0; border-radius: 10px; font-size: 11.5px; } .modern.mac .set-tabs svg { width: 19px; height: 19px; } .modern.mac .set-tabs button[aria-selected=true] { background: var(--soft); }
+.modern.mac .settings .set-page { padding: 16px 34px 20px; } .modern.mac .settings .set-page > :not(.saved-with, .key-find, .key-hits) { padding-inline: 14px; background: rgba(255, 255, 255, .05); border-top-color: var(--hair); } .modern.mac .settings .set-page > :first-child:not(.key-find) { border-radius: 12px 12px 0 0; } .modern.mac .settings .set-page > :is(:last-child:not(.saved-with), :has(+ .saved-with)) { border-radius: 0 0 12px 12px; } .modern.mac .settings .set-page > label.set-row { width: 100%; }
+
+/* ================= Windows 11 ================= */
+.modern.win { --r-c: 4px; --r-menu: 8px; --pad-menu: 4px; --h-item: 32px; --menu: #2c2c2c; --r-tool: 4px; --h-tool: 34px; --r-bar: 8px; --r-card: 8px; --r-field: 4px; --field: #343434; --panel: #272727; --line: #3a3a3a;
+  font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; grid-template: "top top top top" 44px "rail cmd cmd cmd" 46px "rail left centre right" 1fr "rail . . ." 8px / 68px var(--left) 1fr var(--right); background: #202020; --left: calc(var(--lw) + 4px); --right: calc(var(--rw) + 20px); }
+.modern.win.left-shut { --left: 0px; } .modern.win.right-shut { --right: 8px; }
+.modern.win svg[viewBox="0 0 16 16"] { stroke-width: 1.15; }
+.modern.win .mtop { padding-left: 14px; gap: 8px; } .modern.win .mtitle { position: absolute; left: 50%; transform: translateX(-50%); }
+.modern.win .mtitle { flex-direction: row; } .modern.win .mtitle .unsaved-dot { order: 1; margin: 0 4px; } .modern.win .mtitle > :is(.menu, .layer-rename) { order: 2; }
+.modern.win .mtools { grid-area: cmd; gap: 2px; padding: 0 8px 0 4px; } .modern.win .mtools .line { flex: none; width: 1px; height: 22px; margin: 0 6px; background: var(--hair); }
+.modern.win .bare > .menu:not(:has([data-help="modern.view"])) .word, .modern.win .bare > .btn .word { display: none; }
+.modern .mrail { grid-area: rail; display: flex; flex-direction: column; gap: 4px; padding: 2px 4px 8px; } .modern .mrail button { position: relative; flex: none; height: 56px; padding: 0; display: grid; justify-items: center; align-content: center; gap: 4px; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 11px; cursor: pointer; } .modern .mrail button:hover { background: rgba(255, 255, 255, .05); } .modern .mrail .on { color: var(--on); background: rgba(255, 255, 255, .07); }
+.modern.win :is(.mrail .on, .tree .row.on, .set-tabs [aria-selected=true])::before { content: ''; position: absolute; left: 0; top: 50%; width: 3px; height: 16px; margin-top: -8px; border-radius: 2px; background: var(--on); } .modern .mrail .on::before { height: 24px; margin-top: -12px; }
+.modern.win .left { border: 1px solid #313131; border-radius: 8px; background: #272727; overflow: hidden; margin-right: 8px; } .modern.win .centre { border-radius: 8px; box-shadow: 0 0 0 1px #313131; } .modern.win .viewport-wrap { border-radius: 8px; overflow: hidden; } .modern.win .viewport-wrap.ruled { overflow: visible; }
+.modern.win .splitter.left { left: -8px; } .modern.win .splitter.right { right: -8px; }
+.modern.win .tabs { padding: 10px 12px 4px; margin: 0; } .modern.win .tabs button { display: none; padding: 0; } .modern.win .tabs button.on { display: inline; font-size: 15px; font-weight: 600; color: var(--text); background: none; } .modern.win .tabs button svg { display: none; }
+.modern.win .find-row .filter { border: 1px solid #393939; border-bottom-color: #8a8a8a; border-radius: 4px; background: #2f2f2f; }
+.modern.win .tree .row { position: relative; min-height: 32px; } .modern.win .row.on { background: rgba(255, 255, 255, .07); }
+.modern.win .right { border: 0; background: none; padding: 0 8px 0 12px; } .modern.win .right.for-report { padding-left: 8px; } .modern.win .inspector > h3 { padding: 2px 2px 10px; font-size: 18px; } .modern.win .inspector .scroll { padding: 0 2px 4px 0; }
+.modern.win .inspector [data-section] { margin-bottom: 4px; border: 1px solid #1c1c1c; border-radius: 4px; background: #2b2b2b; } .modern.win .inspector [data-section] > summary { height: 44px; padding: 0 12px; border-radius: 4px; } .modern.win .inspector [data-section] > summary:hover { background: rgba(255, 255, 255, .04); }
+.modern.win .inspector [data-section][open] { padding: 0 14px 12px; } .modern.win .inspector [data-section][open] > summary { margin: 0 -14px 8px; border-bottom: 1px solid #1c1c1c; border-radius: 4px 4px 0 0; }
+.modern.win .inspector .f > :is(input, select).field { border: 1px solid #3b3b3b; border-bottom-color: #8a8a8a; } .modern.win .inspector .f > .field:focus { border-bottom: 2px solid var(--on); }
+.modern.win .right > .stats { margin-top: 4px; border: 0; border-radius: 8px; background: #2b2b2b; } .modern.win .info-head { padding-inline: 14px; } .modern.win .info { border: 0; }
+.modern.win :is(.legend, .toolbar) { background: rgba(44, 44, 44, .95); box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 8px 20px rgba(0, 0, 0, .35); }
+.modern.win .btn:not(.ghost, .primary) { border-radius: 4px; }
+.modern.win .sw { width: 38px; height: 20px; border-radius: 10px; background: none; box-shadow: inset 0 0 0 1px #9a9a9a; } .modern.win .sw::after { top: 4px; left: 4px; background: #c8c8c8; } .modern.win [aria-checked=true] > .sw { background: #d6d6d6; box-shadow: none; } .modern.win [aria-checked=true] > .sw::after { transform: translateX(18px); background: #1b1b1b; }
+.modern.win .inspector .slider input[type=range] { height: 20px; } .modern.win .inspector .slider input[type=range]::-webkit-slider-thumb { width: 18px; height: 18px; border-radius: 50%; background: #e4e4e4; border: 4px solid #454545; box-shadow: 0 0 0 1px #2a2a2a; }
+/* Settings: a page of its own with its places on the left */
+.modern.win .overlay:has(> .settings) { padding: 0; background: #202020; z-index: 50; } .modern.win .dialog.settings { width: 100%; height: 100%; display: grid; grid-template: auto 1fr / 280px minmax(0, 1fr); align-items: start; border: 0; border-radius: 0; background: #202020; box-shadow: none; padding: 24px 32px 0; }
+.modern.win .settings > header { grid-column: 1 / 3; padding: 0 0 16px 12px; } .modern.win .settings > header h2 { font-size: 26px; font-weight: 600; } .modern.win .settings > header .btn { width: 36px; height: 36px; }
+.modern.win .set-tabs { flex-direction: column; justify-content: flex-start; padding: 0; } .modern.win .set-tabs button { position: relative; height: 38px; gap: 14px; padding: 0 14px; border-radius: 4px; color: var(--text); font-size: 14px; font-weight: 400; } .modern.win .set-tabs button[aria-selected=true] { background: rgba(255, 255, 255, .07); color: var(--text); } .modern.win .set-tabs button:hover { background: rgba(255, 255, 255, .05); }
+.modern.win .settings .set-page { height: 100%; max-width: 940px; padding: 0 8px 32px 32px; } .modern.win .settings .set-page > :not(.saved-with, .key-find, .key-hits) { margin-bottom: 4px; padding-inline: 18px; border: 1px solid #1c1c1c; border-radius: 4px; background: #2b2b2b; } .modern.win .set-top, .modern.win .settings .set-page > .set-row { min-height: 56px; }
+@container page (max-width: 900px) { .modern.win .dialog.settings { grid-template-columns: 170px minmax(0, 1fr); padding-inline: 12px; } }
+@media (prefers-reduced-transparency: reduce) { .modern.mac { --glass: #2b2b2b; } }

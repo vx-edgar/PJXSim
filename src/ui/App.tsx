@@ -97,16 +97,22 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
     return () => { window.removeEventListener('dragenter', enter); window.removeEventListener('dragleave', leave); window.removeEventListener('dragover', over); window.removeEventListener('drop', drop); };
   }, []);
 
+  // Settings › Window style. Classic stays on screen until Modern has loaded.
+  const modern = defaults.value.windowStyle === 'modern' && !document.documentElement.classList.contains('touch') && !upright.value;
+  const [Shell, setShell] = useState<(() => ComponentChild) | null>(null);
+  useEffect(() => { if (modern && !Shell) import('./Modern').then((m) => setShell(() => m.Modern), (e) => toast(`Could not load the Modern look: ${e.message}`)); }, [modern]);
+  const own = modern && Shell, { vp } = app, mac = /Mac/.test(navigator.platform);
+  const wide = own && mac && vp.layout.value === 'one' && !defaults.value.ruler && typeof vp.view.value !== 'object'; // the stage goes on under the panels, except where what lies on it follows its edges
+
   const o = overlay.value;
   return (
-    <div class={`app${looking.value ? ' looking' : ''}${upright.value ? ' upright' : ''}${(upright.value ? ['side'] as const : ['left', 'right'] as const).map((k) => (shut.value[k] ? ` ${k}-shut` : '')).join('')}`} ref={appEl} style={{ '--lw': rem(widths.left), '--rw': rem(widths.right), '--lh': rem(widths.list) }}>
-      <TopBar />
-      <ActionBar />
+    <div class={`app${own ? ` modern ${mac ? 'mac' : 'win'}${wide ? ' wide' : ''}` : ''}${looking.value ? ' looking' : ''}${upright.value ? ' upright' : ''}${(upright.value ? ['side'] as const : ['left', 'right'] as const).map((k) => (shut.value[k] ? ` ${k}-shut` : '')).join('')}`} ref={appEl} style={{ '--lw': rem(widths.left), '--rw': rem(widths.right), '--lh': rem(widths.list) }}>
+      {own ? <Shell /> : <><TopBar /><ActionBar /></>}
       <aside class="left"><Outliner /></aside>
       {upright.value && <Splitter side="list" />}
       <main class="centre">
         {!upright.value && <Splitter side="left" />}<Splitter side="right" />
-        <ViewBar />
+        {!own && <ViewBar />}
         <div class={`viewport-wrap${defaults.value.ruler ? ' ruled' : ''}`}><div class="viewport" data-help="viewport" ref={slot} /><Ruler /><LensFrame /><Panes /><ViewCube tablet={document.documentElement.classList.contains('touch') && <Lazy key="cube" name="the view controls" load={() => import('./CubeTablet').then((m) => m.TabletControls)} />} /><SeatStick /><Legend /><EmptyStage /><ComponentBanner /><SoloBanner /><ClearancePanel /><MediaBar />{importCheck.value && <Lazy key="import-check" name="the size check" load={() => import('./ImportCheck').then((m) => m.ImportCheck)} />}</div><AimPop /><PatternPanel />
         <div class="centre-foot">{reportOpen.value && <Lazy key="strip" name="Report" load={() => import('./ReportStrip').then((m) => m.ReportStrip)} />}<ToolBar /></div>
       </main>

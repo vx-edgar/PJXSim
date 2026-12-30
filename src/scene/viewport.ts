@@ -274,22 +274,25 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
 
   const fullRatio = () => stillRatio(size.value.w, size.value.h, fastView.value ? Math.min(1, window.devicePixelRatio) : window.devicePixelRatio);
   const rectOf = (i: number): PaneRect => rects().find((r) => r.i === i) ?? { i, x: 0, y: 0, ...size.value };
+  const stage = el.closest('.viewport-wrap'); // Modern on a Mac: smaller than the view, which goes on under the panels and the tool bar
   function resize() {
     const w = Math.max(1, el.clientWidth), h = Math.max(1, el.clientHeight);
     if (size.value.w !== w || size.value.h !== h) size.value = { w, h };
     if (renderer.getPixelRatio() > fullRatio()) renderer.setPixelRatio(fullRatio()); // before the picture grows with the window
     renderer.setSize(w, h);
+    const box = el.getBoundingClientRect(), s = stage?.getBoundingClientRect() ?? box, wide = s.width < box.width || s.top > box.top;
+    const free = wide ? [2 * (s.left - box.left) / w, 2 * (box.right - s.right) / w, 2 * (s.top - box.top) / h] : undefined;
     panes.forEach((q, i) => {
       const r = rectOf(i), a = r.w / r.h;
       q.persp.aspect = a; q.persp.updateProjectionMatrix();
       q.ortho.left = -10 * a; q.ortho.right = 10 * a; q.ortho.top = 10; q.ortho.bottom = -10; q.ortho.updateProjectionMatrix();
-      for (const c of [q.persp, q.ortho, q.fixed]) Object.assign(c.userData, { height: r.h, ui: uiScale.value }); // labels keep their size on screen (gizmos.ts)
+      for (const c of [q.persp, q.ortho, q.fixed]) Object.assign(c.userData, { height: r.h, ui: uiScale.value, free }); // labels keep their size on screen, clear of the panels (gizmos.ts)
     });
     const r = rectOf(activePane.value);
     Object.assign(pad.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
     invalidate();
   }
-  new ResizeObserver(resize).observe(el);
+  const sized = new ResizeObserver(resize); sized.observe(el); if (stage) sized.observe(stage);
   uiScale.subscribe(resize);
   resize();
 
@@ -384,9 +387,10 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     persp.near = Math.min(0.05, Math.max(0.005, size / 20000)) * (size > 200 ? size / 200 : 1);
     persp.far = Math.max(2000, size * 20);
     persp.updateProjectionMatrix();
-    const far = size * 1.2 * Math.max(1, 1.2 / persp.aspect); // a view narrower than 6:5, such as an upright tablet, stands further back so the sides fit
+    const w = Math.max(1, el.clientWidth), free = persp.aspect * Math.min(1, (stage?.clientWidth ?? w) / w); // the scene has to fit between the panels
+    const far = size * 1.2 * Math.max(1, 1.2 / free); // a view narrower than 6:5, such as an upright tablet, stands further back so the sides fit
     if (camera === persp) { persp.position.copy(c).addScaledVector(dir, far); persp.lookAt(c); }
-    else { (camera as THREE.OrthographicCamera).zoom = 20 * Math.min(1 / 0.6, persp.aspect) / size; (camera as THREE.OrthographicCamera).updateProjectionMatrix(); }
+    else { (camera as THREE.OrthographicCamera).zoom = 20 * Math.min(1 / 0.6, free) / size; (camera as THREE.OrthographicCamera).updateProjectionMatrix(); }
     return far;
   }
 
@@ -473,7 +477,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     sync.setModeOverride(s.mode, unit, stripes);
     fullQuality();
     if ('lens' in s) setView({ lens: s.lens }); else applyView(s);
-    camera.userData.ui = 1; // Settings › Interface size is for the screen; resize() below puts it back
+    camera.userData.ui = 1; camera.userData.free = undefined; // Settings › Interface size is for the screen; resize() below puts it back
     renderer.setSize(w, h, false);
     persp.aspect = w / h; persp.updateProjectionMatrix();
     const a = w / h; ortho.left = -10 * a; ortho.right = 10 * a; ortho.updateProjectionMatrix();

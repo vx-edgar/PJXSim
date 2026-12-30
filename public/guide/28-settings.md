@@ -6,7 +6,7 @@ There are six tabs. Each row shows its name and what it is set to; press it to o
 
 | Tab | What is in it |
 |---|---|
-| **Look** | Interface size, accent colour, dimension colour, coverage look |
+| **Look** | Interface size, window style, accent colour, dimension colour, coverage look |
 | **View** | Projector beams, fast view, plain bodies while moving, renderer |
 | **Working** | Units, snapping, autosave, inspector sections |
 | **Shortcuts** | The key of every button |
@@ -38,6 +38,36 @@ Two things stay on each device: the **Claude connector**, since its key belongs 
 **How to use it:** open **Look › Interface size** and pick **Tight** (the smallest, and how PJxSim comes), **Airy** (a quarter bigger) or **Comfy** (half as big again). Text, buttons, fields, panels, menus and the labels in the 3D view all grow at once. Reports and share previews stay as they are. On a small screen Tight leaves the most room for the 3D view.
 
 ![The same 4K screen in Tight and in Comfy](img/28-interface-size.jpg)
+
+## Window style
+
+**What it is for:** working in a window arranged like the other apps of your computer.
+
+**How to use it:** open **Look › Window style** and pick **Classic** (how PJxSim comes) or **Modern**. The window changes at once, and back again just as easily. Your projects, Home, reports and share previews are the same in both.
+
+Modern has the look of the computer you are on, in the desktop app and in the browser:
+
+- **On a Mac:** a row of menus, one tool bar, and panels that float over a stage as wide as the window.
+- **On Windows:** menus beside the project's name, a command bar under them, and **Home**, **Scene**, **Layers**, **Guide** and **Settings** on the left.
+
+![Modern on a Mac](img/28-window-mac.jpg)
+
+![Modern on Windows](img/28-window-windows.jpg)
+
+Everything from Classic is there, in these places:
+
+| In Classic | In Modern |
+|---|---|
+| **Add** tab | **Insert** |
+| Grid, Ruler, Beams, X-ray, Boxy, Simplify, Blend, Shadows, Clearance | **Show** (the eye) |
+| Views, lens and seat views, saved views, split view | The button with the name of the view, or the **View** menu |
+| Anchor, Group, Component and the live copies | **Arrange** |
+| Layers, options, zones and the project map | The arrow by the project's name; display layers stay beside **Scene** |
+| Undo, Redo, Cut, Copy, Paste | The **Edit** menu, and their keys |
+
+A closed section of the inspector shows what it is set to, such as the throw ratio or the position. The buttons for the left and right panel hide them. With a menu open, the arrow keys go through it.
+
+Tablets always use Classic.
 
 ## Units and view
 

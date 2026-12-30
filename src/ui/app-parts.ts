@@ -27,6 +27,8 @@ export const upright = signal(false);
 export type PanelSide = 'left' | 'right' | 'side';
 export const shut = signal<Partial<Record<PanelSide, boolean>>>(JSON.parse(globalThis.localStorage?.getItem('pjx:shut') ?? '{}'));
 export const setShut = (side: PanelSide, on: boolean) => { shut.value = { ...shut.value, [side]: on }; localStorage.setItem('pjx:shut', JSON.stringify(shut.value)); };
+// Modern (Settings › Window style): what a closed inspector section is set to, shown in its title.
+export const sectionValue = signal<((id: string) => string) | null>(null);
 export const listSide = () => (upright.value ? 'side' : 'left'); // where the Scene list is now
 // The open tab of Settings and the row open in it; both stay as last used.
 export type SettingsTab = 'look' | 'view' | 'working' | 'shortcuts' | 'sharing' | 'about';

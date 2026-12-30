@@ -867,3 +867,11 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Press **Esc** twice, or click outside the model: the model is one again.
 - [ ] Double-click a group in a group: each double-click goes one deeper, each **Esc** one back.
 - [ ] iPad: double-tap the model, or press **Edit group** in the inspector, then tap a part.
+
+## Window style: Classic and Modern (30 December)
+
+- [ ] **Settings**, **Look**, **Window style**, pick **Modern**: the window changes at once. Pick **Classic**: it is back as before.
+- [ ] On the Windows PC: menus at the top, the command bar, **Home** to **Settings** on the left. Add a projector from **Insert**.
+- [ ] On a Mac: the stage goes on under the panels; the two panel buttons hide and show them.
+- [ ] Close the app and open it again: the choice is kept.
+- [ ] On the iPad: no **Window style** in Settings, and nothing has changed.
