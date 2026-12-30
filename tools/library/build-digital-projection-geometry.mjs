@@ -15,13 +15,13 @@ const outMeshes = 'public/library/digital-projection-meshes.json', outFacts = 's
 const X = [1, 0, 0], nX = [-1, 0, 0], Y = [0, 1, 0], nY = [0, -1, 0], Z = [0, 0, 1], nZ = [0, 0, -1];
 // size: case W x H x D (mm, no feet, handles or eyebolts); at: the case centre in the CAD's axes (handles, feet and bowed
 // fronts hide it from a search); turn: [front, up]; lens: axis from the case centre (x right seen from behind, y up) and the
-// radius its parts stay in; skip: parts whose surfaces are broken in the file, or loose pins on a cable; err: more than 0.7 mm off for the most detailed files; ownLens: keep the lens cut from this file under that key. From the drawings' dimensions.
+// radius its parts stay in; skip: parts whose surfaces are broken in the file, or loose pins on a cable; ownLens: keep the lens cut from this file under that key. From the drawings' dimensions.
 const BODIES = {
   mv27: { size: [598.8, 270, 669.4], turn: [Z, Y], at: [-32.4, 83.25, 768.9], lens: [10, 2, 112] },
   evl15: { size: [500, 214, 598.3], turn: [X, Y], at: [17.98, -6.05, 101.7], lens: [0, 1, 80] },
   titan37: { size: [650, 375, 969.3], turn: [X, Y], at: [-8.65, -39.4, 557.1], lens: [-103.9, 26.4, 125] },
   titan47: { size: [650, 350, 840], turn: [nZ, Y], at: [0, 198, -85.5], lens: [-103.9, 29.7, 125], skip: [1073, 1107, 1145, 4022, 433, 434, 435, 439, 440, 441, 445, 446, 447, 451, 452, 453] },
-  ins8k: { size: [750, 397, 1130], turn: [nY, nZ], at: [-405.5, -101.5, 577.5], lens: [91, 101, 122], ownLens: '115-627', err: 2 },
+  ins8k: { size: [750, 397, 1130], turn: [nY, nZ], at: [-405.5, -101.5, 577.5], lens: [91, 101, 122], ownLens: '115-627' },
   // drawn by draw-digital-projection.py
   luma: { size: [525, 318, 760], turn: [nZ, Y], at: [0, 0, 0] },
   ev6110: { size: [360, 151.9, 437.1], turn: [nZ, Y], at: [0, 0, 0] },
@@ -41,7 +41,7 @@ const LEFT = [-1, 0, 0], BENT = { '123-417': LEFT, '120-510': LEFT, '120-511': L
 const key = process.argv[2], mb = (m) => ((m.p.length + m.i.length) / 1e6).toFixed(2) + ' MB';
 const part = (mesh, fact, as = key) => { fs.mkdirSync(PARTS, { recursive: true }); fs.writeFileSync(`${PARTS}/${as}.json`, JSON.stringify({ mesh, fact })); console.log(as, JSON.stringify(fact), mb(mesh)); };
 
-if (BODIES[key]) { ERR(BODIES[key].err ?? 0.7);
+if (BODIES[key]) { ERR(0.7); // coarser turns thin panels inside out
   const k = key, b = BODIES[key];
   const g = body({ file: `${BIN}/${k}.bin`, cad: [`${CAD}/${k}.bin`] }, b.size, { at: b.at, turn: b.turn, skip: b.skip, ...(b.lens && { cutAhead: b.lens }) });
   const fact = { size: b.size, feet: g.feet, bbox: g.bbox, found: g.found, tris: g.tris };

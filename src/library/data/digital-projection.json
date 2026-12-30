@@ -16,7 +16,7 @@
    },
    {
     "name": "native resolution",
-    "resX": 4096,
+    "resX": 3840,
     "resY": 2160
    }
   ],
@@ -114,7 +114,7 @@
   "info": {
    "weightKg": 132,
    "size": "750 × 493 × 1130 mm (W × H × D)",
-   "note": "1.38″ 3-chip DLP",
+   "note": "1.38″ 3-chip DLP; the chip has 4096 × 2160 pixels, the 7680 × 4320 image uses 3840 × 2160 of them",
    "geometry": "Body from the maker's 3D file.",
    "unverified": []
   }
@@ -1097,7 +1097,7 @@
    {
     "name": "native resolution",
     "resX": 1920,
-    "resY": 1200
+    "resY": 1080
    }
   ],
   "native": [
@@ -1366,7 +1366,7 @@
   "info": {
    "weightKg": 88,
    "size": "650 × 381 × 840 mm (W × H × D)",
-   "note": "0.96″ 3-chip DLP, 36,000 ANSI lumens",
+   "note": "0.96″ 3-chip DLP, 36,000 ANSI lumens; the chip has 1920 × 1200 pixels, the 3840 × 2160 image uses 1920 × 1080 of them",
    "geometry": "Body from the maker's 3D file.",
    "unverified": []
   }
@@ -1713,7 +1713,7 @@
    {
     "name": "native resolution",
     "resX": 1920,
-    "resY": 1200
+    "resY": 1080
    }
   ],
   "native": [
@@ -1982,7 +1982,7 @@
   "info": {
    "weightKg": 95,
    "size": "650 × 397.3 × 969.3 mm (W × H × D)",
-   "note": "0.96″ 3-chip DLP",
+   "note": "0.96″ 3-chip DLP; the chip has 1920 × 1200 pixels, the 3840 × 2160 image uses 1920 × 1080 of them",
    "geometry": "Body from the maker's 3D file.",
    "unverified": [
     "lumens: from the product name"
@@ -2816,7 +2816,7 @@
    {
     "name": "native resolution",
     "resX": 1920,
-    "resY": 1200
+    "resY": 1080
    }
   ],
   "native": [
@@ -2878,7 +2878,7 @@
   "info": {
    "weightKg": 13,
    "size": "496 × 160 × 380 mm (W × H × D)",
-   "note": "0.65″ 1-chip DLP, 5,700 ANSI lumens",
+   "note": "0.65″ 1-chip DLP, 5,700 ANSI lumens; the chip has 1920 × 1200 pixels, the 3840 × 2160 image uses 1920 × 1080 of them",
    "geometry": "Body from a drawing: the maker has no 3D file for it.",
    "unverified": []
   }

@@ -43,11 +43,13 @@ test('bent lenses send the beam to the left, the mirror lens back over the case'
   expect(mirror.turnYaw).toBe(180); expect(mirror.exit![1]).toBeGreaterThan(0.05);
 });
 
-test('models with pixel shifting list both resolutions, the most pixels first', () => {
-  for (const m of models as (ProjectorModel & { outputs?: { name: string; resX: number; resY: number }[]; native?: number[] })[]) {
+test('models with pixel shifting list both resolutions in one shape, the most pixels first', () => {
+  for (const m of models) {
     if (m.resX === 1920) { expect(m.outputs, m.model).toBeUndefined(); continue; }
-    expect(m.outputs![0]).toMatchObject({ resX: m.resX, resY: m.resY });
-    expect(m.outputs![1]).toEqual({ name: 'native resolution', resX: m.native![0], resY: m.native![1] });
+    const [full, own] = m.outputs!;
+    expect(full).toMatchObject({ resX: m.resX, resY: m.resY });
+    expect([own.name, own.resX * 2, own.resY * 2], m.model).toEqual(['native resolution', m.resX, m.resY]);
+    expect(own.resX <= m.native![0] && own.resY <= m.native![1], m.model).toBe(true);
   }
 });
 

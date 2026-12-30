@@ -67,7 +67,7 @@ Bodies and lenses are drawn from the maker's own 3D files, made lighter so the s
 
 - **Periscope lenses** (ET-D3LEW200, ET-D3LEW201, ET-D3LEU100, ET-D3LEU101, ET-D3QW200, ET-C1U090) are listed four times, once for each way the head can turn the beam: up, down, left or right, seen from behind.
 - **Mirror lenses** (ET-D75LE95, ET-C1U200, ET-DLE035) throw the beam back over the body, so the projector faces away from the screen.
-- **Digital Projection:** 120-510, 120-511 and 123-417 are bent, with the beam to the left seen from behind. 117-341 is a mirror lens. The maker publishes no shape for the 124- lenses, so a similar lens stands in, at the printed distance; the library says so.
+- **Digital Projection:** 120-510, 120-511 and 123-417 are bent, with the beam to the left seen from behind. 117-341 is a mirror lens. The maker publishes no shape for the 124- lenses, so a similar lens stands in, at the printed distance.
 
 ![Digital Projection projectors side by side, each at its true size](img/13-digital-projection.jpg)
 

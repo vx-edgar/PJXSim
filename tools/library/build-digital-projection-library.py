@@ -120,11 +120,16 @@ for r in SHEETS:
     first = next((l for l in plain if l['throwMin'] < l['throwMax'] and l['throwMin'] <= 2 <= l['throwMax']), plain[0])
     lenses.remove(first); lenses.insert(0, first)
     rx, ry = r['res']; size = ' × '.join(f'{v:g}' for v in r['size'])
-    more = {'outputs': [{'name': 'pixel shifting on' if rx == 7680 else 'Smooth Picture on', 'resX': rx, 'resY': ry}, {'name': 'native resolution', 'resX': r['native'][0], 'resY': r['native'][1]}], 'native': r['native']} if r.get('native') else {}
+    more, part = {}, ''
+    if (chip := r.get('native')):
+        # the image shape of the full resolution, cut out of the chip: the app counts throw and light for one shape
+        nx, ny = min(chip[0], chip[1] * rx // ry), min(chip[1], chip[0] * ry // rx)
+        if [nx, ny] != chip: part = f'; the chip has {chip[0]} × {chip[1]} pixels, the {rx} × {ry} image uses {nx} × {ny} of them'
+        more = {'outputs': [{'name': 'pixel shifting on' if rx == 7680 else 'Smooth Picture on', 'resX': rx, 'resY': ry}, {'name': 'native resolution', 'resX': nx, 'resY': ny}], 'native': chip}
     clear = {'clearance': {**c['clearance'][0], 'source': c['clearance'][1]}} if c.get('clearance') else {}
     models.append({'id': slug('Digital Projection ' + r['model']), 'brand': 'Digital Projection', 'model': r['model'], 'series': series, 'group': group,
                    'lumens': r['lumens'], 'resX': rx, 'resY': ry, **more, 'lenses': lenses, 'source': r['sheet'], 'chip': r['chip'], 'body': body, **clear,
-                   'info': {**({'weightKg': r['weightKg']} if r['weightKg'] else {}), 'size': f'{size} mm (W × H × D)', 'note': f"{r['chip']}″ {group.split(' · ')[1]}" + (f", {r['ansi']:,} ANSI lumens" if r['ansi'] else ''),
+                   'info': {**({'weightKg': r['weightKg']} if r['weightKg'] else {}), 'size': f'{size} mm (W × H × D)', 'note': f"{r['chip']}″ {group.split(' · ')[1]}" + (f", {r['ansi']:,} ANSI lumens" if r['ansi'] else '') + part,
                             'geometry': f"Body from {c['src']}.", 'unverified': r.get('unverified', [])}})
 order = [m[2] for m in MODELS]
 models.sort(key=lambda m: (order.index(m['series']), -m['lumens']))
