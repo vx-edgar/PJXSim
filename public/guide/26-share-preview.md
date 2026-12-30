@@ -50,6 +50,16 @@ Before you send it:
 
 ![The client picks an option](img/26-share-options.jpg)
 
+## Choose the dimensions
+
+**What it is for:** showing the measurements your client needs, and keeping the others to yourself.
+
+**How to use it:** untick them under **Dimensions your client sees**; **All** ticks or unticks the whole list. Each line has its name or its length, with the item it is on. With several options ticked, each has its own list. Everything is ticked at first. Tape guides are in the list too; what is switched off in the Scene list is not, because it is never sent.
+
+![Tick the dimensions your client sees](img/26-dimensions.jpg)
+
+An unticked dimension is left out of the stage, the opening picture and the report of that share, and stays in your project. A **live link** keeps your ticks at every Save, and shows dimensions you draw later. To change them on a snapshot link, press **Change version** and pick **The stage as it is now**.
+
 ## Live link
 
 **What it is for:** walking a client through your work, or letting them always find the latest behind one link.

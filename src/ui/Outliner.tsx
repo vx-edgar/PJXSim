@@ -26,7 +26,7 @@ import type { Project } from '../model/types';
 const isFolder = (x: Posed) => isNode(x) || isEffector(x) || ('kind' in x && isStructure(x.kind)); // structures hold what hangs from them
 const isOff = (x: Posed) => 'visible' in x && x.visible === false;
 const layerOf = (p: Project, x: Posed) => ('viewLayerId' in x && x.viewLayerId ? p.viewLayers?.find((l) => l.id === x.viewLayerId) : undefined);
-const nameOf = (x: Posed) => ('a' in x && 'b' in x ? x.label || (x.guide ? 'Guide ' : '') + formatDistance(x.a, x.b) : x.name);
+export const nameOf = (x: Posed) => ('a' in x && 'b' in x ? x.label || (x.guide ? 'Guide ' : '') + formatDistance(x.a, x.b) : x.name);
 
 function icon(x: Posed, p: Project) {
   if ('pan' in x) return <Beam color={x.color} />;

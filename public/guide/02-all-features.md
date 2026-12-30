@@ -199,6 +199,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Share preview](26-share-preview.md) | Letting a client look around the stage in 3D, with nothing to install |
 | [Smaller videos](26-share-preview.md#smaller-videos) | A share that opens fast, with your video looking almost the same |
 | [Choose the options](26-share-preview.md#choose-the-options) | Showing one or several design options, and keeping the others to yourself |
+| [Choose the dimensions](26-share-preview.md#choose-the-dimensions) | Showing the measurements your client needs, and keeping the others to yourself |
 | [Live link](26-share-preview.md#live-link) | Walking a client through your work, with your cursor and changes on their screen |
 | [PIN code](26-share-preview.md#pin-code) | A link that got forwarded is no use without the PIN |
 | [Count the views](26-share-preview.md#count-the-views) | Knowing if your client opened the share, how many times, and when |

@@ -657,6 +657,34 @@ test('a snapshot link shows another version: the same link and PIN, an open page
   await guest.close(); await ana.context.close();
 });
 
+test('dimensions: a live link keeps the ticks at every Save, and a snapshot link can change them', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page;
+  await signIn(page); await saveShared(page, 'Festival');
+  const line = (id: string, label: string) => page.evaluate(([id, label]) => (window as any).__pjx.app.store.commit('Line', (d: any) => { d.measurements.push({ id, a: [0, 0, 0], b: [4, 0, 0], label }); }), [id, label]);
+  await line('q1', 'Stage width'); await line('q2', 'Budget note');
+  const box = (name: string) => page.getByRole('checkbox', { name, exact: true });
+  const share = async (way: string, name: string) => {
+    await (await fileItem(page, 'Share preview')).click(); await page.getByRole('radio', { name: way }).click(); await page.getByLabel('Name of the share').fill(name); await box('Budget note').uncheck();
+    await page.getByRole('button', { name: 'Get the link' }).click(); await expect(page.getByRole('heading', { name: 'The link is ready' })).toBeVisible({ timeout: 90_000 });
+    const link = await page.getByLabel(`Link of ${name}`).inputValue(); await page.getByRole('button', { name: 'Done' }).click(); return link;
+  };
+  const live = await share('Live link', 'Follow'), frozen = await share('Snapshot link', 'Fixed'), at = (link: string) => drive.files.get(/#([\w-]+)\./.exec(link)![1])!;
+  const guest = await browser.newContext({ viewport: { width: 1200, height: 800 } }); await drive.connect(guest, 'Nobody', false);
+  const c = await guest.newPage(), f = c.frameLocator('iframe[title="Share preview"]');
+  const seen = async (link: string) => { await c.goto('about:blank'); await c.goto(link); await expect(f.getByRole('button', { name: 'Reset view' })).toBeVisible({ timeout: 40_000 }); return c.frames()[1].evaluate(() => (window as any).__viewer.store.project.value.measurements.map((m: any) => m.label)); };
+  expect(await seen(live)).toEqual(['Stage width']); expect(await seen(frozen)).toEqual(['Stage width']);
+  // drawn later: in the live link at the next Save; the unticked one stays out
+  const was = at(live).headRevisionId; await line('q3', 'New height'); await save(page); await expect.poll(() => at(live).headRevisionId, { timeout: 90_000 }).not.toBe(was);
+  expect(await seen(live)).toEqual(['Stage width', 'New height']);
+  // the snapshot link: its ticks come back in Change version, and can change
+  await (await fileItem(page, 'Share preview')).click(); const row = page.locator('.shared li', { hasText: 'Fixed' }); await expect(row).toContainText('without 1 dimension');
+  await row.getByRole('button', { name: 'Change version' }).click(); await expect(box('Budget note')).not.toBeChecked(); await box('Budget note').check(); await box('Stage width').uncheck();
+  await page.getByRole('button', { name: 'Change the link' }).click(); await expect(row).toContainText('Shows', { timeout: 60_000 });
+  expect(await seen(frozen)).toEqual(['Budget note', 'New height']); expect((await project(page)).measurements).toHaveLength(3);
+  await guest.close(); await ana.context.close();
+});
+
 test('views: each opening counts with its time, after the PIN; the owner’s Preview, a quick reload and a new version don’t', async ({ browser }) => {
   test.setTimeout(240_000);
   const base = new FakeDatabase(); await base.start(); base.old = true;

@@ -6,7 +6,7 @@ import { eyesOf } from '../model/people';
 import { videoKey } from '../core/video';
 import { closeIn } from '../report/design';
 import { clone } from '../store/store';
-import type { Asset, Project, SavedView, Vec3, VideoRef } from '../model/types';
+import type { Asset, Measurement, Project, SavedView, Vec3, VideoRef, ZoneData } from '../model/types';
 
 export type OpeningView = Omit<SavedView, 'id' | 'name'>;
 
@@ -23,6 +23,20 @@ export function frontView(now: OpeningView, corners: Vec3[], half: number): Open
   if (!corners.length) return now;
   const { seatId: _, ...rest } = now;
   return closeIn({ ...rest, kind: 'persp', target: [0, 0, 0], position: [0, 1.5e5, 1e6], up: [0, 1, 0], zoom: 1 }, corners, half);
+}
+
+// The dimensions and guides on show, of the option on stage. The same id can be in several options, so a key names both.
+export const linesOf = (p: Project): Measurement[] => {
+  const shown = (x: { parentId?: string; visible?: boolean; viewLayerId?: string }) => x.visible !== false && viewLayerOn(p, x) && ancestors(p, x).every((n) => n.visible && viewLayerOn(p, n));
+  return p.measurements.filter(shown);
+};
+export const lineKey = (option: string, id: string) => `${option}~${id}`;
+// The project without the lines the person unticked, in every option and zone. One drawn later is in.
+export function leaveOut(p: Project, hidden: string[] = []): Project {
+  if (!hidden.length) return p;
+  const without = <T extends { measurements: Measurement[] }>(x: T, option: string): T => ({ ...x, measurements: x.measurements.filter((m) => !hidden.includes(lineKey(option, m.id))) });
+  const all = <T extends ZoneData>(x: T): T => ({ ...without(x, x.activeLayerId), layers: x.layers.map((l) => (l.stage ? { ...l, stage: without(l.stage, l.id) } : l)) });
+  return { ...all(p), zones: p.zones?.map((z) => (z.data ? { ...z, data: all(z.data) } : z)) };
 }
 
 export const clientProject = (p: Project): Project => build(p).project;
@@ -62,8 +76,7 @@ function build(p: Project, videos: Named = new Map()): { project: Project; video
     if (s.video) { s.video = named(s.video); delete s.image; }
     return s;
   });
-  const shown = (x: { parentId?: string; visible?: boolean; viewLayerId?: string }) => x.visible !== false && viewLayerOn(p, x) && ancestors(p, x).every((n) => n.visible && viewLayerOn(p, n));
-  const measurements = p.measurements.filter(shown).map((m) => {
+  const measurements = linesOf(p).map((m) => {
     const { parentId: _, viewLayerId: __, aAt: ___, bAt: ____, ...x } = clone(m);
     return m.offset ? { ...x, offset: measureOffset(p, m) } : x; // tied to nothing now, so the offset is in the world
   });

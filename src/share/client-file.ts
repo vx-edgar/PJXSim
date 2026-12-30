@@ -16,8 +16,8 @@ import { activeProjectors } from '../model/project';
 import { resolveScene } from '../model/scene';
 import { takesLight } from '../model/structures';
 import type { Asset, Project, Vec3, VideoRef } from '../model/types';
-import { clientOptions, frontView, openingView, type OpeningView } from './client-project';
-import { onStage } from './on-stage';
+import { clientOptions, frontView, leaveOut, openingView, type OpeningView } from './client-project';
+import { borrow, onStage } from './on-stage';
 import { base64, clientHtml, pack, takePictures, thinLit, type ClientData, type ClientVideo } from './payload';
 import { packModels } from './pack-model';
 import { lockPage } from './lock';
@@ -86,7 +86,7 @@ async function shrink(urls: string[], room: number): Promise<string[]> {
 }
 
 export interface ClientPage { html: Blob; open: Blob; pin: boolean; videos: boolean } // html: what the client gets; open: the same without the lock, for the owner's own look
-export interface ShareWhat { pin?: string; options?: string[]; live?: ClientData['live']; count?: ClientData['count'] } // options: the design options the client can pick from, first one first; none = the one on stage
+export interface ShareWhat { pin?: string; options?: string[]; hidden?: string[]; live?: ClientData['live']; count?: ClientData['count'] } // options: the design options the client can pick from, first one first; none = the one on stage; hidden: the dimensions left out
 interface Taken { name: string; zone?: string; view: OpeningView; project: Project; lit: { blend: LitSample[]; plain: LitSample[] }; report: string; poster: string }
 
 // What the view from the front has to show: the corners of the box round the surfaces, and of one round each projector on show.
@@ -110,8 +110,8 @@ async function takeEach(options: string[], step: Step): Promise<Taken[]> {
   return out;
 }
 
-async function makePage({ pin = '', options = [], live, count }: ShareWhat, step: Step): Promise<ClientPage | null> {
-  const { store, vp } = app, p = store.project.value;
+async function makePage({ pin = '', options = [], hidden, live, count }: ShareWhat, step: Step): Promise<ClientPage | null> {
+  const { store, vp } = app, p = leaveOut(store.project.value, hidden);
   let ids = options.filter((id) => everyOption(p).some((l) => l.id === id));
   if (options.length && !ids.length) throw new Error('its options are no longer in the project');
   if (!ids.length) ids = [p.activeLayerId];
@@ -123,7 +123,9 @@ async function makePage({ pin = '', options = [], live, count }: ShareWhat, step
   const page: string = await asset('client-page.json').then((r) => r.json()).catch(() => { throw new Error('The client page is missing from this build'); });
 
   await step(0.05, MAKING);
-  const look = vp.orbitView().look!, taken = await takeEach(ids, step), { view } = taken[0], only = solo.value;
+  const look = vp.orbitView().look!, only = solo.value, now = store.project.value;
+  // the opening picture and the report go without them too
+  const taken = await (hidden?.length ? borrow(leaveOut(now, hidden), () => { solo.value = only; return takeEach(ids, step); }) : takeEach(ids, step)), { view } = taken[0];
   const lit = taken.flatMap((x) => (p.settings.blend ? x.lit.blend : x.lit.plain)), ranges = fixedRanges(p, lit), nits = fixedRanges(p, lit, 'nits').ranges.brightness; // one scale for all options, so their colours compare
   const all: Project['assets'] = Object.assign({}, ...projects.map((x) => x.assets)), at = new Map<string, number>(), surfaces = projects.flatMap((x) => x.surfaces);
   const shows = taken.map((x, i) => ({ name: x.name, zone: x.zone, view: x.view, lit: x.lit, report: takePictures(x.report, at).report,

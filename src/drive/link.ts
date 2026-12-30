@@ -15,7 +15,7 @@ import { countId, countOn, forgetViews } from './views';
 const WEB = 'https://vx-edgar.github.io/PJXSim/', FOLDER = 'Client links';
 export const linkOf = (fileId: string) => `${WEB}view.html#${fileId}.${driveConfig.value!.apiKey}`;
 
-export const what = (s: Share, stamp = Date.now()) => ({ pin: s.pin, options: s.options.map((o) => o.id), live: s.room && driveConfig.value?.liveUrl ? { url: driveConfig.value.liveUrl, room: s.room, stamp } : undefined, count: driveConfig.value?.liveUrl && countId(s) ? { url: driveConfig.value.liveUrl, id: countId(s)! } : undefined });
+export const what = (s: Share, stamp = Date.now()) => ({ pin: s.pin, options: s.options.map((o) => o.id), hidden: s.hidden, live: s.room && driveConfig.value?.liveUrl ? { url: driveConfig.value.liveUrl, room: s.room, stamp } : undefined, count: driveConfig.value?.liveUrl && countId(s) ? { url: driveConfig.value.liveUrl, id: countId(s)! } : undefined });
 async function send(id: string | undefined, info: object, html: Blob) {
   const bar = progress('Uploading the share preview…', 0);
   try { return await api.upload(id, info, html, bar.step); } finally { bar.close(); }
@@ -49,7 +49,7 @@ export async function changeLink(s: Share, version: Version, from: Page | Projec
       if (s.pin) html = await lockPage(html, s.pin);
     }
   } else {
-    const make = () => clientPage(what({ ...s, options: version.options }));
+    const make = () => clientPage(what({ ...s, options: version.options, hidden: version.hidden }));
     html = (await (from ? borrow(from, make) : make()))?.html;
   }
   if (!html) return false;

@@ -417,3 +417,20 @@ test('a project opened in Top view: its own 3D camera, not the one of the projec
   });
   expect(d.top).toBe('top'); expect(d.far).toBeLessThan(100);
 });
+
+test('tick the dimensions a share includes: the others are nowhere in the page, and stay in the project', async ({ page }) => {
+  test.setTimeout(180_000);
+  await freshPreset(page);
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('Lines', (d: any) => { d.measurements = [{ id: 'q1', a: [0, 0, 0], b: [4, 0, 0], label: 'Stage width' }, { id: 'q2', a: [0, 0, 1], b: [0, 3, 1], label: 'Budget note' }, { id: 'q3', a: [1, 0, 0], b: [1, 2, 0], label: 'Switched off', visible: false }]; }));
+  await (await fileItem(page, 'Share preview')).click();
+  const box = (name: string) => page.getByRole('checkbox', { name, exact: true }), all = box('All dimensions');
+  await expect(box('Stage width')).toBeChecked(); await expect(box('Switched off')).toHaveCount(0);
+  await all.uncheck(); await expect(box('Stage width')).not.toBeChecked(); await all.check(); await expect(box('Budget note')).toBeChecked();
+  await box('Budget note').uncheck(); expect(await all.evaluate((e: HTMLInputElement) => e.indeterminate)).toBe(true);
+  await page.getByRole('button', { name: 'Preview', exact: true }).click();
+  await page.frameLocator('iframe[title="What your client will see"]').getByRole('button', { name: 'Reset view' }).waitFor({ timeout: 120_000 });
+  const client = await page.frames().find((x) => x !== page.mainFrame())!.evaluate(() => JSON.stringify((window as any).__viewer.store.project.value));
+  expect(client).toContain('Stage width'); expect(client).not.toContain('Budget note');
+  await page.getByRole('button', { name: 'Back', exact: true }).click(); await expect(box('Budget note')).not.toBeChecked();
+  expect((await project(page)).measurements).toHaveLength(3); expect(await page.locator('#app').getAttribute('inert')).toBeNull();
+});

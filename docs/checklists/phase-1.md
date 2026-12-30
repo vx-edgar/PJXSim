@@ -931,3 +931,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Press **T**, choose **Z**, click the foot of a wall, then move to the top corner of another object: the line stays upright and stops level with that corner, with a dotted line between the two.
 - [ ] Do the same with **Tape**, and with a floor, a roof or a wall face instead of a corner.
+
+## Dimensions in a share (30 December)
+
+- [ ] Draw three dimensions, open **File › Share preview** and untick one: **Preview** shows the other two, and all three are still in your project.
+- [ ] Make a **Live link** with one unticked, draw another and Save: the client sees the new one, not the unticked one.

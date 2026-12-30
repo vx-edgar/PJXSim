@@ -36,6 +36,7 @@
 - **Measure straight and pick up a reference:** with Measure or Tape locked to **X**, **Y** or **Z**, move the mouse off the line to any corner, edge, lens or face. The line stays straight and stops level with it. See [Measure](07-measuring.md#measure).
 - **Approval page off by default:** a new Technical report has no page to sign. Tick **Approval** in the strip when you want it. See [Assumptions and approval](25-reports.md#assumptions-and-approval).
 - **Borders stay visible over the blend:** with **Border round the image** on, the border no longer fades where images overlap. See [Pattern options](15-test-patterns.md#pattern-options).
+- **Choose the dimensions in a share:** in **Share preview**, untick the measurements your client should not see. See [Choose the dimensions](26-share-preview.md#choose-the-dimensions).
 
 ## 29 December 2026
 
