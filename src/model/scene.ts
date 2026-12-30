@@ -141,6 +141,24 @@ export function moveNode(p: Project, id: string, position: Vec3, rotation?: Vec3
   });
 }
 
+// Moves several items by the same distance, with what hangs from them (and an effector's sources), each once however it was picked. Mutates the draft.
+export function moveItems(p: Project, ids: string[], by: Vec3) {
+  const all = posedLists(p).flat(), effectors = new Map(p.effectors.map((e) => [e.id, e]));
+  const within = (from: string[]) => { // these, and everything inside them
+    const got = new Set(from);
+    for (let n = -1; n !== got.size;) { n = got.size; for (const x of all) { if (x.parentId && got.has(x.parentId)) got.add(x.id); if (got.has(x.id)) effectors.get(x.id)?.sourceIds.forEach((s) => got.add(s)); } }
+    return got;
+  };
+  const moved = within(ids), items = all.filter((x) => moved.has(x.id)), relative = within(items.filter(isEffector).map((e) => e.id)); // aim locks: as in moveNode
+  const m = new Matrix4().makeTranslation(...by);
+  withOffsets(p, items, () => {
+    for (const x of items) {
+      if (isMeasurement(x)) setPose(x, m.clone().multiply(matrixOf(x))); else x.position = x.position.map((v, i) => v + by[i]) as Vec3;
+      if (relative.has(x.id)) carryLock(x, m);
+    }
+  });
+}
+
 // ---- effectors ----
 // Copy i (1-based) of an effector, as a matrix applied to the source's world pose.
 export function effectorTransforms(e: Effector): { m: Matrix4; mirror: boolean }[] {

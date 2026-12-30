@@ -14,6 +14,20 @@ Pick what you want to work on, in the view or in the list.
 
 A click on a member of a **group** picks the whole group; a member of an **anchor** can be picked on its own. Locked items can only be picked in the Scene list.
 
+## Select several on an iPad
+
+**What it is for:** picking different things together with your finger, such as a structure and its projectors, to move, group, copy or delete them in one go.
+
+**How to use it**
+
+1. Press **Select several**, the button beside **All** at the bottom of the left panel.
+2. Tap each item, in the view or in the Scene list. Tap one again to let it go. A tap beside everything changes nothing, and you can still turn and zoom the view.
+3. Press the button again to finish. The items stay selected, and [Move](06-moving.md#move) moves them together.
+
+While the button is on there are no handles in the way. **All** adds every item of the type to what you picked. While the left panel is folded away, the button is in the tool bar under the view. With a mouse, use **Shift-click** or **Ctrl/⌘-click** instead.
+
+![A truss and its projectors picked with Select several](img/05-several.jpg)
+
 ## Select every item of a type
 
 **What it is for:** changing all projectors at once, or picking a projector that stands behind a wall.

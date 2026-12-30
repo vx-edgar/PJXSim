@@ -74,6 +74,10 @@ export default {
     await s.shot('05-ring', { clip: { x: x - 230, y: y - 190, width: 620, height: 380 }, mouse: null });
     await s.page.locator('.action-ring .with-solo ~ button').first().click(); await s.wait(1200);
     await s.page.keyboard.press('Escape'); await s.shot('05-solo', { clip: VIEW });
+    await s.page.close(); s = await flat({ width: 1194, height: 790, touch: true });
+    await s.run(({ A, commit, P }) => { A.addSurface('truss-line'); commit((d) => { const t = d.surfaces.at(-1); d.projectors.forEach((p, i) => { p.position = [t.position[0] - 2 + i * 4, t.position[1] - 0.6, t.position[2]]; }); }); A.select([P().surfaces.at(-1).id]); }); await s.cam([5, -14, 6], [0, -2, 3]);
+    await s.page.getByRole('button', { name: 'Select several' }).click(); await s.run(({ A, P }) => A.select([P().surfaces.at(-1).id, ...P().projectors.map((p) => p.id)])); await s.wait(5000);
+    await s.shot('05-several', { marks: [[s.page.getByRole('button', { name: 'Select several' })]] });
   },
   '06': async () => {
     let s = await flat(bars);

@@ -10,7 +10,7 @@ import { app, listSide, shut } from './app-parts';
 import { signal } from '@preact/signals';
 import { rem } from '../core/view-prefs';
 import { AddPanel } from './AddPanel';
-import { contextMenu, eatClick } from '../scene/interact';
+import { contextMenu, eatClick, selectMany, toggled } from '../scene/interact';
 import { IconLock, IconUnlock, IconAimLock, IconAimUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, IconPerson, IconCamera, SurfaceGlyph, IconRuler, IconTape, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers, IconChevron, IconTree } from './icons';
 import { IconFilter } from './section-icons';
 import { formatDistance } from '../scene/measure-math';
@@ -130,13 +130,13 @@ function SceneList() {
   groups.forEach((g) => g.items.forEach((x) => walk(x, 0)));
 
   const click = (e: MouseEvent, id: string) => {
-    const s = store.selection.value, add = e.ctrlKey || e.metaKey;
+    const s = store.selection.value, add = e.ctrlKey || e.metaKey || selectMany.value;
     if (e.shiftKey && anchor) {
       const ids = rows.map((r) => r.x.id), a = ids.indexOf(anchor), b = ids.indexOf(id);
       const range = a < 0 ? [id] : ids.slice(Math.min(a, b), Math.max(a, b) + 1);
       actions.select(add ? [...new Set([...s, ...range])] : range);
     } else if (add) {
-      actions.select(s.includes(id) ? s.filter((x) => x !== id) : [...s, id]);
+      actions.select(toggled(s, id));
       setAnchor(id);
     } else { actions.select([id]); setAnchor(id); }
     refreshHandles();
@@ -145,7 +145,7 @@ function SceneList() {
   const hold = useRef<{ x: number; y: number; timer: number } | null>(null);
   const letGo = () => { clearTimeout(hold.current?.timer); hold.current = null; };
   const menu = (e: MouseEvent, x: Posed) => {
-    if (!store.selection.value.includes(x.id)) { actions.select([x.id]); setAnchor(x.id); refreshHandles(); }
+    if (!store.selection.value.includes(x.id)) { actions.select(selectMany.value ? [...store.selection.value, x.id] : [x.id]); setAnchor(x.id); refreshHandles(); }
     if (looking.value) return;
     contextMenu.value = { x: e.clientX, y: e.clientY, point: null, targetId: x.id, projectorId: 'pan' in x ? x.id : undefined, planId: 'plan' in x && x.plan ? x.id : undefined, list: true };
   };
@@ -209,7 +209,7 @@ function SceneList() {
               onDrop={(e) => { e.preventDefault(); e.stopPropagation(); const w = zone(e, x); setDrop(null); actions.moveInList(JSON.parse(e.dataTransfer!.getData(DRAG)), x.id, w); }}>
               {folder ? <button class="btn icon ghost twisty" data-help="scene.folder" aria-label={open ? `Close ${nameOf(x)}` : `Open ${nameOf(x)}`} onClick={() => toggleOpen(x.id)}><IconChevron size={14} /></button> : <span class="twisty" />}
               {layerDot(x, p)}
-              <button class="row-main" data-help="scene.row" aria-pressed={on} onClick={(e) => now.current.click(e, x.id)} onDblClick={() => actions.frameSelection()}>
+              <button class="row-main" data-help="scene.row" aria-pressed={on} onClick={(e) => now.current.click(e, x.id)} onDblClick={() => { if (!selectMany.value) actions.frameSelection(); }}>
                 {icon(x, p)}<span class="row-name">{nameOf(x)}</span>
                 {warn && <span class="warn-inline" data-help="clearance.mark" title="Too close to something: see the clearance check">⚠</span>}
               </button>
