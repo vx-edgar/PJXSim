@@ -48,7 +48,7 @@ function under([x, y]: [number, number]): Vec3 {
 // ---- rooms ----
 interface Open { p: Project; items: Items; cursor: string; by: string; told: number }
 const open = new Map<string, Open>(), pages = new Map<string, number>(); // pages: made since, not told yet
-const links = (p: Project): Share[] => (p.shares ?? []).filter((s) => s.kind === 'live' && s.room && s.fileId && s.project === p.id && s.options.some((o) => everyOption(p).some((l) => l.id === o.id)));
+const links = (p: Project): Share[] => (p.shares ?? []).filter((s) => s.kind === 'live' && s.room && s.fileId && !s.stopped && s.project === p.id && s.options.some((o) => everyOption(p).some((l) => l.id === o.id)));
 export function pageRenewed(s: Share, stamp: number) { if (s.room) { pages.set(s.room, stamp); wake(); } }
 
 async function tick() {

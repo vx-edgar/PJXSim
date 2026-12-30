@@ -31,12 +31,26 @@ export async function renewLink(s: Share): Promise<boolean> {
   if (made) { await send(s.fileId, {}, made.html); if (driveConfig.value!.liveUrl) (await import('./live')).pageRenewed(s, stamp); }
   return !!made;
 }
-export async function stopLink(s: Share) {
-  try { await ours(s); await api.remove(s.fileId!); } catch (e) { if (!(e instanceof api.Gone)) throw e; }
+// The file stays, closed, so the same link can start again. False: it can't, the file is gone.
+export async function stopLink(s: Share): Promise<boolean> {
+  try {
+    await ours(s);
+    if (await api.closeToAll(s.fileId!)) return true;
+    await api.remove(s.fileId!);
+  } catch (e) { if (!(e instanceof api.Gone)) throw e; }
+  return false;
+}
+// The same link and PIN again. A live link's page is made new first, so nobody sees the old stage.
+export async function startLink(s: Share) {
+  try {
+    await ours(s);
+    if (s.kind === 'live' && !await renewLink(s)) throw new Error('its options are no longer in this project');
+    await api.letAnyoneRead(s.fileId!);
+  } catch (e) { throw e instanceof api.Gone ? new Error('its page is gone from the shared folder. Make a new link') : e; }
 }
 // After a Save: the live links show it too.
 export async function renewLive() {
-  for (const s of sharesOf(app.store.project.value)) if (s.kind === 'live' && s.fileId) try {
+  for (const s of sharesOf(app.store.project.value)) if (s.kind === 'live' && s.fileId && !s.stopped) try {
     if (await renewLink(s)) toast(`“${s.name}” now shows this save to your client`, 3000);
   } catch (e) {
     toast(`Saved, but “${s.name}” still shows your client the version before: ${e instanceof api.Gone ? 'its file is gone from the shared folder' : e instanceof NeedSignIn ? 'sign in to Google, then Save again' : (e as Error).message}`, 9000);

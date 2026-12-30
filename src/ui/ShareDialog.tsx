@@ -31,7 +31,7 @@ export function ShareDialog() {
   const keep = (fn: (list: Share[]) => Share[]) => store.commit('Share preview', (d) => { d.shares = fn(d.shares ?? []); }, { amend: true });
   const copy = (s: Share) => navigator.clipboard.writeText(link!.linkOf(s.fileId!)).then(() => toast('Link copied', 2000), () => toast('Select the link and copy it'));
   const token = async () => { const a = await import('../drive/auth'); try { await a.token(); } catch (e) { if (!(e instanceof a.NeedSignIn)) throw e; await a.signIn(); } };
-  const run = async (work: () => Promise<void>) => { setBusy(true); try { await work(); } catch (e) { toast(`Could not make the share preview: ${(e as Error).message ?? e}`, 8000); } setBusy(false); };
+  const run = async (work: () => Promise<void>, not = 'make the share preview') => { setBusy(true); try { await work(); } catch (e) { toast(`Could not ${not}: ${(e as Error).message ?? e}`, 8000); } setBusy(false); };
   const make = async () => {
     const s: Share = { id: newId('shr'), project: p.id, name: name.trim() || `Version ${shares.length + 1}`, kind, options: options.map(({ id, name }) => ({ id, name })), at: Date.now(), ...(code ? { pin: code } : {}), ...(kind === 'live' ? { room: crypto.randomUUID() } : {}) };
     const [{ clientPage }, { what }] = await Promise.all([import('../share/client-file'), import('../drive/link')]);
@@ -49,11 +49,17 @@ export function ShareDialog() {
     keep((list) => [...list, s]); setSeen(null);
     if (kind === 'file') close(); else setMade(s.id);
   });
-  const drop = (s: Share) => run(async () => {
-    if (s.fileId) { await token(); await (await import('../drive/link')).stopLink(s); toast(`The link “${s.name}” no longer works`); }
-    keep((list) => list.filter((x) => x.id !== s.id));
-    if (made === s.id) setMade('');
-  });
+  const drop = (s: Share) => keep((list) => list.filter((x) => x.id !== s.id));
+  const mark = (s: Share, stopped?: number) => keep((list) => list.map((x) => (x.id === s.id ? { ...x, stopped } : x)));
+  const stop = (s: Share) => run(async () => {
+    await token();
+    const again = await (await import('../drive/link')).stopLink(s);
+    mark(s, Date.now()); toast(`The link “${s.name}” no longer works${again ? '' : '. Its page is gone from the shared folder, so it can’t start again'}`, again ? undefined : 8000);
+  }, `stop “${s.name}”`);
+  const start = (s: Share) => run(async () => {
+    await token(); await (await import('../drive/link')).startLink(s);
+    mark(s); toast(`The link “${s.name}” works again`);
+  }, `start “${s.name}”`);
   const done = shares.find((s) => s.id === made);
   const address = (s: Share) => <div class="share-link"><input class="field" readOnly aria-label={`Link of ${s.name}`} data-help="share.link" value={link?.linkOf(s.fileId!) ?? ''} onFocus={(e) => e.currentTarget.select()} /><button class={s === done ? 'btn primary' : 'btn'} data-help="share.copy" onClick={() => copy(s)}>Copy link</button></div>;
   const send = busy ? 'Working…' : kind === 'file' ? 'Save the file' : 'Get the link';
@@ -85,11 +91,13 @@ export function ShareDialog() {
         <div class="dialog-foot"><button class="btn" disabled={busy} onClick={close}>Cancel</button>
           <button class="btn" data-help="share.preview" disabled={busy || short || !options.length} onClick={preview}>Preview</button>
           <button class="btn primary" data-help="share.go" disabled={busy || short || !options.length} onClick={go}>{send}</button></div>
-        {shares.length > 0 && <section class="shared"><h3>Shared so far</h3><ul>{[...shares].reverse().map((s) => <li key={s.id}>
+        {shares.length > 0 && <section class="shared"><h3>Shared so far</h3><ul>{[...shares].reverse().map((s) => <li key={s.id} class={s.stopped ? 'stopped' : undefined}>
           <div><b>{s.name}</b><i class={`tag ${s.kind}`}>{KIND[s.kind]}</i><span class="muted small">{day(s.at)} · {s.options.map((o) => all.find((l) => l.id === o.id)?.name ?? o.name).join(', ')}</span>
-            {s.pin && <span class="pin">PIN {s.pin}</span>}
-            <button class="btn ghost small" data-help="share.stop" disabled={busy} onClick={() => void drop(s)}>{s.fileId ? 'Stop sharing' : 'Remove from list'}</button></div>
-          {s.fileId && linkable && address(s)}</li>)}</ul></section>}
+            {s.pin && <span class="pin">PIN {s.pin}</span>}{s.stopped && <span class="small warn">Stopped {day(s.stopped)}</span>}
+            {!s.fileId ? <button class="btn ghost small" data-help="share.remove" disabled={busy} onClick={() => drop(s)}>Remove from list</button>
+              : s.stopped ? <button class="btn small" data-help="share.start" disabled={busy || !linkable} onClick={() => void start(s)}>Start sharing</button>
+              : <button class="btn ghost small" data-help="share.stop" disabled={busy} onClick={() => void stop(s)}>Stop sharing</button>}</div>
+          {s.fileId && !s.stopped && linkable && address(s)}</li>)}</ul></section>}
       </>}
     </div>
   </div>;
@@ -105,6 +113,8 @@ for (const [id, name, tip, desc] of [
   ['share.preview', 'Preview', 'See what your client will see', 'Makes the client’s page and opens it here. Nothing leaves your computer until you press the button beside it.'], ['share.back', 'Back', 'Change something first', undefined],
   ['share.go', 'Make it', 'Make the share preview', 'Takes a few seconds, longer with several options, and with videos: they are made smaller for the web first. The stage shows each ticked option while its pictures are taken.'],
   ['share.link', 'Link', 'Click to select the link', undefined], ['share.copy', 'Copy link', 'Copy it to paste in a message', undefined], ['share.done', 'Done', 'Close', undefined],
-  ['share.stop', 'Stop sharing', 'Take this share away', 'Deletes the page from the shared folder, so the link stops working at once. Files you sent yourself can’t be taken back: that only removes the line here.'],
+  ['share.stop', 'Stop sharing', 'Close this link', 'Nobody can open the link any more. It stays in this list with its name, options and PIN, and Start sharing opens the same link again. A page a client already has open stays on their screen until they close it.'],
+  ['share.start', 'Start sharing', 'Open the same link again', 'The link your client already has works again, with the same PIN. A snapshot shows the stage as it was; a live link shows the project as it is now.'],
+  ['share.remove', 'Remove from list', 'Take this line away', 'Files you sent yourself can’t be taken back: this only removes the line here.'],
   ['share.setup', 'Set it up', 'Open Settings → Sharing → Shared folder', undefined],
 ] as const) registerHelp(id, { name, tip, desc });
