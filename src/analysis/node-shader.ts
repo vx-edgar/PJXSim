@@ -128,7 +128,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture, webgpu: boolea
     const outC = vec3(0).toVar(), outW = float(1).toVar(); // warp preview (uOut in shader.ts)
     const count = int(0).toVar(), shadowed = int(0).toVar(), patterns = int(0).toVar();
     const colorSum = vec3(0).toVar(), patternSum = vec3(0).toVar(), lux = float(0).toVar(), sent = float(0).toVar(), sentW = float(0).toVar(), pix = float(1e9).toVar(), stretch = float(1).toVar(), sharp = float(0).toVar(), sharpBy = float(0).toVar(), known = int(1).toVar(), cover = float(0).toVar();
-    const wSum = float(0).toVar(), luxW = float(0).toVar(), wLit = float(0).toVar(), colorW = vec3(0).toVar(), patternW = vec3(0).toVar(); // blend weights (as shader.ts)
+    const wSum = float(0).toVar(), luxW = float(0).toVar(), wLit = float(0).toVar(), colorW = vec3(0).toVar(), patternW = vec3(0).toVar(), rims = vec4(0).toVar(), outRim = int(0).toVar(); // blend weights, borders (as shader.ts)
     const edge = float(1e9).toVar(), frame = float(0).toVar(), frameW = float(0).toVar(), uvW = vec2(0).toVar(), px1 = max(length(dFdx(positionWorld)), length(dFdy(positionWorld))).toVar(); // for the coverage look
 
     Loop({ start: int(0), end: lit ? u.count : int(0), type: 'int', condition: '<' }, ({ i }: { i: any }) => {
@@ -185,7 +185,8 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture, webgpu: boolea
         pv.assign(mix(own, ov.rgb, ov.a));
       })
         .ElseIf(t.x.greaterThan(0.5), () => { patterns.addAssign(1); pv.assign(patternTex.sample(at).depth(int(t.z)).rgb); });
-      If(i.equal(u.out), () => { outC.assign(pv); outW.assign(w); });
+      const onBorder = min(min(uv.x, uv.x.oneMinus()).mul(up.w), min(uv.y, uv.y.oneMinus()).mul(r.w).div(up.w)).lessThan(t.y).toVar(); // the blend leaves it alone (as shader.ts)
+      If(i.equal(u.out), () => { outC.assign(pv); outW.assign(w); outRim.assign(select(onBorder, int(1), int(0))); });
       const area = z.mul(z).mul(fr.y.sub(fr.x)).mul(fr.w.sub(fr.z));
       const cosA = z.div(dist);
       const l = passed.mul(a.w).mul(u.efficiency).div(area).mul(cosT).div(cosA).toVar();
@@ -204,6 +205,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture, webgpu: boolea
         }).Else(() => { known.assign(0); });
       });
       pv.mulAssign(dimmed(l.mul(g))); patternSum.addAssign(pv); patternW.addAssign(pv.mul(w));
+      If(onBorder, () => { rims.addAssign(vec4(pv, 1)); });
       const own = sqrt(area.div(r.w).mul(cosA).div(cosT)).mul(1000).toVar();
       If(own.lessThan(pix), () => {
         pix.assign(own);
@@ -216,7 +218,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture, webgpu: boolea
       });
     });
     const blended = u.blend.equal(1).and(wSum.greaterThan(0));
-    If(blended, () => { lux.assign(luxW.div(wSum)); sent.assign(sentW.div(wSum)); patternSum.assign(patternW.div(wSum)); }); // images cross-fade (as shader.ts)
+    If(blended, () => { lux.assign(luxW.div(wSum)); sent.assign(sentW.div(wSum)); patternSum.assign(select(rims.a.greaterThan(0), rims.rgb.div(max(rims.a, 1)), patternW.div(wSum))); }); // images cross-fade (as shader.ts)
 
     If(u.stripes.equal(0), () => { shadowed.assign(0); });
     const col = base.toVar();
@@ -259,7 +261,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture, webgpu: boolea
     // X-ray: what takes no light is left out (alphaTest, on only then); people stay, and a floor plan under the light
     const seen = vec4(col.mul(u.dim), skin ? 1 : select((plan ? u.xray.equal(1) : u.xray.greaterThan(0)).and(count.equal(0)), float(0), float(1))).toVar();
     if (pane) seen.a.mulAssign(select(count.greaterThan(0).and(u.mode.greaterThan(0)).or(frost.greaterThan(0)), float(1), see.oneMinus())); // glass (as shader.ts)
-    return select(u.out.greaterThanEqual(0), vec4(skin ? vec3(0) : outC.mul(select(blended, outW.div(max(wSum, 1e-6)), float(1))), 1), seen);
+    return select(u.out.greaterThanEqual(0), vec4(skin ? vec3(0) : outC.mul(select(blended.and(outRim.equal(0)), outW.div(max(wSum, 1e-6)), float(1))), 1), seen);
   });
 
   type Make = Parameters<typeof colour>;

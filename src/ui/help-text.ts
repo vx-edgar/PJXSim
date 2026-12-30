@@ -314,7 +314,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Line width': { tip: 'Grid line width in pixels' }, Lines: { tip: 'Grid line colour' }, Background: { tip: 'Pattern background colour' },
   Circle: { tip: 'Draw a circle' }, 'Centre cross': { tip: 'Draw a centre cross' },
   'Show projector ID': { tip: 'Print the name on the pattern' }, 'Show logo': { tip: 'Put your logo on the pattern' },
-  'Border round the image': { tip: 'Frame the image edge' }, 'Border colour': { tip: 'Frame colour' }, 'Border width': { tip: 'Frame width in pixels' },
+  'Border round the image': { tip: 'Frame the image edge', desc: 'With Blend on, the border stays at full strength where images overlap, so you see where each image ends.' }, 'Border colour': { tip: 'Frame colour' }, 'Border width': { tip: 'Frame width in pixels' },
 
   // ---------- inspector: surface / model
   'File units (scales the model)': { name: 'File units', tip: 'Units the model was drawn in', desc: 'Pick the unit the file was modelled in; the size readout and scale reference show if it is right.' },
