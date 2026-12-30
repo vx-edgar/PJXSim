@@ -58,6 +58,16 @@ test('nine points, top left first, and how even they are; none where no light la
   expect(evenness(spots)).toBeCloseTo(50);
 });
 
+test('nine points of a wall partly behind another part go to where its light lands, in their own ninth', () => {
+  const w = wall(-9, 9, 0); w.hits = w.hits.filter((h) => Math.abs(h.point[0]) > 7.5 && h.point[1] < 5.5); // only its two ends are free
+  const spots = ninePoints(findFaces(w.hits, w.tris).faces[0]);
+  expect(spots.map((s) => s.lux != null)).toEqual([true, false, true, true, false, true, true, false, true]);
+  for (const s of spots.filter((x) => x.lux != null)) expect(Math.abs(s.point[0])).toBeGreaterThan(8); // the middle of the free strip, not its edge
+  expect(evenness(spots)).toBeCloseTo(100);
+  const crumb = wall(-9, 9, 0); crumb.hits = crumb.hits.filter((h) => h.point[0] < -3 || (h.point[0] > 8.8 && h.point[1] > 5.5)).map((h) => (h.point[0] > 0 ? { ...h, lux: 5 } : h)); // a dim corner far off
+  expect(ninePoints(findFaces(crumb.hits, crumb.tris).faces[0])[2].lux).toBeNull();
+});
+
 test('blend: how wide two images overlap, and one inside the other', () => {
   const pj = [-3, 3, 0].map((x) => createProjector({ position: [x, 3, 12], pan: 0, tilt: 0, throwRatio: 1.5, shiftV: 0, shiftH: 0, resX: 1920, resY: 1200 }));
   const hits = wall(-7, 7, 0).hits.map((h) => ({ ...h, by: [...(h.point[0] < 1 ? [0] : []), ...(h.point[0] > -1 ? [1] : []), ...(Math.abs(h.point[0]) < 1 ? [2] : [])] }));

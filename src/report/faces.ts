@@ -190,14 +190,20 @@ export function blends(faces: Face[], projectors: Projector[]): Blend[] {
   return out;
 }
 
-// Nine points spread evenly over a face (three rows from the top, left to right) with the light around each; null where none lands.
+// Nine points spread evenly over a face (three rows from the top, left to right) with the light around each. Where none lands (dark, or behind another part) a point moves to the middle of the light in its own ninth; null where there is none.
 export interface Spot { point: Vec3; lux: number | null }
 export function ninePoints(f: Face): Spot[] {
-  const [a, b, lo, hi] = f.box, reach = Math.max(0.1, 0.05 * Math.min(b - a, hi - lo));
-  return [5, 3, 1].flatMap((y) => [1, 3, 5].map((x) => {
-    const u = a + ((b - a) * x) / 6, v = lo + ((hi - lo) * y) / 6, near = f.hits.filter((h) => Math.hypot(dot(h.point, f.u) - u, dot(h.point, f.v) - v) < reach);
-    return { point: at(f, u, v), lux: near.length ? mean(near, (h) => h.lux) : null };
-  }));
+  const [a, b, lo, hi] = f.box, w = (b - a) / 3, h = (hi - lo) / 3, reach = Math.max(0.1, 0.15 * Math.min(w, h)), of = (x: Hit): [number, number] => [dot(x.point, f.u), dot(x.point, f.v)];
+  const cells = Array.from({ length: 9 }, () => [] as Hit[]), clamp = (k: number) => Math.max(0, Math.min(2, Math.floor(k)));
+  for (const x of f.hits) { const [u, v] = of(x); cells[clamp((hi - v) / h) * 3 + clamp((u - a) / w)].push(x); }
+  const spots = (least: number) => cells.map((own, i): Spot => {
+    let u = a + w * ((i % 3) + 0.5), v = hi - h * (Math.floor(i / 3) + 0.5);
+    const far = (x: Hit) => { const [p, q] = of(x); return Math.hypot(p - u, q - v); }, near = () => own.filter((x) => far(x) < reach);
+    if (!near().length && own.length && sum(own, (x) => x.area) >= least * w * h) [u, v] = [mean(own, (x) => of(x)[0]), mean(own, (x) => of(x)[1])], [u, v] = of(own.reduce((x, y) => (far(y) < far(x) ? y : x)));
+    const l = near(); return { point: at(f, u, v), lux: l.length ? mean(l, (x) => x.lux) : null };
+  });
+  const out = spots(0.1); // under a tenth lit is a crumb of light along an edge: no place to measure, unless the face has nothing else
+  return out.some((s) => s.lux != null) ? out : spots(0);
 }
 export function evenness(spots: Spot[]): number | null {
   const l = spots.flatMap((s) => (s.lux == null ? [] : [s.lux]));

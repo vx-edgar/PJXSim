@@ -273,7 +273,7 @@ An imported dome that is stretched, or cut into many separate parts, is still on
 
 **What it is for:** comparing the design with a light meter on site.
 
-**How to use it:** measure at the numbered points of each face and write the lux on the dotted line, with the ambient light taken off. The printed figure is the estimate.
+**How to use it:** measure at the numbered points of each face and write the lux on the dotted line, with the ambient light taken off. The printed figure is the estimate. Where part of a face is dark or stands behind another part, its points move to where the light lands, so the picture shows where to stand. A dash means there is hardly any light in that part of the face.
 
 ![Nine points on every face](img/25-tech-points.jpg)
 

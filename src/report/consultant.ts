@@ -141,7 +141,7 @@ export function pointsPages(st: Study, shoot: Shoot): string[] {
   const domes = domePoints(st); if (!st.faces.some((f) => f.flat)) return domes;
   const label = (faces: Face[], xy: (p: Vec3) => Pt) => { const put: Pt[] = []; return faces.flatMap((f) => st.rows.find((r) => r.f === f)!.spots.map((s, i) => {
     if (s.lux == null) return ''; // dark, or behind a nearer face
-    const [x, y] = xy(s.point); if (put.some((q) => Math.abs(q[0] - x) < 90 && Math.abs(q[1] - y) < 34)) return '';
+    const [x, y] = xy(s.point); if (put.some((q) => Math.abs(q[0] - x) < 52 && Math.abs(q[1] - y) < 34)) return '';
     put.push([x, y]); return `<circle class="spot" cx="${x}" cy="${y}" r="6"/>${text(x, y - 14, `${f.key}${i + 1}`)}`;
   })).join(''); };
   return [...domes, ...drawing(st, shoot, () => (st.page.up ? [st.page.w, st.page.w / (st.page.h * 0.42)] : [st.page.w * 0.6, (st.page.w * 0.6) / (st.page.h - 18)]), 'brightness', label).flatMap(({ w, html }) => {
@@ -149,7 +149,7 @@ export function pointsPages(st: Study, shoot: Shoot): string[] {
       const { spots } = st.rows.find((r) => r.f === f)!, lit = spots.flatMap((s) => (s.lux == null ? [] : [s.lux])), e = evenness(spots);
       return `<div class="nine"><b>Face ${f.key}</b> <small>average ${n(lit.reduce((a, b) => a + b, 0) / lit.length)} lux · lowest ÷ highest ${e == null ? '–' : `${n(e)}%`}</small><table>${[0, 3, 6].map((r) => `<tr>${[0, 1, 2].map((c) => `<td><small>${r + c + 1}</small> <b>${n(spots[r + c].lux)}</b><i></i></td>`).join('')}</tr>`).join('')}</table></div>`;
     });
-    return [`<section class="page points"><div>${html}<p class="note">Lux from the projectors only, a planning estimate, around nine points spread evenly over each face. –: no light there, or behind another part.</p></div><div><h2>Design against site</h2><div class="nines${cards.length > 3 ? ' many' : ''}">${cards.join('')}</div><p class="note">Write the lux you measure on the line in each box, with the ambient light taken off.</p></div></section>`];
+    return [`<section class="page points"><div>${html}<p class="note">Lux from the projectors only, a planning estimate, around nine points spread over each face, where the light lands. –: hardly any light in that ninth of the face, or behind another part.</p></div><div><h2>Design against site</h2><div class="nines${cards.length > 3 ? ' many' : ''}">${cards.join('')}</div><p class="note">Write the lux you measure on the line in each box, with the ambient light taken off.</p></div></section>`];
   })];
 }
 
