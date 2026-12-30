@@ -1,19 +1,18 @@
-// The look of the move / rotate / scale handles (Edgar, 2026-12-29): Fine line with a mouse, Solid on a tablet. three.js's TransformControls keeps doing the work:
+// The look of the move / rotate / scale handles (Edgar, 2026-12-30): flat hairlines with a mouse, like a technical drawing, Solid on a tablet. three.js's TransformControls keeps doing the work:
 // its drawn parts are swapped for ours, the invisible ones that feel the mouse are fitted to them.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
+import { AXIS_COLOUR } from './axis-colour';
 
 type Axis = 'X' | 'Y' | 'Z';
 type Mode = 'translate' | 'rotate' | 'scale';
-export const AXIS_COLOUR: Record<Axis, string> = { X: '#ff5148', Y: '#4f8dff', Z: '#3ecf62' }; // data axes in the colours the person sees (Z up)
 const HELD: Record<Axis, string> = { X: '#ff8a80', Y: '#93bcff', Z: '#86f0a0' }, INK = '#f2f2f3', EDGE = '#08080a', AMBER = '#d8b23a';
 const AXES: Axis[] = ['X', 'Y', 'Z'];
 // where each arrow points: the way that axis counts up for the person, and their Y is -Z in the data
 const DIR: Record<Axis, THREE.Vector3> = { X: new THREE.Vector3(1, 0, 0), Y: new THREE.Vector3(0, 1, 0), Z: new THREE.Vector3(0, 0, -1) };
 const PLANES = { XY: ['Z', 'X', 'Y'], YZ: ['X', 'Y', 'Z'], XZ: ['Y', 'X', 'Z'] } as const; // the axis it faces, and the two it moves along
-const L = 0.0055, RING = 0.56, OUTER = 0.7, UP = new THREE.Vector3(0, 1, 0), FULL = 2 * Math.PI;
-export const RINGS_BOTTOM = 0.187; // just under the outer ring, in heights of the view (three.js keeps the handles the same size on screen)
+const RING = 0.56, OUTER = 0.7, UP = new THREE.Vector3(0, 1, 0), FULL = 2 * Math.PI;
 
 const at = (axis: Axis, d: number) => DIR[axis].clone().multiplyScalar(d);
 const turnedTo = (geo: THREE.BufferGeometry, dir: THREE.Vector3) => geo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, dir));
@@ -24,12 +23,6 @@ function arc(axis: Axis, r: number, from: number, length: number) {
   const g = new THREE.TorusGeometry(RING, r, 10, 64, length).rotateZ(from);
   return axis === 'X' ? g.rotateY(-Math.PI / 2) : axis === 'Y' ? g.rotateX(Math.PI / 2).rotateY(-Math.PI / 2) : g;
 }
-// a cube with its sides in shades, so it reads as a cube without a light
-function cube(size: number) {
-  const g = new THREE.BoxGeometry(size, size, size), shade = [0.62, 0.62, 1, 0.5, 0.8, 0.8]; // +X -X +Y -Y +Z -Z
-  return g.setAttribute('color', new THREE.Float32BufferAttribute(shade.flatMap((s) => new Array(12).fill(s)), 3));
-}
-
 // a diamond along +Y in one flat colour, reaching down and up from its waist
 const gem = (r: number, down: number, up = down) => mergeGeometries([new THREE.ConeGeometry(r, up, 12).translate(0, up / 2, 0), new THREE.ConeGeometry(r, down, 12).rotateX(Math.PI).translate(0, -down / 2, 0)]);
 const outline = (q: THREE.Vector3[], r: number) => mergeGeometries(q.flatMap((v, i) => [seg(v, q[(i + 1) % q.length], r), ball(v, r)]));
@@ -80,20 +73,19 @@ export function dressHandles(handles: TransformControls, solid: boolean) {
     look.gizmo[mode].add(m);
   }
   // a line with a dark edge under it, so it reads on a bright picture too
-  function line(mode: Mode, name: string, make: (extra: number) => THREE.BufferGeometry, color: string, o: { held?: string; opacity?: number; faces?: boolean; shaded?: boolean } = {}) {
+  function line(mode: Mode, name: string, make: (extra: number) => THREE.BufferGeometry, color: string, o: { held?: string; opacity?: number; faces?: boolean } = {}) {
     put(mode, name, make(0.007), paint(EDGE, 0.5 * (o.opacity ?? 1)), { ...o, held: EDGE, under: true });
-    put(mode, name, make(0), paint(color, o.opacity, { vertexColors: !!o.shaded }), { ...o, heldOpacity: 1 });
+    put(mode, name, make(0), paint(color, o.opacity), { ...o, heldOpacity: 1 });
   }
 
   function fineLine() {
-    const B = (globalThis as any).__moveLook === 'b', T = 0.0028, thin = (e: number) => T + e * 0.4, small = (e: number) => e * 0.5;
+    const T = 0.0028, thin = (e: number) => T + e * 0.4, small = (e: number) => e * 0.5;
     for (const n of AXES) {
-      const c = AXIS_COLOUR[n], side = DIR[n === 'Y' ? 'X' : 'Y'], out = (g: THREE.BufferGeometry, d: number) => turnedTo(g, DIR[n]).translate(...at(n, d).toArray());
+      const c = AXIS_COLOUR[n], side = DIR[n === 'Y' ? 'X' : 'Y'];
       const mark = (d: number, w: number, e: number) => seg(at(n, d).addScaledVector(side, -w), at(n, d).addScaledVector(side, w), thin(e));
       // marks along the line, like a rule
-      line('translate', n, (e) => mergeGeometries([seg(at(n, 0.045), at(n, B ? 0.7 : 0.6), thin(e)), ...[0.15, 0.25, 0.35, 0.45, 0.55].filter((d) => !B || d !== 0.45).map((d) => mark(d, 0.011, e))]), c);
-      if (B) line('translate', n, (e) => out(gem(0.02 + small(e), 0.042 + e), 0.45), c);
-      line('translate', n, (e) => out(B ? new THREE.ConeGeometry(0.013 + small(e), 0.065 + e, 12) : gem(0.021 + small(e), 0.03 + small(e), 0.075 + e), B ? 0.72 : 0.64), c);
+      line('translate', n, (e) => mergeGeometries([seg(at(n, 0.045), at(n, 0.6), thin(e)), ...[0.15, 0.25, 0.35, 0.45, 0.55].map((d) => mark(d, 0.011, e))]), c);
+      line('translate', n, (e) => turnedTo(gem(0.021 + small(e), 0.03 + small(e), 0.075 + e), DIR[n]).translate(...at(n, 0.64).toArray()), c);
       line('scale', n, (e) => seg(at(n, 0.05), at(n, 0.635), thin(e)), c);
       line('scale', n, (e) => frame(0.055, thin(e)).translate(...at(n, 0.6625).toArray()), c);
       line('rotate', n, (e) => arc(n, thin(e), -Math.PI / 2, Math.PI), c);
@@ -151,7 +143,7 @@ export function dressHandles(handles: TransformControls, solid: boolean) {
   for (const o of look.picker.rotate.children as THREE.Mesh[]) { const k = o.name === 'E' ? OUTER / 0.75 : o.name === 'XYZE' ? 1 : RING / 0.5; o.geometry.scale(k, k, k); }
 
   // ---- while dragging: a dotted trail from where it was, and a dial with a mark each 15 degrees ----
-  const D = solid ? 0.009 : 0.0028, halo = solid ? 0.007 : 0.0028, W = solid ? 0.006 : 0.0035, extra = (geo: THREE.BufferGeometry, mat: THREE.MeshBasicMaterial, i: number) => { const m = new THREE.Mesh(geo, mat); m.renderOrder = 910 + i; m.frustumCulled = false; return m; };
+  const D = solid ? 0.009 : 0.0015, halo = solid ? 0.007 : 0.0016, W = solid ? 0.006 : 0.0035, extra = (geo: THREE.BufferGeometry, mat: THREE.MeshBasicMaterial, i: number) => { const m = new THREE.Mesh(geo, mat); m.renderOrder = 910 + i; m.frustumCulled = false; return m; };
   const dash = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255, 255, 255, 255, 0]), 1, 2);
   dash.wrapT = THREE.RepeatWrapping; dash.needsUpdate = true;
   const trail = new THREE.Group(), dots = extra(new THREE.CylinderGeometry(W, W, 1, 10, 1, true).translate(0, 0.5, 0), paint(INK, 0.95, { map: dash }), 1), from = extra(new THREE.TorusGeometry(0.036, solid ? 0.007 : W, 10, 40), paint(INK), 2);
@@ -164,7 +156,7 @@ export function dressHandles(handles: TransformControls, solid: boolean) {
   for (const [e, mat, i] of [[halo, edge, 1], [0, lit, 2]] as const) {
     const marks = Array.from({ length: 24 }, (_, k) => seg(on(RING + 0.02, k * Math.PI / 12), on(RING + (k % 6 ? 0.05 : 0.085), k * Math.PI / 12), D * 0.8 + e));
     dial.add(extra(mergeGeometries([new THREE.TorusGeometry(RING, D + e, 10, 128), seg(O, on(RING), D + e), ...marks]), mat, i));
-    hand.add(extra(mergeGeometries([seg(O, on(RING + 0.1), D + e), solid ? ball(on(RING + 0.1), 0.03 + e) : gem(0.02 + e, 0.042 + e).rotateZ(-Math.PI / 2).translate(RING + 0.1, 0, 0)]), mat, i + 2));
+    hand.add(extra(mergeGeometries([seg(O, on(RING + 0.1), D + e), ball(on(RING + 0.1), solid ? 0.03 + e : 0.015 + e)]), mat, i + 2));
   }
   dial.add(hand); look.add(trail, dial);
 

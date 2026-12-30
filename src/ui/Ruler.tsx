@@ -8,7 +8,7 @@ import { toUp } from '../core/axes';
 import { fmtLen, lenDigits, lenFactor, lenLabel } from '../core/length';
 import { readAt, ticks, type Scale } from '../core/ruler';
 import { uiScale } from '../core/view-prefs';
-import { AXIS_COLOUR } from '../scene/handle-look';
+import { AXIS_COLOUR } from '../scene/axis-colour';
 import { crossSnap, measuring } from '../scene/interact';
 import type { Vec3 } from '../model/types';
 

@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { app } from './app-parts';
 import { ringsAt } from '../scene/interact';
-import { AXIS_COLOUR } from '../scene/handle-look';
+import { AXIS_COLOUR } from '../scene/axis-colour';
 
 const AXES = [['x', 'X', AXIS_COLOUR.X], ['y', 'Y', AXIS_COLOUR.Z], ['z', 'Z', AXIS_COLOUR.Y]] as const; // the colours of the rings
 

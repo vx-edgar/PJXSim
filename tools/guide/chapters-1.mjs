@@ -85,6 +85,7 @@ export default {
     s = await flat(); const p = () => s.run(({ P }) => { const [a, b, c] = P().surfaces[0].position; return [a, -c, b]; });
     await s.select('Screen wall'); await s.shot('06-move', { clip: VIEW });
     await s.page.keyboard.press('r'); await s.wait(); await s.shot('06-rotate', { clip: VIEW });
+    { const t = await s.handle('Y', await p(), [1, 0, 0]); await s.page.mouse.down(); await s.page.mouse.move(t[0] + 40, t[1], { steps: 8 }); await s.wait(); await s.shot('06-turning', { clip: VIEW, mouse: null }); await s.page.mouse.up(); await s.page.keyboard.press('Escape'); await s.page.keyboard.press('Control+z'); }
     await s.page.keyboard.press('e'); await s.wait();
     let h = await s.handle('X', await p(), [1, 0, 0]); await s.page.mouse.down(); await s.page.mouse.move(h[0] + 8, h[1] + 1, { steps: 4 }); await s.wait();
     await s.shot('06-scale', { clip: VIEW, mouse: null }); await s.page.mouse.up(); await s.page.keyboard.press('Escape'); await s.page.keyboard.press('Control+z');

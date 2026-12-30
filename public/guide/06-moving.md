@@ -16,7 +16,7 @@ The tool bar under the view holds the tools. Each has a key.
 
 Pick **World** or **Object** above the view cube (on a tablet: the switch under the cube). **World** handles follow the world's X, Y and Z. **Object** handles follow the item's own directions, which is easier for a turned projector.
 
-The arrows point the way each axis counts up: X red, Y green, Z blue. While you drag, the handle you hold lights up and the others fade. With a mouse the handles are fine lines; on an iPad they are solid and thicker, for your finger.
+The Move handles point the way each axis counts up: X red, Y green, Z blue. While you drag, the handle you hold lights up and the others fade. With a mouse the handles are thin flat lines, like a technical drawing; on an iPad they are solid and thicker, for your finger.
 
 ## Move
 
@@ -25,12 +25,12 @@ The arrows point the way each axis counts up: X red, Y green, Z blue. While you 
 **How to use it**
 
 1. Select the item and press **M**.
-2. Drag an **arrow** to move along one axis, or a **square** to move in a plane.
+2. Drag a **line** or the **diamond** at its end to move along one axis, or a **square** to move in a plane.
 3. For an exact distance, type a number and press **Enter**, during the drag or just after it. It moves by that much in the direction you dragged. On an iPad no box opens after a drag, so the keyboard stays away: type exact values in the inspector.
 
 With **several items** selected the handles stand in the middle of them and move them all by the same distance. Locked items stay where they are. Turning and scaling work on one item at a time; [group](21-groups-and-anchors.md) them to turn them together.
 
-The blue highlight goes away while you drag, so you see the item itself, and comes back when you let go. The same goes for Rotate and Scale. A dotted line shows where the item came from.
+The blue highlight goes away while you drag, so you see the item itself, and comes back when you let go. The same goes for Rotate and Scale. A dashed line shows where the item came from.
 
 ![The Move handles](img/06-move.jpg)
 
@@ -40,9 +40,11 @@ The blue highlight goes away while you drag, so you see the item itself, and com
 
 **What it is for:** turning an item around its anchor point.
 
-**How to use it:** press **R** and drag a ring. Red turns around X, green around Y, blue around Z. Type an angle and press **Enter** to be exact. While you turn, a dial with a mark every 15° shows how far you have gone.
+**How to use it:** press **R** and drag a ring or its diamond. Red turns around X, green around Y, blue around Z; the yellow ring outside turns the item in the view, and has a mark every 5°. Type an angle and press **Enter** to be exact. While you turn, a dial with a mark every 15° shows how far you have gone.
 
 ![The Rotate handles](img/06-rotate.jpg)
+
+![The dial while turning](img/06-turning.jpg)
 
 **On an iPad** three sliders, X, Y and Z, are under the rings. Slide one to turn about that axis: its ring lights up. The number on the right is the item's real angle, the same as in the inspector (for a projector X is **Tilt**, Y is **Roll** and Z is **Pan**); the small number is how far you have turned. Let go and the slider returns to the middle, ready for the next turn. With **Snap** on it goes in snap steps.
 
