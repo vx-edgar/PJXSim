@@ -153,7 +153,22 @@ Don't know the gain? Pick a **Material** group (**Screens**, **Walls**, **Facade
 
 They are for clean, dry surfaces. We found no published figure for tarpaulin, glossy metal and window glass: those three are our own judgement. Glossy metal mirrors the light, so expect a hot spot. On site, measure it: gain = nits × π ÷ lux.
 
-A gain above 1 is for a viewer straight in front; from the side the image is dimmer, and blended edges are harder to hide.
+### Shiny surfaces from a seat
+
+**What it is for:** silver screens, metal and high-gain fabrics. They send most of the light where a mirror would, so every seat sees another picture. With a blend, each projector is brightest from a different place: the blend that looks even from one seat shows a step from another.
+
+**How to use it**
+
+1. Pick the material, or type the **Gain** and the **Half-gain angle** from the maker's sheet. If the sheet gives a viewing angle instead, use half of it. 0 is matte: the same from everywhere.
+2. Press **From seat** and pick a seat or a person. **Coverage** and **Brightness › Nits** now show the surface as seen from there.
+3. Point at the surface: **Gain from this seat** is the gain at that spot, over all its projectors.
+4. Compare two seats side by side in [Split view](04-moving-around.md#split-view).
+
+![The same blend on a silver screen, from the left seat and the right seat](img/08-shine.jpg)
+
+These start with an angle: silver cinema screen 24°, matt aluminium 25°, galvanised steel 20°, glossy metal 6°, and fabrics whose maker gives a gain above 1 with a viewing angle. The three metals are our own estimate. A metal's **Gain** is its average over all directions, so its hot spot is brighter than that number.
+
+Only the view from a seat or a person counts the angle, and the seat pictures in the report. The other views, the shares in the legend, the tables, the CSV and share previews keep the gain from straight in front. The **contrast** does not count it.
 
 ## Slice a dome
 

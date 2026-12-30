@@ -27,6 +27,7 @@ import { rayDirection, cornersAt, atSizeLimit, imageSizeAt, makerLimits } from '
 import { basis } from '../model/projector';
 import { brightestLux } from '../model/photometry';
 import { gainOf } from '../library/data/screens';
+import { shineOf } from '../library/data/shine';
 import { add, dot, scale, sub } from '../core/vec';
 import { folded } from '../model/fold';
 import { playerFor, videoKey } from '../core/video';
@@ -385,7 +386,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     const k = s.scale ?? [1, 1, 1], fl = s.flip ?? [1, 1, 1];
     e.root.scale.set(k[0] * fl[0], k[1] * fl[1], k[2] * fl[2]);
     e.root.visible = s.visible;
-    e.root.userData.gain = gainOf(s);
+    e.root.userData.gain = gainOf(s); e.root.userData.shine = shineOf(s);
   }
 
   // A surface that takes no light, a screen's case and border: plain dark, whatever shines on it.
@@ -455,7 +456,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     lightOn = on && simplify.value && lights.size > 0;
     for (const [root, { inner, mesh }] of lights) {
       inner.visible = !lightOn; mesh.visible = lightOn && root.visible;
-      mesh.matrix.copy(root.matrixWorld); mesh.matrixWorld.copy(root.matrixWorld); mesh.userData.gain = root.userData.gain;
+      mesh.matrix.copy(root.matrixWorld); mesh.matrixWorld.copy(root.matrixWorld); mesh.userData.gain = root.userData.gain; mesh.userData.shine = root.userData.shine;
     }
     plainNext = on && simplify.value; if (!on) showPlain(false);
   }

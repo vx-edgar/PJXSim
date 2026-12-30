@@ -26,8 +26,7 @@ import { pageAssets } from './report/pages';
 import { driveConfig, looking } from './drive/config';
 export { isDesktop, toasts, toast, progress, pickFiles, download } from './core/platform';
 import { isProjectorTable, parseProjectorTable } from './importers/projector-table';
-import { collectMeshes } from './export/collect';
-import { export3d, type Format3D } from './export/formats';
+import type { Format3D } from './export/list';
 import { WHO, type PersonId } from './model/people';
 import { isStructure } from './model/structures';
 import { buildPreset, PRESET_DIMS, PRESET_NAMES, presetAnchor, type PresetKind } from './presets/presets';
@@ -613,6 +612,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     async export3d(format: Format3D, beams: boolean) {
       const bar = progress(`Writing ${format.toUpperCase()}…`);
       try {
+        const [{ collectMeshes }, { export3d }] = await Promise.all([import('./export/collect'), import('./export/formats')]);
         await vp.sync.whenLoaded(); await bar.step(null);
         const p = store.project.value, meshes = collectMeshes(vp.sync, p, { beams });
         if (!meshes.length) return toast('Nothing to export: the view is empty');

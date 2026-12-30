@@ -1,5 +1,9 @@
 # What's new
 
+## 30 December 2026
+
+- **Silver and metallic surfaces from a seat:** **From seat** now shows how bright each projector looks from there, so you see hot spots and a blend that no longer matches. New **Half-gain angle** under Gain. See [Shiny surfaces from a seat](08-surfaces.md#shiny-surfaces-from-a-seat).
+
 ## 29 December 2026
 
 - **A smaller Brightness legend:** one row per colour, filled to its share of the lit surface, with the percentage. **Scale** opens the range and the number of colours. See [The legend](18-analysis.md#the-legend).

@@ -43,6 +43,7 @@ import { pickFiles, pickImage, toast } from '../actions';
 import { ROOM_PARTS, PART_NAME, resizeRoom, roomDoor, setRoomDoor, hostWall, putInWall, alongWall } from '../model/room';
 import { PEOPLE, POSES, WHO, type PersonId } from '../model/people';
 import { MATERIALS, materialOf, nearestMaterial } from '../library/data/materials';
+import { halfOf } from '../library/data/shine';
 import { SCREENS, fabricOf, gainOf, screenById, screenFields } from '../library/data/screens';
 import { takesLight, CORNER_ARMS, snapArm, snapOuter, wallBays, snapBays, isStructure, trussPieces, snapLength, snapDiameter, circleParts, snapToList, snapHeight, parseLevels, pieceList, snapNote, CIRCLES, DIAMETERS, PLATES, LAYHER, TRUSS, PLATE_THICK } from '../model/structures';
 
@@ -184,7 +185,10 @@ const ProjectionSide = ({ s }: { s: Surface }) => <div class="f"><span>Projectio
 function GainFields({ ss }: { ss: Surface[] }) {
   const s = ss[0], ids = new Set(ss.map((x) => x.id)), fabrics = ss.length === 1 ? screenById(s.screen)?.fabrics : undefined, f = fabrics && fabricOf(s);
   const m = !fabrics && ss.every((x) => x.fabric === s.fabric) ? materialOf(s.fabric) : undefined; // a screen from the catalogue has its maker's fabrics instead
-  const set = (gain: number, fabric?: string, merge?: string) => app.store.commit('Gain', (d) => { for (const x of d.surfaces) if (ids.has(x.id)) { x.gain = gain; if (fabric) x.fabric = fabric; else delete x.fabric; } }, { merge });
+  const set = (gain: number, fabric?: string, merge?: string) => app.store.commit('Gain', (d) => { for (const x of d.surfaces) if (ids.has(x.id)) {
+    const half = halfOf(x), metal = materialOf(x.fabric)?.hot;
+    x.gain = gain; if (fabric) { x.fabric = fabric; delete x.halfGain; } else { delete x.fabric; if (half && !metal) x.halfGain = half; else delete x.halfGain; } // a typed gain keeps the angle, but a metal's belongs to its hot spot
+  } }, { merge });
   return <>
     {fabrics && <label class="f"><span>Fabric</span><select class="field" value={f?.name ?? ''} onChange={(e) => { const z = fabrics.find((x) => x.name === e.currentTarget.value); if (z) set(z.gain, z.name); }}>
       {!f && <option value="">Own gain</option>}{fabrics.map((x) => <option key={x.name} value={x.name}>{x.name} · gain {x.gain.toFixed(1)}</option>)}</select></label>}
@@ -197,6 +201,7 @@ function GainFields({ ss }: { ss: Surface[] }) {
       <span class="stops" aria-hidden="true">{m.group.items.map((x) => <i key={x.name} />)}</span>
       <span class="range-ends muted small"><span>{m.group.items[0].name}</span><span>{m.group.items.at(-1)!.name}</span></span></label>}
     <Num label="Gain" step={0.05} digits={3} min={0.01} reset={fabrics?.[0].gain ?? 1} {...shared(ss, gainOf)} onCommit={(v) => set(v)} />
+    <Num label="Half-gain angle" unit="°" digits={1} min={0} max={90} reset={halfOf({ ...s, halfGain: undefined })} {...shared(ss, halfOf)} onCommit={(v) => app.store.commit('Half-gain angle', (d) => { for (const x of d.surfaces) if (ids.has(x.id)) x.halfGain = v; })} />
     {m && <p class="muted small">A typical gain (estimate){m.item.note && `: ${m.item.note}`}.{s.rear && ' Front projection only: type a rear gain.'}</p>}
     {f && <p class="muted small">{f.name}: gain {f.gain.toFixed(1)}, viewing angle {f.angle}°. {s.rear && 'Sold for front projection: type a rear gain. '}<a href={f.source} target="_blank" rel="noreferrer">maker's sheet</a></p>}
   </>;
