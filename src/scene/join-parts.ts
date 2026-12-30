@@ -2,7 +2,8 @@
 // shadows, and takes memory of its own: 20,000 small ones held 2 GB and drew 10 times a second. Such a model is one item in the
 // Scene list anyway (importFiles in actions.ts lists parts only up to 200). Its parts keep their names, for the 3D file export.
 import * as THREE from 'three';
-import { partName } from '../importers/helper';
+import { hasPart, partName } from '../importers/helper';
+import type { SurfaceModel } from '../model/types';
 
 export const MANY = 200;
 const POINTS = 65_000; // in a piece: few enough for a 16-bit index
@@ -48,4 +49,33 @@ function piece(parts: THREE.Mesh[], points: number, home: THREE.Matrix4): THREE.
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)).setAttribute('normal', new THREE.BufferAttribute(nrm, 4, true)).setIndex(new THREE.BufferAttribute(idx, 1));
   g.userData.parts = names;
   return new THREE.Mesh(g);
+}
+
+// Leaves in `root` only the parts the surface has: whole meshes, or the pieces of a joined one (then with points of its own, so its box is right).
+export function keepParts(root: THREE.Object3D, model: SurfaceModel) {
+  if (!model.part && !model.without?.length) return;
+  const drop: THREE.Object3D[] = [];
+  root.traverse((c) => {
+    const m = c as THREE.Mesh, names = m.isMesh && (m.geometry.userData.parts as PartRange[] | undefined);
+    if (!m.isMesh) return;
+    if (!names) { if (!hasPart(model, partName(m))) drop.push(m); return; }
+    const kept = names.filter((x) => hasPart(model, x.name));
+    if (!kept.length) drop.push(m); else if (kept.length < names.length) m.geometry = cutOut(m.geometry, kept);
+  });
+  drop.forEach((c) => c.removeFromParent());
+}
+function cutOut(g: THREE.BufferGeometry, kept: PartRange[]): THREE.BufferGeometry {
+  const from = g.index!, pos = g.getAttribute('position'), nrm = g.getAttribute('normal'), to = new Int32Array(pos.count).fill(-1), idx = new Uint32Array(kept.reduce((n, x) => n + x.count, 0)), old: number[] = [];
+  let c = 0;
+  const names = kept.map((x) => { const first = c; for (let i = x.from; i < x.from + x.count; i++) { const q = from.getX(i); if (to[q] < 0) to[q] = old.push(q) - 1; idx[c++] = to[q]; } return { ...x, from: first }; });
+  const p = new Float32Array(old.length * 3), n = new Int16Array(old.length * 4);
+  old.forEach((q, i) => { for (let k = 0; k < 3; k++) { p[i * 3 + k] = pos.getComponent(q, k); n[i * 4 + k] = Math.round(nrm.getComponent(q, k) * 32767); } });
+  const out = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(p, 3)).setAttribute('normal', new THREE.BufferAttribute(n, 4, true)).setIndex(new THREE.BufferAttribute(idx, 1));
+  out.userData.parts = names;
+  return out;
+}
+// The name of the part a ray met.
+export function partAt(hit: THREE.Intersection): string {
+  const names = (hit.object as THREE.Mesh).geometry.userData.parts as PartRange[] | undefined, corner = (hit.faceIndex ?? 0) * 3;
+  return names?.find((x) => corner >= x.from && corner < x.from + x.count)?.name ?? partName(hit.object);
 }

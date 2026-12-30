@@ -64,11 +64,12 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Front or rear projection](08-surfaces.md#front-or-rear-projection) | A wall or roll-up screen with the projector behind it, so nobody walks through the beam |
 | [Shiny surfaces from a seat](08-surfaces.md#shiny-surfaces-from-a-seat) | How a silver or metallic surface, and the blend on it, looks from each seat |
 | [Gain](08-surfaces.md#gain) | How bright the image looks on each surface: a slider of usual materials, and the maker's gain on roll-up screens |
+| [Glass](08-surfaces.md#glass) | Projecting on a shop window or glass façade: clear, frosted or with a perforated sticker |
 | [Slice a dome](08-surfaces.md#slice-a-dome) | Half and quarter domes |
 | [Room and door](08-surfaces.md#room-and-door) | Immersive rooms: four walls and a floor that stay joined when you change the size |
 | [Motorized screens](08-surfaces.md#motorized-screens) | Real roll-up screens at the sizes the makers publish, with their black border and case |
 | [Import a model](09-models.md#import-a-model) | Projecting on your own 3D file: OBJ, GLB / glTF, DAE (Collada), FBX or SKP (SketchUp) |
-| [Work with a model's parts](09-models.md#work-with-a-model-s-parts) | Giving one façade its own content, or switching off a part you don't need |
+| [Work with a model's parts](09-models.md#work-with-a-model-s-parts) | Giving one façade its own content, switching off a part you don't need, or turning only the windows to glass |
 | [Fix the size or direction later](09-models.md#fix-the-size-or-direction-later) | A model that came in tiny, huge or lying on its side |
 | [Big models](09-models.md#big-models) | Moving round a big or very detailed model as if it were a small one |
 | [Show an image or video](10-content.md#show-an-image-or-video) | Seeing your real show content on the building, cut by shadows and only where the light reaches |

@@ -830,6 +830,10 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Home, Shared folder: point at a project and press the copy button. Expect a “… copy” first in the list with the same picture; edit and save the copy, and the original stays as it was.
 
+## Invert a floor plan (30 December)
+
+- [ ] Select a floor plan, press **Edit picture…** and tick **Invert**: a drawing with white lines on black becomes black on white. Untick it: it is as it came.
+
 ## Silver and metallic surfaces from a seat (30 December)
 
 - [ ] Give a wall with two blended projectors the material **Silver cinema screen**, add a seat at the left and one at the right, and press **From seat**: the image on your side is the brighter one, and it changes over with the other seat.
@@ -837,3 +841,13 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] In a seat view point at the wall: the hover box says **Gain from this seat**.
 - [ ] Type a **Half-gain angle**: smaller makes the hot spot narrower, 0 makes the surface matte.
 - [ ] 3D, Top, Front and the lens views look as before.
+
+## Glass (30 December)
+
+- [ ] Select a wall, **Material › Glass**: **Clear** is picked, gain 0.05 and transparency 87 % fill in, and you see through it.
+- [ ] Press **Frosted**, then **Perforated sticker**: gain and transparency change by themselves.
+- [ ] Put a person or a wall behind the glass, in the beam: it gets light through the glass, less through the sticker than through clear glass.
+- [ ] **Frosted** with **Projection › Rear**: the image is bright from the side away from the projector.
+- [ ] Type your own **Transparency (%)**. **Undo** brings the old one back.
+- [ ] Import a model, choose **Model parts** at the bottom of the left panel, click a window, Shift-click two more, press **Glass**: only those turn to glass.
+- [ ] iPad: the same with taps, without Shift.

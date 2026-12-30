@@ -3,7 +3,7 @@ import { ancestors, findPosed, isLocked, isMeasurement, isCamera, isNode, isEffe
 import { isStructure } from './structures';
 import type { Project } from './types';
 
-export type Kind = 'all' | 'projector' | 'surface' | 'model' | 'structure' | 'person' | 'seat' | 'camera' | 'effector' | 'folder' | 'instance' | 'measure';
+export type Kind = 'all' | 'projector' | 'surface' | 'model' | 'structure' | 'person' | 'seat' | 'camera' | 'effector' | 'folder' | 'instance' | 'measure' | 'part'; // part: only for the selection filter, single parts of imported models
 export const KINDS: [Kind, string][] = [['all', 'Everything'], ['projector', 'Projectors'], ['surface', 'Surfaces'], ['model', 'Imported models'], ['structure', 'Structures'], ['person', 'People'], ['seat', 'Seats'], ['camera', 'Cameras'],
   ['effector', 'Effectors'], ['folder', 'Anchors and groups'], ['instance', 'Components'], ['measure', 'Measurements']];
 export const kindOf = (x: Posed): Kind => ('pan' in x ? 'projector' : 'params' in x ? (x.kind === 'model' || x.kind === 'person' ? x.kind : isStructure(x.kind) ? 'structure' : 'surface') : 'eyeHeight' in x ? 'seat' : isCamera(x) ? 'camera'
@@ -26,6 +26,7 @@ const closedComponent = (p: Project, x: Posed, open?: string | null) => { const 
 
 // `hits`: what is under the mouse, nearest first. With a filter, the nearest unlocked thing of that kind, also behind others and inside a group.
 export function pickKind(p: Project, hits: string[], kind: Kind, open?: string | null, anyLock = false): string | undefined {
+  if (kind === 'part') kind = 'model';
   if (kind === 'all') return hits[0] && pickTarget(p, hits[0], open);
   for (const id of hits) {
     const x = findPosed(p, id);
@@ -39,6 +40,7 @@ export function pickKind(p: Project, hits: string[], kind: Kind, open?: string |
 }
 // Every item of a kind that shows and isn't locked. Everything: the top of the scene list, which holds the rest.
 export function allOfKind(p: Project, kind: Kind, open?: string | null): string[] {
+  if (kind === 'part') kind = 'model';
   const shown = new Set<string>([...resolveScene(p).surfaces, ...resolveScene(p).projectors, ...resolveScene(p).seats, ...resolveScene(p).cameras].filter((x) => x.visible !== false).map((x) => x.id));
   return ([...p.projectors, ...p.surfaces, ...p.seats, ...p.cameras, ...p.effectors, ...p.nodes, ...p.instances, ...p.measurements] as Posed[])
     .filter((x) => (kind === 'all' ? !x.parentId : kindOf(x) === kind) && !isLocked(p, x.id) && !closedComponent(p, x, open)

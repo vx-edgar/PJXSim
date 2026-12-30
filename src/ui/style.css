@@ -200,7 +200,7 @@ select.field { padding-right: 4px; }
 .xyz { display: flex; gap: 6px; align-items: flex-end; }
 .xyz > * { flex: 1 1 0; min-width: 0; }
 .slider input[type=range] { width: 100%; accent-color: var(--lamp); margin: 0; }
-.seg.materials { display: flex; } .seg.materials > button { flex: 1; padding: 0; justify-content: center; }
+.seg.materials { display: flex; gap: 0; } .seg.materials > button { flex: 1 0 auto; padding: 0; justify-content: center; }
 .material > span:first-child { justify-content: space-between; } .material b { color: var(--text); font-size: 13px; } .material output { color: var(--muted); }
 .f > .stops { display: flex; justify-content: space-between; min-height: 5px; padding: 0 7px; } .stops i { width: 1px; height: 5px; background: var(--muted); }
 .slider output { color: var(--text); font-variant-numeric: tabular-nums; }

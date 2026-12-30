@@ -5,12 +5,20 @@ import type { Projector } from '../model/types';
 import { frustumAtUnit } from '../model/frustum';
 import { basis } from '../model/projector';
 import { add, dot, scale, sub } from '../core/vec';
-import { distanceMaterial, readFloats, renderTarget, isNodeRenderer, type AnyRenderer } from './gpu';
+import { distanceMaterial, paneMaterial, readFloats, renderTarget, isNodeRenderer, type AnyRenderer } from './gpu';
 
 export const SURFACE_LAYER = 0;
 export const HELPER_LAYER = 1; // projector gizmos, grid, handles: never cast shadows
 export const BODY_LAYER = 2; // a solid stand-in for each projector's case, seen only from the lenses: it blocks the others' light
 export const LIGHT_LAYER = 3; // light copies of big models, drawn while something moves (scene/light-model.ts)
+export const PANE_LAYER = 4; // glass is on this one too: drawn by itself, to know how much light it lets through
+export const panes = new Set<THREE.Object3D>(); // every mesh of see-through surfaces (scene/sync.ts)
+// Runs draw() without the glass: light goes on through it.
+export function withoutPanes(draw: () => void) {
+  const shown = [...panes].filter((o) => o.visible);
+  for (const o of shown) o.visible = false;
+  try { draw(); } finally { for (const o of shown) o.visible = true; }
+}
 export const bodies = new Map<string, THREE.Object3D>(); // projector id → its stand-in (gizmos.ts)
 // A lens never sees its own case; undefined shows them all again.
 export const bodiesExcept = (id?: string) => bodies.forEach((o, k) => { o.visible = k !== id; });
@@ -34,16 +42,19 @@ export function placeCamera(camera: THREE.PerspectiveCamera, p: Projector, near 
 export const layersFor = (n: number) => Math.max(4, Math.ceil(n / 8) * 8);
 
 export function createShadowMaps(renderer: AnyRenderer, size = SIZE) {
-  let target = makeTarget(4);
+  let target = makeTarget(4), glass: ReturnType<typeof makeTarget> | null = null; // glass: distance and transparency of the first pane, only while there is any
   const camera = new THREE.PerspectiveCamera();
   camera.coordinateSystem = renderer.coordinateSystem;
   camera.layers.set(SURFACE_LAYER); camera.layers.enable(BODY_LAYER); camera.layers.enable(LIGHT_LAYER);
   const clear = new THREE.Color();
   const dist = distanceMaterial(renderer);
 
-  function makeTarget(depth: number) {
+  const paneCamera = new THREE.PerspectiveCamera(), pane = paneMaterial(renderer);
+  paneCamera.coordinateSystem = renderer.coordinateSystem; paneCamera.layers.set(PANE_LAYER);
+
+  function makeTarget(depth: number, format: THREE.PixelFormat = THREE.RedFormat) {
     // half floats: half the memory, and every GPU can draw into them (2 cm at 50 m, well inside the shadow bias)
-    const t = renderTarget(renderer, size, { depth, type: THREE.HalfFloatType, format: THREE.RedFormat });
+    const t = renderTarget(renderer, size, { depth, type: THREE.HalfFloatType, format });
     t.texture.minFilter = t.texture.magFilter = THREE.NearestFilter;
     return t;
   }
@@ -51,6 +62,7 @@ export function createShadowMaps(renderer: AnyRenderer, size = SIZE) {
   let triangles = 0;
   return {
     get texture() { return target.texture; },
+    get panes() { return glass?.texture ?? null; }, // null: no glass on stage
     get triangles() { return triangles; }, // that the last map drew
     // Redraw all layers, or only the projectors named in `only` (used while dragging).
     render(scene: THREE.Scene, projectors: Projector[], only?: Set<string>) {
@@ -60,6 +72,8 @@ export function createShadowMaps(renderer: AnyRenderer, size = SIZE) {
         target = makeTarget(room);
         only = undefined;
       }
+      if (glass && (!panes.size || glass.depth !== target.depth)) { glass.dispose(); glass = null; }
+      if (!glass && panes.size) { glass = makeTarget(target.depth, THREE.RGFormat); only = undefined; }
       const prevTarget = renderer.getRenderTarget(), prevAlpha = renderer.getClearAlpha();
       renderer.getClearColor(clear);
       const prevOverride = scene.overrideMaterial, prevBackground = scene.background;
@@ -76,8 +90,15 @@ export function createShadowMaps(renderer: AnyRenderer, size = SIZE) {
         dist.lens.fromArray(p.position);
         bodiesExcept(p.id);
         const seen = renderer.info.render, had = isNodeRenderer(renderer) ? seen.triangles : 0; // WebGPU adds up over a frame
-        renderer.render(scene, camera);
+        if (!glass) renderer.render(scene, camera); else withoutPanes(() => renderer.render(scene, camera));
         triangles = seen.triangles - had;
+        if (!glass) return;
+        (renderer as THREE.WebGLRenderer).setRenderTarget(glass as THREE.WebGLRenderTarget, i);
+        renderer.clear();
+        placeCamera(paneCamera, p); pane.lens.fromArray(p.position);
+        scene.overrideMaterial = pane.material;
+        renderer.render(scene, paneCamera);
+        scene.overrideMaterial = dist.material;
       });
       bodiesExcept();
       scene.matrixWorldAutoUpdate = auto;
@@ -124,7 +145,7 @@ export async function createOcclusionTester(renderer: AnyRenderer, scene: THREE.
     placeCamera(camera, p);
     dist.lens.fromArray(p.position);
     bodiesExcept(p.id);
-    (renderer as THREE.WebGLRenderer).setRenderTarget(rt as THREE.WebGLRenderTarget); renderer.clear(); renderer.render(scene, camera);
+    (renderer as THREE.WebGLRenderer).setRenderTarget(rt as THREE.WebGLRenderTarget); renderer.clear(); withoutPanes(() => renderer.render(scene, camera));
     return { p, rt, m: new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse) };
   }, async (d) => {
     const all = await readFloats(renderer, d.rt, size), data = new Float32Array(size * size); // the distance is in red: keeping the other three took 4 times the memory

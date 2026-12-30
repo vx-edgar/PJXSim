@@ -22,6 +22,7 @@ describe('picture edits', () => {
     const px = (e: Partial<PictureEdit>) => { const p = Uint8ClampedArray.of(200, 100, 0, 255); tone(p, { ...NO_EDIT, ...e }); return [...p]; };
     expect(px({})).toEqual([200, 100, 0, 255]); expect(px({ brightness: 50 })).toEqual([100, 50, 0, 255]); expect(px({ contrast: 200 })).toEqual([255, 72, 0, 255]);
     const g = px({ grey: true }); expect(g[0]).toBe(g[2]); expect(g[0]).toBe(114);
+    expect(px({ invert: true })).toEqual([55, 155, 255, 255]); expect(px({ invert: true, brightness: 50 })).toEqual([28, 78, 128, 255]);
   });
-  it('knows when nothing was changed', () => { expect(isEdited({ ...NO_EDIT })).toBe(false); expect(isEdited({ ...NO_EDIT, grey: true })).toBe(true); });
+  it('knows when nothing was changed', () => { expect(isEdited({ ...NO_EDIT })).toBe(false); expect(isEdited({ ...NO_EDIT, grey: true })).toBe(true); expect(isEdited({ ...NO_EDIT, invert: true })).toBe(true); const { invert, ...old } = NO_EDIT; expect(isEdited(old)).toBe(false); });
 });

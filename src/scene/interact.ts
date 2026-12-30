@@ -23,6 +23,7 @@ import { isStructure } from '../model/structures';
 import { moveNode, pickTarget, isInside, componentOf, isLocked, findPosed, canScale, scaleSurface, setPivotWorld, pivotWorld, originForPivot, matrixOf, onActiveLayer } from '../model/scene';
 
 export type Tool = 'select' | 'move' | 'rotate' | 'scale' | 'pivot' | 'measure' | 'tape'; // pivot: move the anchor point, not the element
+import { partAt } from './join-parts';
 import { pickKind, type Kind } from '../model/pick';
 export const tool = signal<Tool>('move');
 export const crossSnap = signal<[number, number] | null>(null); // where Measure or Tape has snapped, on screen: the ruler's crosshair (ui/Ruler.tsx) goes there too
@@ -87,6 +88,14 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const id = under[0];
     const t = id && pickTarget(store.project.value, id, store.open.value); // grouped elements pick their group (inside an open component, its parts)
     return t && (anyLock || (!isLocked(store.project.value, t) && !isLocked(store.project.value, id!))) ? t : undefined; // locked items can't be clicked in the view
+  }
+  // Model parts: a click picks the part under it; with Shift or Ctrl / Cmd, or a tap on an iPad, it adds that part or lets go of it. A model of very many parts is one item: the part is first taken out of it.
+  function togglePart(e: PointerEvent) {
+    const id = pickId(e), more = e.shiftKey || e.ctrlKey || e.metaKey || e.pointerType === 'touch', s = more ? store.selection.value : [];
+    if (!id) { if (!more || e.pointerType === 'touch') actions.select([]); return; }
+    const of = store.project.value.surfaces.find((x) => x.id === id), hit = of && !of.model?.part && raycaster.intersectObject(vp.sync.objectFor(id)!, true)[0];
+    if (hit && (hit.object as THREE.Mesh).geometry.userData.parts) { const own = actions.takeOutPart(id, partAt(hit)); if (own) actions.select([...s, own]); return; }
+    actions.select(s.includes(id) ? s.filter((x) => x !== id) : [...s, id]);
   }
   // The very item under the cursor, for Solo and Edit picture: one inside a group or a single effector copy too, where pickId gives the group.
   function under(e: PointerEvent) {
@@ -240,7 +249,8 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const canRotate = item && ('pan' in item || 'rotation' in item || 'effect' in item);
     const canPivot = item && ('pivot' in item || 'params' in item || 'pan' in item || 'type' in item || 'componentId' in item || 'effect' in item);
     const want = item && ('position' in item || 'a' in item) && (tool.value === 'move' || (tool.value === 'rotate' && canRotate) || (tool.value === 'scale' && canScale(item)) || (tool.value === 'pivot' && canPivot)) && typeof vp.view.value !== 'object';
-    if (!want || isLocked(store.project.value, ids[0]) || looking()) { if (handles.object) handles.detach(); return; }
+    if (!want || pickFilter.value === 'part' || isLocked(store.project.value, ids[0]) || looking()) // no handles over the next part to pick
+      { if (handles.object) handles.detach(); return; }
     handles.camera = vp.camera;
     handles.setMode(tool.value === 'rotate' || tool.value === 'scale' ? tool.value : 'translate');
     handles.setSpace(gizmoSpace.value);
@@ -387,6 +397,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (edgeHover) { edgeDrag = edgeHover; vp.orbit.enabled = false; dom.setPointerCapture(e.pointerId); down = null; return; }
     aimPop.value = null;
     if (aimHover) { aimDrag = { id: aimHover, x: e.clientX, y: e.clientY, moved: false }; vp.orbit.enabled = false; dom.setPointerCapture(e.pointerId); down = null; return; }
+    if (pickFilter.value === 'part') { down = { x: e.clientX, y: e.clientY, id: undefined }; return; } // on release, so a drag still turns the view
     let id = pickId(e);
     const open = store.open.value;
     if (open && id && !isInside(store.project.value, id, open)) { actions.closeComponent(); id = pickId(e); } // a click outside the open component closes it
@@ -424,6 +435,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (measuring() && !handles.axis) return measureClick(e);
     if (altCopied) { altCopied = false; return; } // an Alt-drag on the handles made a copy: not an Alt-click aim
     if (e.altKey) { const h = surfaceHit(e); if (h) actions.aimSelectedAt(h.point); return; }
+    if (pickFilter.value === 'part') { if (d && !moved && !handles.axis) { togglePart(e); reHandles(); } return; }
     if (d && !d.id && !moved && !handles.axis) { if (store.open.value) actions.closeComponent(); actions.select([]); reHandles(); }
   });
   dom.addEventListener('pointerleave', () => { hover.value = null; });

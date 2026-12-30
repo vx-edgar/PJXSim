@@ -74,7 +74,7 @@ Surfaces are what the light lands on. Every surface takes part in the analysis a
 1. The window opens when you choose a plan. To open it again, right-click the floor (press and hold on an iPad) and choose **Edit picture…**, or press **Edit picture…** under **Floor plan** in the inspector. It works on a floor in a group too.
 2. Drag the frame, its sides or its corners to crop.
 3. **Rotate left** and **Rotate right** make a quarter turn. **Straighten** corrects a crooked scan.
-4. Set **Brightness** and **Contrast**, or tick **Grayscale**.
+4. Set **Brightness** and **Contrast**, or tick **Grayscale**. **Invert** swaps dark and light, for a drawing with white lines on black.
 5. Press **Use picture**.
 
 ![The picture window](img/08-picture.jpg)
@@ -100,7 +100,7 @@ Surfaces are what the light lands on. Every surface takes part in the analysis a
 ![A surface in the inspector](img/08-inspector.jpg)
 
 - **Name**: used in the Scene list, the labels and the report.
-- **Accepts light**: untick it for something that shouldn't be projected on, such as a black drape or glass. It turns plain dark and is left out of the figures and the report, but it still blocks light.
+- **Accepts light**: untick it for something that shouldn't be projected on, such as a black drape. It turns plain dark and is left out of the figures and the report, but it still blocks light.
 - **Projection**: **Front** or **Rear**, on walls and motorized screens. See [Front or rear projection](#front-or-rear-projection).
 - **Gain**: how much light it sends back. See [Gain](#gain).
 - **Geometry**: its sizes and a **Scale X / Y / Z** in percent. With **Keep proportions** ticked, one size changes the others with it.
@@ -139,7 +139,7 @@ Gain changes the **nits** (lux × gain ÷ π) and how bright the surface looks i
 
 ### Materials
 
-Don't know the gain? Pick a **Material** group (**Screens**, **Walls**, **Facades**, **Floors** or **Metal**), then slide from its darkest to its brightest material. It sets the gain only, not the colour. A motorized screen from the library has its maker's **Fabric** list instead.
+Don't know the gain? Pick a **Material** group (**Screens**, **Walls**, **Facades**, **Floors** or **Metal**), then slide from its darkest to its brightest material. It sets the gain only, not the colour. The last group is [Glass](#glass). A motorized screen from the library has its maker's **Fabric** list instead.
 
 ![Concrete picked on the material slider](img/08-material.jpg)
 
@@ -149,9 +149,9 @@ Don't know the gain? Pick a **Material** group (**Screens**, **Walls**, **Facade
 | **Walls** | dark grey wall 0.2, beige matt wall 0.5, light grey wall 0.55, light wallpaper 0.55, ivory matt wall 0.65, white matt wall 0.8 |
 | **Facades** | red brick, old 0.1, concrete 0.3, red brick, new 0.3, sandstone 0.35, limestone 0.5, light render 0.5, white marble 0.55, white facade 0.75 |
 | **Floors** | asphalt 0.1, dark carpet 0.1, grass 0.25, mid carpet 0.25, light wood 0.35, light carpet 0.45, white tiles 0.75 |
-| **Metal** | window glass 0.1, glossy metal 0.15, galvanised steel 0.35, matt aluminium 0.7 |
+| **Metal** | glossy metal 0.15, galvanised steel 0.35, matt aluminium 0.7 |
 
-They are for clean, dry surfaces. We found no published figure for tarpaulin, glossy metal and window glass: those three are our own judgement. Glossy metal mirrors the light, so expect a hot spot. On site, measure it: gain = nits × π ÷ lux.
+They are for clean, dry surfaces. We found no published figure for tarpaulin and glossy metal: those two are our own judgement. Glossy metal mirrors the light, so expect a hot spot. On site, measure it: gain = nits × π ÷ lux.
 
 ### Shiny surfaces from a seat
 
@@ -169,6 +169,34 @@ They are for clean, dry surfaces. We found no published figure for tarpaulin, gl
 These start with an angle: silver cinema screen 24°, matt aluminium 25°, galvanised steel 20°, glossy metal 6°, and fabrics whose maker gives a gain above 1 with a viewing angle. The three metals are our own estimate. A metal's **Gain** is its average over all directions, so its hot spot is brighter than that number.
 
 Only the view from a seat or a person counts the angle, and the seat pictures in the report. The other views, the shares in the legend, the tables, the CSV and share previews keep the gain from straight in front. The **contrast** does not count it.
+
+## Glass
+
+**What it is for:** projecting on a shop window or a glass façade. Clear glass shows almost nothing; frosted glass or a perforated sticker makes it a screen.
+
+**How to use it**
+
+1. Select the surface, or several, or [just some parts of a model](09-models.md#work-with-a-model-s-parts).
+2. Under **Material** press **Glass** (1), then **Clear**, **Frosted** or **Perforated sticker** (2). Gain and transparency are set for you.
+3. To use the figures of a maker's sheet, type your own **Gain** and **Transparency (%)** (3).
+
+![The same picture on a white wall, clear glass, frosted glass and a perforated sticker, with people behind](img/08-glass.jpg)
+
+| Glass | Gain | Goes through | What you see |
+|---|---|---|---|
+| **Clear** | 0.05 | 87 % | A ghost of the image. Most light lands on what is behind the glass. |
+| **Frosted** | 0.08 from the front, 0.75 from behind | 9 % | Faint from the projector's side, bright from the other: set **Projection** to **Rear**. |
+| **Perforated sticker** | 0.43 | 44 % | A clear image on the white side, about half as bright as on a white screen. The room behind stays visible through the holes. |
+
+You see through the glass in the 3D view, and what stands behind it gets the light that is left. The figures, the Brightness map and the report count that too.
+
+These are planning estimates. Good to know on site:
+
+- Glass mirrors about 8 % of the light, so the lens can show up as a bright spot. PJxSim does not draw this. Place the projector so the mirrored beam misses the audience.
+- The usual perforated sticker is white in front and black behind: project on the white side only. From inside there is no image.
+- Keep the room behind the glass dark. Its light comes through the holes and washes the image out.
+- Of several panes one behind the other, only the first counts. Things seen through frosted glass are dimmed, not blurred.
+- Sources: [clear glass](https://www.specifiedby.com/pilkington/pilkington-optifloat-clear), [frosted glass](https://www.walkerglass.com/wp-content/uploads/2025/04/2-products-specifications-walker-publ-vem-038a-2503.pdf), [perforated film, 50 % open](https://multimedia.3m.com/mws/media/1024741O/product-8170-p50.pdf). We found no published gain for any of the three: the gains are worked out from these figures.
 
 ## Slice a dome
 

@@ -61,8 +61,12 @@ test('a floor plan can be cropped, turned and toned, and the floor follows', asy
   const cropped = await now(); expect(cropped.size[0]).toBeCloseTo(5, 0); expect(cropped.size[1]).toBeCloseTo(5, 0); expect(cropped).toMatchObject({ assets: 2, from: 'raw' });
   const seen = await look(page); expect(Math.abs(seen.red[0] - seen.red[1]), JSON.stringify(seen)).toBeLessThan(8); // grey now
 
+  // inverted: the red half, dark in grey, is now lighter than before; it is kept in the settings
+  await insp.getByRole('button', { name: 'Edit picture…' }).click(); await box.getByLabel('Invert').check(); await use.click(); await expect(box).toHaveCount(0);
+  expect((await look(page)).red[0], JSON.stringify(seen)).toBeGreaterThan(seen.red[0] + 30); expect(await now()).toMatchObject({ size: cropped.size, assets: 2, from: 'raw' });
+
   // everything can be taken back, and nothing is left behind in the project
-  await insp.getByRole('button', { name: 'Edit picture…' }).click(); await expect(box.getByLabel('Grayscale')).toBeChecked();
+  await insp.getByRole('button', { name: 'Edit picture…' }).click(); await expect(box.getByLabel('Grayscale')).toBeChecked(); await expect(box.getByLabel('Invert')).toBeChecked();
   await box.getByRole('button', { name: 'Reset all' }).click(); await use.click();
   await expect.poll(now).toEqual({ size: [10, 5], assets: 1, plan: 'raw', from: undefined });
   await page.evaluate(() => (window as any).__pjx.app.store.undo()); expect((await now()).size).toEqual(cropped.size);

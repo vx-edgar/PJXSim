@@ -7,7 +7,7 @@ import { isStructure } from '../model/structures';
 import { buildSurfaceGeometry } from './primitives';
 import { buildStructure } from './structures';
 import { parseEmbedded } from '../importers/load';
-import { partName, unitScale, upAxisRotation } from '../importers/helper';
+import { hasPart, partName, unitScale, upAxisRotation } from '../importers/helper';
 
 const MOST = 20e6; // bytes: a bigger model that is not in memory is left out rather than read for one small picture
 
@@ -18,7 +18,7 @@ function outline(root: THREE.Object3D, s: Surface): Flat[] {
   const v = new THREE.Vector3(), m = new THREE.Matrix4(); let pts: Flat[] = [];
   root.traverse((c) => {
     const pos = (c as THREE.Mesh).isMesh && (c as THREE.Mesh).geometry.getAttribute('position');
-    if (!pos || (s.model?.part && partName(c) !== s.model.part)) return;
+    if (!pos || (s.model && !(c as THREE.Mesh).geometry.userData.parts && !hasPart(s.model, partName(c)))) return;
     m.multiplyMatrices(at, c.matrixWorld);
     const step = Math.ceil(pos.count / 20000), own: Flat[] = []; // of a big part, some of its points tell enough
     for (let i = 0; i < pos.count; i += step) { v.fromBufferAttribute(pos, i).applyMatrix4(m); own.push([v.x, v.z]); }
