@@ -157,6 +157,13 @@ OVERRIDE = {('PT-RQ50K', 'ET-D3QW200'): {'shiftV': [-8, 50], 'shiftH': [0, 17], 
   'notes': ['Shift with the RQ50K handle fitted; vertical -50 % to +50 % with the handle removed (see the lens sheet).'],
   'unverified': ['Shift limits read from the lens sheet figure (0.17 H, 0.5 V, 0.08 V), not from a table.']}}
 
+# Lenses Panasonic publishes no 3D file for. ALIKE: the drawing is the same as that of a lens with a 3D file.
+# DRAWN: modelled from the drawing by tools/library/drawn-lenses.mjs. BENT: such a lens that turns the beam; `dir` is its
+# standard state seen from behind, `reach` lens axis to the front glass, `depth` case front to the centre of the glass (L2), in m.
+ALIKE = {'ET-EMS650': 'ET-EMS600', 'ET-EMT750': 'ET-EMT700', 'ET-EMT850': 'ET-EMT800', 'ET-DLE020G': 'ET-DLE020'}
+DRAWN = {'ET-C1T700': 'pana-lens-c1t700', 'ET-C1T800': 'pana-lens-c1t700', 'ET-C1T900': 'pana-lens-c1t900', 'ET-C1U090': 'pana-lens-c1u090'}
+BENT = {'ET-C1U090': {'dir': 'left', 'reach': 0.286, 'depth': 0.097}}
+
 models = []
 MIRROR = {bl['lens']: mirror_offset(bl) for b in BODIES for bl in b['lenses'] if mirror_offset(bl) is not None}
 for b in BODIES:
@@ -172,8 +179,9 @@ for b in BODIES:
         box = b.get('box') or {}  # lens axis read from the sheet's drawing, when it is off centre
         body = {'width': W / 1000, 'height': hh, 'depth': 0.538 if re.match(r'PT-RZ[6-9]90', b['model']) else Dd / 1000,  # the case without the supplied lens (sheet: L model depth)
                 'mountX': box.get('mountX', 0), 'mountY': box.get('mountY', hh / 2), 'frontCuts': [0.01] * 4, 'sideCuts': [0.01] * 4, 'topCuts': [0.01] * 4}
+        body.update({k: box[k] for k in ('front', 'side') if box.get(k)})  # outlines traced from the drawing win over the box
         if b['dims'].get('h') and b['dims'].get('hWithFeet'): body['feet'] = round((b['dims']['hWithFeet'] - b['dims']['h']) / 1000, 4)
-        geometry = 'No 3D data published: a box of the sheet\'s case size'; geo_src = None
+        geometry = 'No 3D data published: ' + ('outlines from the sheet\'s drawing' if box.get('front') else 'a box of the sheet\'s case size'); geo_src = None
     lenses = []
     for bl in b['lenses']:
         name = bl['lens']
@@ -201,9 +209,10 @@ for b in BODIES:
         nodal = sum(nod) / 2 if nod else 0  # shortcut: one beam start for the whole zoom (wide and tele differ by a few cm), mean of the two
         if not nod: info.setdefault('unverified', []).insert(0, 'Beam start not published: taken at the lens front')
         variants = [('', None)]
-        own = geo_for(sid, name); shared = own or any_geo(name)
+        own = geo_for(sid, name); shared = own or any_geo(ALIKE.get(name, name))
         bent = {k: v for k, v in shared.items() if k} or ({'': shared['']} if shared.get('') and shared[''].get('bent') else {})
-        if bent: variants = [(d, None) for d in ('up', 'down', 'left', 'right')]
+        plan = BENT.get(name)
+        if bent or plan: variants = [(d, None) for d in ('up', 'down', 'left', 'right')]
         mo = mirror_offset(bl)
         if mo is None: mo = MIRROR.get(name)  # the sheet for this body doesn't say: the same lens is a mirror lens on another body
         for d, _ in variants:
@@ -213,18 +222,19 @@ for b in BODIES:
                 if bl.get('fit'): v['fit'] = {'protrusion': bl['fit']['protrusion'], 'nodal': r3(nodal)}
                 elif g: v['fit'] = {'protrusion': g['lenses']['Built-in lens']['protrusion'] / 1000, 'nodal': r3(nodal)}
                 elif bl.get('l1') is not None: v['fit'] = {'protrusion': bl['l1'], 'nodal': r3(nodal)}
-                if not g and bl.get('l1') is not None:  # box body: show where the lens is with a plain barrel
-                    v['shape'] = {'barrel': [[0.06, max(bl['l1'], 0.005)]]}
-                    v['info'].setdefault('notes', []).append('No 3D file: the body is a box of the sheet\'s size and the lens a plain 60 mm barrel at the drawing\'s lens position.')
+                if not g and bl.get('l1') is not None:  # box body: its lens modelled from the drawing (drawn-lenses.mjs)
+                    v['shape'] = {'barrel': [], 'mesh': f"pana-lens-{b['box']['mesh']}"}
+                    v['info'].setdefault('notes', []).append('No 3D file: the body is a box of the sheet\'s size and the lens is modelled from the drawing in the spec file.')
                 v['id'] = slug(name); lenses.append(v); continue
-            if d:
-                v['name'] = f'{name} · beam {d}'
+            if d: v['name'] = f'{name} · beam {d}'
+            if d and plan: src, meas, roll = {'mesh': DRAWN[name]}, None, (ANGLE[d] - ANGLE[plan['dir']] + 180) % 360 - 180
+            elif d:
                 # the shape: this direction's own file, else one direction turned about the lens axis
                 src_dir = d if d in bent else next(iter(bent))
                 src = bent[src_dir]; roll = (ANGLE[d] - ANGLE[dir_name(src['bent']['dir'])] + 180) % 360 - 180
                 meas = own.get(d) or own.get(src_dir) or (own.get('') if own.get('') and own[''].get('bent') else None)
             else:
-                src = shared.get(''); roll = 0; meas = own.get('')
+                src = shared.get('') or ({'mesh': DRAWN[name]} if name in DRAWN else None); roll = 0; meas = own.get('')
             prot = (meas or {}).get('protrusion')
             prot = prot / 1000 if prot is not None else (bl.get('l1') if bl.get('l1') is not None else None)
             if prot is None and (src or {}).get('protrusion') is not None:  # no L1 for this pair: the same lens measured on another body
@@ -237,7 +247,7 @@ for b in BODIES:
                     yaw, pitch = TURN[d]
                     if yaw: fit['turnYaw'] = yaw
                     if pitch: fit['turnPitch'] = pitch
-                    e = rot(src['bent']['exit'], roll)
+                    e = rot([DIRS[plan['dir']][0] * plan['reach'] * 1000, 0, (prot - plan['depth']) * 1000] if plan else src['bent']['exit'], roll)
                     fit['exit'] = [round(front[0] + e[0] / 1000, 4), round(front[1] + e[1] / 1000, 4), round(front[2] + e[2] / 1000, 4)]
                 elif mo is not None:  # mirror: the beam leaves backwards over the case, from the mirror inside the lens head
                     ring = (src or {}).get('ring', {}).get('c', [0, 0])
@@ -250,7 +260,8 @@ for b in BODIES:
                 else:  # no 3D file of this lens at all: a plain barrel, as wide as the sheet's lens size, out to the protrusion
                     m = re.match(r'([\d.]+)\s*×\s*([\d.]+)', v['info'].get('size') or '')
                     v['shape'] = {'barrel': [[round(min(float(m.group(1)), float(m.group(2))) / 1000 * 0.9 if m else 0.12, 3), round(prot, 4)]]}
-                if meas is None: v['info'].setdefault('notes', []).append('No 3D file for this lens on this projector: protrusion from the sheet\'s L1, ' + ('shape from the same lens on another Panasonic body.' if src else 'drawn as a plain barrel of the sheet\'s lens size.'))
+                if plan: v['info'].setdefault('notes', []).insert(0, 'Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.')
+                if meas is None: v['info'].setdefault('notes', []).append('No 3D file for this lens on this projector: protrusion from the sheet\'s L1, ' + (f'shape of the {ALIKE[name]}, which has the same drawing.' if name in ALIKE else 'shape modelled from the drawing in its spec file.' if name in DRAWN else 'shape from the same lens on another Panasonic body.' if src else 'drawn as a plain barrel of the sheet\'s lens size.'))
             v['id'] = slug(v['name'])
             lenses.append(v)
     if not lenses: continue

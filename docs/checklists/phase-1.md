@@ -941,3 +941,11 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Give one projector **Border round the image**, make a share preview and open it: **Projector border** is on. Press it: the border goes, press again: it is back on that projector only.
 - [ ] Press **Projector ID**: every image shows its projector's name.
+
+## Panasonic lenses put right (30 December)
+
+- [ ] Add a PT-REQ15 with **ET-C1U090 · beam left**: the lens is bent and the beam leaves on the left side of the case.
+- [ ] Add a PT-RZ990 with **ET-DLE035**: the image is above the projector, not centred on it.
+- [ ] Open the lens list of a PT-RQ35K2 or PT-RQ25K: **ET-D3LES250** is there.
+- [ ] Add a PT-REQ15 with **ET-C1T700**, a PT-MZ20KL with **ET-EMT850** and a PT-RQ7L with **ET-DLE020G**: each lens looks like the real one, not like a tube.
+- [ ] Add a PT-VW360, a PT-LB426 and a PT-TW381R: the lens sits where the front of the real projector has it, and the TW381R has its hood.

@@ -53,6 +53,7 @@ export function ProjectorsFields({ list }: { list: Projector[] }) {
         }}>{(!oneModel || !oneLens) && <option value="mixed" disabled>Mixed</option>}
           {model?.lenses.map((l) => <option key={l.id} value={l.id}>{l.name} ({l.throwMin === l.throwMax ? l.throwMin : `${l.throwMin}–${l.throwMax}`}:1)</option>)}
           {oneModel && !model && oneLens && !custom && <option value="">{first.lensName}</option>}
+          {model && oneLens && !custom && first.ref.lensId && !model.lenses.some((l) => l.id === first.ref.lensId) && <option value={first.ref.lensId}>{first.lensName} (old, pick it again)</option>}
           <option value="custom">Custom lens (no limits)</option></select></label>
       {model && <OutputFields list={list} model={model} set={(label, r, o) => set(label, (x) => setOutput(x, model, r ?? sameShape(x, o!)))} />}
       {!oneModel && <p class="muted small">Different models: pick one model for all to choose its lens.</p>}
