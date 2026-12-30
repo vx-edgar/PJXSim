@@ -80,6 +80,7 @@ export const IconAimLock = aim('3.1 0V11');
 export const IconAimUnlock = aim('3-.5');
 export const IconMore = I('M3.5 8h.01M8 8h.01M12.5 8h.01');
 export const IconCopy = I('M5 5h8.5v8.5H5zM3 11V2.5h8.5');
+export const IconPaste = I('M5.5 3.5h-2v10.5h9V3.5h-2M5.5 2h5v3h-5zM5.8 8.5h4.4M5.8 11h4.4');
 export const IconHome = I('M2 7.5 8 2.5l6 5M3.5 6.5v7.5h3.5v-4h2v4h3.5V6.5');
 export const IconPreset = I('M2.5 2.5h11v11h-11zM5.5 11V7.5M8 11V5M10.5 11V8.5');
 export const IconPencil = I('M2.5 13.5l.8-3.3 7.7-7.7 2.5 2.5-7.7 7.7zM9.5 4l2.5 2.5');

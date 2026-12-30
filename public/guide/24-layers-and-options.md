@@ -32,7 +32,7 @@ Items on a hidden layer give no light and cast no shadow. The **number** selects
 ![The Option menu](img/24-options.jpg)
 
 - Each option has its own scene: surfaces, models, projectors, anchors, arrays, seats, cameras and measurements. Moving an anchor in one option changes nothing in the others.
-- To move an item to another option, pick it in **Option** under Placement. It keeps its place, and what it holds goes along. To have it in both, copy it, switch option and paste.
+- To move an item to another option, pick it in **Option** under Placement. It keeps its place, and what it holds goes along. To have it in both, copy it, switch option and [paste](06-moving.md#duplicate-copy-and-paste).
 - Saved views, display layers and settings are the same for all options of a [zone](#zones).
 - Projects saved by an older version open with a copy of the shared surfaces, anchors and arrays in every option, so each looks as it did.
 - In a project from the shared folder, a snapshot of where someone left off can become an option. See [Snapshots](34-shared-folder.md#snapshots).
@@ -56,7 +56,7 @@ Items on a hidden layer give no light and cast no shadow. The **number** selects
 - Only the open zone is in the scene, so a big project stays light. Each zone keeps its camera while the project is open.
 - A model used in several zones is stored once in the file. Moving or hiding it in one zone changes nothing in the others.
 - Light from one zone does not reach another. Plan surfaces that share light in the same zone.
-- **Duplicate this zone** copies everything in it. To bring a few items to another zone, copy them, open that zone and paste.
+- **Duplicate this zone** copies everything in it. To bring a few items to another zone, copy them, open that zone and [paste](06-moving.md#duplicate-copy-and-paste).
 - **Delete this zone** removes the zone with everything in it; Undo brings it back.
 - Projects with zones need PJxSim with zones: an older version says it can't open them. Projects without zones open everywhere as before.
 

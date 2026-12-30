@@ -7,7 +7,7 @@ import type { Store } from './store/store';
 import type { Viewport } from './scene/viewport';
 import type { Asset, Effector, Instance, Project, Projector, SceneNode, Surface, SurfaceKind, Vec3, ViewLayer } from './model/types';
 import { ancestors, isNode, descendants, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, makeUnique, explodeCopy, componentOf, componentName, copiesOf, pivotWorld, sortedChildren, isLocked, untieEnd, anchorForNew, nestNew, isInside, onActiveLayer, withContents } from './model/scene';
-import { collectClip, pasteClip, holdersOf, type Clip } from './model/clipboard';
+import { collectClip, pasteClip, holdersOf, itemsOf, type Clip } from './model/clipboard';
 import { everyStage, inOption, switchOption } from './model/options';
 import { switchZone } from './model/zones';
 import type { ProjectorModel } from './library/types';
@@ -33,7 +33,8 @@ import { buildPreset, PRESET_DIMS, PRESET_NAMES, presetAnchor, type PresetKind }
 
 const allItems = (p: Project) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.measurements, ...p.nodes, ...p.effectors, ...p.instances];
 
-let clipboard: Clip | null = null, wasCut = false;
+// What was copied or cut, from which design option (their ids are unique over all zones).
+export const copied = signal<{ clip: Clip; cut: boolean; from: string } | null>(null);
 // Takes the place of a picture copied earlier elsewhere, so ⌘V on a floor pastes whatever was copied last.
 const newestCopy = () => { navigator.clipboard?.writeText('PJxSim').catch(() => {}); };
 
@@ -114,6 +115,13 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     };
     const holders = quiet ? [] : holdersOf(store.project.value, clip);
     if (holders.length) duplicateAsk.value = { holders, pick: add, cancel: true }; else add();
+  }
+  // Keeps the selection for Paste; false when there is nothing in it that can be copied.
+  function keep(cut: boolean) {
+    const p = store.project.value, clip = collectClip(p, sel(), cut);
+    if (!itemsOf(clip).length) { toast('Select what it belongs to as well'); return false; }
+    copied.value = { clip, cut, from: p.activeLayerId }; newestCopy();
+    return true;
   }
   // Delete these items. A deleted group takes everything inside it (Edgar); an anchor, an array and Ungroup hand their
   // members to their own parent.
@@ -216,12 +224,12 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     },
     copySelection() {
       if (!sel().length) return toast('Select something to copy');
-      clipboard = collectClip(store.project.value, sel()); wasCut = false; newestCopy();
+      if (!keep(false)) return;
       toast(`Copied ${sel().length === 1 ? '1 item' : `${sel().length} items`}`, 1500);
     },
     cutSelection() {
       if (!sel().length) return toast('Select something to cut');
-      clipboard = collectClip(store.project.value, sel(), true); wasCut = true; newestCopy();
+      if (!keep(true)) return;
       actions.deleteSelection();
     },
     // The picture window for a floor: with a picture just pasted, or (none given) with the one it has.
@@ -229,8 +237,13 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       try { await (await import('./ui/PictureDialog')).planPicture(id, f); } catch (e) { toast(`Could not open the picture: ${(e as Error).message}`); }
     },
     paste() {
-      if (!clipboard) return toast('Nothing copied yet');
-      place('Paste', clipboard, [0.5, 0, 0.5], wasCut);
+      const c = copied.value, p = store.project.value;
+      if (!c) return toast('Nothing copied yet');
+      // in another option or zone it lands on the same spot, unless the original stands there too; a second paste moves aside
+      const away = c.from !== p.activeLayerId, there = away && !itemsOf(c.clip).some((x) => findPosed(p, x.id)), empty = away && !allItems(p).length;
+      place('Paste', c.clip, there ? [0, 0, 0] : [0.5, 0, 0.5], c.cut);
+      copied.value = { ...c, from: p.activeLayerId };
+      if (empty) void vp.sync.whenLoaded().then(() => vp.frame(sel())); // the view of an empty stage may look elsewhere
     },
     // On / off: a switched-off projector gives no light; a switched-off surface, node or effector disappears.
     toggleEnabled(ids = sel()) {
@@ -271,9 +284,8 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     },
     // Items (with what they hold) go to another design option, at the same place.
     moveToOption(ids: string[], option: string) {
-      const p = store.project.value, there = inOption(p, option), clip = collectClip(p, ids, true), all = new Set(withContents(p, ids));
-      if (there === p) return;
-      if (clip.instances.some((i) => !there.nodes.some((n) => n.id === i.componentId))) return toast('That option doesn’t have this component. Press Explode or Make unique first');
+      const p = store.project.value, clip = collectClip(p, ids, true), all = new Set(withContents(p, ids));
+      if (option === p.activeLayerId) return;
       // a clip can't carry these: they stay here, loose
       const stay = new Set([...p.measurements, ...p.effectors.filter((e) => e.sourceIds.some((s) => !all.has(s)))].map((x) => x.id).filter((id) => all.has(id)));
       if (stay.size === all.size) return toast('Select what it belongs to as well');
