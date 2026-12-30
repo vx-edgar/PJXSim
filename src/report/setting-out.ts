@@ -25,7 +25,7 @@ export function checksHtml(d: Design, prj: Projector[], facts: Map<string, Retur
   const rows: Check[] = figures ? targetChecks(d.targets, figures) : [];
   const known = prj.filter((x) => x.ref.lensId !== 'custom'), good = known.filter((x) => {
     const f = facts.get(x.id)!;
-    return inLens(x) && !(f.imageW && f.imageH && imageOutside({ width: f.imageW, height: f.imageH }, imageLimits(x.ref)));
+    return inLens(x) && !(f.imageW && f.imageH && imageOutside({ width: f.imageW, height: f.imageH }, imageLimits(x)));
   });
   if (known.length) rows.push({ key: 'limits', item: 'Zoom, shift, size in lens limits', target: 'all', design: `${good.length} of ${known.length}`, pass: good.length === known.length });
   const people = surfaces.filter((x) => x.visible && x.kind === 'person' && x.person), beams = prj.map(folded);

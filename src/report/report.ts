@@ -25,11 +25,13 @@ import { bandCss, rampBand } from '../analysis/shader';
 import { add, scale, sub } from '../core/vec';
 import { projectorFacts } from './facts';
 import { imageOutside } from '../model/frustum';
-import { imageLimits } from '../library/library';
+import { findModel, imageLimits } from '../library/library';
+import { outputText } from '../model/output';
 import type { Projector } from '../model/types';
+const outputNote = (x: Projector) => `<br><small>${esc(outputText(x, findModel(x.ref.modelId)))}</small>`; // its shape, and pixel shifting on or off
 // Outside the maker's image size range for the lens: said in the image cell.
 export const sizeNote = (f: { imageW: number | null; imageH: number | null }, x: Projector) => {
-  const lim = x.ref.lensId === 'custom' ? undefined : imageLimits(x.ref), o = imageOutside({ width: f.imageW!, height: f.imageH! }, lim);
+  const lim = x.ref.lensId === 'custom' ? undefined : imageLimits(x), o = imageOutside({ width: f.imageW!, height: f.imageH! }, lim);
   return !o || !lim ? '' : `<br><b class="fail">${o === 'big' ? `over the maker's ${Math.round(lim[1] / 0.0254)} in max` : `under the maker's ${Math.round(lim[0] / 0.0254)} in min`}</b>`;
 };
 import { presentationHtml } from './presentation';
@@ -306,7 +308,7 @@ ${all ? `<table><tr><th></th><th class="n">min</th><th class="n">avg</th><th cla
     type Row = { x: Projector; f: ReturnType<typeof projectorFacts> };
     const what: [string, (r: Row) => string | number][] = [
       ['Model', ({ x }) => esc(`${x.brand} ${x.model}`)], ['Lens', ({ x }) => `${esc(x.lensName)}${x.mirror?.on ? ` · fold mirror ${Math.round(x.mirror.width * 1000)}×${Math.round(x.mirror.height * 1000)} mm` : ''}`],
-      ['Lumens', ({ x }) => x.lumens.toLocaleString()], ['Resolution', ({ x }) => `${x.resX} × ${x.resY}`], ['Throw used', ({ x }) => `${x.throwRatio.toFixed(2)}:1`], ['Lens range', ({ x }) => `${x.limits.throwMin}–${x.limits.throwMax}:1`],
+      ['Lumens', ({ x }) => x.lumens.toLocaleString()], ['Resolution', ({ x }) => `${x.resX} × ${x.resY}${outputNote(x)}`], ['Throw used', ({ x }) => `${x.throwRatio.toFixed(2)}:1`], ['Lens range', ({ x }) => `${x.limits.throwMin}–${x.limits.throwMax}:1`],
       ['Shift H / V', ({ x }) => `${x.shiftH.toFixed(0)}% / ${x.shiftV.toFixed(0)}%`],
       ['X / Y / Z m', ({ x }) => toUp(x.position).map((v) => v.toFixed(2)).join(' / ')], ['Pan / tilt / roll', ({ x }) => `${deg(x.pan)}° / ${deg(x.tilt)}° / ${deg(x.roll)}°`], ['Distance', ({ f }) => (f.distance == null ? '–' : `${n(f.distance)} m`)],
       ['Image W × H', ({ x, f }) => (f.imageW ? `${n(f.imageW)} × ${n(f.imageH)} m${sizeNote(f, x)}` : '–')], ['Pixel', ({ f }) => (f.pixelMm == null ? '–' : `${n(f.pixelMm)} mm`)], ['Stretch', ({ f }) => n(f.stretch, 1)],
@@ -399,7 +401,7 @@ function scheduleRows(p: Project, prj: Projector[], facts: Map<string, ReturnTyp
       // [heading, cell, numbers?]; upright the columns make two tables, one under the other
       const what: [string, (r: Row) => string | number, boolean?][] = [
         ['Name', name], ['Brand · model', ({ x }) => esc(`${x.brand} ${x.model}`)], ['Lens', ({ x }) => `${esc(x.lensName)}${x.mirror?.on ? ` · fold mirror ${Math.round(x.mirror.width * 1000)}×${Math.round(x.mirror.height * 1000)} mm` : ''}`],
-        ['Lumens', ({ x }) => x.lumens.toLocaleString(), true], ['Resolution', ({ x }) => `${x.resX}×${x.resY}`, true], ['Throw used', ({ x }) => x.throwRatio.toFixed(2), true], ['Lens range', ({ x }) => `${x.limits.throwMin}–${x.limits.throwMax}`, true],
+        ['Lumens', ({ x }) => x.lumens.toLocaleString(), true], ['Resolution', ({ x }) => `${x.resX}×${x.resY}${outputNote(x)}`, true], ['Throw used', ({ x }) => x.throwRatio.toFixed(2), true], ['Lens range', ({ x }) => `${x.limits.throwMin}–${x.limits.throwMax}`, true],
         ['Shift H / V %', ({ x }) => `${x.shiftH.toFixed(0)} / ${x.shiftV.toFixed(0)}`, true]];
       const where: typeof what = [
         ['X / Y / Z m', ({ x }) => toUp(x.position).map((v) => v.toFixed(2)).join(' / '), true], ['Pan / tilt / roll °', ({ x }) => `${deg(x.pan)} / ${deg(x.tilt)} / ${deg(x.roll)}`, true], ['Distance m', ({ f }) => n(f.distance), true],

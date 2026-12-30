@@ -74,7 +74,8 @@ export interface Projector {
   patternOptions?: Partial<PatternOptions>;
   position: Vec3; pan: number; tilt: number; roll: number;
   throwRatio: number; shiftH: number; shiftV: number;
-  lumens: number; resX: number; resY: number;
+  lumens: number; resX: number; resY: number; // lumens as rated, for the whole chip
+  chip?: number; // the share of the chip its image uses, when that has another shape (model/output.ts); none = all of it
   brand: string; model: string; lensName: string; // copied specs, so a file stays self-contained
   limits: LensLimits; ref: LensRef;
 }
