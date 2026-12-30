@@ -66,4 +66,4 @@ The pattern belongs to the dome or globe, so the images of several projectors me
 
 - **Grid** and **Checkerboard**: **Cells across** and **Cells down** (0 keeps the cells square), **Line width** and colours, a **Circle** and a **Centre cross**.
 - **Scan grid**, **Diagonal scan** and **Radar**: a **Colour**; **Projector colour** goes back.
-- On any pattern: **Show projector ID**, **Show logo** (the same one as on the [report](25-reports.md#your-logo)) and a **Border round the image**.
+- On any pattern: **Show projector ID**, **Show logo** (the same one as on the [report](25-reports.md#your-logo)) and a **Border round the image**. With **Blend** on, the picture fades where images overlap but the border stays at full strength, so you see where each image ends.
