@@ -87,3 +87,21 @@ export async function analysis(page: Page, name: 'Coverage' | 'Overlap' | 'Pixel
   if (await button.isVisible()) return button.click();
   await page.getByRole('button', { name: 'Analysis', exact: true }).click(); await page.getByRole('menuitem', { name: new RegExp(`${name}$`) }).click();
 }
+
+// Every list on the bars opens beside its button, whole inside the window with nothing over it; and the tick of Snap works.
+export async function listsOpen(page: Page) {
+  const buttons = page.locator('.menu:not(.hold-menu) > button[aria-expanded]:visible:enabled'), n = await buttons.count(), names: string[] = [];
+  for (let i = 0; i < n; i++) {
+    const b = buttons.nth(i), name = await b.evaluate((e) => e.getAttribute('aria-label') ?? e.textContent!); names.push(name);
+    await b.click(); await expect(b, name).toHaveAttribute('aria-expanded', 'true');
+    await expect.poll(() => b.evaluate((e) => {
+      const l = e.parentElement!.querySelector('.menu-list')!, r = l.getBoundingClientRect(), b = e.getBoundingClientRect();
+      const away = Math.max(r.left - b.right, b.left - r.right, r.top - b.bottom, b.top - r.bottom), spots = [0.05, 0.5, 0.95].flatMap((x) => [0.1, 0.5, 0.9].map((y) => [r.left + r.width * x, r.top + r.height * y]));
+      return { near: away <= 12, covered: spots.filter(([x, y]) => !l.contains(document.elementFromPoint(x, y))).map((p) => p.map(Math.round)) };
+    }), name).toEqual({ near: true, covered: [] });
+    if (name === 'Snap') { const tick = page.locator('.menu-list input[type=checkbox]'), was = await tick.isChecked(); await tick.click(); await expect(tick).toBeChecked({ checked: !was }); await tick.click(); }
+    await b.click(); await expect(b, name).toHaveAttribute('aria-expanded', 'false');
+  }
+  expect(names).toContain('Snap');
+  return names;
+}

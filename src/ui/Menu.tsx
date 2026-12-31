@@ -9,7 +9,7 @@ import { eatClick } from '../scene/interact';
 function fixedBelow(el: HTMLElement | null, align: 'left' | 'right' | 'up') {
   if (!el) return undefined;
   const r = el.getBoundingClientRect();
-  if (el.closest('.upright .actionbar')) return `position: fixed; top: ${r.top}px; left: ${r.right + 6}px`; // tools down the edge: the list opens beside them
+  if (el.closest('.upright .actionbar, .ipad.upright:not(.measuring) .toolbar')) return `position: fixed; top: ${r.top}px; left: ${r.right + 6}px`; // tools down the edge: the list opens beside them
   if (align === 'up') return `position: fixed; top: auto; bottom: ${window.innerHeight - r.top + 4}px; left: ${r.left}px`;
   return `position: fixed; top: ${r.bottom + 4}px; ${align === 'left' ? `left: ${r.left}px` : `right: ${window.innerWidth - r.right}px`}`;
 }
