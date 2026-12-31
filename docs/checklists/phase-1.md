@@ -1055,14 +1055,14 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Drag to the left: the line is dashed and whatever it touches is selected. The same with a finger.
 - [ ] Two fingers still move and zoom the view. Press the arrow again: one finger turns the view as before.
 
-## White border under the mouse (31 December)
+## Aqua border under the mouse (31 December)
 
-- [ ] Press **V** and move the mouse over a surface, a projector and a person: each gets a white border before you click.
+- [ ] Press **V** and move the mouse over a surface, a projector and a person: each gets an aqua border before you click.
 - [ ] Lock one: its border is dashed, and a click does not select it.
 - [ ] Point at a group: the border goes round the whole group. Double-click it: now only the part under the mouse has the border.
 - [ ] The same inside an imported model with many parts: click, and exactly the part with the border is selected.
-- [ ] Click a part: it turns amber. Move the mouse to another part: that one has the white border.
-- [ ] Press **M**: no white border.
+- [ ] Click a part: it turns amber. Move the mouse to another part: that one has the aqua border.
+- [ ] Press **M**: no aqua border.
 
 ## Upright grid in the side views (31 December)
 

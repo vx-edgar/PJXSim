@@ -1,8 +1,8 @@
-// A line round the shape of items, whatever they are: white round what a click would pick (dashed when it is locked), amber round what is selected.
+// A line round the shape of items, whatever they are: aqua round what a click would pick (dashed when it is locked), amber round what is selected.
 // The items are first drawn on black in a picture of their own, the size of the view; one quad over the view then draws the line round that shape.
 import * as THREE from 'three';
 
-export const PICKED = 0xffb020; // amber: what is selected
+export const PICKED = 0xffb020, POINTED = 0x00ffff; // amber: what is selected; aqua: what is under the mouse
 const flat = { depthTest: false, depthWrite: false }, solid = { ...flat, side: THREE.DoubleSide, forceSinglePass: true };
 // red: the shape; green: the shape is filled too
 const shaped = new THREE.MeshBasicMaterial({ ...solid, color: 0xff0000 }), filled = new THREE.MeshBasicMaterial({ ...solid, color: 0xffff00 }), wire = new THREE.LineBasicMaterial({ ...flat, color: 0xff0000 });
@@ -28,7 +28,7 @@ export function createOutline(layer: number, colour: number, tint: number, stren
         }
         // dashes run along x or y, whichever the edge follows more, so a line at any angle keeps its gaps
         float along = (abs(to.x) > abs(to.y) ? gl_FragCoord.y : gl_FragCoord.x) / uPx, on = uDash ? step(mod(along, 14.0), 8.0) : 1.0;
-        line *= on * uLine; halo *= on * 0.2; // the faint dark rim keeps the white line in sight on a light background
+        line *= on * uLine; halo *= on * 0.2; // the faint dark rim keeps the aqua line in sight on a light background
         float a = mix(max(line, halo), uFill * here.g, inside);
         if (a < 0.004) discard;
         gl_FragColor = vec4(uColour * mix(line / max(line, halo + 0.0001), 1.0, inside), a);

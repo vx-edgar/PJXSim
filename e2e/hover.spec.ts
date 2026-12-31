@@ -1,4 +1,4 @@
-// The Select tool: what a click would pick has a white border under the mouse, dashed when it is locked, and it is the very thing the click picks.
+// The Select tool: what a click would pick has an aqua border under the mouse, dashed when it is locked, and it is the very thing the click picks.
 import { test, expect, type Page } from '@playwright/test';
 import { freshPreset } from './helpers';
 
@@ -36,14 +36,14 @@ const at = (page: Page, x: number, y: number) => page.evaluate(([x, y]) => {
 const lit = (page: Page) => page.evaluate(() => (window as any).__pjx.app.vp.sync.hovering());
 const picked = (page: Page) => page.evaluate(() => (window as any).__pjx.app.store.selection.value);
 const go = async (page: Page, x: number, y: number) => { const q = await at(page, x, y); await page.mouse.move(q.x, q.y); return q; };
-// The share of white in the thin strip just above the top edge of a 2 m wall.
+// The share of aqua in the thin strip just above the top edge of a 2 m wall.
 const border = async (page: Page, x: number, top: number) => {
   const a = await at(page, x - 0.8, top), b = await at(page, x + 0.8, top), png = (await page.screenshot({ clip: { x: a.x, y: a.y - 4, width: b.x - a.x, height: 5 }, scale: 'css' })).toString('base64');
   return page.evaluate(async (png) => {
     const i = new Image(); i.src = `data:image/png;base64,${png}`; await i.decode();
     const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d')!; g.drawImage(i, 0, 0);
     const d = g.getImageData(0, 0, c.width, c.height).data; let n = 0;
-    for (let x = 0; x < c.width; x++) for (let y = 0; y < c.height; y++) if (d[(y * c.width + x) * 4] > 150) { n++; break; }
+    for (let x = 0; x < c.width; x++) for (let y = 0; y < c.height; y++) if (d[(y * c.width + x) * 4 + 1] - d[(y * c.width + x) * 4] > 100) { n++; break; }
     return n / c.width;
   }, png);
 };
@@ -83,7 +83,7 @@ for (const [n, what] of [[4, 'parts in the list'], [15, 'very many parts']] as c
   expect(await page.evaluate(() => { const { app } = (window as any).__pjx; return app.store.selection.value.map((id: string) => app.store.project.value.surfaces.find((s: any) => s.id === id)?.name); })).toEqual([name]);
 });
 
-test('white under the mouse and amber once clicked, on every kind of object', async ({ page }) => {
+test('aqua under the mouse and amber once clicked, on every kind of object', async ({ page }) => {
   await freshPreset(page);
   const ids = await page.evaluate(async () => {
     const { app } = (window as any).__pjx, { store, actions } = app, P = () => store.project.value;
@@ -101,17 +101,17 @@ test('white under the mouse and amber once clicked, on every kind of object', as
   // how much of a colour the stage shows
   const seen = (rgb: number[]) => page.evaluate(([r, g, b]) => { const c = (window as any).__pjx.app.vp.renderer.domElement as HTMLCanvasElement, d = document.createElement('canvas'); d.width = c.width; d.height = c.height;
     const x = d.getContext('2d')!; x.drawImage(c, 0, 0); const p = x.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < p.length; i += 4) if (Math.abs(p[i] - r) + Math.abs(p[i + 1] - g) + Math.abs(p[i + 2] - b) < 24) n++; return n; }, rgb);
-  const over = (c: number[], a: number) => c.map((x) => Math.round(x * a + 26 * (1 - a))), WHITE = over([255, 255, 255], 0.9), AMBER = over([255, 176, 32], 0.75); // the lines let a little of the dark stage through
+  const over = (c: number[], a: number) => c.map((x) => Math.round(x * a + 26 * (1 - a))), AQUA = [0, 255, 255], AMBER = over([255, 176, 32], 0.75); // the amber line lets a little of the dark stage through
   for (const [kind, id] of Object.entries(ids)) {
     await page.mouse.move(400, 1); await page.evaluate(() => (window as any).__pjx.app.actions.select([])); await expect.poll(() => lit(page)).toBeNull(); await page.waitForTimeout(150);
-    const before = await seen(WHITE); expect(await seen(AMBER), kind).toBeLessThan(5);
+    const before = await seen(AQUA); expect(await seen(AMBER), kind).toBeLessThan(5);
     const q = await page.evaluate(([id, kind]) => { // the middle of what is drawn of it
       const { app, THREE } = (window as any).__pjx, o = app.vp.sync.objectFor(id), v = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
       if (kind === 'measure') v.set(-3.5, 2.4, 0); v.project(app.vp.camera); const r = app.vp.pad.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; }, [id, kind]);
     let hit: any = null; // a truss has holes: try a few spots round the middle
     for (const [dx, dy] of [[0, 0], [0, 6], [6, 0], [-6, 6], [9, 3], [-12, 0], [12, 12], [-9, -9], [0, 20], [15, 0], [-15, 10]]) { await page.mouse.move(q.x + dx, q.y + dy); await page.waitForTimeout(120); hit = await lit(page); if (hit) break; }
     expect(hit?.id, kind).toBe(id);
-    await expect.poll(async () => await seen(WHITE) - before, kind).toBeGreaterThan(15); await shot(page, `all-${kind}-hover`);
+    await expect.poll(async () => await seen(AQUA) - before, kind).toBeGreaterThan(15); await shot(page, `all-${kind}-hover`);
     await page.mouse.down(); await page.mouse.up(); expect(await picked(page), kind).toEqual([id]);
     await expect.poll(() => seen(AMBER), kind).toBeGreaterThan(15); await shot(page, `all-${kind}-click`);
   }

@@ -40,7 +40,7 @@ import { cameraLens, cameraLenses } from '../model/camera';
 import { createPeople } from './people';
 import { atShiftEdge } from '../model/shift';
 import { isBig, quickRays } from './parts';
-import { PICKED, createOutline, type MaskPart } from './outline';
+import { PICKED, POINTED, createOutline, type MaskPart } from './outline';
 import { joinParts, keepParts, type PartRange } from './join-parts';
 
 // Ray casts against big models go through a bounding-volume tree: milliseconds instead of a pass over every triangle.
@@ -746,8 +746,8 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     return { own, objs };
   }
   // What a click would pick, lit up under the cursor (interact.ts). part: only this part of a joined model. The beta renderer draws a plain box.
-  const hoverLine = nodeAnalysis ? null : createOutline(HELPER_LAYER, 0xffffff, 0.1, 0.9, 12), pickedLine = nodeAnalysis ? null : createOutline(HELPER_LAYER, PICKED, 0.14, 0.75, 11);
-  const hoverBox = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry()), new THREE.LineDashedMaterial({ color: 0xffffff }));
+  const hoverLine = nodeAnalysis ? null : createOutline(HELPER_LAYER, POINTED, 0.14, 1, 12), pickedLine = nodeAnalysis ? null : createOutline(HELPER_LAYER, PICKED, 0.14, 0.75, 11);
+  const hoverBox = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry()), new THREE.LineDashedMaterial({ color: POINTED }));
   hoverBox.layers.set(HELPER_LAYER); hoverBox.visible = false; hoverBox.raycast = () => {};
   if (pickedLine) { pickedLine.quad.name = 'picked-line'; scene.add(hoverLine!.quad, pickedLine.quad); } else scene.add(hoverBox);
   // The shapes of these objects, for their outline: solid things, and a dimension's thin lines. part: only this part of a joined model.
