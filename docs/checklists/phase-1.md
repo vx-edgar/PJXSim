@@ -878,6 +878,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] On the Windows PC: menus at the top, the command bar, **Home** to **Settings** on the left. Add a projector from **Insert**.
 - [ ] On a Mac: the stage goes on under the panels; the two panel buttons hide and show them.
 - [ ] On a Mac: **Settings**, **Home**, **Undo**, **Report** and **Share** are buttons with their names in the tool bar; **⌘ ,** opens Settings.
+- [ ] On a Mac: select a projector, a person, two items, a group, a component and an array in turn: the bar under the views changes with each, goes when nothing is selected, and steps aside while you drag a handle.
 - [ ] Right-click an empty part of the stage: Insert opens at the mouse, and closes once something was added. On an item the round buttons open as before.
 - [ ] Close the app and open it again: the choice is kept.
 - [ ] On the web on a computer: no **Window style** in Settings, always Classic, also after you picked **Modern** in the desktop app.

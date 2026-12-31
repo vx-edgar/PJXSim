@@ -63,11 +63,20 @@ On a computer, everything from Classic is there, in these places:
 | **Add** tab | Mac: the **Assets** tab beside **Scene** and **Layers**. Windows: **Insert**. Both: the **Insert** menu |
 | Grid, Ruler, Beams, X-ray, Boxy, Simplify, Blend, Shadows, Clearance | Mac: the bars over the stage, as in Classic. Windows: **Show** (the eye) |
 | Views, lens and seat views, saved views, split view | Mac: the bar over the stage. Windows: the button with the name of the view. Both: the **View** menu |
-| Anchor, Group, Component | **Arrange** |
-| Line, Circle, Symmetry | Mac: a short bar under the views, while something is selected that they can copy. Windows: **Arrange** |
+| Anchor, Group, Component | Mac: the bar of the selection, and the menu **Arrange**. Windows: **Arrange** |
+| Line, Circle, Symmetry | Mac: the same bar, while the selection can be copied. Windows: **Arrange** |
 | Layers, options, zones and the project map | The arrow by the project's name; display layers stay beside **Scene** |
 | Undo, Redo | The tool bar |
 | Cut, Copy, Paste | The **Edit** menu, and their keys |
+
+**The bar of the selection (Mac).** Select something and a second bar comes up under the views with what that item can do:
+
+- **A projector:** Through lens, Solo, Lock aim. **A camera:** Through lens. **A person or seat:** View from here.
+- **Several items:** Group, Anchor, Component. **A group or anchor:** Ungroup, Component. **A component:** Place a copy, Make unique, Explode.
+- **An array or symmetry:** Bake. **A floor plan with a picture:** Edit picture.
+- **Whatever can be copied:** Line, Circle, Symmetry and Duplicate too.
+
+The bar goes when nothing is selected, and steps aside while you drag a handle.
 
 A closed section of the inspector shows what it is set to, such as the throw ratio or the position. The buttons for the left and right panel hide them. With a menu open, the arrow keys go through it.
 

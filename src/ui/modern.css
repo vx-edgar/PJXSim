@@ -107,14 +107,14 @@
 .modern.mac .centre { padding-top: 54px; } .modern.mac .viewport-wrap { margin-bottom: 0; } .modern .viewbar :is(.modes, .mode-list) { display: none; }
 .modern.mac .viewbar { position: absolute; z-index: 6; top: 8px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 16px); flex-wrap: nowrap; padding: 4px; column-gap: 11px; border: 0; border-radius: var(--r-bar); background: none; } .modern.mac .viewbar .seg { flex-wrap: nowrap; } .modern.mac .viewbar :is(.seg > button, .menu > button) { height: 30px; border-radius: var(--r-tool); } .modern.mac .viewbar > .seg::before { left: -6px; }
 .modern.mac.wide .viewport { inset: -54px calc(-1 * var(--right)) 0 calc(-1 * var(--left)); }
-.modern.mac.wide .viewcube { top: 4px; }
+.modern.mac.wide .viewcube { top: 4px; } .modern.mac:not(.ipad) .viewcube { top: 44px; } /* always clear of the second pill, so it does not jump with the selection */
 /* what the selection can do: a second pill under the view bar, there only with a selection. What else stands there moves down. */
 .modern .follow { grid-area: centre; align-self: start; position: relative; z-index: 6; margin-top: 52px; display: flex; justify-content: center; container-type: inline-size; pointer-events: none; transition: opacity .12s; } .modern .follow.away { opacity: 0; }
 .modern .follow-pill { position: relative; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: var(--r-bar); pointer-events: auto; animation: follow-in .16s ease-out; } .modern .follow.away .follow-pill { pointer-events: none; } @keyframes follow-in { from { opacity: 0; transform: translateY(-8px); } }
 .modern .follow-pill .copies { display: flex; gap: 2px; } .modern .follow-pill > .line { width: 1px; height: 18px; margin: 0 4px; background: var(--line); }
 .modern .follow-pill .btn { height: 30px; gap: 6px; padding: 0 9px; border: 0; border-radius: var(--r-tool); background: none; font-weight: 500; white-space: nowrap; } .modern .follow-pill .btn:hover { background: var(--soft); } .modern .follow-pill .btn.on { background: var(--on-fill); color: var(--on); }
 .modern:has(.viewport-wrap.ruled) > .follow { margin-top: 78px; } .modern:has(> .follow) .comp-banner { top: 46px; } .modern:has(> .follow) .comp-banner + .solo-banner { top: 90px; }
-@container (max-width: 860px) { .modern .follow-pill > .line ~ .copies .word { display: none; } }
+@container (max-width: 700px) { .modern .follow-pill > .line ~ .copies .word { display: none; } }
 @container (max-width: 670px) { .modern.mac .viewbar .menu:not(:first-child) > .btn > svg:last-child { display: none; } }
 @container (max-width: 730px) { .modern.mac .toolbar .seg[aria-label=Light] .tname { display: none; } } /* one row still at 1280 */
 .modern.mac .legend { background: var(--glass); backdrop-filter: blur(30px) saturate(.35); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 6px 24px rgba(0, 0, 0, .28); }

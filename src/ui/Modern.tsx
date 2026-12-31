@@ -136,7 +136,7 @@ export function useTight(px: number) {
 }
 
 function Tools() {
-  const onMac = mac(), bar = useTight(onMac ? 1130 : 1190);
+  const onMac = mac(), bar = useTight(onMac ? 1060 : 1190);
   const pops = <>
     <Pop name={viewName()} help="modern.view" icon={<IconCube />} cls="views">{(close) => <ViewItems close={close} />}</Pop>
     <Pop name="Show" help="modern.show" icon={<IconEye />}>{(close) => <ShowItems close={close} />}</Pop></>;

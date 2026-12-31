@@ -4,7 +4,7 @@
 
 - **Nothing hidden in the Modern look on a Mac:** **Settings**, **Home**, **Open**, **Undo**, **Redo**, **Report** and **Share** are buttons with their names in one tool bar, and the views, **Grid**, **Beams**, **Blend** and the other switches are back over the stage. See [Window style](28-settings.md#window-style).
 - **Assets on a Mac:** in Modern, everything you add is in the **Assets** tab beside **Scene** and **Layers**, as on the iPad.
-- **Copies at hand on a Mac:** in Modern, **Line**, **Circle** and **Symmetry** appear under the views as soon as you select something they can copy.
+- **The Mac look follows your selection:** in Modern, a second bar under the views shows what the selected item can do, such as **Through lens**, **Group**, **Line** or **Duplicate**. Nothing selected, no bar.
 - **Right-click an empty part of the stage to insert:** new items and the library open at the mouse, with **Paste** and **Lock all** below. See [Insert with a right-click](05-selecting.md#insert-with-a-right-click).
 - **Settings has a shortcut:** Ctrl/⌘ comma. See [Keyboard shortcuts](29-shortcuts.md).
 - **Modern on the iPad:** pick **Modern** under **Settings › Look › Window style**. The 3D view fills the screen, the panels and tools float on it, and a selected projector gets a **lens ring** for zoom, shift, pan and tilt. **Classic** stays as it was. See [Modern on an iPad](28-settings.md#modern-on-an-ipad).
