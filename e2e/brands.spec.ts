@@ -2,7 +2,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { freshPreset, openLib } from './helpers';
 
-const points = (page: Page) => page.evaluate(async () => { const { app } = (window as any).__pjx; await app.vp.sync.whenDrawn(); return app.vp.sync.exportRoots().projectors.at(-1)[1].userData.box.geometry.getAttribute('position').count as number; });
+const points = (page: Page) => page.evaluate(async () => { const { app } = (window as any).__pjx; await app.vp.sync.whenDrawn(); const g = app.vp.sync.exportRoots().projectors.at(-1)[1].userData.box.geometry; return (g.index ?? g.getAttribute('position')).count as number; }); // corners of all triangles
 const addChristie = (page: Page) => page.evaluate(() => { const { app, findModel } = (window as any).__pjx; app.actions.addProjector(findModel('christie-eclipse-g3')); app.refreshHandles(); });
 
 test('a brand is a download: boxes before, real shapes after, kept for the next start without internet', async ({ page }) => {

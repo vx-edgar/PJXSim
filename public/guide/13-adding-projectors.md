@@ -80,7 +80,7 @@ Panasonic, Digital Projection and most Barco bodies and lenses are drawn from th
 
 - **Sony and Sharp NEC:** the throw ratio in the list counts from where the beam starts, inside the lens, so it is a little higher than the one the maker prints for the lens front (NP13ZL: 1.49 to 2.97 here, 1.46 to 2.95 on its sheet). The distance to the screen comes out as in the maker's tables. The NP11FL and the NP44ML have no lens shift. With the image fully up or down, the other NEC lenses only shift 10 % sideways; PJxSim allows a little more near the top corners.
 
-- A few Panasonic models and lenses have no published 3D file. The body is then a box of the sheet's size, the lens is modelled from the sheet's drawing.
+- **Panasonic:** the cases show their vents, buttons, sockets and screws. PT-RQ50K, the RZ990, VW360, LB426 and TW381R families and three lenses are modelled from the drawings in the sheets. The sheets do not draw every side, so the back of the RZ990 family and one side of the other three families are plain.
 - **Barco:** the G, GC and ILD lenses have their real shape. The lenses of the F series are modelled from Barco's drawings. Most TLD+ lenses, of the UDM, UDX and QDX, are modelled from photos, at the printed distance. The EN68 mirror lens and the ILD 0.35 are not in yet, since Barco shows no drawing of them.
 - Projectors with a built-in lens have no lens choice.
 - A project keeps the lens it was saved with. If the library lens was corrected later, the **Lens** list says **old, pick it again**, or choose another lens and then this one again.

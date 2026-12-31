@@ -14,7 +14,7 @@ import { showBeams, beamInfo, measureColor, GUIDE_COLOR, proxyBodies, structureW
 import { fmtDiag, fmtLen } from '../core/length';
 import { luxAt, pixelSizeAt } from '../model/photometry';
 import { meshesIn } from '../library/meshes';
-import { hardwareGeometry, shadedMaterial } from './projector-mesh';
+import { cornerIds, hardwareGeometry, shadedMaterial } from './projector-mesh';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const onHelperLayer = (o: THREE.Object3D) => { o.traverse((c) => c.layers.set(HELPER_LAYER)); return o; };
@@ -129,7 +129,7 @@ function setHardware(g: THREE.Group, p: Projector) {
   box.geometry = hw.body; box.material = shadedMaterial(p.bodyColor ?? p.color);
   lens.geometry = hw.lens ?? new THREE.BufferGeometry();
   let sh = shapeCache.get(hw);
-  if (!sh) shapeCache.set(hw, sh = { solid: mergeGeometries(hw.lens ? [hw.body, hw.lens] : [hw.body]), // the case and lens cast shadows
+  if (!sh) shapeCache.set(hw, sh = { solid: mergeGeometries(hw.lens ? (hw.body.index && hw.lens.index ? [hw.body, hw.lens] : [hw.body, hw.lens].map((q) => (q.index ? q.toNonIndexed() : q))) : [hw.body]), // the case and lens cast shadows
     edges: p.hardware.body.mesh && !proxy ? creaseLines(hw.body, 35) : new THREE.EdgesGeometry(hw.body, 25) });
   solid.geometry = sh.solid; edges.geometry = sh.edges;
   lens.material = shadedMaterial(0x3a3a3a);
@@ -175,15 +175,19 @@ export function proxyGeometry(hw: { body: THREE.BufferGeometry; lens: THREE.Buff
 // Lines where two faces meet at more than `deg` degrees. Unlike EdgesGeometry, an edge only one face uses draws no line:
 // a maker's CAD has hairline seams (faces meeting a hair apart) that would otherwise show as stray dashes.
 export function creaseLines(geo: THREE.BufferGeometry, deg: number) {
-  const pos = geo.getAttribute('position'), ix = geo.index, n = ix ? ix.count : pos.count, at = (i: number) => (ix ? ix.getX(i) : i);
-  const v = (i: number) => new THREE.Vector3().fromBufferAttribute(pos, at(i)), k = (p: THREE.Vector3) => `${Math.round(p.x * 1e4)},${Math.round(p.y * 1e4)},${Math.round(p.z * 1e4)}`;
-  const seen = new Map<string, THREE.Vector3>(), out: number[] = [], cos = Math.cos((deg * Math.PI) / 180);
-  for (let t = 0; t < n; t += 3) {
-    const c = [v(t), v(t + 1), v(t + 2)], nrm = new THREE.Vector3().subVectors(c[1], c[0]).cross(new THREE.Vector3().subVectors(c[2], c[0])).normalize();
+  const g = geo.index ? geo.toNonIndexed() : geo, p = g.getAttribute('position').array, corners = p.length / 3, id = cornerIds(p);
+  const seen = new Map<number, number>(), N = new Float32Array(corners), out: number[] = [], cos = Math.cos((deg * Math.PI) / 180); // N: a direction a face
+  for (let t = 0; t < corners; t += 3) {
+    const i = t * 3, ux = p[i + 3] - p[i], uy = p[i + 4] - p[i + 1], uz = p[i + 5] - p[i + 2], vx = p[i + 6] - p[i], vy = p[i + 7] - p[i + 1], vz = p[i + 8] - p[i + 2], wx = vx - ux, wy = vy - uy, wz = vz - uz;
+    const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.sqrt(x * x + y * y + z * z);
+    // under 0.1 mm wide: too thin to face anywhere for sure, so it makes no crease (its direction stays 0)
+    const thin = l < 1e-4 * Math.sqrt(Math.max(ux * ux + uy * uy + uz * uz, vx * vx + vy * vy + vz * vz, wx * wx + wy * wy + wz * wz));
+    if (!thin && l) { N[t] = x / l; N[t + 1] = y / l; N[t + 2] = z / l; }
     for (let j = 0; j < 3; j++) {
-      const a = c[j], b = c[(j + 1) % 3], ka = k(a), kb = k(b), e = ka < kb ? ka + '|' + kb : kb + '|' + ka, other = seen.get(e);
-      if (!other) { seen.set(e, nrm); continue; }
-      if (Math.abs(other.dot(nrm)) < cos) out.push(a.x, a.y, a.z, b.x, b.y, b.z); // abs: a face wound the other way is no crease
+      const a = t + j, b = t + (j + 1) % 3, e = Math.min(id[a], id[b]) * corners + Math.max(id[a], id[b]), o = seen.get(e);
+      if (o === undefined) { seen.set(e, t); continue; }
+      if ((!thin && l) && (N[o] || N[o + 1] || N[o + 2]) && Math.abs(N[o] * N[t] + N[o + 1] * N[t + 1] + N[o + 2] * N[t + 2]) < cos) // abs: a face wound the other way is no crease
+        out.push(p[a * 3], p[a * 3 + 1], p[a * 3 + 2], p[b * 3], p[b * 3 + 1], p[b * 3 + 2]);
     }
   }
   return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(out, 3));

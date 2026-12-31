@@ -50,7 +50,7 @@ export async function downloadBrand(f: string, name: string) {
   try {
     const meshes = await fetchBrand(f, (at) => void bar.step(at));
     await keep(f, meshes).catch(() => toast(`${name} is here until you close PJxSim: there is no room to keep it on this device`, 8000));
-    addMeshes(meshes);
+    await addMeshes(meshes);
     onDevice.value = new Set([...onDevice.value, f]);
     meshesIn.value++; // the boxes become the real shapes
   } catch (e) { console.warn('brand', f, e); toast(navigator.onLine ? `Could not download ${name}. Try again in a moment` : `Downloading ${name} needs internet`, 6000); }

@@ -150,9 +150,129 @@ export function direct({ P: P0, I: I0 }, h = 2, err = +(process.env.CAD_ERR ?? 0
   return capVents({ P: Float32Array.from(W), I: Uint32Array.from(J) }, 0.5, slot);
 }
 
+// The CAD with its detail kept: open vents with their depth, buttons, sockets, screws. What `direct` does, but the vent lids sit
+// `recess` mm inside, a face stays when it is seen from one of many sides, and lettering (relief under `flat` mm on a flat
+// panel: logos, socket names) is pressed into its panel.
+export function fine({ P: P0, I: I0 }, { err = 0.05, slot = 40, recess = 4, flat = 0.6, step = 0.02, max = 40000, panel = 2500, plain = [] } = {}) {
+  const P = Float32Array.from(P0), gone = new Set();
+  // the logo's place on the case: its points go on the smooth panel round it. [axis, side, u0, w0, u1, w1], in the file's own place
+  for (const [k, s, u0, w0, u1, w1] of plain) {
+    const u = (k + 1) % 3, w = (k + 2) % 3, ring = [], g = 3; // the panel's height at points just outside the place
+    for (let i = 0; i <= 20; i++) { const x = u0 + (u1 - u0) * i / 20, y = w0 + (w1 - w0) * i / 20; ring.push([x, w0 - g], [x, w1 + g], [u0 - g, y], [u1 + g, y]); }
+    const z = ring.map(() => -1e9);
+    for (let t = 0; t < I0.length; t += 3) {
+      const [a, b, c] = [I0[t] * 3, I0[t + 1] * 3, I0[t + 2] * 3], A = (P[b + u] - P[a + u]) * (P[c + w] - P[a + w]) - (P[c + u] - P[a + u]) * (P[b + w] - P[a + w]); if (Math.abs(A) < 1e-6) continue;
+      ring.forEach(([x, y], r) => { const p = ((P[b + u] - x) * (P[c + w] - y) - (P[c + u] - x) * (P[b + w] - y)) / A, q = ((P[c + u] - x) * (P[a + w] - y) - (P[a + u] - x) * (P[c + w] - y)) / A; if (p >= 0 && q >= 0 && p + q <= 1) z[r] = Math.max(z[r], s * (p * P[a + k] + q * P[b + k] + (1 - p - q) * P[c + k])); });
+    }
+    const cu = (u0 + u1) / 2, cw = (w0 + w1) / 2, R = Math.max(u1 - u0, w1 - w0), row = (x, y) => { x = (x - cu) / R; y = (y - cw) / R; return [1, x, y, x * x, x * y, y * y]; };
+    const M = Array.from({ length: 6 }, () => Array(7).fill(0)); // least squares: a gently bowed panel
+    ring.forEach(([x, y], r) => { if (z[r] < -1e8) return; const f = row(x, y); for (let i = 0; i < 6; i++) { for (let j = 0; j < 6; j++) M[i][j] += f[i] * f[j]; M[i][6] += f[i] * z[r]; } });
+    for (let i = 0; i < 6; i++) { M[i][i] += 1e-9; for (let j = 0; j < 6; j++) if (j !== i) { const q = M[j][i] / M[i][i]; for (let c = i; c < 7; c++) M[j][c] -= q * M[i][c]; } }
+    const mid = z.filter((v) => v > -1e8).sort((a, b) => a - b), m0 = mid[mid.length >> 1], even = z.filter((v) => Math.abs(v - m0) < 0.1).length > z.length / 2;
+    const fit = even ? [m0, 0, 0, 0, 0, 0] : M.map((r, i) => r[6] / r[i]), on = new Uint8Array(P.length / 3);
+    for (let i = 0; i < P.length; i += 3) if (P[i + u] > u0 && P[i + u] < u1 && P[i + w] > w0 && P[i + w] < w1) { const h = row(P[i + u], P[i + w]).reduce((x, v, j) => x + v * fit[j], 0); if (s * P[i + k] > h - 1.6) { P[i + k] = s * h; on[i / 3] = 1; } }
+    for (let t = 0; t < I0.length; t += 3) if (on[I0[t]] && on[I0[t + 1]] && on[I0[t + 2]]) { const [a, b, c] = [I0[t] * 3, I0[t + 1] * 3, I0[t + 2] * 3]; if (s * ((P[b + u] - P[a + u]) * (P[c + w] - P[a + w]) - (P[c + u] - P[a + u]) * (P[b + w] - P[a + w])) < 1e-3) gone.add(t); }
+  }
+  if (flat) for (const k of [0, 1, 2]) for (const s of [1, -1]) {
+    const bent = new Uint8Array(P.length / 3); // points of glass and other slopes stay: only flat tops and upright walls are lettering
+    if (panel < 2500) for (let t = 0; t < I0.length; t += 3) {
+      const [a, b, c] = [I0[t] * 3, I0[t + 1] * 3, I0[t + 2] * 3], n = cross([0, 1, 2].map((j) => P[b + j] - P[a + j]), [0, 1, 2].map((j) => P[c + j] - P[a + j])), l = Math.hypot(...n), f = Math.abs(n[k]) / l;
+      if (l > 1e-6 && f > 0.35 && f < 0.99999) bent[a / 3] = bent[b / 3] = bent[c / 3] = 1;
+    }
+    const u = (k + 1) % 3, w = (k + 2) % 3, at = new Map(); // flat panels facing this way, by place in 0.1 mm steps: area and outline
+    for (let t = 0; t < I0.length; t += 3) {
+      const [a, b, c] = [I0[t] * 3, I0[t + 1] * 3, I0[t + 2] * 3], A = ((P[b + u] - P[a + u]) * (P[c + w] - P[a + w]) - (P[c + u] - P[a + u]) * (P[b + w] - P[a + w])) / 2 * s;
+      if (A <= 0 || Math.max(P[a + k], P[b + k], P[c + k]) - Math.min(P[a + k], P[b + k], P[c + k]) > 0.02) continue;
+      const z = Math.round(P[a + k] * 10), o = at.get(z) ?? at.set(z, { A: 0, z: P[a + k], b: [1e9, 1e9, -1e9, -1e9] }).get(z);
+      o.A += A; for (const i of [a, b, c]) { o.b[0] = Math.min(o.b[0], P[i + u]); o.b[1] = Math.min(o.b[1], P[i + w]); o.b[2] = Math.max(o.b[2], P[i + u]); o.b[3] = Math.max(o.b[3], P[i + w]); }
+    }
+    for (const o of [...at.values()].filter((o) => o.A > panel).sort((a, b) => a.A - b.A)) // the biggest last: it has the last word
+      for (let i = 0; i < P.length; i += 3) if (!bent[i / 3] && Math.abs(P[i + k] - o.z) < flat && P[i + u] > o.b[0] && P[i + u] < o.b[2] && P[i + w] > o.b[1] && P[i + w] < o.b[3]) P[i + k] = o.z;
+    const flatAt = new Set([...at.values()].filter((o) => o.A > panel).map((o) => Math.fround(o.z)));
+    for (let t = 0; t < I0.length; t += 3) { // the walls of pressed-in letters: nothing left of them
+      const [a, b, c] = [I0[t] * 3, I0[t + 1] * 3, I0[t + 2] * 3]; if (P[a + k] !== P[b + k] || P[a + k] !== P[c + k] || !flatAt.has(P[a + k])) continue;
+      if (Math.abs((P[b + u] - P[a + u]) * (P[c + w] - P[a + w]) - (P[c + u] - P[a + u]) * (P[b + w] - P[a + w])) < 1e-3) gone.add(t);
+    }
+  }
+  const weld = (P, I, step) => {
+    const ids = new Map(), W = [], J = [], to = new Int32Array(P.length / 3).fill(-1), N = 1 / step;
+    const at = (i) => { if (to[i] >= 0) return to[i]; const k = `${Math.round(P[i * 3] * N)},${Math.round(P[i * 3 + 1] * N)},${Math.round(P[i * 3 + 2] * N)}`; let v = ids.get(k); if (v === undefined) { v = W.length / 3; ids.set(k, v); W.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); } return (to[i] = v); };
+    for (let t = 0; t < I.length; t += 3) { const a = at(I[t]), b = at(I[t + 1]), c = at(I[t + 2]); if (a !== b && b !== c && a !== c) J.push(a, b, c); }
+    return { P: Float32Array.from(W), I: Uint32Array.from(J) };
+  };
+  const whole = weld(P, I0.filter((_, i) => !gone.has(i - (i % 3))), 0.05), m = slot ? capVents(whole, 0.5, slot, recess) : whole, I = visible(m);
+  let simple; // no more than `max` triangles: the finest cases get a little rougher, 0.5 mm at most
+  do { [simple] = S.simplify(I, m.P, 3, 0, err, ['ErrorAbsolute']); err *= 1.25; } while (simple.length > max * 3 && err < 0.6);
+  const r = weld(m.P, simple, step);
+  return panel < 2500 ? { P: r.P, I: withoutStrips(r) } : r;
+}
+
+// Leaves out loose strips under 0.6 mm wide: marks the CAD has standing in the air round a lens.
+function withoutStrips({ P, I }) {
+  const up = Int32Array.from({ length: P.length / 3 }, (_, i) => i), root = (i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
+  for (let t = 0; t < I.length; t += 3) { up[root(I[t])] = root(I[t + 1]); up[root(I[t + 2])] = root(I[t + 1]); }
+  const at = new Map();
+  for (let t = 0; t < I.length; t += 3) {
+    const k = root(I[t]), o = at.get(k) ?? at.set(k, { A: 0, a: [1e9, 1e9, 1e9], b: [-1e9, -1e9, -1e9] }).get(k), [p, q, r] = [0, 1, 2].map((j) => [0, 1, 2].map((c) => P[I[t + j] * 3 + c]));
+    o.A += Math.hypot(...cross(q.map((v, c) => v - p[c]), r.map((v, c) => v - p[c]))) / 2;
+    for (const v of [p, q, r]) for (let c = 0; c < 3; c++) { o.a[c] = Math.min(o.a[c], v[c]); o.b[c] = Math.max(o.b[c], v[c]); }
+  }
+  const strip = (k) => { const o = at.get(k), l = Math.hypot(...o.b.map((v, c) => v - o.a[c])); return l > 2 && o.A < 0.6 * l; };
+  return I.filter((_, i) => !strip(root(I[i - (i % 3)])));
+}
+
+// Leaves out the small loose chips at the mount end (the last `deep` mm) of a stored, unpacked mesh, and what sticks out over
+// its flange there: bits of the case's own
+// connector block that come along where the maker's file has lens and case in one piece.
+export function withoutChips(m, deep = 75, few = 60, flange = 78.5) {
+  const bytes = (s) => new Uint8Array(Buffer.from(s, 'base64')).buffer, p = new Int16Array(bytes(m.p)), i = new (m.i32 ? Uint32Array : Uint16Array)(bytes(m.i));
+  const same = new Map(), v = Array.from({ length: p.length / 3 }, (_, k) => { const s = p.slice(k * 3, k * 3 + 3).join(); if (!same.has(s)) same.set(s, k); return same.get(s); });
+  const up = v.map((_, k) => k), root = (k) => { while (up[k] !== k) k = up[k] = up[up[k]]; return k; }, n = new Map(), front = new Map();
+  for (let t = 0; t < i.length; t += 3) { up[root(v[i[t]])] = root(v[i[t + 1]]); up[root(v[i[t + 2]])] = root(v[i[t + 1]]); }
+  let end = -1e9; for (const k of i) end = Math.max(end, p[k * 3 + 2]);
+  i.forEach((k, t) => { const r = root(v[k]); if (t % 3 === 0) n.set(r, (n.get(r) ?? 0) + 1); front.set(r, Math.min(front.get(r) ?? 1e9, p[k * 3 + 2])); });
+  const from = end - deep / 1000 / m.q, out = (k) => p[k * 3 + 2] > from && Math.hypot(p[k * 3], p[k * 3 + 1]) * m.q * 1000 > flange;
+  const keep = i.filter((_, t) => { const a = t - t % 3, r = root(v[i[a]]); return (n.get(r) >= few || front.get(r) < from) && !(out(i[a]) || out(i[a + 1]) || out(i[a + 2])); });
+  return { ...m, i: Buffer.from(keep.buffer).toString('base64') };
+}
+
+// The triangles that show from outside, looking from 74 directions (depth pictures on a px mm grid).
+export function visible({ P, I }, px = 0.7) {
+  const dirs = [], keep = new Uint8Array(I.length / 3);
+  for (let x = -2; x <= 2; x++) for (let y = -2; y <= 2; y++) for (let z = -2; z <= 2; z++) if (Math.max(Math.abs(x), Math.abs(y), Math.abs(z)) === 2 && !(x % 2 === 0 && y % 2 === 0 && z % 2 === 0 && Math.abs(x) + Math.abs(y) + Math.abs(z) > 6)) dirs.push([x, y, z]);
+  const n = P.length / 3, X = new Float32Array(n), Y = new Float32Array(n), Z = new Float32Array(n);
+  for (const d0 of dirs) {
+    const l = Math.hypot(...d0), d = d0.map((v) => v / l), up = Math.abs(d[1]) > 0.9 ? [0, 0, 1] : [0, 1, 0];
+    let a = cross(up, d); const al = Math.hypot(...a); a = a.map((v) => v / al); const b = cross(d, a); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (let i = 0; i < n; i++) { const [p, q, r] = [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]]; X[i] = p * a[0] + q * a[1] + r * a[2]; Y[i] = p * b[0] + q * b[1] + r * b[2]; Z[i] = p * d[0] + q * d[1] + r * d[2]; if (X[i] < x0) x0 = X[i]; if (X[i] > x1) x1 = X[i]; if (Y[i] < y0) y0 = Y[i]; if (Y[i] > y1) y1 = Y[i]; }
+    const W = Math.ceil((x1 - x0) / px) + 2, H = Math.ceil((y1 - y0) / px) + 2, map = new Float32Array(W * H).fill(-1e9);
+    for (let i = 0; i < n; i++) { X[i] = (X[i] - x0) / px; Y[i] = (Y[i] - y0) / px; }
+    for (let t = 0; t < I.length; t += 3) {
+      const [i, j, k] = [I[t], I[t + 1], I[t + 2]], ar = (X[j] - X[i]) * (Y[k] - Y[i]) - (X[k] - X[i]) * (Y[j] - Y[i]); if (Math.abs(ar) < 1e-7) continue;
+      const ya = Math.max(0, Math.ceil(Math.min(Y[i], Y[j], Y[k]))), yb = Math.floor(Math.max(Y[i], Y[j], Y[k])), xa = Math.ceil(Math.min(X[i], X[j], X[k])), xb = Math.floor(Math.max(X[i], X[j], X[k]));
+      for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) {
+        const p = ((X[j] - x) * (Y[k] - y) - (X[k] - x) * (Y[j] - y)) / ar, q = ((X[k] - x) * (Y[i] - y) - (X[i] - x) * (Y[k] - y)) / ar; if (p < 0 || q < 0 || p + q > 1) continue;
+        const z = p * Z[i] + q * Z[j] + (1 - p - q) * Z[k], o = y * W + x; if (z > map[o]) map[o] = z;
+      }
+    }
+    for (let t = 0; t < I.length; t += 3) {
+      if (keep[t / 3]) continue; const [i, j, k] = [I[t], I[t + 1], I[t + 2]];
+      const ar = Math.abs((X[j] - X[i]) * (Y[k] - Y[i]) - (X[k] - X[i]) * (Y[j] - Y[i])) * px * px, u = [0, 1, 2].map((c) => P[j * 3 + c] - P[i * 3 + c]), v = [0, 1, 2].map((c) => P[k * 3 + c] - P[i * 3 + c]);
+      const face = ar / (Math.hypot(...cross(u, v)) || 1); if (face < 0.35) continue; // close to on edge from here
+      const tol = 0.15 + px * Math.sqrt(1 - Math.min(1, face * face)) / face * 0.75; // how much the depth changes within a grid step on a slanted face
+      for (const [p, q] of [[1 / 3, 1 / 3], [0.8, 0.1], [0.1, 0.8], [0.1, 0.1], [0.49, 0.49], [0.02, 0.49], [0.49, 0.02]]) {
+        const r = 1 - p - q, x = Math.round(p * X[i] + q * X[j] + r * X[k]), y = Math.round(p * Y[i] + q * Y[j] + r * Y[k]);
+        if (p * Z[i] + q * Z[j] + r * Z[k] >= map[y * W + x] - tol) { keep[t / 3] = 1; break; }
+      }
+    }
+  }
+  return I.filter((_, i) => keep[Math.floor(i / 3)]);
+}
+
 // Look at the shape from the six sides on a px mm grid. A small patch where the nearest face is seen from behind is
 // a slot into the inside (vent slats that are separate faces): cover it with a flat lid just in front of what shows through it.
-export function capVents({ P, I }, px = 0.5, maxSlot = 40) {
+// recess: how far (mm) behind the panel the lid sits, so the slots keep their depth.
+export function capVents({ P, I }, px = 0.5, maxSlot = 40, recess = 0) {
   const out = [...P], J = [...I];
   for (const ax of [0, 1, 2]) for (const sgn of [1, -1]) {
     const u = (ax + 1) % 3, w = (ax + 2) % 3, lo = [1e9, 1e9], hi = [-1e9, -1e9];
@@ -195,7 +315,12 @@ export function capVents({ P, I }, px = 0.5, maxSlot = 40) {
       ring.sort((p, q) => p - q); const d = ring[Math.floor(ring.length * 0.05)], top = ring[Math.floor(ring.length * 0.95)];
       // a ring that is not one flat panel: a socket or a lever window with walls; still closed, at the foot of its walls
       const back = span((p) => Z[p])[1]; if (back > top + 5) continue; // more than a face that peeks out of its slot
-      const inC = new Set(comp), lid = sgn * Math.max(back + 0.6, Math.min(top, d - 0.3)); // 0.6: clear of it after packing to 0.25 mm steps // in front of what shows through
+      const inC = new Set(comp), lid = sgn * Math.max(back + 0.6, Math.min(top, d - 0.3) - recess); // 0.6: clear of it after packing to 0.25 mm steps // in front of what shows through
+      if (recess) { // well behind the panel: one plate, where nothing round the slot lies deeper than it
+        const X0 = Math.max(0, x0 - 2), X1 = Math.min(W - 1, x1 + 2), Y0 = Math.max(0, y0 - 2), Y1 = Math.min(H - 1, y1 + 2); let hidden = true;
+        for (let y = Y0; y <= Y1 && hidden; y++) for (let x = X0; x <= X1; x++) { const e = y * W + x; if (!inC.has(e) && Z[e] < sgn * lid + 0.2) { hidden = false; break; } }
+        if (hidden) { inC.clear(); for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) inC.add(y * W + x); comp.length = 0; comp.push(Y0 * W + X0); }
+      }
       for (const p of comp.sort((p, q) => p - q)) { // grow rectangles: run along the row, then down while the same run holds
         if (!inC.has(p)) continue; const x0 = p % W, y0 = (p - x0) / W; let x1 = x0, y1 = y0;
         while (inC.has(y0 * W + x1 + 1)) x1++;
@@ -211,10 +336,10 @@ export function capVents({ P, I }, px = 0.5, maxSlot = 40) {
   return { P: Float32Array.from(out), I: Uint32Array.from(J) };
 }
 
-export function pack(m) {
-  const q = Int16Array.from(m.P, (v) => Math.round(v * 4));
+export function pack(m, step = 0.25) { // step: the grid the points are stored on, mm
+  const q = Int16Array.from(m.P, (v) => Math.round(v / step));
   const idx = m.P.length / 3 > 65535 ? Uint32Array.from(m.I) : Uint16Array.from(m.I);
-  return { q: 0.00025, p: Buffer.from(q.buffer).toString('base64'), i: Buffer.from(idx.buffer).toString('base64'), ...(idx instanceof Uint32Array && { i32: true }) };
+  return { q: step / 1000, p: Buffer.from(q.buffer).toString('base64'), i: Buffer.from(idx.buffer).toString('base64'), ...(idx instanceof Uint32Array && { i32: true }) };
 }
 const moved = (m, d) => { const P = Float32Array.from(m.P); for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) P[i + k] -= d[k]; return { P, I: m.I }; };
 
@@ -289,11 +414,17 @@ export function body(src, [W, H, D], opt = {}) {
   if (opt.small) keep = withoutSmall(keep, opt.small);
   if (opt.bay) keep = lensBay(keep, [c[0] + opt.cutAhead[0], c[1] + opt.cutAhead[1]], c[2] - D / 2, opt.cutAhead[2], opt.bay);
   if (opt.slats) keep = behindSlats(keep, c, [W, H, D], opt.slats);
-  let shape = direct(keep, 2, opt.err, opt.slot);
+  if (opt.floor) { // a round plate [x, y, radius, mm behind the front] at the end of an empty lens bay
+    const [x, y, r, z] = opt.floor, v = keep.P.length / 3, P = [...keep.P, c[0] + x, c[1] + y, c[2] - D / 2 + z], I = [...keep.I];
+    for (let i = 0; i < 48; i++) { const a = i / 24 * Math.PI; P.push(c[0] + x + r * Math.cos(a), c[1] + y + r * Math.sin(a), c[2] - D / 2 + z); I.push(v, v + 1 + ((i + 1) % 48), v + 1 + i); }
+    keep = { P: Float32Array.from(P), I: Uint32Array.from(I) };
+  }
+  if (opt.fine?.plain) opt = { ...opt, fine: { ...opt.fine, plain: opt.fine.plain.map(([k, s, u0, w0, u1, w1]) => { const u = c[(k + 1) % 3], w = c[(k + 2) % 3]; return [k, s, u0 + u, w0 + w, u1 + u, w1 + w]; }) } }; // given round the case centre
+  let shape = opt.fine?.rough ? keep : opt.fine ? fine(keep, opt.fine) : direct(keep, 2, opt.err, opt.slot);
   if (opt.err) shape = direct(shape, 2, opt.err, opt.slot); // again: what the vent lids now hide goes too
   const s = moved(shape, c), bb = bbox(s);
   return { c, verts, full: m, cut, found: [px?.size ?? null, py?.size ?? null, pz?.size ?? null],
-    bbox: [bb.mn.map(Math.round), bb.mx.map(Math.round)], feet: Math.max(0, Math.round(-H / 2 - bb.mn[1])), mesh: pack(s), tris: s.I.length / 3 };
+    bbox: [bb.mn.map(Math.round), bb.mx.map(Math.round)], feet: Math.max(0, Math.round(-H / 2 - bb.mn[1])), mesh: pack(s, opt.fine && (opt.fine.step ?? 0.02)), tris: s.I.length / 3 };
 }
 
 // The lens in a body+lens file (or, with `from: body.full`, the lens part of a single file). Measures the tip, the
@@ -308,7 +439,7 @@ export function lens(file, bodyInfo, D, opt = {}) {
   for (let t = 0; t < s.I.length; t += 3) {
     const zs = [0, 1, 2].map((j) => s.P[s.I[t + j] * 3 + 2]);
     const xy = [0, 1, 2].map((j) => Math.hypot(s.P[s.I[t + j] * 3] - (opt.axis?.[0] ?? 0), s.P[s.I[t + j] * 3 + 1] - (opt.axis?.[1] ?? 0)));
-    if ((opt.all || Math.min(...zs) < front + 2) && (!opt.radius || Math.max(...xy) < opt.radius)) out.push(s.I[t], s.I[t + 1], s.I[t + 2]);
+    if ((opt.all || Math.min(...zs) < front + (opt.deep ?? 2)) && (!opt.radius || Math.max(...xy) < opt.radius)) out.push(s.I[t], s.I[t + 1], s.I[t + 2]);
   }
   // a lens set back in the bay (negative L1, e.g. ET-ELW21): nothing ahead of the case, take its parts round the axis
   if (!out.length && !opt.all) return lens(file, bodyInfo, D, { ...opt, from: own, all: true, radius: opt.radius ?? 150 });
@@ -319,9 +450,14 @@ export function lens(file, bodyInfo, D, opt = {}) {
   for (const v of vis.I) { const i = v * 3; if (s.P[i + 2] < tip + 4) { fr[0] = Math.min(fr[0], s.P[i]); fr[1] = Math.min(fr[1], s.P[i + 1]); fr[2] = Math.max(fr[2], s.P[i]); fr[3] = Math.max(fr[3], s.P[i + 1]); } }
   const ring = { c: [(fr[0] + fr[2]) / 2, (fr[1] + fr[3]) / 2], d: Math.max(fr[2] - fr[0], fr[3] - fr[1]) };
   const axis = opt.axis ?? ring.c, origin = [axis[0], axis[1], tip];
-  const m = moved(direct(vis, 2, opt.err), origin), bb = bbox(m);
+  const m = opt.measure ? { P: new Float32Array(3), I: new Uint32Array(3) } : moved(opt.fine ? fine(vis, opt.fine) : direct(vis, 2, opt.err), origin), bb = bbox(m);
+  if (opt.plate && !opt.measure) { // [inner radius, outer radius, mm behind the lens front]: a plain ring over cut-out lettering
+    const [a, b, z] = opt.plate, N = 72, n = m.P.length / 3, P = [...m.P], I = [...m.I];
+    for (let k = 0; k < N; k++) { const t = k / N * 2 * Math.PI, c = Math.cos(t), s = Math.sin(t), i = n + 2 * k, j = n + 2 * ((k + 1) % N); P.push(a * c, a * s, z, b * c, b * s, z); I.push(i, j, i + 1, i + 1, j, j + 1); }
+    m.P = Float32Array.from(P); m.I = Uint32Array.from(I);
+  }
   return { protrusion: Math.round(front - tip), ring: { c: ring.c.map(Math.round), d: Math.round(ring.d) },
-    extent: [bb.mn.map(Math.round), bb.mx.map(Math.round)], mesh: pack(m), tris: m.I.length / 3, local: m };
+    extent: [bb.mn.map(Math.round), bb.mx.map(Math.round)], mesh: pack(m, opt.fine && (opt.fine.step ?? 0.02)), tris: m.I.length / 3, local: m };
 }
 
 // Keep the lens: split what lies ahead of the case into touching groups (4 mm), and keep the groups that reach 20 mm
