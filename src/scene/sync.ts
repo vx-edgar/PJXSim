@@ -31,6 +31,7 @@ import { gainOf } from '../library/data/screens';
 import { halfOf, shineOf } from '../library/data/shine';
 import { isFrosted } from '../library/data/materials';
 import { createFrost } from './frost';
+import { createFade } from './fade';
 import { add, dot, scale, sub } from '../core/vec';
 import { folded } from '../model/fold';
 import { playerFor, videoKey } from '../core/video';
@@ -68,6 +69,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   const surfaceTint = nodeAnalysis ? selectTint : tintOver(selectTint); // the node materials all place their points alike
   const selectionBoxes = new THREE.Group();
   scene.add(selectionBoxes);
+  const fade = createFade(scene);
   const assetCache = new Map<string, Promise<THREE.Object3D>>(), joinedCache: typeof assetCache = new Map();
   const loading = new Set<Promise<unknown>>(); // model parts still being attached, so framing can wait for them
   // Light copies of the big models (light-model.ts), by their surface: drawn instead of them while something moves.
@@ -728,9 +730,12 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     const p = store.project.value, map = p.settings.mode !== 'coverage'; // no blue over the colours of a map: they would no longer match its legend
     for (const [id, e] of measures) { const s = e.g.getObjectByName('measure-shaft'); if (s) s.visible = store.selection.value.includes(id); }
     const open = store.open.value; // the component being edited in place: a blue box round it, like SketchUp's dashed one
+    const inOpen = open ? descendants(p, open).map((d) => d.id) : [], insides = new Set(inOpen); // with the copies made in it
+    const roots = open ? [...inOpen, ...[...surfaces.keys(), ...gizmos.keys(), ...cams.keys()].filter((k) => k.includes('~') && insides.has(k.split('~')[0]))].map(objectFor).filter((o): o is THREE.Object3D => !!o && !(o instanceof THREE.AxesHelper)) : [];
+    fade.set(map || nodeAnalysis ? [] : roots.flatMap((o) => { const l = lights.get(o); return l ? [o, l.mesh] : [o]; }));
     if (open) {
       const box = new THREE.Box3();
-      descendants(p, open).map((d) => objectFor(d.id)).forEach((o) => { if (o && !(o instanceof THREE.AxesHelper)) box.expandByObject(o); });
+      roots.forEach((o) => box.expandByObject(o));
       if (!box.isEmpty()) { const h = new THREE.Box3Helper(box.expandByScalar(0.08), 0x3fb7ff); h.layers.set(HELPER_LAYER); selectionBoxes.add(h); }
     }
     for (const id of store.selection.value) {
@@ -880,7 +885,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     focused: focusedOn, probe, between, probeLight: probeFrom, objectFor, surfaceRoots, anchorAt, anchorNear, anchorOnProjector,
     peopleDetails: people.details,
     exportRoots: () => (people.show(null), { surfaces: [...surfaces].map(([id, e]) => [id, e.root] as const), projectors: [...gizmos] }), // for the 3D file export
-    outlineOf: (id: string) => outlines.get(id)?.segs ?? [], frameOf: (id: string) => frames.get(id) ?? null, centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material, modelsLoaded: () => modelsIn,
+    fade, outlineOf: (id: string) => outlines.get(id)?.segs ?? [], frameOf: (id: string) => frames.get(id) ?? null, centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material, modelsLoaded: () => modelsIn,
     steps: () => nodeAnalysis ? nodeAnalysis.u.steps.value : (material as THREE.ShaderMaterial).uniforms.uSteps.value, // what the shader draws with (tests)
     range: (): number[] => (nodeAnalysis ? nodeAnalysis.u.range.value : (material as THREE.ShaderMaterial).uniforms.uRange.value).toArray(),
     showTint(on: boolean) { selectTint.visible = surfaceTint.visible = on; onRedraw?.(); },

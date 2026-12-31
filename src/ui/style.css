@@ -483,6 +483,7 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .tree { list-style: none; margin: 0; }
 .row .twisty { width: 16px; flex: none; height: 24px; display: inline-flex; align-items: center; justify-content: center; opacity: .85; padding: 0; } .row .twisty[aria-label^=Open] svg { transform: rotate(-90deg); }
 .row.drop-before { box-shadow: inset 0 2px 0 var(--lamp); } .row.drop-after { box-shadow: inset 0 -2px 0 var(--lamp); }
+.tree .row.inside { box-shadow: inset 2px 0 0 #3fb7ff; } .row.inside .row-name { font-weight: 600; } /* the open group */
 .row.drop-into { outline: 1px dashed var(--lamp); outline-offset: -1px; }
 .seg .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 2px; }
 /* symmetry plane picker */
@@ -727,6 +728,7 @@ body.section-drag, body.section-drag * { cursor: grabbing !important; user-selec
 .cam-kit .model-name b { white-space: nowrap; }
 .person-row { display: flex; gap: 6px; } .people-lib .person-row .model-add { flex: 1; min-width: 0; align-items: center; padding: 6px; }
 .people-lib img { width: 78px; height: 102px; }
+.comp-banner .to-level { padding: 0; border: 0; background: none; color: #3fb7ff; font: inherit; cursor: pointer; } .comp-banner .to-level:hover { text-decoration: underline; }
 .comp-banner + .solo-banner { top: 56px; } .solo-banner { border-color: var(--lamp); }
 /* ---------- Claude connector status */
 .claude-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); vertical-align: middle; }
