@@ -42,7 +42,7 @@ Already placed one? Select it and type in **Model** in the inspector to swap it.
 
 ## Download a brand
 
-**What it is for:** a small app. Only Panasonic's 3D shapes come with it; Barco, Christie, Epson and Digital Projection are downloads of 2 to 5 MB each, for those who use them.
+**What it is for:** a small app. Only Panasonic's 3D shapes come with it; Barco, Christie, Epson, Digital Projection, Sony and Sharp NEC are downloads of 1 to 5 MB each, for those who use them.
 
 **How to use it**
 

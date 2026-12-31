@@ -1004,5 +1004,5 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 ## Sony and Sharp NEC projectors (31 December)
 
-- [ ] Add a Sony **VPL-GTZ380** and a Sharp NEC **NP-PV800UL**: each has its real case with its zoom lens on, and no logo.
+- [ ] Download **Sony** and **Sharp NEC** at the end of the projector list, then add a Sony **VPL-GTZ380** and a Sharp NEC **NP-PV800UL**: each has its real case with its zoom lens on, and no logo.
 - [ ] Change the lens of the NP-PV800UL to **NP50ZL**, then to **NP44ML-01LK**: first a big round front lens, then the mirror head, with the beam going back over the case.
