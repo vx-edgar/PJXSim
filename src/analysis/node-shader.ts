@@ -3,7 +3,7 @@
 import * as THREE from 'three/webgpu';
 import {
   Fn, Loop, If, Continue, Break, cameraViewMatrix, screenCoordinate, sin, cos, Discard, uniform, texture, textureLoad, positionWorld, normalWorldGeometry, faceDirection, cameraPosition, cross, dFdx, dFdy,
-  int, float, vec2, vec3, vec4, ivec2, select, mix, clamp, smoothstep, exp, exp2, log2, ceil, length, dot, normalize, abs, step, fract, pow, min, max, sqrt, atan, asin, acos, round, normalGeometry, varying, uv as meshUv,
+  int, float, vec2, vec3, vec4, ivec2, select, mix, clamp, smoothstep, exp, exp2, log2, ceil, length, dot, normalize, abs, step, floor, fract, pow, min, max, sqrt, atan, asin, acos, round, normalGeometry, varying, uv as meshUv,
 } from 'three/tsl';
 import { overDots, rampStops, SHARP_STOPS, PIXEL_UNIT, MODE_INDEX, ROW, REAR_BACK, PAPER, INK, gainFor, throughOn, frostOn, seeThrough, writeProjectorRows } from './shader';
 import type { Project, Projector, Vec3 } from '../model/types';
@@ -250,7 +250,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture, webgpu: boolea
       const t = clamp(v.sub(u.range.x).div(max(u.range.y.sub(u.range.x), 1e-6)), 0, 1).toVar();
       If(u.steps.greaterThan(1), () => { t.assign(clamp(t.mul(float(u.steps)).sub(0.5).div(float(u.steps.sub(1))), 0, 1)); });
       col.assign(ramp(t).mul(shade.mul(0.25).add(0.75)));
-      if (!skin) If(u.dots.w.greaterThan(0).and(v.greaterThan(u.range.y)), () => { const apart = max(u.dots.w, 1), r = apart.mul(0.2); col.assign(mix(u.dots.xyz, col, smoothstep(r.sub(0.6), r.add(0.6), length(fract(screenCoordinate.xy.div(apart)).sub(0.5)).mul(apart)))); }); // above the maximum (as shader.ts)
+      if (!skin) If(u.dots.w.greaterThan(0).and(v.greaterThan(u.range.y)), () => { const apart = max(u.dots.w, 1), r = apart.mul(0.1); col.assign(mix(col, u.dots.xyz, smoothstep(r.sub(0.5), r.add(0.5), length(fract(screenCoordinate.xy.div(apart)).mul(apart).sub(floor(apart.div(2))).sub(0.5))).oneMinus().mul(0.6))); }); // above the maximum (as shader.ts)
     }).ElseIf(shadowed.equal(1), () => { col.assign(base.mul(0.5)); });
     If(u.mode.equal(0).and(count.greaterThan(0)), () => { col.mulAssign(dimmed(sent)); });
     const glare = pane ? select(frost.greaterThan(0).and(u.mode.equal(0)).and(u.brightest.greaterThan(0)), exp(max(0, sent.div(max(u.brightest, 1e-6)).sub(1)).mul(-0.08)).oneMinus(), float(0)).toVar() : null; // the hot spot (as shader.ts)

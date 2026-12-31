@@ -28,7 +28,7 @@ export function rampCss(t: number) {
 // The view blends smoothly through these same colours, each reached at its band's middle (see the shader).
 export const bandCss = (i: number, n: number) => rampCss(n > 1 ? i / (n - 1) : 0.5);
 // Above the scale's maximum: the top colour with dots, as CSS for the legend and the reports.
-export const overCss = () => `radial-gradient(circle, ${rampDots(mapRamp.value)} 0.8px, #0000 1.3px) 0 0 / 5px 5px, linear-gradient(${rampCss(1)}, ${rampCss(1)})`;
+export const overCss = () => `radial-gradient(circle, ${rampDots(mapRamp.value)}b0 0.4px, #0000 0.9px) 0 0 / 5px 5px, linear-gradient(${rampCss(1)}, ${rampCss(1)})`;
 // The same for the shaders: the dots' colour in linear light, and how many pixels apart they are. 0 = none: the contrast scale is fixed, nobody set its maximum.
 export function overDots(s: Pick<Project['settings'], 'mode' | 'brightnessUnit'>, apart: number, to: THREE.Vector4) {
   tmp.set(rampDots(mapRamp.value));
@@ -400,7 +400,7 @@ void main() {
     float t = clamp((v - uRange.x) / max(uRange.y - uRange.x, 1e-6), 0.0, 1.0);
     if (uSteps > 1) t = clamp((t * float(uSteps) - 0.5) / float(uSteps - 1), 0.0, 1.0); // smooth, passing each band's colour at its middle
     col = ramp(t) * (0.75 + 0.25 * shade);
-    if (uDots.w > 0.0 && uHasSkin != 1 && v > uRange.y) /* not on people: they stand nearer the lens, and the figures leave them out */ col = mix(uDots.rgb, col, smoothstep(0.2 * uDots.w - 0.6, 0.2 * uDots.w + 0.6, length(fract(gl_FragCoord.xy / uDots.w) - 0.5) * uDots.w));
+    if (uDots.w > 0.0 && uHasSkin != 1 && v > uRange.y) /* not on people: they stand nearer the lens, and the figures leave them out */ col = mix(col, uDots.rgb, 0.6 * (1.0 - smoothstep(0.1 * uDots.w - 0.5, 0.1 * uDots.w + 0.5, length(mod(gl_FragCoord.xy, uDots.w) - floor(uDots.w / 2.0) - 0.5)))); // small and soft, round the middle of a pixel
   } else if (shadowed) {
     col = base * 0.5;
   }

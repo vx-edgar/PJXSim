@@ -381,7 +381,7 @@ test('above the maximum of the scale: dots in the map, and a row of their own in
   // the lightness of a patch of the lit wall: even without dots, white points among the colour with them
   const spread = () => page.evaluate(async ([x, y]) => {
     const cv = document.querySelector('.viewport canvas') as HTMLCanvasElement, r = cv.getBoundingClientRect(), img = new Image(); img.src = (window as any).__pjx.app.vp.screenshot(); await img.decode();
-    const s = Object.assign(document.createElement('canvas'), { width: 24, height: 24 }), g = s.getContext('2d')!; g.drawImage(img, ((x - r.left) / r.width) * cv.width, ((y - r.top) / r.height) * cv.height, 24, 24, 0, 0, 24, 24);
+    const s = Object.assign(document.createElement('canvas'), { width: 24, height: 24 }), g = s.getContext('2d')!; g.drawImage(img, Math.round(((x - r.left) / r.width) * cv.width), Math.round(((y - r.top) / r.height) * cv.height), 24, 24, 0, 0, 24, 24); // whole pixels: a dot is hardly more than one
     const d = g.getImageData(0, 0, 24, 24).data, green = Array.from({ length: 576 }, (_, i) => d[4 * i + 1]); return Math.max(...green) - Math.min(...green);
   }, [c.x + 30, c.y + 30]);
   await max(1e6); expect(await spread()).toBeLessThan(40); await expect(over).toContainText('0 %');
