@@ -2,7 +2,7 @@
 
 ## 31 December 2026
 
-- **Modern on the iPad:** pick **Modern** under **Settings › Look › Window style**. The 3D view fills the screen, the panels and tools float on it, and a selected projector gets a **lens ring** for zoom, shift, pan and tilt. **Classic** stays as it was. See [Modern on an iPad](28-settings.md#modern-on-an-ipad).
+- **Modern on the iPad:** the iPad now opens with a new look. The 3D view fills the screen, and the tools follow what you select: a projector brings a **lens ring** for zoom, shift, pan and tilt. For the old layout pick **Classic** under **Settings › Look › Window style**. See [Modern on an iPad](28-settings.md#modern-on-an-ipad).
 
 ## 30 December 2026
 

@@ -43,7 +43,7 @@ Two things stay on each device: the **Claude connector**, since its key belongs 
 
 **What it is for:** working in a window arranged like the other apps of your computer or iPad. In the desktop app and on an iPad.
 
-**How to use it:** open **Look › Window style** and pick **Classic** (how PJxSim comes) or **Modern**. The window changes at once, and back again just as easily. Your projects, Home, reports and share previews are the same in both.
+**How to use it:** open **Look › Window style** and pick **Classic** (how PJxSim comes on a computer) or **Modern** (how it comes on an iPad). The window changes at once, and back again just as easily. Your projects, Home, reports and share previews are the same in both.
 
 Modern has the look of the device you are on:
 
@@ -73,9 +73,9 @@ The web version on a computer is always Classic and does not have this setting. 
 
 ## Modern on an iPad
 
-**What it is for:** the whole screen for your stage, with the tools close to your thumbs.
+**What it is for:** the whole screen for your stage, with the tools close to your thumbs. The iPad starts with it.
 
-**How to use it:** open **Settings › Look › Window style** and pick **Modern**.
+**How to use it:** just open PJxSim on the iPad. For the old layout, which the pictures in the other chapters show, open **Settings › Look › Window style** and pick **Classic**.
 
 ![Modern on an iPad](img/28-window-ipad.jpg)
 

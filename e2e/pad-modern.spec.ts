@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { freshPreset, settingsRow } from './helpers';
 
-test.use({ hasTouch: true, isMobile: true, viewport: { width: 1376, height: 1032 } });
+test.use({ hasTouch: true, isMobile: true, viewport: { width: 1376, height: 1032 }, storageState: { cookies: [], origins: [] } }); // nothing kept: what a new iPad gets
 const missing = (page: Page) => page.evaluate(() => {
   const { controlName, helpFor } = (window as any).__pjx;
   return [...document.querySelectorAll('[data-help],button,select,input,textarea,label.f,label.check,[role=menuitem],[role=tab],[role=radio],[role=slider]')]
@@ -11,12 +11,9 @@ const first = (page: Page) => page.evaluate(() => { const p = (window as any).__
 const modern = (page: Page) => page.evaluate(() => { const { app, overlay } = (window as any).__pjx; overlay.value = null; app.actions.select([app.store.project.value.projectors[0].id]); });
 const slide = async (page: Page, by: number) => { const r = (await page.locator('.ring').boundingBox())!, x = r.x + r.width / 2, y = r.y + 30; await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x - by, y, { steps: 4 }); await page.mouse.up(); };
 
-test('Modern on a tablet: Classic until chosen there, every control has help, the menus reach Settings and Classic comes back', async ({ page }) => {
-  await page.addInitScript(() => { if (!localStorage.getItem('pjx:defaults')) localStorage.setItem('pjx:defaults', JSON.stringify({ windowStyle: 'modern' })); }); // the desktop's choice leaves the tablet alone
+test('Modern on a tablet: the default there, also when the desktop is on Classic; every control has help, the menus reach Settings and Classic comes back', async ({ page }) => {
+  await page.addInitScript(() => { if (!localStorage.getItem('pjx:defaults')) localStorage.setItem('pjx:defaults', JSON.stringify({ windowStyle: 'classic' })); }); // the desktop's choice leaves the tablet alone
   await freshPreset(page);
-  await expect(page.locator('.modern')).toHaveCount(0);
-  await page.evaluate(() => { (window as any).__pjx.overlay.value = 'defaults'; });
-  await settingsRow(page, 'Window style'); await page.getByRole('radio', { name: 'Modern' }).tap();
   await expect(page.locator('.app.modern.ipad')).toBeVisible(); expect(await missing(page)).toEqual([]);
   await modern(page); await expect(page.locator('.lens-ring')).toBeVisible(); expect(await missing(page)).toEqual([]);
   expect((await page.locator('.viewport canvas').boundingBox())!.width).toBe(1376); // the stage fills the screen

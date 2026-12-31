@@ -980,7 +980,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 ## Modern on the iPad (31 December)
 
-- [ ] iPad: it still opens in Classic. **Settings**, **Look**, **Window style**, pick **Modern**: the 3D view fills the screen.
+- [ ] iPad: it opens in Modern, the 3D view fills the screen. **Settings**, **Look**, **Window style**, **Classic** brings the old layout back, and it stays after a restart.
 - [ ] Select a projector and slide the lens ring: Zoom, Shift H, Shift V, Pan and Tilt follow your thumb. **Undo** takes the whole slide back.
 - [ ] Select nothing: the inspector and the move tools step aside. Select a projector, two items, a person: each brings its own buttons over the tools.
 - [ ] Drag on the stage: the bars fade until you lift your finger.
