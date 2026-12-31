@@ -68,7 +68,9 @@ export const AMBIENT_PRESETS: { id: string; name: string; example: string; lux: 
 ];
 // How the image stands out from the ambient light: (projected + ambient) / ambient; Infinity in the dark.
 export const contrastRatio = (lux: number, ambient: number) => (ambient > 0 ? (lux + ambient) / ambient : Infinity);
-export const CONTRAST_RANGE: [number, number] = [0, 16]; // the contrast map's scale: fixed, so a brighter room looks worse
+// The brightness scales until the person sets another maximum; they never fit themselves to the scene, so an even wall has one even colour.
+// Nits share the scale of lux, ÷ π: 500 lux on matte white is 159 nits, so both units show it in the same colour. 16:1 is just over the 15:1 of AVIXA's contrast standard for reading and deciding.
+export const BRIGHT_MAX = { lux: 500, contrast: 16 };
 export const contrastWord = (c: number) => (c < 3 ? 'washed out' : c < 5 ? 'weak' : c < 10 ? 'readable' : 'strong');
 
 // Square root of one projector pixel's footprint on the surface, in mm.

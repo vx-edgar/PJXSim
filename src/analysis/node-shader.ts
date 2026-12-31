@@ -307,7 +307,7 @@ export function updateNodeAnalysis(a: NodeAnalysis, project: Project, projectors
   u.brightUnit.value = s.brightnessUnit === 'contrast' ? 2 : s.brightnessUnit === 'nits' ? 1 : 0;
   const range = rangeFor(s, s.mode === 'pixels' ? 'pixels' : 'brightness');
   u.range.value.set(range[0], range[1]);
-  overDots(s, dotsApart, u.dots.value);
+  overDots(dotsApart, u.dots.value);
   u.efficiency.value = s.efficiency;
   u.ambient.value = s.ambient ?? 0;
   u.brightest.value = brightest;

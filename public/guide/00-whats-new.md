@@ -32,6 +32,8 @@
 - **Barco TLD+ throws match Barco's calculator:** seven zooms, from the TLD+ 0.8-1.16 to the 7.5-11.2, now include the 0.11 to 0.58 m that Barco adds to every distance. In a saved project, pick the lens again to get it. See [The projector library](13-adding-projectors.md#the-projector-library).
 - **See what you are about to select:** with the **Select** tool (**V**), what is under the mouse gets a white border, dashed when it is locked. Inside a group or model, only the part you point at lights up. What you click turns **amber**, instead of blue. See [See what a click will pick](05-selecting.md#see-what-a-click-will-pick).
 - **Hide all dimensions with one key:** **Alt + D** (**⌥ D** on a Mac), or **Dims** in the view bar, hides every dimension in the 3D view and brings them back. The ones you hid in the Scene list stay hidden. See [Hide all dimensions](07-measuring.md#hide-all-dimensions).
+- **You set the maximum of the Brightness scale:** it no longer fits itself to the stage, so an evenly lit wall has one even colour. It starts at 500 lux, which is 159 nits, and at 16:1 for contrast; type your own under **Scale**. Nits follow lux. The reports and share previews use the same scale. See [The legend](18-analysis.md#the-legend).
+- **Disclaimer:** at the foot of the Brightness legend, what the results are and what to check on site. See [The legend](18-analysis.md#the-legend).
 
 ## 30 December 2026
 

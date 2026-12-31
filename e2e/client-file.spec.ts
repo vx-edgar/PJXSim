@@ -85,7 +85,7 @@ async function buildShow(page: Page) {
       d.surfaces.push({ ...JSON.parse(JSON.stringify(a)), id: 'ledge', name: 'Ledge', image: undefined, position: [2.45, 2.2, 0.11], params: { width: 0.9, height: 0.5 } }); // 11 cm off the wall: a shallow shadow
       const look = { grid: false, beams: false, proxy: false, wire: false, scale: 'off', blend: true };
       d.views = [{ ...front, id: 'v1', name: 'Front', look }, { ...front, id: 'v2', name: 'Plan', kind: 'top', position: [3, 100, 0], target: [3, 0, 0], up: [0, 0, -1], look }, { ...front, id: 'v3', name: 'Lux look', mode: 'brightness', position: [3, 3, 16], look: { ...look, beams: true, wire: true } }];
-      d.defaultViewId = 'v1'; d.name = '</script>"Show & co'; d.settings.blend = true; d.settings.ambient = 5;
+      d.defaultViewId = 'v1'; d.name = '</script>"Show & co'; d.settings.blend = true; d.settings.ambient = 5; d.settings.ranges.brightness = [0, 6500];
     });
     document.querySelector<HTMLElement>('.import-check button')?.click();
     await vp.sync.whenLoaded(); vp.setView('persp'); vp.applyView(front); vp.showGrid.value = false; vp.scaleRef.value = 'off';
@@ -181,6 +181,7 @@ test.describe('the file', () => {
     await btn(page, 'Lux').click();
     await expect(page.getByRole('group', { name: 'Brightness scale' })).toContainText('estimate'); expect(await page.locator('.legend input, .legend select, .legend button').count()).toBe(0);
     await expect(page.locator('.legend .hist-plot svg')).toBeVisible();
+    await expect(page.locator('.legend .over')).toContainText('> 6,500'); // the maximum set in the project
     const share = async () => (await page.locator('.legend .pct').allInnerTexts()).map((x) => parseInt(x)), sum = (await share()).reduce((a, b) => a + b, 0);
     expect(sum).toBeGreaterThanOrEqual(97); expect(sum).toBeLessThanOrEqual(103);
     const curve = () => page.locator('.legend .hist-plot path').first().getAttribute('d'), blended = await curve();

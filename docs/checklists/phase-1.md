@@ -129,7 +129,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Make unique on a copy, then edit it. Expect the others not to follow. Explode a copy. Expect loose items; the other copies stay. ⌘C / ⌘V a copy. Expect another linked copy.
 - Add → Components. Expect each component with its copy count; Place a copy, Select copies, and Replace selected (with copies of another component selected) work.
 - Tool strip → Settings, change the snap steps. Start a new project. Expect them used.
-- Pick Brightness or Pixels. Expect a stepped legend: bands with values and a bar for the share of lit surface in each; Fit spreads the scene over the steps; "steps" changes the band count (or a plain ramp).
+- Pick Brightness or Pixels. Expect a stepped legend: bands with values and a bar for the share of lit surface in each; a maximum typed under Scale spreads the scene over the steps; "steps" changes the band count (or a plain ramp).
 - Import a model whose units you don't know. Expect a person (1.75 m), a 1 m cube and a car (4.5 m) beside it, and its size in the inspector; change File units until it looks right. View bar → Scale picks one, all or none.
 
 ## Round 3 (Edgar's list)
@@ -180,7 +180,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Select a dimension: no white box, the line turns thicker. Click away and it is thin again.
 
 ### Round 8
-- [ ] Brightness on an imported model: the legend's bars match the colours you see, and Auto (on by default) fits from / to to the lit surfaces. Typing a value or Fit turns Auto off.
+- [ ] Brightness on an imported model: the legend's bars match the colours you see, and the scale stays at 0 to 500 lux until you type another maximum.
 - [ ] Type a maximum ("to") below the highest value: everything above it is dotted in Brightness, Pixel size and Pixel density, and the legend has a dotted row with its share. Contrast has none.
 - [ ] Drag a move arrow or a rotate ring: the distance or angle shows by the cursor.
 - [ ] After a drag, type a number and Enter: it moves or turns exactly that far, in the direction you dragged (a positive number). Click an arrow or ring without dragging: a box opens there to type into; a negative number goes the other way.
