@@ -54,7 +54,7 @@
 
 /* ---------- shared: the panels */
 .modern .panel { border: 0; } .modern aside { min-width: 0; }
-.modern .tabs [role=tab]:last-child { display: none; } /* new things are under Insert */
+.modern:not(.ipad) .tabs [role=tab]:last-child { display: none; } /* new things are under Insert */
 .modern .left-foot { padding: 7px 10px; background: none; border-top: 1px solid var(--hair); }
 .modern .tree-head { padding: 12px 10px 4px; font-size: 11.5px; letter-spacing: 0; text-transform: none; }
 .modern .tree-head > :last-child { display: none; }

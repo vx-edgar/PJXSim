@@ -76,8 +76,8 @@ for (const [platform, look] of [['MacIntel', 'mac'], ['Win32', 'win']] as const)
   await expect(page.getByRole('navigation', { name: 'Tools' })).toBeVisible();
 });
 
-for (const [where, more] of [['a computer', {}], ['a tablet', { hasTouch: true, isMobile: true }]] as const) test(`the web on ${where} is always Classic, also with an account that chose Modern on the desktop`, async ({ browser }) => {
-  const page = await (await browser.newContext({ ...more, viewport: { width: 1180, height: 820 }, storageState: undefined })).newPage();
+test(`the web on a computer is always Classic, also with an account that chose Modern on the desktop`, async ({ browser }) => {
+  const page = await (await browser.newContext({ viewport: { width: 1180, height: 820 }, storageState: undefined })).newPage();
   await page.addInitScript(() => localStorage.setItem('pjx:defaults', JSON.stringify({ windowStyle: 'modern' })));
   await freshPreset(page);
   await page.evaluate(() => { (window as any).__pjx.overlay.value = 'defaults'; });

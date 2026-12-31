@@ -2,6 +2,7 @@
 // Drag a row onto the top / bottom edge of another to put it before / after, onto the middle of a folder to put it inside,
 // or onto the empty list to take it out of every folder. Click selects; Ctrl / Cmd adds or removes one; Shift selects a
 // range; Ctrl+Shift adds a range. Only the current design option's items are listed.
+import { defaults } from '../store/defaults';
 import { SelectFilter } from './SelectFilter';
 import { Fragment, type VNode } from 'preact';
 import { useRef, useState } from 'preact/hooks';
@@ -59,11 +60,11 @@ export const leftTab = signal<LeftTab>('scene');
 const closedFolders = signal(new Set(stored<string[]>('pjx:sceneClosed', [])));
 
 export function Outliner() {
-  const tab = leftTab.value;
+  const tab = leftTab.value, assets = document.documentElement.classList.contains('touch') && defaults.value.padStyle === 'modern'; // Modern on the iPad
   const T = ({ k, n, Icon }: { k: LeftTab; n: string; Icon: typeof IconPlus }) => <button role="tab" aria-selected={tab === k} class={tab === k ? 'on' : ''} onClick={() => { leftTab.value = k; }}><Icon size={14} />{n}</button>;
   return (
     <section class="panel outliner" aria-label="Scene">
-      <div class="tabs" role="tablist"><T k="scene" n="Scene" Icon={IconTree} /><T k="layers" n="Layers" Icon={IconLayers} /><T k="add" n="Add" Icon={IconPlus} /></div>
+      <div class="tabs" role="tablist"><T k="scene" n="Scene" Icon={IconTree} /><T k="layers" n="Layers" Icon={IconLayers} /><T k="add" n={assets ? 'Assets' : 'Add'} Icon={IconPlus} /></div>
       {tab === 'scene' ? <SceneList /> : tab === 'layers' ? <LayerList /> : <AddPanel />}
       {!shut.value[listSide()] && <div class="left-foot"><SelectFilter /><ActiveLayer /></div>}
     </section>
