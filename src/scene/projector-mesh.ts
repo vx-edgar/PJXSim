@@ -3,7 +3,7 @@
 // Geometry is centred on the case centre and turned into the projector's frame; the gizmo places it with `body`.
 import * as THREE from 'three';
 import { Brush, Evaluator, INTERSECTION } from 'three-bvh-csg';
-import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Hardware, Outline } from '../model/types';
 import { bodyOutlines, bodyToBeam, lensFront, NO_FIT } from '../model/hardware';
 import { meshGeometry } from '../library/meshes';
@@ -62,6 +62,25 @@ function lensFromShape(h: Hardware) {
   return lens;
 }
 
+// Smooth shading across faces closer than `angle`. Each face counts by its size (three's toCreasedNormals counts them all
+// alike), so a flat panel stays flat up to a narrow rounded edge instead of showing streaks.
+export function creasedNormals(geo: THREE.BufferGeometry, angle = Math.PI / 6) {
+  const g = geo.index ? geo.toNonIndexed() : geo, p = g.getAttribute('position').array, n = p.length / 9, least = Math.cos(angle);
+  const N = new Float32Array(n * 3), size = new Float32Array(n), out = new Float32Array(p.length), at = new Map<string, number[]>(), keys: string[] = [];
+  for (let f = 0; f < n; f++) {
+    const i = f * 9, [ux, uy, uz, vx, vy, vz] = [p[i + 3] - p[i], p[i + 4] - p[i + 1], p[i + 5] - p[i + 2], p[i + 6] - p[i], p[i + 7] - p[i + 1], p[i + 8] - p[i + 2]];
+    const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.hypot(x, y, z) || 1;
+    N[f * 3] = x / l; N[f * 3 + 1] = y / l; N[f * 3 + 2] = z / l; size[f] = l;
+    for (let c = 0; c < 3; c++) { const k = keys[f * 3 + c] = `${Math.round(p[i + c * 3] * 1e5)},${Math.round(p[i + c * 3 + 1] * 1e5)},${Math.round(p[i + c * 3 + 2] * 1e5)}`; const list = at.get(k); if (list) list.push(f); else at.set(k, [f]); }
+  }
+  for (let c = 0; c < n * 3; c++) {
+    const f = Math.floor(c / 3) * 3; let x = 0, y = 0, z = 0;
+    for (const e of at.get(keys[c])!) if (N[f] * N[e * 3] + N[f + 1] * N[e * 3 + 1] + N[f + 2] * N[e * 3 + 2] > least) { x += N[e * 3] * size[e]; y += N[e * 3 + 1] * size[e]; z += N[e * 3 + 2] * size[e]; }
+    const l = Math.hypot(x, y, z) || 1; out[c * 3] = x / l; out[c * 3 + 1] = y / l; out[c * 3 + 2] = z / l;
+  }
+  return g.setAttribute('normal', new THREE.BufferAttribute(out, 3));
+}
+
 // In the projector's frame, centred on the case centre (the gizmo adds the `body` offset). Cached by shape.
 export function hardwareGeometry(h: Hardware) {
   const key = JSON.stringify(h);
@@ -72,8 +91,7 @@ export function hardwareGeometry(h: Hardware) {
   const raw = buildInBodyFrame(h);
   g = { body: raw.body.applyMatrix4(rot), lens: raw.lens?.applyMatrix4(rot) ?? null };
   // maker's meshes: smooth shading across faces closer than 30°, so simplified flat panels read flat and chamfers stay crisp
-  // (in mm while at it: toCreasedNormals takes corners on the same 1/100 of a unit for one, which in metres is 1 cm)
-  const shade = (geo: THREE.BufferGeometry, mesh?: string) => (mesh ? toCreasedNormals(geo.scale(1000, 1000, 1000), Math.PI / 6).scale(0.001, 0.001, 0.001) : (geo.computeVertexNormals(), geo));
+  const shade = (geo: THREE.BufferGeometry, mesh?: string) => (mesh ? creasedNormals(geo) : (geo.computeVertexNormals(), geo));
   g = { body: shade(g.body, h.body.mesh), lens: g.lens && shade(g.lens, h.lens?.mesh) };
   const waiting = (h.body.mesh && !meshGeometry(h.body.mesh)) || (h.lens?.mesh && !meshGeometry(h.lens.mesh));
   if (!waiting) cache.set(key, g); // a CAD mesh not loaded yet: build again once it is

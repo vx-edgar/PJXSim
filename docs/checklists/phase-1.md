@@ -951,6 +951,13 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Add a PT-REQ15 with **ET-C1T700**, a PT-MZ20KL with **ET-EMT850** and a PT-RQ7L with **ET-DLE020G**: each lens looks like the real one, not like a tube.
 - [ ] Add a PT-VW360, a PT-LB426 and a PT-TW381R: the lens sits where the front of the real projector has it, and the TW381R has its hood.
 
+## Panasonic projectors in more detail (31 December)
+
+- [ ] Add a PT-RQ50K, a PT-REQ15, a PT-MZ20K and a PT-VMZ82: vents, buttons, sockets and screws are there, you can't see into the case, and there is no maker's logo.
+- [ ] Add a PT-RZ990, a PT-LB426, a PT-VW360 and a PT-TW381R: a real case shape, not a box.
+- [ ] Give a PT-RQ7 a few other lenses: each looks like the real one, front glass and rings included.
+- [ ] Put 16 Panasonic projectors in a scene and orbit: as smooth as before.
+
 ## Barco projectors (30 December)
 
 - [ ] In the library choose **Barco**: 61 projectors in series, from G50 to QDX.

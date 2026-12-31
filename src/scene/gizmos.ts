@@ -176,14 +176,16 @@ export function proxyGeometry(hw: { body: THREE.BufferGeometry; lens: THREE.Buff
 // a maker's CAD has hairline seams (faces meeting a hair apart) that would otherwise show as stray dashes.
 export function creaseLines(geo: THREE.BufferGeometry, deg: number) {
   const pos = geo.getAttribute('position'), ix = geo.index, n = ix ? ix.count : pos.count, at = (i: number) => (ix ? ix.getX(i) : i);
-  const v = (i: number) => new THREE.Vector3().fromBufferAttribute(pos, at(i)), k = (p: THREE.Vector3) => `${Math.round(p.x * 1e4)},${Math.round(p.y * 1e4)},${Math.round(p.z * 1e4)}`;
+  const v = (i: number) => new THREE.Vector3().fromBufferAttribute(pos, at(i)), k = (p: THREE.Vector3) => `${Math.round(p.x * 1e5)},${Math.round(p.y * 1e5)},${Math.round(p.z * 1e5)}`; // 0.01 mm: the finest meshes are stored in steps of 0.02 mm
   const seen = new Map<string, THREE.Vector3>(), out: number[] = [], cos = Math.cos((deg * Math.PI) / 180);
   for (let t = 0; t < n; t += 3) {
-    const c = [v(t), v(t + 1), v(t + 2)], nrm = new THREE.Vector3().subVectors(c[1], c[0]).cross(new THREE.Vector3().subVectors(c[2], c[0])).normalize();
+    const c = [v(t), v(t + 1), v(t + 2)], nrm = new THREE.Vector3().subVectors(c[1], c[0]).cross(new THREE.Vector3().subVectors(c[2], c[0]));
+    // under 0.1 mm wide: too thin to face anywhere for sure, so it makes no crease
+    if (nrm.length() < 1e-4 * Math.max(c[0].distanceTo(c[1]), c[1].distanceTo(c[2]), c[2].distanceTo(c[0]))) nrm.set(0, 0, 0); else nrm.normalize();
     for (let j = 0; j < 3; j++) {
       const a = c[j], b = c[(j + 1) % 3], ka = k(a), kb = k(b), e = ka < kb ? ka + '|' + kb : kb + '|' + ka, other = seen.get(e);
       if (!other) { seen.set(e, nrm); continue; }
-      if (Math.abs(other.dot(nrm)) < cos) out.push(a.x, a.y, a.z, b.x, b.y, b.z); // abs: a face wound the other way is no crease
+      if (Math.abs(other.dot(nrm)) < cos && other.lengthSq() && nrm.lengthSq()) out.push(a.x, a.y, a.z, b.x, b.y, b.z); // abs: a face wound the other way is no crease
     }
   }
   return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(out, 3));

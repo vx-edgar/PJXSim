@@ -1,5 +1,9 @@
 # What's new
 
+## 31 December 2026
+
+- **Panasonic projectors in more detail:** every Panasonic body and lens is made again, with vents, buttons, sockets, screws and round lens glass. The four families that were plain boxes (RZ990, VW360, LB426 and TW381R) now have their real shape. See [True size and shape](13-adding-projectors.md#true-size-and-shape).
+
 ## 30 December 2026
 
 - **Fewer colours in the maps:** pick **Ember** under **Settings › Look › Map colours**, and Brightness, Pixel size and Pixel density run from dark red to cream in place of seven colours. The legend, histogram, reports and share previews follow. See [Map colours](18-analysis.md#map-colours).
