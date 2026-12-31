@@ -71,7 +71,7 @@ test('full journey', async ({ page, context }) => {
   const sheets = await rep.locator('.sheet').count();
   expect(sheets).toBeGreaterThanOrEqual(5); // summary, views, 2 photometric, schedule, lenses, lens views...
   await expect(rep.locator('table.used tr.total')).toContainText('Total');
-  await expect(rep.locator('table.scale')).toHaveCount(4);
+  await expect(rep.locator('table.scale')).toHaveCount(5);
   if (test.info().project.name === 'chromium') {
     const pdf = await rep.pdf({ preferCSSPageSize: true });
     const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length;

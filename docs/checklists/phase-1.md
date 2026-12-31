@@ -180,6 +180,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 
 ### Round 8
 - [ ] Brightness on an imported model: the legend's bars match the colours you see, and Auto (on by default) fits from / to to the lit surfaces. Typing a value or Fit turns Auto off.
+- [ ] Type a maximum ("to") below the highest value: everything above it is dotted in Brightness, Pixel size and Pixel density, and the legend has a dotted row with its share. Contrast has none.
 - [ ] Drag a move arrow or a rotate ring: the distance or angle shows by the cursor.
 - [ ] After a drag, type a number and Enter: it moves or turns exactly that far, in the direction you dragged (a positive number). Click an arrow or ring without dragging: a box opens there to type into; a negative number goes the other way.
 - [ ] Select a projector: width, height and throw-ratio labels are half the old size.
@@ -1031,3 +1032,12 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] With the inner group open, add a projector, then paste something copied outside: both are in that group in the Scene list.
 - [ ] Cut an item, press **Esc** until every group is closed, and paste: it is out of the group, on the same spot.
 - [ ] Put a copy of one component inside another component, then edit the first one: it changes in every copy of both.
+
+## Lens shift sliders in the Modern look (31 December)
+
+- [ ] On the Mac (Modern) and the iPad, select a projector and open **Lens**: **Shift horizontal** and **Shift vertical** have a slider with its range, its value and the round arrow, as on Windows.
+
+## Darker handle colours (31 December)
+
+- [ ] Select a wall and press **M**, **R**, then **E**: the handles are a deep red, green and blue, not pastel. Drag one: it turns bright and the others fade.
+- [ ] The same on the iPad with the solid handles.

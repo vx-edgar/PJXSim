@@ -24,7 +24,7 @@ test('presentation report', async ({ page, context }) => {
   await expect(tab.locator('.cover')).toContainText('Prepared for Example Events', { timeout: 30_000 });
   await expect(tab.locator('.views')).toContainText(['Guest arrival']);
   await expect(tab.locator('.planbox svg circle').first()).toBeVisible();
-  await expect(tab.locator('.pg', { has: tab.getByRole('heading', { name: 'Projected illuminance' }) }).locator('table.scale tr')).toHaveCount(8);
+  await expect(tab.locator('.pg', { has: tab.getByRole('heading', { name: 'Projected illuminance' }) }).locator('table.scale tr')).toHaveCount(9);
   await expect(tab.getByText('Thank you', { exact: true })).toHaveCount(0);
   if (test.info().project.name === 'chromium') {
     const pdf = await tab.pdf({ preferCSSPageSize: true, printBackground: true });

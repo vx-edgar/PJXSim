@@ -2,9 +2,9 @@
 import { app } from './app-parts';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { IconChevron } from './icons';
-import { rampBand, bandCss } from '../analysis/shader';
+import { rampBand, bandCss, overCss } from '../analysis/shader';
 import { histogramSvg } from '../analysis/histogram';
-import { bandShares, type SurfaceStats } from '../analysis/stats';
+import { bandShares, stepShares, type SurfaceStats } from '../analysis/stats';
 import type { LitSample } from '../analysis/lit-samples';
 import { contrastRatio, nitsFromLux, AMBIENT_PRESETS, STRETCH_MAX, STRETCH_OK } from '../model/photometry';
 import { computeStats } from './StatsPanel';
@@ -111,10 +111,11 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
   const label = (v: number) => contrast ? `${+v.toFixed(1)}:1` : (Math.abs(hi - lo) >= 20 ? Math.round(v).toLocaleString() : (+v.toFixed(2)).toString());
   // per band: value range and share of the lit area (from the same samples as the stats panel)
   const value = (x: LitSample) => valueOf(s, key, x);
-  const shares = stats && steps ? bandShares(stats.lit.map((x) => ({ v: value(x), area: x.area })), lo, hi, steps) : null;
+  const values = stats?.lit.map((x) => ({ v: value(x), area: x.area }));
+  const { shares, over } = !values ? { shares: null, over: null } : contrast ? { shares: bandShares(values, lo, hi, steps), over: 0 } : stepShares(values, lo, hi, steps); // over: above the maximum, dotted in the map; the contrast scale is fixed and has none
   const edge = (i: number) => lo + ((hi - lo) * i) / steps;
   const bands = Array.from({ length: steps }, (_, i) => i).reverse();
-  const top = Math.max(1, ...(shares ?? [1]));
+  const top = Math.max(1, over ?? 0, ...(shares ?? [1])), overPct = over === null ? '' : `${over.toFixed(0)} %`;
   const range = !readOnly && <div class="scale-range">
         {!contrast && <><label>from <input class="field tiny" type="number" step="any" data-steps={grain} data-reset="0" aria-label="Range low" value={lo} onChange={(e) => setRange(0, +e.currentTarget.value)} /></label>
         <label>to <input class="field tiny" type="number" step="any" data-steps={grain} data-reset={pix ? (s.pixelUnit === 'mm' ? 6 : 1000) : s.brightnessUnit === 'nits' ? 500 : 1500} aria-label="Range high" value={hi} onChange={(e) => setRange(1, +e.currentTarget.value)} /></label>
@@ -139,12 +140,13 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
     <div ref={pix ? undefined : card} class={`legend scale${pix ? '' : low ? ' card low' : ' card'}`} role="group" aria-label={pix ? 'Pixel size scale' : 'Brightness scale'}>
       <div class="scale-head">{name}{fold}</div>
       {pix ? pixelKinds : units}
-      {(!steps || readOnly) && stats && stats.lit.length > 0 && <Histogram values={stats.lit.map((x) => ({ v: value(x), area: x.area }))} lo={lo} hi={hi} label={steps ? label : undefined} />}
+      {(!steps || readOnly) && stats && stats.lit.length > 0 && <Histogram values={values!} lo={lo} hi={hi} label={steps ? label : undefined} />}
       {steps > 0 ? (
         <ol class={`bands ${mapRamp.value}`} aria-label="Colour steps, highest first: share of the lit surface in each">
+          {!contrast && <li class="over" data-help="legend.over" style={{ '--c': bandCss(steps - 1, steps), '--share': `${(100 * (over ?? 0)) / top}%` }}><span class="range">&gt; {label(hi)}</span><i style={{ background: overCss() }} /><span class="pct">{overPct}</span></li>}
           {bands.map((i) => (
             <li key={i} style={{ '--c': bandCss(i, steps), '--share': `${shares ? (100 * shares[i]) / top : 0}%` }}>
-              <span class="range">{i === steps - 1 ? `≥ ${label(edge(i))}` : i === 0 ? `< ${label(edge(1))}` : <>{label(edge(i))}<span class="to"> – {label(edge(i + 1))}</span></>}</span>
+              <span class="range">{i === steps - 1 && contrast ? `≥ ${label(edge(i))}` : i === 0 ? `< ${label(edge(1))}` : <>{label(edge(i))}<span class="to"> – {label(edge(i + 1))}</span></>}</span>
               <span class="pct">{shares ? `${shares[i].toFixed(0)} %` : ''}</span>
             </li>
           ))}
@@ -152,6 +154,7 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
       ) : <>
         <span class="ramp" style={{ background: rampBand() }} />
         <div class="ticks" aria-hidden="true">{[0, 0.25, 0.5, 0.75, 1].map((t, i) => <span key={i}>{label(lo + (hi - lo) * t)}</span>)}</div>
+        {!contrast && <span class="key over" data-help="legend.over"><i style={{ background: overCss() }} />&gt; {label(hi)}<b>{overPct}</b></span>}
       </>}
       {!pix && !readOnly && <>
         <Ambient s={s} commit={commit} />

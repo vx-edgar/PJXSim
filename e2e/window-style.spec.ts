@@ -58,6 +58,7 @@ test('Modern on a Mac: chosen in Settings, everything works from its menus, and 
   await page.keyboard.press('ArrowDown'); await expect(page.getByRole('menuitemradio', { name: '3D', exact: true })).toBeFocused();
   await page.keyboard.press('Escape'); expect(await at()).toEqual(before);
   await expect(page.locator('.inspector [data-section=Lens]')).toBeVisible();
+  for (const name of ['Throw ratio', 'Shift horizontal', 'Shift vertical']) { const row = page.locator('.inspector [data-section=Lens] .slider').filter({ hasText: name }); await expect(row.getByRole('slider')).toBeVisible(); await expect(row.locator('output')).toBeVisible(); }
 
   const lists = await listsOpen(page);
   for (const name of ['Layout: One view', 'Through lens', 'From seat', 'Saved views', 'Options and zones']) expect(lists).toContain(name);
