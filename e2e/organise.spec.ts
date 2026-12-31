@@ -1436,3 +1436,30 @@ test('aim lock: on / off in the inspector and from the list; in an array it move
   await expect(box).toBeChecked();
   expect((await P(page)).projectors.every((p: any) => p.aimLock)).toBe(true);
 });
+
+test('a click on an effector\'s copy selects the effector, a double-click its original: projector, surface, seat, camera and group', async ({ page }) => {
+  await freshPreset(page);
+  await page.evaluate(() => { const { app } = (window as any).__pjx, a = app.actions, at = (l: string, x: number, parentId?: string) => app.store.commit('put', (d: any) => { Object.assign(d[l].at(-1), { position: [x, 0.5, 0], parentId }); });
+    app.store.commit('empty', (d: any) => { d.surfaces = []; d.projectors = []; d.seats = []; d.cameras = []; });
+    a.addSurface('box', { name: 'Box' }); at('surfaces', -4); app.store.commit('size', (d: any) => Object.assign(d.surfaces[0].params, { width: 0.8, height: 0.8, depth: 0.8 }));
+    a.addProjector(); at('projectors', -2); a.addSeat(); at('seats', 0); a.addCamera({ id: 'k', model: 'Cam', lenses: [{ fovH: 60, fovV: 40, name: 'Lens' }] }); at('cameras', 2);
+    a.addSurface('box', { name: 'In group' }); at('surfaces', 4); app.store.commit('size', (d: any) => Object.assign(d.surfaces[1].params, { width: 0.8, height: 0.8, depth: 0.8 }));
+    a.select([app.store.project.value.surfaces[1].id]); a.addNode('group');
+    const p = app.store.project.value; a.select([p.surfaces[0].id, p.projectors[0].id, p.seats[0].id, p.cameras[0].id, p.nodes[0].id]); a.addEffector('line');
+    app.store.commit('step', (d: any) => { Object.assign(d.effectors[0], { count: 2, step: [0, 3, 0] }); }); a.select([]);
+    app.vp.applyView({ id: 'v', name: 'v', kind: 'persp', position: [0, 3, 12], target: [0, 2, 0], up: [0, 1, 0], zoom: 1, mode: 'coverage' });
+  });
+  await page.waitForTimeout(500);
+  const p = await P(page), eff = p.effectors[0].id, picked = () => page.evaluate(() => (window as any).__pjx.app.store.selection.value);
+  const bodyOf = (id: string) => page.evaluate((id) => { const { app, THREE } = (window as any).__pjx, vp = app.vp;
+    const v = new THREE.Box3().setFromObject(vp.sync.objectFor(id)).getCenter(new THREE.Vector3()).project(vp.camera), r = vp.pad.getBoundingClientRect();
+    return { x: r.x + (v.x + 1) / 2 * r.width, y: r.y + (1 - v.y) / 2 * r.height }; }, id);
+  for (const [name, item, original] of [['surface', p.surfaces[0].id, p.surfaces[0].id], ['projector', p.projectors[0].id, p.projectors[0].id], ['seat', p.seats[0].id, p.seats[0].id], ['camera', p.cameras[0].id, p.cameras[0].id], ['group', p.surfaces[1].id, p.nodes[0].id]]) {
+    const q = await bodyOf(`${eff}~1~${item}`);
+    await page.mouse.click(q.x, q.y); expect(await picked(), name).toEqual([eff]);
+    await page.waitForTimeout(600); await page.mouse.dblclick(q.x, q.y); expect(await picked(), name).toEqual([original]);
+    if (name === 'projector') { await expect(page.locator('.inspector')).toContainText('PJ 1'); if (process.env.COPY_SHOT) await page.screenshot({ path: process.env.COPY_SHOT }); }
+    await page.waitForTimeout(600);
+  }
+  expect((await P(page)).effectors[0]).toEqual(p.effectors[0]); // only the selection changed
+});

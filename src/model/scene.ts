@@ -230,6 +230,18 @@ function mirrorPose<T extends Element>(x: T, c: Vector3, axis: 'x' | 'y' | 'z', 
 // Generated copies (effector or instance) carry the generator's id, so a click on one picks the generator.
 export const copyId = (genId: string, i: number, srcId: string) => `${genId}~${i}~${srcId}`;
 export const effectorOfCopy = (id: string) => (id.includes('~') ? id.split('~')[0] : null);
+// What an effector's copy was made from: the item itself, or the group or component copy that holds it when the effector repeats that.
+export function originalOf(p: Project, copy: string): string | undefined {
+  const maker = (id: string) => p.effectors.find((e) => e.id === effectorOfCopy(id)), e = maker(copy);
+  if (!e) return;
+  let id = copy;
+  while (maker(id)) id = id.split('~').slice(2).join('~'); // an effector inside an effector
+  id = effectorOfCopy(id) ?? id; // a component copy is one thing
+  const x = findPosed(p, id);
+  if (!x) return;
+  const up = [x, ...ancestors(p, x)], top = up.findIndex((n) => n.parentId === e.id || e.sourceIds.includes(n.id));
+  return up.slice(0, top + 1).filter((n) => isNode(n) && (n.type === 'group' || n.component)).at(-1)?.id ?? id;
+}
 
 // Copies made so far, by the effector or component copy that makes them: each is worked out once, and one still being made counts as empty (nothing repeats itself).
 type Made = Map<string, Element[]>;

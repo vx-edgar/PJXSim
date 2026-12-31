@@ -42,6 +42,7 @@
 - **0 to 500 lux and Rainbow everywhere:** older projects start once on 0 to 500 lux and the other set maximums, also if they had a scale of their own, and **Map colours** goes back to **Rainbow** once on each device. What you type or choose after that stays. See [The legend](18-analysis.md#the-legend).
 - **No more amber cast from a seat:** the view from a seat you had selected was tinted amber all over. It now shows its true colours.
 - **Click something locked to find it:** a click on any part of a locked group selects that group and marks it in the Scene list. It stays locked: no handles, and it can't be deleted until you unlock it. A locked single item works the same; items on a locked layer still can't be clicked. See [Select in the view](05-selecting.md#select-in-the-view).
+- **Double-click a copy to select its original:** in a **Line**, **Circle** or **Symmetry**, a click on any copy selects the array, and a double-click the projector, surface or other item it was made from. A click on a copied projector, seat or camera used to select nothing useful. See [Find the original](23-live-copies.md#find-the-original).
 
 ## 30 December 2026
 

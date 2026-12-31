@@ -68,9 +68,9 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Organise › Anchor': { tip: 'Anchor holding the selection', key: '@anchor', desc: 'An anchor is a handle that carries its members when moved; members stay clickable on their own.' },
   'Organise › Group': { tip: 'Group the selection', key: '@group', desc: 'Groups move as one; a click on any member picks the whole group.' },
   'Organise › Component': { tip: 'Make the selection a component', key: '@component', desc: 'Turns the selection into a component. Every copy you place is equal: double-click any copy to edit it, and all copies change together.' },
-  'Copies › Line': { tip: 'Line array of the selection', key: '@line', desc: 'Live copies in a row with a set step. Change the source and every copy follows; Bake turns them into plain items.' },
-  'Copies › Circle': { tip: 'Circular array of the selection', key: '@circle', desc: 'Live copies around a centre, over a set angle or a full circle.' },
-  'Copies › Symmetry': { tip: 'Mirror copy of the selection', key: '@symmetry', desc: 'A live mirrored copy across the X, Y or Z plane. Projectors are placed mirrored, never flipped.' },
+  'Copies › Line': { tip: 'Line array of the selection', key: '@line', desc: 'Live copies in a row with a set step. Change the source and every copy follows; double-click a copy to select the source; Bake turns them into plain items.' },
+  'Copies › Circle': { tip: 'Circular array of the selection', key: '@circle', desc: 'Live copies around a centre, over a set angle or a full circle. Double-click a copy to select its source.' },
+  'Copies › Symmetry': { tip: 'Mirror copy of the selection', key: '@symmetry', desc: 'A live mirrored copy across the X, Y or Z plane. Projectors are placed mirrored, never flipped. Double-click the copy to select its source.' },
 
   // ---------- view bar
   Perspective: { tip: '3D view', key: '@persp', desc: 'Pan with the left mouse button, orbit with the right (around the point under the cursor), zoom with the wheel. Fly with W A S D.' },

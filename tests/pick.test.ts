@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { headOf, pickKind, pickLocked, allOfKind } from '../src/model/pick';
+import { originalOf } from '../src/model/scene';
 import { emptyProject, createSurface } from '../src/model/project';
 import { createProjector } from '../src/model/projector';
 
@@ -63,5 +64,34 @@ describe('headings of the scene list', () => {
     p.nodes.push(node('import', { parentId: 'both' }), node('both'), node('origin', { type: 'anchor' }), node('empty'));
     const head = (id: string) => headOf(p, p.nodes.find((n) => n.id === id)!);
     expect(['import', 'both', 'origin', 'empty', 'g', 'rig'].map(head)).toEqual(['model', 'model', 'folder', 'folder', 'folder', 'folder']);
+  });
+});
+describe('the original behind an effector\'s copy', () => {
+  const eff = (id: string, sourceIds: string[], x: object = {}) => ({ id, name: id, effect: 'line', step: [1, 0, 0], axis: 'x', angleDeg: 360, count: 3, position: [0, 0, 0], visible: true, sourceIds, ...x }) as any;
+  const inEffector = (id: string, parentId: string) => ({ ...createProjector(), id, parentId }) as any;
+  it('is the item itself, also through an effector inside an effector', () => {
+    const p = emptyProject();
+    p.projectors = [inEffector('a', 'inner')];
+    p.effectors = [eff('inner', ['a'], { parentId: 'outer' }), eff('outer', ['inner'])];
+    expect(originalOf(p, 'inner~1~a')).toBe('a');
+    expect(originalOf(p, 'outer~2~a')).toBe('a');
+    expect(originalOf(p, 'outer~2~inner~1~a')).toBe('a');
+    expect(originalOf(p, 'a')).toBeUndefined(); // no copy
+  });
+  it('is the group or component copy, when that is what the effector repeats', () => {
+    const p = emptyProject();
+    p.nodes = [node('g', { parentId: 'e' }), node('stand', { type: 'anchor', parentId: 'e' }), node('comp', { component: true })];
+    p.projectors = [inEffector('a', 'g'), inEffector('b', 'stand'), inEffector('c', 'comp')];
+    p.instances = [{ id: 'ins', name: 'ins', componentId: 'comp', position: [0, 0, 0], rotation: [0, 0, 0], visible: true, parentId: 'e' } as any];
+    p.effectors = [eff('e', ['g', 'stand', 'ins'])];
+    expect(originalOf(p, 'e~1~a')).toBe('g');
+    expect(originalOf(p, 'e~1~b')).toBe('b'); // an anchor's members are picked on their own
+    expect(originalOf(p, 'e~1~ins~0~c')).toBe('ins');
+    expect(originalOf(p, 'ins~0~c')).toBeUndefined(); // a component copy is opened instead
+  });
+  it('leaves out a group that is not repeated itself', () => {
+    const p = emptyProject();
+    p.nodes = [node('g')]; p.projectors = [inEffector('a', 'g')]; p.effectors = [eff('e', ['a'], { parentId: 'g' })];
+    expect(originalOf(p, 'e~1~a')).toBe('a');
   });
 });

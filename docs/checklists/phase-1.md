@@ -1099,3 +1099,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Lock a group in the Scene list, then click one of its parts in the 3D view: the group is selected and marked in the Scene list, its lock stays on, and no handles show.
 - [ ] Press **Delete**: it stays, with a message to unlock first.
 - [ ] Lock one item inside a group that is not locked, and click it: that item is selected, not the group.
+
+## Double-click a copy to select its original (31 December)
+
+- [ ] Make a **Line** of four projectors. Click the third: the line is selected. Double-click it: **PJ 1**, the original, is selected, in the view and in the Scene list.
+- [ ] The same in a **Circle** and a **Symmetry**, and with a surface, a seat and a camera.
+- [ ] With a group in the line: a double-click on a copy selects the group, and **Enter** goes inside it.

@@ -12,7 +12,7 @@ Pick what you want to work on, in the view or in the list.
 2. In the Scene list, **Shift-click** selects a range and **Ctrl/⌘-click** adds or removes one item.
 3. Press **Esc** to select nothing.
 
-A click on a member of a **group** picks the whole group, and a **double-click** goes [inside it](21-groups-and-anchors.md#edit-inside-a-group); a member of an **anchor** can be picked on its own. A click on something **locked** selects it too, or the locked group it is part of, and marks it in the Scene list. It stays locked: no handles, and it can't be deleted until you unlock it.
+A click on a member of a **group** picks the whole group, and a **double-click** goes [inside it](21-groups-and-anchors.md#edit-inside-a-group); a member of an **anchor** can be picked on its own. On a copy made by **Line**, **Circle** or **Symmetry**, a click picks the array and a double-click [the original](23-live-copies.md#find-the-original). A click on something **locked** selects it too, or the locked group it is part of, and marks it in the Scene list. It stays locked: no handles, and it can't be deleted until you unlock it.
 
 ## See what a click will pick
 

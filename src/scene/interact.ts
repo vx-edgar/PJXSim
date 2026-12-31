@@ -21,7 +21,7 @@ import { caught, type Rect } from './marquee';
 import { rotToUp } from '../core/axes';
 import { collectClip, pasteClip, holdersOf, release } from '../model/clipboard';
 import { isStructure } from '../model/structures';
-import { moveNode, moveItems, pickTarget, isInside, untieEnd, effectorOfCopy, canOpen, groupAround, isLocked, findPosed, canScale, scaleSurface, setPivotWorld, pivotWorld, originForPivot, matrixOf, onActiveLayer } from '../model/scene';
+import { moveNode, moveItems, pickTarget, isInside, untieEnd, effectorOfCopy, originalOf, onLockedLayer, canOpen, groupAround, isLocked, findPosed, canScale, scaleSurface, setPivotWorld, pivotWorld, originForPivot, matrixOf, onActiveLayer } from '../model/scene';
 
 export type Tool = 'select' | 'move' | 'rotate' | 'scale' | 'pivot' | 'measure' | 'tape'; // pivot: move the anchor point, not the element
 import type { Posed } from '../model/scene';
@@ -99,10 +99,11 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   function pickId(e: { clientX: number; clientY: number }) { return clicked(idsUnder(e)); }
   // What a click picks: what isn't locked first, else what holds the lock. It stays locked: no handles, no delete.
   const clicked = (under: string[], open = store.open.value) => pickFrom(under, false, open) ?? pickLocked(store.project.value, under, pickFilter.value, open);
-  function idsUnder(e: { clientX: number; clientY: number }) {
+  function itemsUnder(e: { clientX: number; clientY: number }) {
     ray(e).layers.enableAll();
-    return raycaster.intersectObjects(vp.sync.pickables(), true).map((h) => vp.sync.idFor(h.object)).filter((x) => !!x) as string[];
+    return raycaster.intersectObjects(vp.sync.pickables(), true).map((h) => vp.sync.itemFor(h.object)).filter((x) => !!x) as string[];
   }
+  const idsUnder = (e: { clientX: number; clientY: number }) => itemsUnder(e).map((id) => effectorOfCopy(id) ?? id); // a live copy counts as what makes it
   function pickFrom(under: string[], anyLock = false, open = store.open.value) {
     if (pickFilter.value !== 'all') return pickKind(store.project.value, under, pickFilter.value, open, anyLock);
     const id = under[0];
@@ -542,11 +543,14 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   dom.addEventListener('pointerleave', () => { hover.value = null; });
 
   // Right drag orbits, so the ring opens on release, and only when the mouse stayed put (Mac fires contextmenu on press).
-  // double-click a group or a component copy to go into it and pick what is inside (like SketchUp); every copy of a component changes with it
+  // double-click a group or a component copy to go into it and pick what is inside (like SketchUp); every copy of a component changes with it.
+  // An effector's copy: its original.
   dom.addEventListener('dblclick', (e) => {
     if (measuring() || e.altKey || selectMany.value || pickFilter.value === 'part') return;
     const id = pickId(e), p = store.project.value;
-    if (id && id !== store.open.value && canOpen(p, id)) { actions.openComponent(id); reHandles(); }
+    if (id && id !== store.open.value && canOpen(p, id)) { actions.openComponent(id); reHandles(); return; }
+    const copy = pickFilter.value === 'all' ? itemsUnder(e)[0] : undefined, from = copy && effectorOfCopy(copy) === id && originalOf(p, copy);
+    if (from && !onLockedLayer(p, from)) { actions.select([from]); reHandles(); }
   });
   dom.addEventListener('contextmenu', (e) => e.preventDefault());
   dom.addEventListener('pointerup', (e) => {
