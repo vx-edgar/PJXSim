@@ -875,7 +875,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 ## Window style: Classic and Modern (30 December)
 
 - [ ] Desktop app: **Settings**, **Look**, **Window style**, pick **Modern**: the window changes at once. Pick **Classic**: it is back as before.
-- [ ] On the Windows PC: menus at the top, the command bar, **Home** to **Settings** on the left. Add a projector from **Insert**.
+- [ ] On the Windows PC: everything stands where Classic has it, with a name under each button of the top bar, **Anchor** to **Duplicate** in the middle. Add a projector from **Add**.
+- [ ] On the Windows PC: nothing selected, **Group** to **Duplicate** are grey; select a projector, **Through lens**, **Solo** and **Lock aim** come after them.
+- [ ] On the Windows PC: the grey handles on the edges of the panels hide and show them. Settings is a window over the stage. Home has the same look.
 - [ ] On a Mac: the stage goes on under the panels; the two panel buttons hide and show them.
 - [ ] On a Mac: **Settings**, **Home**, **Undo**, **Report** and **Share** are buttons with their names in the tool bar; **⌘ ,** opens Settings.
 - [ ] On a Mac: select a projector, a person, two items, a group, a component and an array in turn: the bar under the views changes with each, goes when nothing is selected, and steps aside while you drag a handle.

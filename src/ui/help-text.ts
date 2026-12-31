@@ -623,8 +623,6 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'ring.pan': { name: 'Pan', tip: 'Slide or scroll the ring to turn the projector sideways', desc: 'Not available while the aim is locked. Scroll the wheel over it: up is more, Shift is coarse, Ctrl is fine.' },
   'ring.tilt': { name: 'Tilt', tip: 'Slide or scroll the ring to tilt the projector up or down', desc: 'Not available while the aim is locked. Scroll the wheel over it: up is more, Shift is coarse, Ctrl is fine.' },
   'modern.panel': { name: 'Panel', tip: 'Show or hide this panel', desc: 'Hide the panels to give the stage the whole window.' },
-  'modern.rail.scene': { name: 'Scene', tip: 'The list of items', desc: 'Press it again to hide the panel.' },
-  'modern.rail.layers': { name: 'Layers', tip: 'Display layers', desc: 'Press it again to hide the panel.' },
   'stats.more': { name: 'All figures', tip: 'Show the table of figures', desc: 'Smallest, average and largest brightness and pixel size, and the rest of the table. Every brightness is an estimate.' },
   'Edit › Cut': { name: 'Cut', tip: 'Take the selection away, to paste it', key: '@cut' }, 'Edit › Copy': { name: 'Copy', tip: 'Copy the selection', key: '@copy' }, 'Edit › Paste': { name: 'Paste', tip: 'Add what you copied', key: '@paste' },
   'Edit › Selection on / off': { name: 'Selection on / off', tip: 'Switch the selected items off or on', key: '@enabled', desc: 'An item that is off stays in the project but takes no part: no light, no shadow, not in the figures.' },
