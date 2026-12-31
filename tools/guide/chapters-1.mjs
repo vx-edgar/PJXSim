@@ -78,6 +78,10 @@ export default {
     await s.run(({ A, commit, P }) => { A.addSurface('truss-line'); commit((d) => { const t = d.surfaces.at(-1); d.projectors.forEach((p, i) => { p.position = [t.position[0] - 2 + i * 4, t.position[1] - 0.6, t.position[2]]; }); }); A.select([P().surfaces.at(-1).id]); }); await s.cam([5, -14, 6], [0, -2, 3]);
     await s.page.getByRole('button', { name: 'Select several' }).click(); await s.run(({ A, P }) => A.select([P().surfaces.at(-1).id, ...P().projectors.map((p) => p.id)])); await s.wait(5000);
     await s.shot('05-several', { marks: [[s.page.getByRole('button', { name: 'Select several' })]] });
+    await s.page.getByRole('button', { name: 'Select several' }).click(); await s.run(({ A }) => A.select([])); await s.page.getByRole('radio', { name: 'Select only' }).click(); await s.wait(5000); // the tip is gone by then
+    const cdp = await s.page.context().newCDPSession(s.page), pad = await s.page.locator('.view-pad').boundingBox(), stroke = async (type, fx, fy) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: fx == null ? [] : [{ x: pad.x + pad.width * fx, y: pad.y + pad.height * fy }] });
+    await stroke('touchStart', 0.72, 0.66); await stroke('touchMove', 0.6, 0.5); await stroke('touchMove', 0.34, 0.24); await s.wait(600);
+    await s.shot('05-marquee', { marks: [[s.page.getByRole('radio', { name: 'Select only' })]], mouse: null }); await stroke('touchEnd');
   },
   '06': async () => {
     let s = await flat(bars);

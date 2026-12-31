@@ -14,6 +14,21 @@ Pick what you want to work on, in the view or in the list.
 
 A click on a member of a **group** picks the whole group, and a **double-click** goes [inside it](21-groups-and-anchors.md#edit-inside-a-group); a member of an **anchor** can be picked on its own. Locked items can only be picked in the Scene list.
 
+## Draw a marquee on an iPad
+
+**What it is for:** picking everything in one area with a single stroke of the Pencil or a finger, as in CAD.
+
+**How to use it**
+
+1. Press **Select only**, the arrow in the tool bar. One finger or the Pencil now selects and no longer turns the view.
+2. Drag over what you want. **To the right** (solid line) takes what is all inside the rectangle. **To the left** (dashed line) takes whatever it touches, also partly.
+3. A tap still picks one item. Two fingers still move and zoom the view.
+4. Press **Select only** again to turn the view with one finger. The items stay selected.
+
+It takes what stands behind other things too. A group counts as one item, and locked items stay out. Set **Everything** at the bottom of the left panel to a type, such as **Projectors**, to pick only those. While [Select several](#select-several-on-an-ipad) is on, each marquee adds to what you picked.
+
+![A marquee drawn to the left, over two projectors, a truss and a wall](img/05-marquee.jpg)
+
 ## Select several on an iPad
 
 **What it is for:** picking different things together with your finger, such as a structure and its projectors, to move, group, copy or delete them in one go.

@@ -524,6 +524,7 @@ input[type=color].dot::-webkit-color-swatch-wrapper { padding: 0; } input[type=c
 input[type=color] { width: 36px; height: 26px; padding: 0 2px; background: var(--ground); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
 
 /* value by the cursor while moving / rotating, and the box to type an exact one */
+.marquee { position: fixed; z-index: 5; pointer-events: none; box-sizing: border-box; border: 1px solid #fff; background: rgba(255, 255, 255, .08); } .marquee.touching { border-style: dashed; }
 .cursor-tag { position: fixed; z-index: 35; pointer-events: none; padding: 3px 8px; background: rgba(29, 29, 29, .95); border: 1px solid var(--line); border-radius: var(--r-m); font-variant-numeric: tabular-nums; font-weight: 600; }
 .cursor-tag.type-box { pointer-events: auto; display: flex; align-items: center; gap: 6px; padding: 4px 6px; }
 .cursor-tag.type-box.tape { pointer-events: none; } /* it follows the cursor: never in the way of a click */

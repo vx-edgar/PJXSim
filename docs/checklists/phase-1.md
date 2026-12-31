@@ -1042,3 +1042,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Select a wall and press **M**, **R**, then **E**: the handles are a deep red, green and blue, not pastel. Drag one: it turns bright and the others fade.
 - [ ] The same on the iPad with the solid handles.
+
+## Marquee on the iPad (31 December)
+
+- [ ] Press the arrow (**Select only**) and drag the Pencil over a few items, to the right: only what is all inside is selected, and the view stands still.
+- [ ] Drag to the left: the line is dashed and whatever it touches is selected. The same with a finger.
+- [ ] Two fingers still move and zoom the view. Press the arrow again: one finger turns the view as before.

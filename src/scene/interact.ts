@@ -1,4 +1,4 @@
-// Mouse and keyboard in the 3D view: click to select, handles move / rotate / scale (M / R / E), V select only, T measure, Shift + T tape, P anchor point, N snap, WASD to fly, G grid,
+// Mouse and keyboard in the 3D view: click to select, handles move / rotate / scale (M / R / E), V select only (on a tablet a marquee), T measure, Shift + T tape, P anchor point, N snap, WASD to fly, G grid,
 // snapping, Alt-click to aim, right-click menu, Delete key, measure tool, hover readout.
 import * as THREE from 'three';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
@@ -17,10 +17,11 @@ import { rayDirection, frustumAtUnit } from '../model/frustum';
 import { basis, clampToLens } from '../model/projector';
 import { HELPER_LAYER, SURFACE_LAYER } from '../analysis/shadowmaps';
 import { newId } from '../core/ids';
+import { caught, type Rect } from './marquee';
 import { rotToUp } from '../core/axes';
 import { collectClip, pasteClip, holdersOf, release } from '../model/clipboard';
 import { isStructure } from '../model/structures';
-import { moveNode, moveItems, pickTarget, isInside, canOpen, isLocked, findPosed, canScale, scaleSurface, setPivotWorld, pivotWorld, originForPivot, matrixOf, onActiveLayer } from '../model/scene';
+import { moveNode, moveItems, pickTarget, isInside, effectorOfCopy, canOpen, isLocked, findPosed, canScale, scaleSurface, setPivotWorld, pivotWorld, originForPivot, matrixOf, onActiveLayer } from '../model/scene';
 
 export type Tool = 'select' | 'move' | 'rotate' | 'scale' | 'pivot' | 'measure' | 'tape'; // pivot: move the anchor point, not the element
 import type { Posed } from '../model/scene';
@@ -32,6 +33,8 @@ export const dragging = signal(false); // a handle is held: what follows the sel
 export const measuring = () => tool.value === 'measure' || tool.value === 'tape'; // both click points with the snapping crosshair
 export const pickFilter = signal<Kind>('all'); // the selection filter: the only kind of item a click in the view selects
 export const selectMany = signal(false); // Select several, on a tablet: a tap adds an item to the selection or lets go of it (ui/SelectFilter.tsx)
+// Select on a tablet: a finger or the Pencil draws a rectangle over what to pick, as in CAD, and one finger no longer turns the view. From (x0, y0) to (x1, y1) on the page.
+export const marquee = signal<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
 // The selection after a tap on this item while Select several is on.
 export const toggled = (ids: string[], id: string) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
 export const hover = signal<{ point: Vec3; normal: Vec3; surfaceId?: string; x: number; y: number } | null>(null);
@@ -89,7 +92,10 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   }
   function pickId(e: PointerEvent | MouseEvent, anyLock = false) {
     ray(e).layers.enableAll();
-    const under = raycaster.intersectObjects(vp.sync.pickables(), true).map((h) => vp.sync.idFor(h.object)).filter((x) => !!x) as string[];
+    return targetOf(raycaster.intersectObjects(vp.sync.pickables(), true).map((h) => vp.sync.idFor(h.object)).filter((x) => !!x) as string[], anyLock);
+  }
+  // What a click on these (nearest first) selects.
+  function targetOf(under: string[], anyLock = false) {
     if (pickFilter.value !== 'all') return pickKind(store.project.value, under, pickFilter.value, store.open.value, anyLock);
     const id = under[0];
     const t = id && pickTarget(store.project.value, id, store.open.value); // grouped elements pick their group (inside an open component, its parts)
@@ -415,9 +421,13 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (typeof v === 'object' && 'seat' in v) { seatClick = { x: e.clientX, y: e.clientY }; return; } // a click in a seat view leaves it (pointerup)
     if (measuring()) return;
     if (e.altKey) return;
+    if (draws(e)) { aimPop.value = null; dropBox(); down = null; if (e.isPrimary) box = { x: e.clientX, y: e.clientY, id: e.pointerId, pen: e.pointerType === 'pen' }; return; } // a second finger: a pinch, no marquee
     if (edgeHover) { edgeDrag = edgeHover; vp.orbit.enabled = false; dom.setPointerCapture(e.pointerId); down = null; return; }
     aimPop.value = null;
     if (aimHover) { aimDrag = { id: aimHover, x: e.clientX, y: e.clientY, moved: false }; vp.orbit.enabled = false; dom.setPointerCapture(e.pointerId); down = null; return; }
+    press(e);
+  });
+  function press(e: PointerEvent) {
     if (pickFilter.value === 'part' || selectMany.value) { down = e.isPrimary ? { x: e.clientX, y: e.clientY, id: undefined } : null; return; } // on release, so a drag still turns the view; not after a pinch
     let id = pickId(e);
     while (store.open.value && id && !isInside(store.project.value, id, store.open.value)) { actions.closeComponent(); id = pickId(e); } // a click outside the open group or component closes it
@@ -432,7 +442,37 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     }
     if (!store.selection.value.includes(id)) actions.select([id]);
     reHandles(); // clicking only selects: moving is done with the handles, so a click can't nudge anything
+  }
+
+  // ---- Select on a tablet: the marquee (scene/marquee.ts). To the right it takes what is all inside, to the left whatever it touches ----
+  let box: { x: number; y: number; id: number; pen: boolean } | null = null;
+  const dropBox = () => { box = null; marquee.value = null; };
+  const draws = (e: PointerEvent) => tool.value === 'select' && e.pointerType !== 'mouse' && document.documentElement.classList.contains('touch');
+  dom.addEventListener('pointerdown', (e) => { // before the camera's own listener
+    if (box?.pen && e.pointerType === 'touch') { e.stopImmediatePropagation(); return; } // the hand that rests on the glass
+    const on = draws(e);
+    vp.orbit.touches.ONE = on ? null : THREE.TOUCH.ROTATE; vp.orbit.mouseButtons.LEFT = on ? null : THREE.MOUSE.PAN; // the Pencil counts as a mouse there
+  }, true);
+  dom.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== box?.id || (!marquee.value && Math.hypot(e.clientX - box.x, e.clientY - box.y) <= 10)) return;
+    const b = dom.getBoundingClientRect();
+    marquee.value = { x0: box.x, y0: box.y, x1: THREE.MathUtils.clamp(e.clientX, b.left, b.right), y1: THREE.MathUtils.clamp(e.clientY, b.top, b.bottom) };
   });
+  dom.addEventListener('pointercancel', (e) => { if (e.pointerId === box?.id) dropBox(); });
+  function takeInside({ x0, y0, x1, y1 }: NonNullable<typeof marquee.value>) {
+    const b = dom.getBoundingClientRect(), X = (x: number) => ((x - b.left) / b.width) * 2 - 1, Y = (y: number) => 1 - ((y - b.top) / b.height) * 2;
+    const r: Rect = [X(Math.min(x0, x1)), Y(Math.max(y0, y1)), X(Math.max(x0, x1)), Y(Math.min(y0, y1))];
+    const p = store.project.value, open = store.open.value, touching = x1 < x0, got = new Map<string, boolean>(); // a group: any of it touched, or all of it inside
+    for (const root of vp.sync.pickables()) {
+      const at = vp.sync.idFor(root), id = at && (effectorOfCopy(at) ?? at), t = id && targetOf([id]);
+      if (!t || got.get(t) === touching || (open && (t === open || !isInside(p, t, open)))) continue;
+      if (pickFilter.value === 'part') { let joined = false; root.traverse((o: THREE.Object3D) => { joined ||= !!(o as THREE.Mesh).geometry?.userData.parts; }); if (joined) continue; } // one item: its parts come out of it one tap at a time
+      const c = caught(root, vp.camera, r);
+      got.set(t, touching ? c !== 'out' : c === 'in');
+    }
+    const ids = [...got].filter(([, yes]) => yes).map(([id]) => id);
+    actions.select(selectMany.value ? [...new Set([...store.selection.value, ...ids])] : ids); reHandles();
+  }
 
   dom.addEventListener('pointermove', (e) => {
     if (e.buttons) return;
@@ -447,6 +487,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
       if (!a.moved) { actions.select([a.id]); reHandles(); ring.value = { x: e.clientX, y: e.clientY, point: null, targetId: a.id, projectorId: a.id, aim: true }; }
       return;
     }
+    if (box && e.pointerId === box.id) { const m = marquee.value; dropBox(); if (m) return takeInside(m); press(e); } // no marquee: a tap, which counts as a click
     if (seatClick) { const c = seatClick; seatClick = null; if (e.button === 0 && Math.hypot(e.clientX - c.x, e.clientY - c.y) <= 4) vp.leaveSeat(); return; }
     const d = down;
     down = null;
@@ -487,7 +528,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     letGo();
     if (e.pointerType === 'mouse' || !e.isPrimary || second || measuring()) return;
     hold = { x: e.clientX, y: e.clientY, timer: window.setTimeout(() => {
-      hold = null; seatClick = null; down = null; // holding in a seat view doesn't leave it, and is not a tap
+      hold = null; seatClick = null; down = null; dropBox(); // holding in a seat view doesn't leave it, and is not a tap
       // end the touch for the camera and the handles, so a finger still sliding moves nothing behind the ring
       dom.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: e.pointerId, pointerType: e.pointerType, button: 0, clientX: e.clientX, clientY: e.clientY }));
       typeBox.value = null; // holding on a handle is not a click on it

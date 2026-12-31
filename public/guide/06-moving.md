@@ -10,7 +10,7 @@ The tool bar under the view holds the tools. Each has a key.
 | **Rotate** | R | Turn it |
 | **Scale** | E | Make a surface or model bigger or smaller |
 | **Anchor point** | P | Choose the point it turns around |
-| **Select only** | V | Click without any handles in the way |
+| **Select only** | V | Click without any handles in the way; on an iPad, [draw a marquee](05-selecting.md#draw-a-marquee-on-an-ipad) |
 | **Measure** | T | [Dimensions](07-measuring.md) |
 | **Tape** | ⇧ T | [Dotted guides](07-measuring.md#tape-and-guides) |
 

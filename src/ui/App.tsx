@@ -28,7 +28,7 @@ import { ClearancePanel, startClearance } from './Clearance';
 import { HeldValue, Stepper } from './Stepper';
 import { RotateSliders } from './RotateSliders';
 import { SeatStick } from './SeatStick';
-import { Readout, ContextMenu, Toasts, ToolBar, TransformTag, TypeBox, ComponentBanner, SoloBanner } from './Overlays';
+import { Readout, ContextMenu, Toasts, ToolBar, Marquee, TransformTag, TypeBox, ComponentBanner, SoloBanner } from './Overlays';
 import { StartScreen } from './StartScreen';
 
 // A window loaded the first time it opens (it keeps the app's first download small).
@@ -124,7 +124,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
         <InfoPanel />
       </aside>
       <Readout />
-      <TransformTag />
+      <Marquee /><TransformTag />
       <TypeBox />
       <Stepper />
       <HeldValue />

@@ -38,6 +38,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Split view](04-moving-around.md#split-view) | Working in plan, elevation and 3D at the same time, like a CAD program |
 | [Show or hide the panels](04-moving-around.md#show-or-hide-the-panels) | Giving the 3D view the whole window |
 | [Select in the view](05-selecting.md#select-in-the-view) | Telling the app which item you want to change |
+| [Draw a marquee on an iPad](05-selecting.md#draw-a-marquee-on-an-ipad) | Picking everything in one area with a single stroke of the Pencil or a finger |
 | [Select several on an iPad](05-selecting.md#select-several-on-an-ipad) | Picking different things together with your finger, such as a structure and its projectors |
 | [Select every item of a type](05-selecting.md#select-every-item-of-a-type) | Changing all projectors at once, or picking a projector that stands behind a wall |
 | [The Scene list](05-selecting.md#the-scene-list) | Finding, grouping, hiding and locking anything in the project |

@@ -9,7 +9,7 @@ import { InsertItems } from './AddPanel';
 import { app, listSide, openWarp, shut } from './app-parts';
 import { hintOf } from '../core/keys';
 import { transformLive, typeBox } from '../scene/interact';
-import { hover, contextMenu, tool, selectMany, measuring, measureStart, measureSnap, measureSnapKind, measureLevel, measureLive, gizmoSpace, type Tool } from '../scene/interact';
+import { hover, contextMenu, tool, selectMany, marquee, measuring, measureStart, measureSnap, measureSnapKind, measureLevel, measureLive, gizmoSpace, type Tool } from '../scene/interact';
 import { SelectFilter } from './SelectFilter';
 import { ActiveLayer } from './Outliner';
 import { useRows } from './rows';
@@ -181,6 +181,7 @@ export function Toasts() {
 export const Bar = ({ at, name }: { at: number | null; name: string }) =>
   <i class={`bar${at === null ? ' runs' : ''}`} role="progressbar" aria-label={name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={at === null ? undefined : Math.round(at * 100)}><i style={at === null ? undefined : { transform: `scaleX(${at})` }} /></i>;
 
+const tablet = () => document.documentElement.classList.contains('touch');
 const TOOLS: [Tool, string, (p: { size?: number }) => any][] = [
   ['move', 'Move', IconMove], ['rotate', 'Rotate', IconRotate], ['scale', 'Scale', IconScale], ['pivot', 'Anchor point', IconAnchor], ['select', 'Select only', IconPointer], ['measure', 'Measure', IconRuler], ['tape', 'Tape', IconTape]];
 
@@ -210,7 +211,7 @@ export function ToolBar() {
     <div class="toolbar" ref={useRows()}>
       <div class="seg" role="radiogroup" aria-label="Tool">
         {TOOLS.map(([k, n, Icon]) => <button key={k} role="radio" aria-label={n} aria-checked={tool.value === k} class={tool.value === k ? 'on' : ''} title={n}
-          onClick={() => { tool.value = k; selectMany.value = false; measureStart.value = null; refreshHandles(); }}><Icon size={14} /></button>)}
+          onClick={() => { tool.value = k === 'select' && tool.value === k && tablet() ? 'move' : k; if (tool.value !== 'select') selectMany.value = false; else if (tablet()) toast('Drag over what you want: to the right takes what is all inside, to the left whatever it touches. Press Select again to turn the view.'); measureStart.value = null; refreshHandles(); }}><Icon size={14} /></button>)}
       </div>
       {shut.value[listSide()] && <><SelectFilter /><ActiveLayer /></>}
       <div class="seg quiet" role="group" aria-label="Snapping">
@@ -233,6 +234,12 @@ export function ToolBar() {
       {!measuring() && <span class="hint idle">Drag handles to move (Alt: copy) · WASD fly · right-click for more · Alt-click aims</span>}
     </div>
   );
+}
+
+// The rectangle drawn with Select on a tablet: solid to the right (all inside), dashed to the left (touched).
+export function Marquee() {
+  const m = marquee.value;
+  return m && <div class={`marquee${m.x1 < m.x0 ? ' touching' : ''}`} style={{ left: `${Math.min(m.x0, m.x1)}px`, top: `${Math.min(m.y0, m.y1)}px`, width: `${Math.abs(m.x1 - m.x0)}px`, height: `${Math.abs(m.y1 - m.y0)}px` }} />;
 }
 
 // Distance, angle or scale so far, by the cursor while a handle is dragged.
