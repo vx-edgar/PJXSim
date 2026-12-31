@@ -79,6 +79,10 @@ test('band shares: area per equal band, out-of-range values in the end bands', a
   const v = [{ v: -5, area: 1 }, { v: 10, area: 1 }, { v: 55, area: 2 }, { v: 99, area: 1 }, { v: 500, area: 5 }];
   expect(bandShares(v, 0, 100, 4)).toEqual([20, 0, 20, 60]);
   expect(bandShares([], 0, 1, 3)).toEqual([0, 0, 0]);
+  const { stepShares } = await import('../src/analysis/stats');
+  expect(stepShares(v, 0, 100, 4)).toEqual({ shares: [20, 0, 20, 10], over: 50 }); // above the maximum on its own
+  expect(stepShares([{ v: 100, area: 1 }], 0, 100, 4)).toEqual({ shares: [0, 0, 0, 100], over: 0 }); // the maximum itself is still on the scale
+  expect(stepShares(v, 0, 100, 0)).toEqual({ shares: [], over: 50 }); // a smooth scale
 });
 
 describe('fitRange (Auto legend range)', () => {
