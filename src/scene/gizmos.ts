@@ -206,21 +206,25 @@ function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean
   const pix = hit?.normal ? pixelSizeAt(p, hit.point, hit.normal) : null;
   const atCentre = hit?.normal && pix !== null ? `${luxAt(p, hit.point, hit.normal, efficiency).toFixed(0)} lx (estimate)\n${pix.toFixed(1)} mm pixel` : '';
   const text = selected && beamInfo.value ? `${fmtLen(w)}|${fmtLen(h)}|Throw ${p.throwRatio.toFixed(2)}:1|${dist}|${atCentre}|${fmtDiag(w, h)}|${sizeEnd ? 'limit' : ''}` : '';
-  if (g.userData.tagText === text) return;
-  g.userData.tagText = text;
-  for (const t of g.userData.tags ?? []) { t.material.map.dispose(); t.material.dispose(); t.removeFromParent(); }
-  g.userData.tags = [];
+  if (g.userData.tagText !== text) {
+    g.userData.tagText = text;
+    for (const t of g.userData.tags ?? []) { t.material.map.dispose(); t.material.dispose(); t.removeFromParent(); }
+    g.userData.tags = [];
+    if (text) {
+      const plain = (s: string, color?: string, diagonal = false) => label(s, '', 1, color, false, undefined, diagonal); // in regular weight
+      // labels are drawn paler than their colour (no sRGB on the canvas texture): this one lands on the #ff9f43 of a beam at its limit
+      const tags = [plain(fmtLen(w)), plain(fmtLen(h)), plain(`Throw ${p.throwRatio.toFixed(2)}:1`), plain(fmtDiag(w, h), sizeEnd ? '#ff590e' : undefined, true)];
+      if (hit) tags.push(plain(dist));
+      if (atCentre) { const [lux, pixel] = atCentre.split('\n'), t = label(lux, pixel, 1, '#ffffff', false, 34); t.center.set(0.5, 1.6); tags.push(t); } // just under the "+"
+      for (const t of tags) g.add(onHelperLayer(screenSized(t, onScreen(TEXT_SIZE), (t.material.map!.image as HTMLCanvasElement).height, true)));
+      g.userData.tags = tags;
+    }
+  }
   if (!text) return;
-  const [tw, th, tr, , , td] = text.split('|');
-  const px = onScreen(TEXT_SIZE); // in regular weight
-  const at = (t: THREE.Sprite, p: THREE.Vector3) => { t.position.copy(p); g.add(onHelperLayer(screenSized(t, px, (t.material.map!.image as HTMLCanvasElement).height, true))); g.userData.tags.push(t); };
-  at(label(tw, '', 1, undefined, false), V(2).add(V(3)).multiplyScalar(0.5));
-  at(label(th, '', 1, undefined, false), V(3).add(V(0)).multiplyScalar(0.5));
-  at(label(tr, '', 1, undefined, false), V(3));
-  // labels are drawn paler than their colour (no sRGB on the canvas texture): this one lands on the #ff9f43 of a beam at its limit
-  at(label(td, '', 1, sizeEnd ? '#ff590e' : undefined, false, undefined, true), V(2));
-  if (hit) at(label(dist, '', 1, undefined, false), new THREE.Vector3(...(p.fold ? p.fold.c : lens)).lerp(new THREE.Vector3(...(p.fold ? hit.point : sq!.foot)), 0.5));
-  if (hit && atCentre) { const [lux, px] = atCentre.split('\n'), t = label(lux, px, 1, '#ffffff', false, 34); t.center.set(0.5, 1.6); at(t, new THREE.Vector3(...hit.point)); } // just under the "+"
+  // placed every time: a projector moved along a wall keeps the same values, and its labels must still go with it
+  const at = [V(2).add(V(3)).multiplyScalar(0.5), V(3).add(V(0)).multiplyScalar(0.5), V(3), V(2)];
+  if (hit) at.push(new THREE.Vector3(...(p.fold ? p.fold.c : lens)).lerp(new THREE.Vector3(...(p.fold ? hit.point : sq!.foot)), 0.5), new THREE.Vector3(...hit.point));
+  g.userData.tags.forEach((t: THREE.Sprite, i: number) => t.position.copy(at[i]));
 }
 
 export function createSeatGizmo(s: Seat) {

@@ -1472,3 +1472,22 @@ test('a click on an effector\'s copy selects the effector, a double-click its or
   }
   expect((await P(page)).effectors[0]).toEqual(p.effectors[0]); // only the selection changed
 });
+
+test('the values on a beam go along when the projector slides beside a flat wall and none of them changes', async ({ page }) => {
+  await freshPreset(page);
+  await row(page, 'PJ 1').locator('.row-main').click();
+  const look = () => page.evaluate(() => {
+    const { app } = (window as any).__pjx, x = app.store.project.value.projectors.find((y: any) => y.name === 'PJ 1');
+    let g: any; app.vp.scene.traverse((o: any) => { if (o.userData?.tagText) g = o; });
+    const c = app.vp.sync.frameOf(x.id).corners;
+    return { text: g.userData.tagText, tags: g.userData.tags.map((t: any) => t.position.toArray()), corners: [c[3], c[2]] };
+  });
+  const a = await look();
+  expect(a.tags).toHaveLength(6);
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('Move', (d: any) => { d.projectors.find((y: any) => y.name === 'PJ 1').position[0] += 0.5; }); });
+  await expect.poll(async () => (await look()).corners[0][0] - a.corners[0][0]).toBeCloseTo(0.5, 2);
+  const b = await look();
+  expect(b.text).toBe(a.text); // the case that left them behind
+  b.tags.forEach((t: number[], i: number) => expect(t[0] - a.tags[i][0]).toBeCloseTo(0.5, 2));
+  expect(b.tags[2]).toEqual(b.corners[0].map((v: number) => expect.closeTo(v, 4)));
+});
