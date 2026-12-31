@@ -66,10 +66,10 @@ test.describe('tablet', () => {
     await page.evaluate(() => (window as any).__pjx.app.store.undo()); expect((await prj(page)).pan).toBeCloseTo(was.pan, 6); // one undo step
     // a slide to the right makes that axis's own angle bigger, for a projector and for a wall
     for (const kind of ['projectors', 'surfaces']) for (const i of [0, 1, 2]) {
-      const got = await page.evaluate(([kind, i]) => { const { app } = (window as any).__pjx, id = app.store.project.value[kind][0].id;
+      await page.evaluate(([kind, i]) => { const { app } = (window as any).__pjx, id = app.store.project.value[kind][0].id;
         app.store.commit('level', (d: any) => { const x = d[kind][0]; if ('pan' in x) x.pan = x.tilt = x.roll = 0; else x.rotation = [0, 0, 0]; }); app.actions.select([id]); app.refreshHandles();
-        app.turn('xyz'[i as number], 20); app.endTurn(); return new Promise((r) => { app.vp.invalidate(); setTimeout(() => r([...document.querySelectorAll('.turn-sliders output')].map((o) => o.textContent)), 200); }); }, [kind, i] as const);
-      expect(got, `${kind} ${i}`).toEqual([0, 1, 2].map((j) => (j === i ? '20°' : '0°')));
+        app.turn('xyz'[i as number], 20); app.endTurn(); app.vp.invalidate(); }, [kind, i] as const);
+      await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.turn-sliders output')].map((o) => o.textContent)), `${kind} ${i}`).toEqual([0, 1, 2].map((j) => (j === i ? '20°' : '0°')));
     }
   });
 });
