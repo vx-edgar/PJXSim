@@ -681,9 +681,18 @@ test('a dimension has its own colour, a default in Settings, and shows selection
   await page.getByRole('button', { name: 'Use default' }).click();
   await expect.poll(async () => (await state()).colour).toBe('#c6ff00'); // bright yellow-green out of the box
   await page.evaluate(() => { localStorage.setItem('pjx:defaults', JSON.stringify({ ...JSON.parse(localStorage.getItem('pjx:defaults') || '{}'), measureColor: '#ff00ff' })); });
-  await openSettings(page, 'Dimension colour');
+  await openSettings(page, 'Dimensions');
   await page.getByLabel('Default dimension colour').evaluate((el: HTMLInputElement) => { el.value = '#ff00ff'; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); });
   await expect.poll(async () => (await state()).colour).toBe('#ff00ff');
+  // so does the text size, until the dimension has its own
+  const tall = () => page.evaluate(() => (window as any).__pjx.app.vp.sync.objectFor('m1').children.find((o: any) => o.isSprite).scale.y as number), was = await tall();
+  const own = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.measurements[0].textSize), size = page.getByLabel('Default dimension text size');
+  await size.fill('26'); await size.press('Enter');
+  await expect.poll(async () => (await tall()) / was).toBeCloseTo(2, 2);
+  await size.fill('2'); await size.press('Enter'); await expect(size).toHaveValue('26'); // too small to read
+  expect(await own()).toBeUndefined();
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('own', (d: any) => { d.measurements[0].textSize = 13; }));
+  await expect.poll(async () => (await tall()) / was).toBeCloseTo(1, 2);
   // deselected: thin again
   await page.evaluate(() => { (window as any).__pjx.app.actions.select([]); });
   await expect.poll(async () => (await state()).shaft).toBe(false);

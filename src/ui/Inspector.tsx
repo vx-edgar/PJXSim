@@ -2,7 +2,7 @@
 import { hintOf } from '../core/keys';
 import { caseOffset, throwDistance, tipOffset } from '../model/hardware';
 import { focused, glass, SHARP, sharpRange } from '../model/focus';
-import { measureColor, GUIDE_COLOR } from '../core/view-prefs';
+import { measureColor, measureSize, GUIDE_COLOR } from '../core/view-prefs';
 import { ShiftPad } from './ShiftPad';
 import { fmtLen, fmtLens, lenFactor, lenLabel, parseLen } from '../core/length';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -24,7 +24,6 @@ import { dot, sub } from '../core/vec';
 import { rayDirection, imageSizeAt, imageOutside } from '../model/frustum';
 import { chipPart, outputName, outputOf, outputsOf, sameShape, setOutput, shapeName, shapesOf, type Output } from '../model/output';
 import { atLength, formatDistance } from '../scene/measure-math';
-import { TEXT_SIZE } from '../scene/gizmos';
 import { patternOptions, COLOURED, DEFAULT_PATTERN, SURFACE_PATTERN_COLOUR } from '../analysis/patterns';
 import { PatternButton } from './PatternPanel';
 import { newId } from '../core/ids';
@@ -1023,7 +1022,7 @@ function MeasureFields({ m }: { m: Measurement }) {
     <Group title="Measurement"><p class="big-number">{formatDistance(m.a, m.b)}</p>
       <label class="f"><span>Text shown (empty = the distance)</span><input class="field" value={m.label ?? ''} placeholder={formatDistance(m.a, m.b)} onChange={(e) => set('Measurement text', (x) => { x.label = e.currentTarget.value || undefined; })} /></label>
       <label class="f"><span>Note (second line)</span><input class="field" value={m.note ?? ''} onChange={(e) => set('Measurement note', (x) => { x.note = e.currentTarget.value || undefined; })} /></label>
-      <Num label="Text size" unit="px" reset={TEXT_SIZE} value={m.textSize ?? TEXT_SIZE} min={6} digits={0} onCommit={(v) => set('Text size', (x) => { x.textSize = v; })} />
+      <Num label="Text size" unit="px" reset={measureSize.value} value={m.textSize ?? measureSize.value} min={6} digits={0} onCommit={(v) => set('Text size', (x) => { if (v === measureSize.value) delete x.textSize; else x.textSize = v; })} />
       <div class="f inline"><span>Colour</span>
         <input type="color" aria-label="Dimension colour" value={m.color ?? measureColor.value} onInput={(e) => { const c = e.currentTarget.value; app.store.withMerge(`mcol:${m.id}`, () => set('Dimension colour', (x) => { x.color = c; })); }} onChange={() => app.store.endMerge()} />
         {m.color && <button class="btn ghost small" onClick={() => set('Default colour', (x) => { delete x.color; })}>Use default</button>}</div>

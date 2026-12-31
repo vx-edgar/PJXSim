@@ -11,7 +11,7 @@ import { add, scale } from '../core/vec';
 import { cornersAt } from '../model/frustum';
 import { HELPER_LAYER, BODY_LAYER, bodies } from '../analysis/shadowmaps';
 import { closestOnLine, formatDistance } from './measure-math';
-import { showBeams, beamInfo, measureColor, GUIDE_COLOR, proxyBodies, structureWire, splitView, type PaneLook } from '../core/view-prefs';
+import { showBeams, beamInfo, measureColor, measureSize, GUIDE_COLOR, proxyBodies, structureWire, splitView, type PaneLook } from '../core/view-prefs';
 import { fmtDiag, fmtLen } from '../core/length';
 import { luxAt, pixelSizeAt } from '../model/photometry';
 import { meshesIn } from '../library/meshes';
@@ -291,8 +291,8 @@ export function label(text: string, note = '', size = 0.12, color = '#ffd166', b
   return sprite;
 }
 
-// Letters of beam labels and measurements: the same size on screen however big the image is or however far you zoom, on the iPad 75% of it (Edgar).
-export const TEXT_SIZE = 13;
+// Letters of beam labels (measurements: Settings, 13 too): the same size on screen however big the image is or however far you zoom, on the iPad 75% of it (Edgar).
+const TEXT_SIZE = 13;
 const onScreen = (px: number) => px * (document.documentElement.classList.contains('touch') ? 0.75 : 1);
 
 // Metres per screen pixel at a place in the scene (`at` is overwritten).
@@ -386,7 +386,7 @@ export function createMeasureGizmo(m: Measurement) {
   const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([A, B]), new THREE.LineBasicMaterial({ color, depthTest: false }));
   line.renderOrder = 9;
   easyToClick(line, A, B);
-  const px = onScreen(m.textSize ?? TEXT_SIZE), tag = label(m.label || formatDistance(m.a, m.b), m.note ?? '', 1, color), tall = (tag.material.map!.image as HTMLCanvasElement).height;
+  const px = onScreen(m.textSize ?? measureSize.value), tag = label(m.label || formatDistance(m.a, m.b), m.note ?? '', 1, color), tall = (tag.material.map!.image as HTMLCanvasElement).height;
   tag.position.copy(A).add(B).multiplyScalar(0.5);
   tag.center.y = 0.5 - 51 / tall; // clear of the line: its middle 1.5 letters above it
   g.add(line, screenSized(tag, px, tall));

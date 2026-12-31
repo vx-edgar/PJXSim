@@ -536,6 +536,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'settings.stageReset': { name: 'Use default', tip: 'Back to 10 %' },
   'settings.ramp': { name: 'Map colours', tip: 'Colours of Brightness and Pixels', desc: 'Rainbow, the default, runs through seven colours from blue to red. Ember has fewer: dark red for low values, over orange, to cream for high ones. Used for Brightness, Pixel size and Pixel density with their legend and histogram, in every project, the reports and the share preview. Stretch, Sharpness, Acuity and Overlap keep green, yellow and red.' },
   'Default dimension colour': { tip: 'Colour of new measurements' },
+  'Default dimension text size': { tip: 'How big the text of measurements is on screen, in pixels', desc: 'The text and arrows keep this size at any zoom. A measurement with a Text size of its own, set in the inspector, keeps it.' },
   'Projector beams': { tip: 'Beams on for all projectors' },
   'WebGL (classic)': { tip: 'Stable renderer (default)' }, 'WebGPU (beta)': { tip: 'Newer renderer, still in beta' },
   'Restart the 3D view now': { tip: 'Reload to switch renderer' },

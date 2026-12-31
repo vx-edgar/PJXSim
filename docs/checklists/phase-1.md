@@ -177,7 +177,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Scene panel → Layers tab: Add layer, rename it, pick its colour. Scene tab: click the dot on a row to put it (or the whole selection) on a layer; the inspector's Placement has Layer too. Hide a layer: its elements vanish and give no light. Lock it: they can't be clicked in the view. The count selects what is on the layer. Options stay in the top right (the inspector calls them Option).
 - Brightness or Pixels with steps on. Expect the legend's steps in clearly different colours (deep blue low to red high), and the surfaces blending smoothly between them with the projected value.
 - [ ] Select a dimension, open its inspector and change Colour. Only that dimension changes; "Use default" brings it back.
-- [ ] Settings > Dimension colour changes every dimension that has no colour of its own.
+- [ ] Settings > Look > Dimensions: the colour changes every dimension that has no colour of its own.
 - [ ] Select a dimension: no white box, the line turns thicker. Click away and it is thin again.
 
 ### Round 8
@@ -1118,3 +1118,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 ## Keys for Boxy and Simplify (31 December)
 
 - [ ] Press **Ctrl B** (⌘ B on the Mac): **Boxy** goes on; again: off. **Alt S** (⌥ S) does the same for **Simplify**, and the camera stays where it is.
+
+## Dimension size in Settings (31 December)
+
+- [ ] **Settings › Look › Dimensions**: set **Text size** to 20. Every dimension without a size of its own gets bigger at once, and stays so after a restart.
