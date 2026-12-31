@@ -591,3 +591,39 @@ test('a component never goes inside itself, however deep', async () => {
   p.instances.push(inst('bad', 'booth', 7, { parentId: 'lamp' })); // a file that has it anyway still opens
   expect(resolveScene({ ...p }).surfaces.length).toBeLessThan(50);
 });
+
+test('copies are named with one count, however many effectors are in each other', () => {
+  const p = emptyProject(), pj = createProjector({ name: 'PJ 2' });
+  p.projectors.push(pj);
+  p.effectors.push(eff({ id: 'row', name: 'Line array 1', count: 4, sourceIds: [pj.id], parentId: 'col' }), eff({ id: 'col', name: 'Line array 2', count: 3, step: [0, -1, 0], sourceIds: ['row'] }));
+  pj.parentId = 'row';
+  // top row first, from left to right
+  const names = () => resolveScene({ ...p }).projectors.sort((a, b) => b.position[1] - a.position[1] || a.position[0] - b.position[0]).map((x) => x.name);
+  const count = (n: number, from = 1) => Array.from({ length: n }, (_, i) => `PJ 2.${i + from}`);
+  expect(names()).toEqual(['PJ 2', ...count(11, 2)]);
+  p.effectors.reverse(); // the order in the file does not matter
+  expect(names()).toEqual(['PJ 2', ...count(11, 2)]);
+  p.effectors.push(eff({ id: 'deep', name: 'Array 3', count: 3, step: [0, 0, 5], sourceIds: ['col'] })); p.effectors.find((e) => e.id === 'col')!.parentId = 'deep';
+  expect(new Set(names())).toEqual(new Set(['PJ 2', ...count(35, 2)]));
+  p.effectors.pop(); delete p.effectors.find((e) => e.id === 'col')!.parentId;
+  p.effectors.find((e) => e.id === 'col')!.spread = 'centre'; // the original stands in the middle row, and keeps its own name
+  expect(names()).toEqual([...count(4), 'PJ 2', ...count(7, 6)]);
+});
+
+test('names of copies: a taken name is passed over, two effectors on one item share the count, baking and component copies keep them', () => {
+  const p = emptyProject(), a = createProjector({ name: 'PJ 1' }), b = createProjector({ name: 'PJ 1.2' });
+  p.projectors.push(a, b);
+  p.effectors.push(eff({ id: 'e1', count: 3, sourceIds: [a.id] }), eff({ id: 'e2', count: 2, step: [0, 3, 0], sourceIds: [a.id] }));
+  const names = () => resolveScene({ ...p }).projectors.map((x) => x.name).sort();
+  expect(names()).toEqual(['PJ 1', 'PJ 1.2', 'PJ 1.3', 'PJ 1.4', 'PJ 1.5']);
+  p.effectors.pop(); p.projectors.pop();
+  expect(names()).toEqual(['PJ 1', 'PJ 1.2', 'PJ 1.3']);
+  bakeEffector(p, 'e1', nid);
+  expect(names()).toEqual(['PJ 1', 'PJ 1.2', 'PJ 1.3']);
+
+  const q = emptyProject(), c = createProjector({ name: 'PJ 1', parentId: 'comp' });
+  q.projectors.push(c); q.nodes.push(node({ id: 'comp', name: 'Rig', type: 'group', component: true, parentId: 'e' } as Partial<SceneNode>));
+  q.instances.push({ id: 'i', name: 'Rig 2', componentId: 'comp', position: [0, 5, 0], rotation: [0, 0, 0], visible: true, parentId: 'e' });
+  q.effectors.push(eff({ id: 'e', count: 2, sourceIds: [] }));
+  expect(resolveScene(q).projectors.map((x) => x.name).sort()).toEqual(['PJ 1', 'PJ 1 · Rig 2', 'PJ 1 · Rig 2.2', 'PJ 1.2']);
+});

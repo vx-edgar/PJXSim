@@ -63,6 +63,20 @@ If the array repeats a group, the double-click selects that group. Press **Enter
 
 ![Double-clicked the third projector of a line: its original, PJ 1, is selected](img/23-original.jpg)
 
+## Names of the copies
+
+**What it is for:** telling every copy apart, on the wall, in the readout and in the reports.
+
+**How to use it**
+
+1. The original keeps its own name, such as **PJ 2**. The copies count on from it: **PJ 2.2**, **PJ 2.3**, **PJ 2.4**.
+2. An array inside another array goes on with the same count, row after row, so the name stays short however many are inside each other.
+3. To see the names on the wall, tick **Show projector ID** under **Image** of the original.
+
+The number is the place in the array, so it can change when you change the **Count**. With **Centre spread** the original keeps its own name in the middle.
+
+![Four projectors across and three down: PJ 2 and its copies, PJ 2.2 to PJ 2.12](img/23-names.jpg)
+
 ## Change or finish an array
 
 - Drop more items into its folder in the Scene list to repeat them too.
