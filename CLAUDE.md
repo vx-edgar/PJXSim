@@ -15,7 +15,7 @@ Owner: Edgar. He adds his own features ("sprinkles"), so the code must stay easy
 - Units: metres in scene and files, shown in the unit chosen in Settings (mm unless changed; `src/core/length.ts`); degrees in the UI, radians in code; lens shift in % of image width (H) / height (V); pixel size in mm.
 - No artificial caps (projector count, model size). Library specs come from manufacturers' public sheets, each with its `source` URL. Panasonic first.
 - Each phase ships a tickable checklist for Edgar (`docs/checklists/`, plus a claude.ai Sheet).
-- Smallest change that works; no new dependency for a few lines.
+- Follow ponytail: smallest change that works, and `shortcut:` comments for known limits. No new dependency for a few lines.
 
 ## Stack
 
