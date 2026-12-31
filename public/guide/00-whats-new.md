@@ -39,6 +39,7 @@
 - **Structures in the report's disclaimer:** the first page of both reports now says that a qualified structural engineer has to approve the loads and hanging points of trusses and scaffolds. See [Disclaimers](25-reports.md#disclaimers).
 - **Beta beside the version:** Home and Settings now show **Beta** after the version number, until the first major release.
 - **No more amber cast from a seat:** the view from a seat you had selected was tinted amber all over. It now shows its true colours.
+- **Drag a number past the edge of the screen on a Mac:** in the Mac app and in Safari the pointer now stays put while you drag a number, as it already did in Chrome and on Windows. See [Exact values in the inspector](06-moving.md#exact-values-in-the-inspector).
 
 ## 30 December 2026
 

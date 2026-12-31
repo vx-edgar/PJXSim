@@ -2,7 +2,7 @@ name: mac-try
 on: { push: { branches: [claude/project-thread-jv1z8u] } }
 jobs:
   try:
-    strategy: { fail-fast: false, matrix: { code: [before, after, press-only] } }
+    strategy: { fail-fast: false, matrix: { code: [before, after] } }
     runs-on: macos-15
     timeout-minutes: 40
     steps:
@@ -20,11 +20,10 @@ jobs:
           p='src/main.tsx'; s=open(p).read(); s=s.replace("\n}\nboot();","\n  if (isDesktop) void import('../mactry/try').then((m) => m.run());\n}\nboot();"); assert 'mactry' in s; open(p,'w').write(s)
           P
           npx vite build && swiftc -o mactry/drag mactry/drag.swift
-      - run: npx tauri build --debug --no-bundle --config '{"build":{"beforeBuildCommand":""}}'
+      - run: npx tauri build --debug --no-bundle --config "$(jq -c '{build:{beforeBuildCommand:""},app:{windows:[.app.windows[0]+{width:1000,height:640,minWidth:600,minHeight:400,x:10,y:40}]}}' src-tauri/tauri.conf.json)"
       - run: |
           mkdir shots; python3 mactry/server.py & 
           sleep 1; sw_vers; ./src-tauri/target/debug/pjx-sim & 
           for i in $(seq 120); do [ -f done ] && break; sleep 1; done; [ -f done ] || screencapture -x shots/stuck.png
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: 'shots-${{ matrix.code }}', path: shots }
+      - if: always()
+        run: for f in shots/*.png; do sips -Z 1000 -s format jpeg -s formatOptions 45 $f --out x.jpg >/dev/null; echo "SHOT $(basename $f) $(base64 -i x.jpg | tr -d '\n')"; done

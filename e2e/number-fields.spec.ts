@@ -108,6 +108,20 @@ test('a drag never runs out of screen: the pointer is held', async ({ page }) =>
   await expect.poll(() => page.evaluate(() => !!document.pointerLockElement)).toBe(false);
 });
 
+test('Safari and the Mac app: the first press asks for the pointer, since they refuse it to a move; after that only a drag does', async ({ page }) => {
+  await page.addInitScript(() => { const w = window as any; let has: Element | null = null; w.GestureEvent = class {}; w.asked = 0;
+    const turn = (e: Element | null) => { has = e; document.dispatchEvent(new Event('pointerlockchange')); };
+    Object.defineProperty(document, 'pointerLockElement', { get: () => has }); document.exitPointerLock = () => turn(null);
+    Element.prototype.requestPointerLock = function () { w.asked++; setTimeout(() => turn(this)); return Promise.resolve(); }; });
+  await freshPreset(page); await select(page, 0);
+  const at = page.locator('[data-section=Position] input.field[type=number]').first(); await at.evaluate((e) => e.scrollIntoView({ block: 'center' })); await settled(page);
+  const asked = () => page.evaluate(() => (window as any).asked), held = () => page.evaluate(() => !!document.pointerLockElement);
+  await at.hover(); await page.mouse.down(); expect(await asked()).toBe(1); await expect.poll(held).toBe(true); await page.mouse.up(); expect(await held()).toBe(false); // a click lets go again
+  await page.mouse.down(); await page.waitForTimeout(100); expect(await asked()).toBe(1);
+  const b = (await at.boundingBox())!; await page.mouse.move(b.x + b.width / 2 + 30, b.y + b.height / 2, { steps: 5 }); expect(await asked()).toBe(2); await expect.poll(held).toBe(true);
+  await page.mouse.up(); expect(await held()).toBe(false);
+});
+
 test('the wheel scrolls the panel and never changes a number, also in the field being edited', async ({ page }) => {
   await freshPreset(page); await select(page, 0);
   const f = page.getByRole('spinbutton', { name: 'Lumens' }); await f.evaluate((e) => e.scrollIntoView({ block: 'center' }));
