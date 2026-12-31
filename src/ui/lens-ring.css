@@ -1,0 +1,26 @@
+/* The lens ring (ui/LensRing.tsx): the dial itself, then its place on a computer. Its place on an iPad is in pad.css. */
+.ring-tabs { display: grid; grid-template-columns: repeat(5, 1fr); } .ring-tabs button { display: grid; justify-items: center; gap: 1px; height: 48px; align-content: center; padding: 0; border: 0; border-radius: 23px; background: none; color: var(--muted); font-size: 12px; } .ring-tabs b { font-size: 16px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; } .ring-tabs [aria-selected=true] { background: var(--soft); color: var(--text); } .ring-tabs :disabled { opacity: .4; }
+.ring { position: relative; height: 58px; margin-top: 2px; touch-action: none; cursor: ew-resize; user-select: none; -webkit-user-select: none; mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
+.ring:focus-visible { outline: 2px solid var(--on); outline-offset: -4px; border-radius: 20px; }
+.ring i { position: absolute; left: calc(50% - 1px); bottom: 12px; width: 2px; height: 12px; border-radius: 1px; background: #8a8a8a; } .ring .five { height: 17px; background: #b5b5b5; } .ring .ten { height: 22px; background: #fff; } .ring span { position: absolute; bottom: 25px; left: 50%; translate: -50% 0; font: 500 11.5px/1 system-ui; font-variant-numeric: tabular-nums; color: #c4c4c4; }
+.ring::after { content: ''; position: absolute; left: calc(50% - 1.5px); bottom: 5px; width: 3px; height: 34px; border-radius: 2px; background: var(--on); }
+.viewport-wrap > .lens-ring { position: absolute; z-index: 4; left: 50%; bottom: calc(12px + var(--strip)); translate: -50% 0; width: min(420px, calc(100% - 24px)); padding: 4px 4px 0; overflow: hidden; background: rgba(29, 29, 29, .92); border: 1px solid var(--line); border-radius: var(--r-m); backdrop-filter: blur(6px); --soft: rgba(255, 255, 255, .1); }
+.viewport-wrap > .lens-ring .ring-tabs button { height: 40px; border-radius: var(--r-s); font-size: 11.5px; } .viewport-wrap > .lens-ring .ring-tabs button:not([aria-selected=true], :disabled):hover { color: var(--text); } .viewport-wrap > .lens-ring .ring-tabs b { font-size: 14px; }
+.viewport-wrap > .lens-ring .ring { height: 50px; } .viewport-wrap > .lens-ring .ring i { bottom: 8px; } .viewport-wrap > .lens-ring .ring::after { bottom: 3px; }
+/* the lock beside the values; a locked projector's ring is faded, its lock is not */
+.ring-top { display: grid; grid-template-columns: minmax(0, 1fr) 40px; } .ring-lock { display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--r-tool, 4px); background: none; color: var(--muted); } .ring-lock:hover { color: var(--text); } .ring-lock[aria-pressed=true] { background: var(--on-fill); color: var(--on); }
+.lens-ring :is(.ring-tabs, .ring) { transition: opacity .15s; } .lens-ring.locked :is(.ring-tabs, .ring) { opacity: .3; } .lens-ring.locked .ring { cursor: default; }
+.modern.ipad .ring-top { grid-template-columns: minmax(0, 1fr) 48px; } .modern.ipad .ring-lock { border-radius: 23px; } .modern.ipad .ring-lock svg { width: 20px; height: 20px; }
+/* Modern: over the floating tool bar, in the look of that bar */
+.modern .viewport-wrap > .lens-ring { bottom: 64px; border-radius: var(--r-bar); } .modern .viewport-wrap > .lens-ring .ring-tabs button { border-radius: var(--r-tool); }
+.modern.mac .viewport-wrap > .lens-ring { background: var(--glass); backdrop-filter: blur(30px) saturate(.35); border-color: rgba(255, 255, 255, .08); box-shadow: 0 6px 24px rgba(0, 0, 0, .28); }
+.modern.win .viewport-wrap > .lens-ring { background: rgba(44, 44, 44, .95); border-color: rgba(255, 255, 255, .08); box-shadow: 0 8px 20px rgba(0, 0, 0, .35); }
+/* The legend at the right: the ring stands in the middle while there is room beside it, else at the left, else the legend goes over it. Checks on the left always do. */
+@container (max-width: 1230px) { .viewport-wrap:has(> .legend:not(.folded)) > .lens-ring { left: 12px; translate: none; } }
+@container (max-width: 1480px) { .viewport-wrap:has(> .legend.low:not(.folded)) > .lens-ring { left: 12px; translate: none; } }
+@container (min-width: 930px) { .modern .viewport-wrap:has(> .legend:not(.scale)) > .lens-ring { left: 50%; translate: -50% 0; } }
+.viewport-wrap:has(> .lens-ring) { --over: 118px; } .modern .viewport-wrap:has(> .lens-ring) { --over: 170px; }
+.app .viewport-wrap:has(> .lens-ring) > .clearance-panel { bottom: var(--over); }
+@container (max-width: 720px) { .app .viewport-wrap:has(> .lens-ring) > .legend { bottom: var(--over); } }
+@container (max-width: 856px) { .app .viewport-wrap:has(> .lens-ring) > .legend:not(.folded) { bottom: var(--over); } .app .viewport-wrap:has(> .legend) > .lens-ring { left: 50%; translate: -50% 0; } }
+@container (max-width: 960px) { .app .viewport-wrap:has(> .lens-ring) > .legend.low:not(.folded) { bottom: var(--over); } .app .viewport-wrap:has(> .legend.low) > .lens-ring { left: 50%; translate: -50% 0; } }
