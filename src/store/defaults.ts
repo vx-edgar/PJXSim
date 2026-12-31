@@ -3,7 +3,7 @@ import { signal, effect } from '@preact/signals';
 import type { Project, Settings } from '../model/types';
 import { emptyProject } from '../model/project';
 import { lengthUnit, type LengthUnit } from '../core/length';
-import { showBeams, beamInfo, measureColor, coverageLook, backdrop, gridCell, gridSize, mapRamp, fastView, proxyBodies, quickBodies, simplify, moveSpeed, uiScale, SIZES, type UiSize } from '../core/view-prefs';
+import { accent, showBeams, beamInfo, measureColor, coverageLook, backdrop, gridCell, gridSize, mapRamp, fastView, proxyBodies, quickBodies, simplify, moveSpeed, uiScale, SIZES, type UiSize } from '../core/view-prefs';
 import { cleanKeys, ownKeys, type OwnKeys } from '../core/keys';
 import { ROOT_PX } from '../core/root-px';
 import type { LookId, RampId } from '../analysis/looks';
@@ -23,7 +23,7 @@ function load(): Defaults {
     return d ? { ...factory(), ...d, snap: { ...factory().snap, ...d.snap }, keys: cleanKeys(d.keys) } : factory(); } catch { return factory(); }
 }
 export const defaults = signal<Defaults>(load());
-effect(() => { localStorage.setItem(KEY, JSON.stringify(defaults.value)); lengthUnit.value = defaults.value.units; showBeams.value = defaults.value.beams; beamInfo.value = defaults.value.beamInfo; measureColor.value = defaults.value.measureColor; coverageLook.value = defaults.value.look; backdrop.value = defaults.value.backdrop; gridCell.value = defaults.value.gridCell; gridSize.value = defaults.value.gridSize; mapRamp.value = defaults.value.ramp; fastView.value = defaults.value.fastView; proxyBodies.value = defaults.value.proxy; quickBodies.value = defaults.value.quickBodies; simplify.value = defaults.value.simplify; moveSpeed.value = defaults.value.moveSpeed; ownKeys.value = defaults.value.keys; document.documentElement.style.setProperty('--accent', defaults.value.accent);
+effect(() => { localStorage.setItem(KEY, JSON.stringify(defaults.value)); lengthUnit.value = defaults.value.units; showBeams.value = defaults.value.beams; beamInfo.value = defaults.value.beamInfo; measureColor.value = defaults.value.measureColor; coverageLook.value = defaults.value.look; backdrop.value = defaults.value.backdrop; gridCell.value = defaults.value.gridCell; gridSize.value = defaults.value.gridSize; mapRamp.value = defaults.value.ramp; fastView.value = defaults.value.fastView; proxyBodies.value = defaults.value.proxy; quickBodies.value = defaults.value.quickBodies; simplify.value = defaults.value.simplify; moveSpeed.value = defaults.value.moveSpeed; ownKeys.value = defaults.value.keys; accent.value = defaults.value.accent; document.documentElement.style.setProperty('--accent', defaults.value.accent);
   uiScale.value = SIZES[defaults.value.uiSize]?.[1] ?? 1; document.documentElement.style.fontSize = `${ROOT_PX * uiScale.value}px`; });
 // Chrome keeps the font size a container query first saw: a new container makes "@container page" (ui/style.css) count with this one.
 effect(() => { void uiScale.value; const b = document.body; b.style.containerType = 'normal'; void b.offsetWidth; b.style.containerType = ''; });

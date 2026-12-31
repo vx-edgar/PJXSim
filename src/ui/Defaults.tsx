@@ -54,7 +54,7 @@ const ROW_TIPS = { size: 'How big the text, buttons and panels are', window: 'Cl
   inspector: 'Order of the inspector sections', drive: 'Projects on Google Drive, on every device', access: 'Who may use PJxSim', claude: 'Let Claude operate PJxSim', version: 'Look for a newer version', licenses: 'The open source parts PJxSim is made with', reset: 'Back to the built-in settings' };
 for (const [id, tip] of Object.entries(ROW_TIPS)) registerHelp(`settings.row.${id}`, { tip });
 const ACCENTS = [['Red', ACCENT], ['Orange', '#ff9500'], ['Yellow', '#ffd60a'], ['Green', '#34c759'], ['Cyan', '#32ade6'], ['Blue', '#4f8bff'], ['Purple', '#a78bfa'], ['Pink', '#ff5fa2'], ['Grey', '#b0b0b0']] as const;
-const ACCENT_DESC = 'The colour of the buttons and tabs that are on, in this app only: projects, reports and share previews stay as they are. Red is the default. A very dark colour is shown lighter, so it stays visible.';
+const ACCENT_DESC = 'The colour of the buttons and tabs that are on and of what you select in the 3D view, in this app only: projects, reports and share previews stay as they are. Red is the default. A very dark colour is shown lighter, so it stays visible.';
 for (const [n] of ACCENTS) registerHelp(`settings.accent.${n}`, { name: `Accent colour: ${n}`, tip: n === 'Red' ? 'Red (default)' : n, desc: ACCENT_DESC });
 registerHelp('settings.accent.custom', { name: 'Accent colour: your own', tip: 'Pick any colour', desc: ACCENT_DESC });
 for (const [k, [n, by]] of Object.entries(SIZES)) registerHelp(`settings.size.${k}`, { name: `Interface size: ${n}`, tip: by === 1 ? 'The smallest size (default)' : `Everything ${Math.round(by * 100 - 100)} % bigger`,

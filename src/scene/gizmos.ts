@@ -361,7 +361,7 @@ export function createGuideGizmo(m: Measurement) {
   };
   easyToClick(dashes, pts[0], pts[pts.length - 1]);
   under.raycast = () => {};
-  const picked = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: PICKED, transparent: true, depthTest: false })); // solid amber while selected
+  const picked = new THREE.Line(geo, new THREE.LineBasicMaterial({ transparent: true, depthTest: false })); picked.material.color = PICKED; // solid while selected
   picked.name = 'measure-shaft'; picked.visible = false; picked.raycast = () => {};
   g.add(under, dashes, picked);
   for (const l of [under, dashes, picked]) { l.renderOrder = 9; l.frustumCulled = false; }

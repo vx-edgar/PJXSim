@@ -152,12 +152,12 @@ test('the picture window opens from the right-click menu, also for a plan in a g
   await expect(box.locator('canvas')).toBeVisible();
 });
 
-test('the amber highlight hides during a move, rotate or scale drag; the handles stay', async ({ page }) => {
+test('the highlight hides during a move, rotate or scale drag; the handles stay', async ({ page }) => {
   await page.goto('/'); await page.waitForFunction(() => (window as any).__pjx);
   await page.evaluate(() => { const { app, overlay } = (window as any).__pjx; overlay.value = null; app.actions.addSurface('floor', { params: { width: 10, depth: 5 } });
     app.store.commit('x', (d: any) => { d.surfaces[0].position = [0, 0, 0]; }); app.vp.applyView({ kind: 'persp', position: [0, 9, 9], target: [0, 0, 0], up: [0, 1, 0], zoom: 1 }); });
   const blue = () => page.evaluate(() => { const { app } = (window as any).__pjx; let tint = 0, handles = 0;
-    app.vp.scene.traverse((o: any) => { if (o.isMesh && o.material.transparent && o.material.opacity !== 0 && (o.material.uniforms?.uTint || o.material.color?.getHex() === 0xffb020 && !o.isInstancedMesh) && o.material.visible) tint++; if (o.isTransformControlsRoot && o.visible) handles++; });
+    app.vp.scene.traverse((o: any) => { if (o.isMesh && o.material.transparent && o.material.opacity !== 0 && (o.material.uniforms?.uTint || o.material.color?.getHex() === 0xff4040 && !o.isInstancedMesh) && o.material.visible) tint++; if (o.isTransformControlsRoot && o.visible) handles++; });
     return { tint, handles }; });
   const b = (await page.locator('.viewport canvas').first().boundingBox())!, cx = b.x + b.width / 2, cy = b.y + b.height / 2;
   for (const key of ['m', 'r', 'e']) {

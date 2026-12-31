@@ -870,7 +870,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 ## Go inside a group (30 December)
 
-- [ ] Open Brightness and click a surface: an amber line goes round it and its colours do not change.
+- [ ] Open Brightness and click a surface: a line in your accent colour goes round it and its colours do not change.
 - [ ] Double-click an imported model: a blue box and a bar with **Close group** show. Click a part: only that part is selected; Shift-click adds another.
 - [ ] Press **Esc** twice, or click outside the model: the model is one again.
 - [ ] Double-click a group in a group: each double-click goes one deeper, each **Esc** one back.
@@ -1055,14 +1055,15 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Drag to the left: the line is dashed and whatever it touches is selected. The same with a finger.
 - [ ] Two fingers still move and zoom the view. Press the arrow again: one finger turns the view as before.
 
-## Aqua border under the mouse (31 December)
+## Border under the mouse and selection in the accent colour (31 December)
 
-- [ ] Press **V** and move the mouse over a surface, a projector and a person: each gets an aqua border before you click.
+- [ ] Press **V** and move the mouse over a surface, a projector and a person: each gets a border before you click.
 - [ ] Lock one: its border is dashed, and a click does not select it.
 - [ ] Point at a group: the border goes round the whole group. Double-click it: now only the part under the mouse has the border.
 - [ ] The same inside an imported model with many parts: click, and exactly the part with the border is selected.
-- [ ] Click a part: it turns amber. Move the mouse to another part: that one has the aqua border.
-- [ ] Press **M**: no aqua border.
+- [ ] Click a part: it takes your accent colour. Move the mouse to another part: its border has the opposite colour.
+- [ ] Pick another accent colour in **Settings › Look**: both colours change with it.
+- [ ] Press **M**: no border under the mouse.
 
 ## Upright grid in the side views (31 December)
 

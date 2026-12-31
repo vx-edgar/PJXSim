@@ -4,7 +4,7 @@ Pick what you want to work on, in the view or in the list.
 
 ## Select in the view
 
-**What it is for:** telling the app which item you want to change. Its settings then fill the inspector, and it turns amber in the view. In the analysis maps only its border is amber, so the colours of the map stay true.
+**What it is for:** telling the app which item you want to change. Its settings then fill the inspector, and it takes your accent colour in the view. In the analysis maps only its border does, so the colours of the map stay true.
 
 **How to use it**
 
@@ -21,13 +21,13 @@ A click on a member of a **group** picks the whole group, and a **double-click**
 **How to use it**
 
 1. Choose the **Select** tool (**V**).
-2. Move the mouse over the stage, without clicking. What a click would pick gets an **aqua border**: a single item, or a whole group or model.
+2. Move the mouse over the stage, without clicking. What a click would pick gets a **coloured border**: a single item, or a whole group or model.
 3. A **dashed** border means the item is locked: a click does not pick it. Right-click it to unlock.
 4. Double-click a group or model to go [inside it](21-groups-and-anchors.md#edit-inside-a-group). Now each part gets the border on its own, and is a little lighter too.
 
-Aqua is what you point at, **amber** is what you clicked. The iPad has no mouse pointer, so there is no border with a finger.
+What you clicked has your [accent colour](28-settings.md#units-and-view); what you point at has the opposite colour on the colour wheel: red and aqua, blue and orange-yellow. A grey accent has no opposite, so it goes with aqua. The iPad has no mouse pointer, so there is no border with a finger.
 
-![Inside an open model: the clicked part is amber, the one under the mouse has an aqua border](img/05-hover.jpg)
+![Inside an open model: the clicked part has the accent colour, the one under the mouse the opposite colour](img/05-hover.jpg)
 
 ## Draw a marquee on an iPad
 
