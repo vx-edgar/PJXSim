@@ -1112,3 +1112,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Set three walls of different sizes to **Material › Metal** and open the Technical report: **Projection on metal** is there by itself, all three in an amber border in the first picture, the largest one in the close-ups.
 - [ ] The same in the Presentation. A project without metal: no such page.
 - [ ] Set several windows to glass: **Projection on glass** has the same borders, and its close-ups and figures are of the largest window that gets light.
+
+## Keys for Boxy and Simplify (31 December)
+
+- [ ] Press **Ctrl B** (⌘ B on the Mac): **Boxy** goes on; again: off. **Alt S** (⌥ S) does the same for **Simplify**, and the camera stays where it is.
