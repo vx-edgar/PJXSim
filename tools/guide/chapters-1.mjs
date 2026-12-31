@@ -109,7 +109,6 @@ export default {
     const wall = [[-5, 0, 0], [5, 0, 0], [5, 0, 4]];
     const click = async (p) => { const [x, y] = await s.at(p); await s.page.mouse.move(x, y, { steps: 4 }); await s.wait(250); await s.page.mouse.click(x, y); await s.wait(250); };
     await s.page.keyboard.press('t'); await s.wait(500); await click(wall[1]); await click(wall[2]); await click(wall[0]); await click(wall[1]);
-    await s.run(({ commit }) => commit((d) => { d.measurements.forEach((m) => { m.fontSize = 0.3; }); }));
     const [x, y] = await s.at([-4.95, 0, 3.95]); await s.page.mouse.move(x, y, { steps: 5 }); await s.wait();
     await s.shot('07-measure', { clip: '.centre', mouse: null });
     await s.page.keyboard.press('Escape'); await s.page.keyboard.press('v');

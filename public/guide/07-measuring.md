@@ -23,6 +23,8 @@
 
 Select it. In the inspector you can type the **Start** and **End** points (this frees that end), a **Text** instead of the distance, a **Note** on a second line, the **Text size** and the **Dimension colour**. Move it with the handles (**M**) to pull the line clear of the object; the length stays the same and it keeps following.
 
+The text and arrows stay the same size on screen at any zoom. **Text size** is in pixels.
+
 ![A dimension in the inspector](img/07-measure-fields.jpg)
 
 ## Tape and guides

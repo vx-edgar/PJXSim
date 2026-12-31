@@ -212,8 +212,7 @@ function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean
   g.userData.tags = [];
   if (!text) return;
   const [tw, th, tr, , , td] = text.split('|');
-  // the same size on screen however big the image is or however far you zoom, on the iPad 75% of it (Edgar), in regular weight
-  const px = document.documentElement.classList.contains('touch') ? 9.75 : 13;
+  const px = onScreen(TEXT_SIZE); // in regular weight
   const at = (t: THREE.Sprite, p: THREE.Vector3) => { t.position.copy(p); g.add(onHelperLayer(screenSized(t, px, (t.material.map!.image as HTMLCanvasElement).height, true))); g.userData.tags.push(t); };
   at(label(tw, '', 1, undefined, false), V(2).add(V(3)).multiplyScalar(0.5));
   at(label(th, '', 1, undefined, false), V(3).add(V(0)).multiplyScalar(0.5));
@@ -288,6 +287,10 @@ export function label(text: string, note = '', size = 0.12, color = '#ffd166', b
   return sprite;
 }
 
+// Letters of beam labels and measurements: the same size on screen however big the image is or however far you zoom, on the iPad 75% of it (Edgar).
+export const TEXT_SIZE = 13;
+const onScreen = (px: number) => px * (document.documentElement.classList.contains('touch') ? 0.75 : 1);
+
 // Metres per screen pixel at a place in the scene (`at` is overwritten).
 function perPixel(renderer: any, camera: THREE.Camera, at: THREE.Vector3) {
   const hpx = (camera.userData.height || renderer.domElement.clientHeight || 1) / (camera.userData.ui ?? 1); // the pane's height, in pixels as big as Settings › Interface size makes them
@@ -328,6 +331,15 @@ function plusTexture() {
   for (const [w, colour] of [[18, 'rgba(0,0,0,0.6)'], [9, '#fff']] as const) { ctx.strokeStyle = colour; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(32, 4); ctx.lineTo(32, 60); ctx.moveTo(4, 32); ctx.lineTo(60, 32); ctx.stroke(); }
   return (plusMap = new THREE.CanvasTexture(c));
 }
+// Easy to click however far away: within a few pixels of the line.
+function easyToClick(line: THREE.Line, from: THREE.Vector3, to: THREE.Vector3) {
+  line.raycast = (rc, hits) => {
+    const on = new THREE.Vector3(), onRay = new THREE.Vector3(), cam = rc.camera as THREE.OrthographicCamera | undefined;
+    const d = Math.sqrt(rc.ray.distanceSqToSegment(from, to, onRay, on)), distance = rc.ray.origin.distanceTo(onRay);
+    const reach = 0.008 * (cam?.isOrthographicCamera ? (cam.top - cam.bottom) / cam.zoom : distance);
+    if (d < reach) hits.push({ distance: Math.max(0, distance - reach), point: on, object: line }); // ahead of the surface it lies on
+  };
+}
 export function createGuideGizmo(m: Measurement) {
   const g = new THREE.Group(), a = new THREE.Vector3(...m.a), b = new THREE.Vector3(...m.b), endless = m.guide === 'line' && !!m.dir;
   const u = endless ? new THREE.Vector3(...m.dir!) : b.clone().sub(a).normalize();
@@ -347,13 +359,7 @@ export function createGuideGizmo(m: Measurement) {
     const px = Math.max(1e-4, Math.abs(perPixel(renderer, camera, at)));
     mat.dashSize = 6 * px; mat.gapSize = 4 * px;
   };
-  // easy to click however far away: within a few pixels of the line
-  dashes.raycast = (rc, hits) => {
-    const on = new THREE.Vector3(), onRay = new THREE.Vector3(), cam = rc.camera as THREE.OrthographicCamera | undefined;
-    const d = Math.sqrt(rc.ray.distanceSqToSegment(pts[0], pts[pts.length - 1], onRay, on)), distance = rc.ray.origin.distanceTo(onRay);
-    const reach = 0.008 * (cam?.isOrthographicCamera ? (cam.top - cam.bottom) / cam.zoom : distance);
-    if (d < reach) hits.push({ distance: Math.max(0, distance - reach), point: on, object: dashes }); // ahead of the surface it lies on
-  };
+  easyToClick(dashes, pts[0], pts[pts.length - 1]);
   under.raycast = () => {};
   const picked = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: PICKED, transparent: true, depthTest: false })); // solid amber while selected
   picked.name = 'measure-shaft'; picked.visible = false; picked.raycast = () => {};
@@ -369,41 +375,45 @@ export function createGuideGizmo(m: Measurement) {
   return onHelperLayer(g) as THREE.Group;
 }
 
+// A measurement: line, arrowheads and text, the text and arrowheads the same size on screen at any zoom (Edgar).
 export function createMeasureGizmo(m: Measurement) {
   if (m.guide) return createGuideGizmo(m);
-  const g = new THREE.Group();
-  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...m.a), new THREE.Vector3(...m.b)]),
-    new THREE.LineBasicMaterial({ color: m.color ?? measureColor.value, depthTest: false }));
+  const g = new THREE.Group(), A = new THREE.Vector3(...m.a), B = new THREE.Vector3(...m.b), len = A.distanceTo(B), color = m.color ?? measureColor.value;
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([A, B]), new THREE.LineBasicMaterial({ color, depthTest: false }));
   line.renderOrder = 9;
-  const size = m.fontSize ?? 0.12;
-  const tag = label(m.label || formatDistance(m.a, m.b), m.note ?? '', size, m.color ?? measureColor.value);
-  tag.position.set((m.a[0] + m.b[0]) / 2, (m.a[1] + m.b[1]) / 2 + size * 1.5, (m.a[2] + m.b[2]) / 2);
-  g.add(line, tag);
-  // 3D arrowheads at both ends, tips on the points, and a fat invisible rod so the line is easy to click
-  const A = new THREE.Vector3(...m.a), Bv = new THREE.Vector3(...m.b), len = A.distanceTo(Bv);
+  easyToClick(line, A, B);
+  const px = onScreen(m.textSize ?? TEXT_SIZE), tag = label(m.label || formatDistance(m.a, m.b), m.note ?? '', 1, color), tall = (tag.material.map!.image as HTMLCanvasElement).height;
+  tag.position.copy(A).add(B).multiplyScalar(0.5);
+  tag.center.y = 0.5 - 51 / tall; // clear of the line: its middle 1.5 letters above it
+  g.add(line, screenSized(tag, px, tall));
+  const sized: THREE.Object3D[] = [tag];
   if (len > 1e-6) {
-    const dir = Bv.clone().sub(A).normalize(), up = new THREE.Vector3(0, 1, 0);
-    const head = Math.min(size * 1.6, len / 3), mat = new THREE.MeshBasicMaterial({ color: m.color ?? measureColor.value, depthTest: false });
-    for (const [tip, d] of [[A, dir.clone().negate()], [Bv, dir]] as const) {
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(head * 0.35, head, 16), mat);
+    const dir = B.clone().sub(A).normalize(), up = new THREE.Vector3(0, 1, 0), at = new THREE.Vector3(), mat = new THREE.MeshBasicMaterial({ color, depthTest: false });
+    for (const [tip, d] of [[A, dir.clone().negate()], [B, dir]] as const) { // arrowheads, tips on the points
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1, 16).translate(0, -0.5, 0), mat);
       cone.quaternion.setFromUnitVectors(up, d);
-      cone.position.copy(tip).addScaledVector(d, -head / 2);
-      cone.renderOrder = 9;
-      g.add(cone);
+      cone.position.copy(tip);
+      cone.onBeforeRender = (renderer, _s, camera) => {
+        cone.scale.setScalar(Math.min(Math.max(1e-6, px * perPixel(renderer, camera, at.copy(tip))), len / 3)); // never longer than a third of the line
+        cone.updateMatrixWorld();
+      };
+      sized.push(cone);
     }
-    // shown only while selected: a thicker line in place of a selection box
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(head * 0.09, head * 0.09, len, 8), mat);
+    // shown only while selected: a thicker line in place of a selection box. Its ends are two morph targets, so it is as thick at the far end as near you
+    const rod = new THREE.CylinderGeometry(1, 1, len, 8, 1, true), pos = rod.getAttribute('position'), end = (top: boolean) =>
+      new THREE.Float32BufferAttribute(Array.from({ length: pos.count }, (_, i) => (pos.getY(i) > 0 === top ? [pos.getX(i), 0, pos.getZ(i)] : [0, 0, 0])).flat(), 3);
+    rod.morphAttributes.position = [end(false), end(true)]; rod.morphTargetsRelative = true;
+    for (let i = 0; i < pos.count; i++) pos.setXYZ(i, 0, pos.getY(i), 0);
+    const shaft = new THREE.Mesh(rod, mat);
     shaft.name = 'measure-shaft';
     shaft.quaternion.setFromUnitVectors(up, dir);
-    shaft.position.copy(A).add(Bv).multiplyScalar(0.5);
-    shaft.renderOrder = 9;
+    shaft.position.copy(A).add(B).multiplyScalar(0.5);
     shaft.visible = false;
-    g.add(shaft);
-    const rod = new THREE.Mesh(new THREE.CylinderGeometry(size * 0.5, size * 0.5, len, 6), new THREE.MeshBasicMaterial({ visible: false }));
-    rod.quaternion.setFromUnitVectors(up, dir);
-    rod.position.copy(A).add(Bv).multiplyScalar(0.5);
-    g.add(rod);
+    shaft.onBeforeRender = (renderer, _s, camera) => [A, B].forEach((p, i) => { shaft.morphTargetInfluences![i] = px * 0.11 * perPixel(renderer, camera, at.copy(p)); });
+    sized.push(shaft);
+    for (const o of sized.slice(1)) { o.renderOrder = 9; o.raycast = () => {}; g.add(o); }
   }
+  for (const o of sized) { o.frustumCulled = false; Object.assign(o, { boundingBox: new THREE.Box3() }); } // no size of their own: Frame looks at the line only
   g.userData.pickId = m.id;
   return onHelperLayer(g) as THREE.Group;
 }

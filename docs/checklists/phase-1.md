@@ -1069,3 +1069,6 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] **Settings › View › Floor grid**: type 500 in **Square size** and 20000 in **Total size** (mm). The floor changes at once, and stays after a restart.
 - [ ] Right-click each field: back to 1000 and 60000.
+## Dimensions keep their size (31 December)
+
+- [ ] Measure a wall with **T**, then zoom far out and close in: the text and arrows stay the same size. The same in Top and Front, and on the iPad.

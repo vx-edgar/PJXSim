@@ -379,7 +379,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'View from this seat': { tip: 'Look from this seat' },
   'Text shown (empty = the distance)': { name: 'Text', tip: 'Label text; empty shows the distance' },
   'Note (second line)': { tip: 'Second line under the label' },
-  'Text size': { tip: 'Label size' },
+  'Text size': { tip: 'Size of the text on screen, the same at any zoom' },
   'Dimension colour': { tip: 'Colour of this measurement' },
   'Guide name': { tip: 'Name in the scene list' }, 'Guide colour': { tip: 'Colour of this guide' },
   'Distance from the edge': { tip: 'How far the guide is from where the tape started', desc: 'Type a new distance: the guide moves square to its edge.' },
