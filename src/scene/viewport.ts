@@ -61,6 +61,16 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   const grid = new THREE.GridHelper(60, 60);
   grid.position.y = -0.004;
   grid.layers.set(HELPER_LAYER);
+  // Looking straight at the front, back, left or right without perspective, the floor is only a line: the grid stands upright there, behind everything.
+  // Set for each drawing, so split panes, reports and share previews are right too; the next one starts from the floor again.
+  grid.frustumCulled = false;
+  grid.onBeforeRender = (_r, _s, cam) => {
+    const e = cam.matrixWorld.elements, front = Math.abs(e[10]) > 1 - 1e-6; // e[8..10]: from the scene to the camera
+    if (!(cam as THREE.OrthographicCamera).isOrthographicCamera || !front && Math.abs(e[8]) < 1 - 1e-6) return;
+    const back = (cam as THREE.OrthographicCamera).far * 0.9;
+    if (front) grid.matrixWorld.makeRotationX(Math.PI / 2).setPosition(0, 0, e[14] - e[10] * back);
+    else grid.matrixWorld.makeRotationZ(Math.PI / 2).setPosition(e[12] - e[8] * back, 0, 0);
+  };
   scene.add(grid);
   effect(() => {
     const l = Math.round(255 * backdrop.value / 100), grey = (v: number) => new THREE.Color(`rgb(${v}, ${v}, ${v})`), way = l < 128 ? 1 : -1; // lines lighter than a dark background, darker than a light one

@@ -1061,3 +1061,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] The same inside an imported model with many parts: click, and exactly the part with the border is selected.
 - [ ] Click a part: it turns amber. Move the mouse to another part: that one has the white border.
 - [ ] Press **M**: no white border.
+## Upright grid in the side views (31 December)
+
+- [ ] Press **Front**, then **Back**, **Left** and **Right** on the view cube: the grid stands upright behind the scene, and its brighter line is the floor.
+- [ ] Press **Top**, **ISO** and **3D**: the grid lies on the floor as before. **G** hides it in every view.
