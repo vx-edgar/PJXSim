@@ -19,6 +19,7 @@
 - **Your own projectors, up to date at once:** a projector you delete, save or import in the library now leaves or enters the list right away. Before, it stayed as it was until you closed and opened the row. See [Make your own](17-own-projectors.md).
 - **Shift sliders back in the Modern look:** on the Mac and the iPad, **Shift horizontal** and **Shift vertical** have their sliders again, with the range, the value and the round arrow that puts them back to 0, as on Windows and in Classic. **Throw ratio** shows its value beside its slider again. See [Zoom and lens shift](14-projector-settings.md#zoom-and-lens-shift).
 - **The panels fade too on the iPad:** in Modern, while you orbit or pan, the Scene list and the inspector now fade with the bars, and return when you lift your finger. See [Modern on an iPad](28-settings.md#modern-on-an-ipad).
+- **Stronger handle colours:** the Move, Rotate and Scale handles are a deeper red, green and blue, and the one you hold turns bright. See [Move, Rotate and Scale](06-moving.md).
 
 ## 30 December 2026
 
