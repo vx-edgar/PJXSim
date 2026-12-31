@@ -1091,3 +1091,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] The same with the Pencil, with your hand resting on the glass. On an iPad that feels the Pencil above the glass, the crosshair shows before you touch.
 - [ ] Press **Guide**, pull from an edge, lift, and type the distance on the number pad.
 - [ ] Two fingers move and zoom the view while measuring, and leave no point. Press **Measure** again: one finger turns the view.
+
+## Projection on metal in the reports, borders on the glass page (31 December)
+
+- [ ] Set three walls of different sizes to **Material › Metal** and open the Technical report: **Projection on metal** is there by itself, all three in an amber border in the first picture, the largest one in the close-ups.
+- [ ] The same in the Presentation. A project without metal: no such page.
+- [ ] Set several windows to glass: **Projection on glass** has the same borders, and its close-ups and figures are of the largest window that gets light.

@@ -354,7 +354,8 @@ Projectors that stand together and aim the same way are counted as one stack ("P
 
 ![The same page in the Presentation](img/25-pres-glass.jpg)
 
-- **Up to four pictures** of your own glass. Each type comes first, then other panes. The app picks the angle that shows the point, with a line that says what you see:
+- **An amber border** round the glass in every picture. The first picture shows **where the glass is**; the others are close-ups of one example: the largest surface of each type that gets light. The figures are of that surface.
+- **Up to four pictures.** The app picks the angle that shows the point, with a line that says what you see:
   - **The image on the glass**, from where the audience stands.
   - **Where the rest lands**, from the side: clear glass and perforated sticker, in the colours of the brightness map.
   - **In line with the lens** and **to the side**: how much dimmer a rear projection on frosted glass gets as people walk past.
@@ -366,6 +367,24 @@ Projectors that stand together and aim the same way are counted as one stack ("P
 - Glass with your own figures goes with the type that lets about as much light through.
 
 The figures are planning estimates. The mirrored beam, the double image and the light scattered into the room are not drawn.
+
+## Projection on metal
+
+**What it is for:** showing a client that an image on metal changes with where they stand, before anyone is surprised on site.
+
+**How to use it:** set a surface to [metal](08-surfaces.md#how-metal-reflects-the-light). Both reports then have one page for it, **Projection on metal**, made like the page about glass. Untick it in the strip to leave it out. Without metal on the stage the page does not appear.
+
+![The page in the Technical report](img/25-tech-metal.jpg)
+
+![The same page in the Presentation](img/25-pres-metal.jpg)
+
+- **Where the metal is:** all of it in an amber border. The other pictures are close-ups of the largest surface of each type that gets light.
+- **In the mirrored beam:** from where the metal mirrors the projector to you, so at its brightest.
+- **Beside the mirrored beam:** the same image from further to the side, and how much dimmer it is.
+- **How it spreads the light**, **Sharpness**, **Downsides** and **What helps**. The Technical report adds the brightness in the hot spot and away from it.
+- A **red line** for bare glossy metal, and for metal set to rear projection.
+
+A silver cinema screen is not metal here. How wide metal spreads the light is our own estimate, and the light it throws onto walls and people opposite is not drawn: test a sample.
 
 ## Presentation as PowerPoint
 

@@ -203,6 +203,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Client, document number and revision](25-reports.md#client-document-number-and-revision) | Telling the crew which job and which version they are holding |
 | [Presentation report](25-reports.md#presentation-report) | Showing the plan to a client |
 | [Projection on glass](25-reports.md#projection-on-glass) | Explaining the downsides of clear glass, frosted glass or a perforated sticker, with pictures of your own |
+| [Projection on metal](25-reports.md#projection-on-metal) | Explaining the hot spot and the mirror image on metal, with pictures of your own |
 | [Presentation as PowerPoint](25-reports.md#presentation-as-powerpoint) | Changing the Presentation in PowerPoint, or adding its pages to your own deck |
 | [Pages of your own](25-reports.md#pages-of-your-own) | Adding your concept, a comparison or a table to the Presentation |
 | [Your logo](25-reports.md#your-logo) | Your company's name on every report |

@@ -39,6 +39,7 @@
 - **Structures in the report's disclaimer:** the first page of both reports now says that a qualified structural engineer has to approve the loads and hanging points of trusses and scaffolds. See [Disclaimers](25-reports.md#disclaimers).
 - **Beta beside the version:** Home and Settings now show **Beta** after the version number, until the first major release.
 - **No more amber cast from a seat:** the view from a seat you had selected was tinted amber all over. It now shows its true colours.
+- **Projection on metal in both reports:** with metal on the stage, one page shows its hot spot, how much dimmer the image is from the side, and what helps. On this page and on **Projection on glass** an amber border shows which surface is meant, and the largest one is the example. See [Projection on metal](25-reports.md#projection-on-metal).
 
 ## 30 December 2026
 
