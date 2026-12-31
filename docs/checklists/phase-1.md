@@ -772,6 +772,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Click an option of another zone: that zone and option open. Undo goes back.
 - [ ] Rest the mouse on the page button of an option: a tooltip shows. Press it: the option opens with the report panel.
 - [ ] Add options and zones: the map grows, and scrolls once it is taller than the window. Try it on the iPad too.
+
 ## Closed groups stay closed (29 December)
 
 - [ ] Close a group and an effector in the Scene list, open the **Add** tab, then go back to **Scene**: both are still closed. They are also closed after you restart PJxSim.
@@ -1061,22 +1062,27 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] The same inside an imported model with many parts: click, and exactly the part with the border is selected.
 - [ ] Click a part: it turns amber. Move the mouse to another part: that one has the white border.
 - [ ] Press **M**: no white border.
+
 ## Upright grid in the side views (31 December)
 
 - [ ] Press **Front**, then **Back**, **Left** and **Right** on the view cube: the grid stands upright behind the scene, and its brighter line is the floor.
 - [ ] Press **Top**, **ISO** and **3D**: the grid lies on the floor as before. **G** hides it in every view.
+
 ## Floor grid size (31 December)
 
 - [ ] **Settings › View › Floor grid**: type 500 in **Square size** and 20000 in **Total size** (mm). The floor changes at once, and stays after a restart.
 - [ ] Right-click each field: back to 1000 and 60000.
+
 ## Dimensions keep their size (31 December)
 
 - [ ] Measure a wall with **T**, then zoom far out and close in: the text and arrows stay the same size. The same in Top and Front, and on the iPad.
+
 ## Hide all dimensions (31 December)
 
 - [ ] Draw three dimensions and hide one with its eye in the Scene list. Press **Alt D** (⌥ D on the Mac): the other two go too. Press it again: those two are back, the hidden one is not.
 - [ ] **Dims** in the view bar does the same; on the iPad it is **Dimensions** in the **Show** list.
 - [ ] Hold **D** alone: the camera still flies. With **Alt D** it stays where it is.
+
 ## Measure and guides by finger or Pencil on the iPad (31 December)
 
 - [ ] Press **Measure**, press on a corner, slide to another one and lift: the magnifier follows your finger, names what it has caught, and the dimension stays.

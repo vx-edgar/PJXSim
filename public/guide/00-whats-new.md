@@ -35,6 +35,7 @@
 - **Hide all dimensions with one key:** **Alt + D** (**⌥ D** on a Mac), or **Dims** in the view bar, hides every dimension in the 3D view and brings them back. The ones you hid in the Scene list stay hidden. See [Hide all dimensions](07-measuring.md#hide-all-dimensions).
 - **You set the maximum of the Brightness scale:** it no longer fits itself to the stage, so an evenly lit wall has one even colour. It starts at 500 lux, which is 159 nits, and at 16:1 for contrast; type your own under **Scale**. Nits follow lux. The reports and share previews use the same scale. See [The legend](18-analysis.md#the-legend).
 - **Disclaimer:** at the foot of the Brightness legend, what the results are and what to check on site. See [The legend](18-analysis.md#the-legend).
+- **Beta beside the version:** Home and Settings now show **Beta** after the version number, until the first major release.
 
 ## 30 December 2026
 
