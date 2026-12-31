@@ -1024,3 +1024,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Download **Sony** and **Sharp NEC** at the end of the projector list, then add a Sony **VPL-GTZ380** and a Sharp NEC **NP-PV800UL**: each has its real case with its zoom lens on, and no logo.
 - [ ] Change the lens of the NP-PV800UL to **NP50ZL**, then to **NP44ML-01LK**: first a big round front lens, then the mirror head, with the beam going back over the case.
+
+## Darker handle colours (31 December)
+
+- [ ] Select a wall and press **M**, **R**, then **E**: the handles are a deep red, green and blue, not pastel. Drag one: it turns bright and the others fade.
+- [ ] The same on the iPad with the solid handles.
