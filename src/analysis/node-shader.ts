@@ -250,7 +250,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture, webgpu: boolea
       const t = clamp(v.sub(u.range.x).div(max(u.range.y.sub(u.range.x), 1e-6)), 0, 1).toVar();
       If(u.steps.greaterThan(1), () => { t.assign(clamp(t.mul(float(u.steps)).sub(0.5).div(float(u.steps.sub(1))), 0, 1)); });
       col.assign(ramp(t).mul(shade.mul(0.25).add(0.75)));
-      if (!skin) If(u.dots.w.greaterThan(0).and(v.greaterThan(u.range.y)), () => { const apart = max(u.dots.w, 1), r = apart.mul(0.1); col.assign(mix(col, u.dots.xyz, smoothstep(r.sub(0.5), r.add(0.5), length(fract(screenCoordinate.xy.div(apart)).mul(apart).sub(floor(apart.div(2))).sub(0.5))).oneMinus().mul(0.6))); }); // above the maximum (as shader.ts)
+      if (!skin) If(u.dots.w.greaterThan(0).and(v.greaterThan(u.range.y)), () => { const apart = max(u.dots.w, 1), r = apart.mul(0.1); col.assign(mix(col, u.dots.xyz, smoothstep(r.sub(0.5), r.add(0.5), length(fract(screenCoordinate.xy.div(apart)).mul(apart).sub(floor(apart.div(2))).sub(0.5))).oneMinus().mul(0.9))); }); // above the maximum (as shader.ts)
     }).ElseIf(shadowed.equal(1), () => { col.assign(base.mul(0.5)); });
     If(u.mode.equal(0).and(count.greaterThan(0)), () => { col.mulAssign(dimmed(sent)); });
     const glare = pane ? select(frost.greaterThan(0).and(u.mode.equal(0)).and(u.brightest.greaterThan(0)), exp(max(0, sent.div(max(u.brightest, 1e-6)).sub(1)).mul(-0.08)).oneMinus(), float(0)).toVar() : null; // the hot spot (as shader.ts)
