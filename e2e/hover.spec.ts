@@ -43,7 +43,7 @@ const border = async (page: Page, x: number, top: number) => {
     const i = new Image(); i.src = `data:image/png;base64,${png}`; await i.decode();
     const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d')!; g.drawImage(i, 0, 0);
     const d = g.getImageData(0, 0, c.width, c.height).data; let n = 0;
-    for (let x = 0; x < c.width; x++) for (let y = 0; y < c.height; y++) if (d[(y * c.width + x) * 4] > 200) { n++; break; }
+    for (let x = 0; x < c.width; x++) for (let y = 0; y < c.height; y++) if (d[(y * c.width + x) * 4] > 150) { n++; break; }
     return n / c.width;
   }, png);
 };
@@ -81,4 +81,39 @@ for (const [n, what] of [[4, 'parts in the list'], [15, 'very many parts']] as c
   if (n > 14) expect((await lit(page)).part).toBe(name);
   await page.waitForTimeout(600); await page.mouse.click(q.x, q.y);
   expect(await page.evaluate(() => { const { app } = (window as any).__pjx; return app.store.selection.value.map((id: string) => app.store.project.value.surfaces.find((s: any) => s.id === id)?.name); })).toEqual([name]);
+});
+
+test('white under the mouse and amber once clicked, on every kind of object', async ({ page }) => {
+  await freshPreset(page);
+  const ids = await page.evaluate(async () => {
+    const { app } = (window as any).__pjx, { store, actions } = app, P = () => store.project.value;
+    store.commit('clear', (d: any) => { const w = d.surfaces[0]; Object.assign(w, { position: [-6, 0, -1], rotation: [0, 0, 0] }); w.params = { ...w.params, width: 2, height: 2 }; d.projectors = [d.projectors[0]]; Object.assign(d.projectors[0], { position: [-3, 1, 0] }); });
+    const add = (list: string, fn: () => void, position: number[]) => { fn(); const id = P()[list].at(-1).id; store.commit('place', (d: any) => { Object.assign(d[list].find((x: any) => x.id === id), { position }); }); return id; };
+    const out = { surface: P().surfaces[0].id, projector: P().projectors[0].id,
+      person: add('surfaces', () => actions.addPerson('man-standing'), [-0.8, 0, 0]), truss: add('surfaces', () => actions.addSurface('truss-tower'), [1, 0, 0]),
+      seat: add('seats', () => actions.addSeat(), [2.6, 0, 0]), camera: add('cameras', () => actions.addCamera({ id: 'k', model: 'Cam', lenses: [{ fovH: 60, fovV: 40, name: 'Lens' }] }), [4, 1, 0]), measure: 'dim' };
+    store.commit('m', (d: any) => { d.measurements.push({ id: 'dim', a: [-4.4, 2.4, 0], b: [-2.6, 2.4, 0] }); });
+    actions.select([]); await app.vp.sync.whenDrawn();
+    app.vp.applyView({ id: 'v', name: 'v', kind: 'persp', position: [0, 2.2, 10], target: [0, 1, 0], up: [0, 1, 0], zoom: 1, mode: 'coverage' });
+    return out;
+  });
+  await page.waitForTimeout(800); await page.keyboard.press('v');
+  // how much of a colour the stage shows
+  const seen = (rgb: number[]) => page.evaluate(([r, g, b]) => { const c = (window as any).__pjx.app.vp.renderer.domElement as HTMLCanvasElement, d = document.createElement('canvas'); d.width = c.width; d.height = c.height;
+    const x = d.getContext('2d')!; x.drawImage(c, 0, 0); const p = x.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < p.length; i += 4) if (Math.abs(p[i] - r) + Math.abs(p[i + 1] - g) + Math.abs(p[i + 2] - b) < 24) n++; return n; }, rgb);
+  const over = (c: number[], a: number) => c.map((x) => Math.round(x * a + 26 * (1 - a))), WHITE = over([255, 255, 255], 0.9), AMBER = over([255, 176, 32], 0.75); // the lines let a little of the dark stage through
+  for (const [kind, id] of Object.entries(ids)) {
+    await page.mouse.move(400, 1); await page.evaluate(() => (window as any).__pjx.app.actions.select([])); await expect.poll(() => lit(page)).toBeNull(); await page.waitForTimeout(150);
+    const before = await seen(WHITE); expect(await seen(AMBER), kind).toBeLessThan(5);
+    const q = await page.evaluate(([id, kind]) => { // the middle of what is drawn of it
+      const { app, THREE } = (window as any).__pjx, o = app.vp.sync.objectFor(id), v = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
+      if (kind === 'measure') v.set(-3.5, 2.4, 0); v.project(app.vp.camera); const r = app.vp.pad.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; }, [id, kind]);
+    let hit: any = null; // a truss has holes: try a few spots round the middle
+    for (const [dx, dy] of [[0, 0], [0, 6], [6, 0], [-6, 6], [9, 3], [-12, 0], [12, 12], [-9, -9], [0, 20], [15, 0], [-15, 10]]) { await page.mouse.move(q.x + dx, q.y + dy); await page.waitForTimeout(120); hit = await lit(page); if (hit) break; }
+    expect(hit?.id, kind).toBe(id);
+    await expect.poll(async () => await seen(WHITE) - before, kind).toBeGreaterThan(40); await shot(page, `all-${kind}-hover`);
+    await page.mouse.down(); await page.mouse.up(); expect(await picked(page), kind).toEqual([id]);
+    await expect.poll(() => seen(AMBER), kind).toBeGreaterThan(40); await shot(page, `all-${kind}-click`);
+  }
+  await page.evaluate((ids) => (window as any).__pjx.app.actions.select(ids), Object.values(ids)); await page.mouse.move(400, 1); await page.waitForTimeout(400); await shot(page, 'all-selected');
 });

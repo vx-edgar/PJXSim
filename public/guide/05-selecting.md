@@ -4,7 +4,7 @@ Pick what you want to work on, in the view or in the list.
 
 ## Select in the view
 
-**What it is for:** telling the app which item you want to change. Its settings then fill the inspector, and it is tinted blue. In the analysis maps it has a blue outline instead, so the colours of the map stay true.
+**What it is for:** telling the app which item you want to change. Its settings then fill the inspector, and it turns amber in the view. In the analysis maps only its border is amber, so the colours of the map stay true.
 
 **How to use it**
 
@@ -25,9 +25,9 @@ A click on a member of a **group** picks the whole group, and a **double-click**
 3. A **dashed** border means the item is locked: a click does not pick it. Right-click it to unlock.
 4. Double-click a group or model to go [inside it](21-groups-and-anchors.md#edit-inside-a-group). Now each part gets the border on its own, and is a little lighter too.
 
-An item you already selected keeps its usual colours. The iPad has no mouse pointer, so there is no border with a finger.
+White is what you point at, **amber** is what you clicked. The iPad has no mouse pointer, so there is no border with a finger.
 
-![The part under the mouse inside an open model, with a white border](img/05-hover.jpg)
+![Inside an open model: the clicked part is amber, the one under the mouse has a white border](img/05-hover.jpg)
 
 ## Select several on an iPad
 

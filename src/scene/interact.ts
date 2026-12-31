@@ -122,7 +122,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const h = t && !t.locked && store.selection.value.includes(t.id) && !t.part ? null : t; // what is selected shows that already
     const key = h ? JSON.stringify(h) : '';
     if (key === lit) return;
-    lit = key; vp.sync.showHover(h);
+    lit = key; vp.sync.showHover(h); vp.touchUp();
   }
   const lookSoon = () => { due ||= requestAnimationFrame(look); }; // once a frame, however fast the mouse reports
   dom.addEventListener('pointermove', (e) => { over = e.pointerType === 'touch' || e.buttons ? null : { clientX: e.clientX, clientY: e.clientY }; lookSoon(); });

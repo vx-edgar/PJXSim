@@ -39,8 +39,7 @@ import { cameraLens, cameraLenses } from '../model/camera';
 import { createPeople } from './people';
 import { atShiftEdge } from '../model/shift';
 import { isBig, quickRays } from './parts';
-import { BLUE, outlineOver } from './select-outline';
-import { createHoverOutline, type MaskPart } from './hover-outline';
+import { PICKED, createOutline, type MaskPart } from './outline';
 import { joinParts, keepParts, type PartRange } from './join-parts';
 
 // Ray casts against big models go through a bounding-volume tree: milliseconds instead of a pass over every triangle.
@@ -65,7 +64,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   const measures = new Map<string, { g: THREE.Group; key: string }>();
   const frames = new Map<string, { corners: Vec3[]; depth: number }>(); // each projector's beam rectangle where its centre ray lands
   const markers = new Map<string, THREE.AxesHelper>(); // anchors, groups and effectors
-  const selectTint = new THREE.MeshBasicMaterial({ color: 0x3fb7ff, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, forceSinglePass: true });
+  const selectTint = new THREE.MeshBasicMaterial({ color: PICKED, transparent: true, opacity: 0.14, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, forceSinglePass: true });
   const surfaceTint = nodeAnalysis ? selectTint : tintOver(selectTint); // the node materials all place their points alike
   const selectionBoxes = new THREE.Group();
   scene.add(selectionBoxes);
@@ -449,15 +448,15 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   }
   // Trusses and scaffolds are plain see-through boxes in a picture drawn while something moves. Their shadows keep the real
   // shape (a whole box would stop the light), so scene.onBeforeRender turns the boxes on for the eye only.
-  const plainTint = selectTint.clone(); plainTint.opacity = 0.2; // both sides of a whole box: the full tint would hide what is inside
+  const plainTint = selectTint.clone(); plainTint.opacity = 0.08; // both sides of a whole box: the full tint would hide what is inside
   let plainNext = false, plainMat: THREE.Material | null = null, plain: { m: THREE.Mesh; g: THREE.BufferGeometry; mat: THREE.Material | THREE.Material[] }[] = [];
   function showPlain(on: boolean) {
     for (const { m, g, mat } of plain) { m.geometry = g; m.material = mat; }
     plain = [];
     if (!on) return;
-    plainTint.visible = selectTint.visible; // no blue during a drag
+    plainTint.visible = selectTint.visible; // no amber during a drag
     if (!plainMat) { plainMat = shadedMaterial(0x8e949b); plainMat.transparent = true; plainMat.opacity = 0.5; plainMat.depthWrite = false; plainMat.forceSinglePass = true; }
-    for (const o of [...[...surfaces.values()].map((e) => e.root), ...selectionBoxes.children]) { // a selected one has its blue tint too
+    for (const o of [...[...surfaces.values()].map((e) => e.root), ...selectionBoxes.children]) { // a selected one has its amber tint too
       const m = o.children[0] as THREE.Mesh | undefined, boxes = m?.geometry?.userData.plain as THREE.BufferGeometry | undefined;
       if (!boxes) continue;
       plain.push({ m: m!, g: m!.geometry, mat: m!.material });
@@ -730,32 +729,45 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     return { own, objs };
   }
   // What a click would pick, lit up under the cursor (interact.ts). part: only this part of a joined model. The beta renderer draws a plain box.
-  const hoverLine = nodeAnalysis ? null : createHoverOutline(HELPER_LAYER), hoverBox = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry()), new THREE.LineDashedMaterial({ color: 0xffffff }));
-  hoverBox.layers.set(HELPER_LAYER); hoverBox.visible = false; hoverBox.raycast = () => {}; scene.add(hoverLine?.quad ?? hoverBox);
+  const hoverLine = nodeAnalysis ? null : createOutline(HELPER_LAYER, 0xffffff, 0.1, 0.9, 12), pickedLine = nodeAnalysis ? null : createOutline(HELPER_LAYER, PICKED, 0.14, 0.75, 11);
+  const hoverBox = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry()), new THREE.LineDashedMaterial({ color: 0xffffff }));
+  hoverBox.layers.set(HELPER_LAYER); hoverBox.visible = false; hoverBox.raycast = () => {};
+  if (pickedLine) { pickedLine.quad.name = 'picked-line'; scene.add(hoverLine!.quad, pickedLine.quad); } else scene.add(hoverBox);
+  // The shapes of these objects, for their outline: solid things, and a dimension's thin lines. part: only this part of a joined model.
+  function shapesOf(objs: THREE.Object3D[], fill: (o: THREE.Object3D) => boolean, part?: string) {
+    const out: MaskPart[] = [], thin = new Set<THREE.Object3D>([...measures.values()].map((e) => e.g));
+    for (const o of objs) {
+      if (o instanceof THREE.AxesHelper) continue;
+      const f = fill(o), l = lights.get(o);
+      if (l && !part) out.push({ mesh: l.mesh, fill: f }); // seen in its place while the view moves
+      o.traverse((c) => {
+        const m = c as THREE.Mesh;
+        if (!(m.isMesh || (thin.has(o) && (c as THREE.Line).isLine)) || (m.material as THREE.Material).visible === false) return; // not the unseen rod that makes a dimension easy to click
+        if (!part) { out.push({ mesh: m, fill: f }); return; }
+        const ranges = (m.geometry.userData.parts as PartRange[] | undefined)?.filter((x) => x.name === part);
+        if (ranges?.length) out.push({ mesh: m, fill: f, ranges });
+      });
+    }
+    return out;
+  }
   let hovering: HoverTarget | null = null;
   function showHover(h: HoverTarget | null) {
     hovering = h;
     const objs = h ? holds(h.id).objs.filter((o) => o.visible) : [];
     if (hoverLine) {
-      const parts: MaskPart[] = [];
-      for (const o of objs) o.traverse((c) => {
-        const m = c as THREE.Mesh, names = h!.part ? m.geometry?.userData.parts as PartRange[] | undefined : undefined;
-        if (!m.isMesh) return;
-        if (!h!.part) parts.push({ mesh: m }); else { const ranges = names?.filter((x) => x.name === h!.part); if (ranges?.length) parts.push({ mesh: m, ranges }); }
-      });
-      hoverLine.show(parts, !!h?.locked, !!h?.inside && store.project.value.settings.mode === 'coverage'); // no fill over the colours of a map
+      const fill = !!h?.inside && store.project.value.settings.mode === 'coverage'; // no fill over the colours of a map
+      hoverLine.show(shapesOf(objs, () => fill, h?.part), !!h?.locked);
     } else {
       const box = new THREE.Box3(); objs.forEach((o) => box.expandByObject(o)); hoverBox.visible = !box.isEmpty();
       if (hoverBox.visible) { box.expandByScalar(0.03); box.getCenter(hoverBox.position); box.getSize(hoverBox.scale); const m = hoverBox.material; m.dashSize = 0.06; m.gapSize = h!.locked ? 0.04 : 0; hoverBox.computeLineDistances(); }
     }
-    onRedraw?.();
   }
 
   function updateSelection(fromSync = false) {
     if (!fromSync) syncProjectors(store.project.value); // outlines and highlighted gizmos follow the selection
     for (const o of selectionBoxes.children) if (o instanceof THREE.Box3Helper) o.dispose(); // the tints are kept
     selectionBoxes.clear();
-    const p = store.project.value, map = p.settings.mode !== 'coverage'; // no blue over the colours of a map: they would no longer match its legend
+    const p = store.project.value, map = p.settings.mode !== 'coverage'; // no amber over the colours of a map: they would no longer match its legend
     for (const [id, e] of measures) { const s = e.g.getObjectByName('measure-shaft'); if (s) s.visible = store.selection.value.includes(id); }
     const open = store.open.value; // the component being edited in place: a blue box round it, like SketchUp's dashed one
     if (open) {
@@ -763,40 +775,45 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       descendants(p, open).map((d) => objectFor(d.id)).forEach((o) => { if (o && !(o instanceof THREE.AxesHelper)) box.expandByObject(o); });
       if (!box.isEmpty()) { const h = new THREE.Box3Helper(box.expandByScalar(0.08), 0x3fb7ff); h.layers.set(HELPER_LAYER); selectionBoxes.add(h); }
     }
+    const lit: THREE.Object3D[] = [];
     for (const id of store.selection.value) {
-      if (measures.has(id)) continue; // a selected dimension draws thicker instead of boxed
+      if (measures.has(id)) { lit.push(measures.get(id)!.g); continue; } // a selected dimension draws thicker instead of boxed
       // a group, anchor, effector or instance shows one box round everything it holds (its live copies too)
       const { own, objs } = holds(id);
       const box = new THREE.Box3();
       objs.forEach((o) => box.expandByObject(o));
       if (box.isEmpty()) continue;
-      const h = new THREE.Box3Helper(box.expandByScalar(0.03), map && own.some((o) => surfaces.has(o)) ? BLUE : 0xf0f0f0);
-      h.layers.set(HELPER_LAYER); h.userData.of = id;
-      selectionBoxes.add(h);
-      // a selected surface or model part is also tinted (in a map: outlined), so one part of a big model stands out (shares its geometry, no copy)
-      for (const [k, e] of surfaces) if (own.some((o) => k === o || k.startsWith(`${o}~`))) for (const t of tintsOf(e.root, map)) { t.matrix.copy(e.root.matrixWorld); selectionBoxes.add(t); }
+      lit.push(...objs);
+      if (!pickedLine || !(surfaces.has(id) || gizmos.has(id) || cams.has(id) || seats.has(id))) { // one thing has its line; a group, anchor or array a box round it all as well
+        const h = new THREE.Box3Helper(box.expandByScalar(0.03), PICKED);
+        h.layers.set(HELPER_LAYER); h.userData.of = id;
+        selectionBoxes.add(h);
+      }
+      // a selected surface or model part is also tinted (not in a map), so one part of a big model stands out (shares its geometry, no copy)
+      if (!map) for (const [k, e] of surfaces) if (own.some((o) => k === o || k.startsWith(`${o}~`))) for (const t of tintsOf(e.root)) { t.matrix.copy(e.root.matrixWorld); selectionBoxes.add(t); }
     }
+    const tinted = new Set<THREE.Object3D>([...surfaces.values()].filter((e) => !e.root.userData.person).map((e) => e.root)), thin = new Set<THREE.Object3D>([...measures.values()].map((e) => e.g));
+    pickedLine?.show(shapesOf(lit, (o) => !tinted.has(o) && !thin.has(o))); // projectors, people, seats and cameras get their tint here
   }
   // Kept from edit to edit: a model of many parts has as many of them.
-  const tints = new WeakMap<THREE.Object3D, THREE.Object3D[]>(), rings: typeof tints = new WeakMap();
-  function tintsOf(root: THREE.Object3D, map: boolean) {
-    const l = lights.get(root), kept = map ? rings : tints;
-    let all = kept.get(root);
+  const tints = new WeakMap<THREE.Object3D, THREE.Object3D[]>();
+  function tintsOf(root: THREE.Object3D) {
+    const l = lights.get(root);
+    let all = tints.get(root);
     if (all && all.length > 1 === !!l) return all;
     const full = new THREE.Group(), inv = root.matrixWorld.clone().invert(), over = (m: THREE.Mesh, at = new THREE.Matrix4()) => {
-      if (map) { const g = new THREE.Group(); if (!nodeAnalysis) g.add(...outlineOver(m, at, HELPER_LAYER)); return g; }
       const t = new THREE.Mesh(m.geometry, m.material instanceof THREE.ShaderMaterial ? surfaceTint : selectTint);
       t.matrixAutoUpdate = false; t.matrix.copy(at); t.layers.set(HELPER_LAYER);
       return t;
     };
     root.traverse((m) => {
-      if (!(m instanceof THREE.Mesh) || m.userData.person || (map && m.material === structMat)) return; // a person shows by the box alone; in a map so do trusses (all lines), and everything in the beta renderer
+      if (!(m instanceof THREE.Mesh) || m.userData.person) return;
       m.updateWorldMatrix(true, false);
       full.add(over(m, new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld)));
     });
     all = [full, ...(l ? [over(l.mesh)] : [])];
     all.forEach((t, i) => { t.matrixAutoUpdate = false; t.userData = { tintOf: root, light: i > 0 }; });
-    kept.set(root, all);
+    tints.set(root, all);
     return all;
   }
 
@@ -912,7 +929,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     steps: () => nodeAnalysis ? nodeAnalysis.u.steps.value : (material as THREE.ShaderMaterial).uniforms.uSteps.value, // what the shader draws with (tests)
     range: (): number[] => (nodeAnalysis ? nodeAnalysis.u.range.value : (material as THREE.ShaderMaterial).uniforms.uRange.value).toArray(),
     showHover, hovering: () => hovering, // hovering: for tests
-    showTint(on: boolean) { selectTint.visible = surfaceTint.visible = on; onRedraw?.(); },
+    showTint(on: boolean) { selectTint.visible = surfaceTint.visible = on; if (pickedLine) pickedLine.quad.material.visible = on; onRedraw?.(); },
     pickables: () => [...surfaceRoots(), ...[...gizmos.values(), ...cams.values()].map((g) => g.userData.body), ...seats.values(), ...[...measures.values()].map((e) => e.g)],
     idFor(o: THREE.Object3D | null): string | undefined {
       while (o && !o.userData.pickId) o = o.parent;

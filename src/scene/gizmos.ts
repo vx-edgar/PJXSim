@@ -1,5 +1,6 @@
 // Helper objects drawn in the view: projector bodies with beam outlines, seats, measurement lines.
 // All on HELPER_LAYER, so they never cast shadows or get analysed.
+import { PICKED } from './outline';
 import { throwDistance } from '../model/hardware';
 import * as THREE from 'three';
 import type { CalCamera, Measurement, Plate, Projector, Seat, Vec3 } from '../model/types';
@@ -354,7 +355,7 @@ export function createGuideGizmo(m: Measurement) {
     if (d < reach) hits.push({ distance: Math.max(0, distance - reach), point: on, object: dashes }); // ahead of the surface it lies on
   };
   under.raycast = () => {};
-  const picked = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x3fb7ff, transparent: true, depthTest: false })); // solid blue while selected
+  const picked = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: PICKED, transparent: true, depthTest: false })); // solid amber while selected
   picked.name = 'measure-shaft'; picked.visible = false; picked.raycast = () => {};
   g.add(under, dashes, picked);
   for (const l of [under, dashes, picked]) { l.renderOrder = 9; l.frustumCulled = false; }
