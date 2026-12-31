@@ -11,7 +11,7 @@ const stage = (page: Page) => page.evaluate(() => {
     const at = (id: string, x: number) => ({ ...structuredClone(p), id, name: id, position: [x, 2, 9], pan: 0, tilt: 0, roll: 0, shiftH: 0, shiftV: 0, throwRatio: 1.3, pattern: 'white' });
     d.projectors = [at('L', -2.7), at('R', 2.7)];
     d.seats = [['left', -5], ['mid', 0], ['right', 5]].map(([id, x]) => ({ id, name: `Seat ${id}`, position: [x, 0, 9], eyeHeight: 1.6 }));
-    d.settings.blend = true; d.settings.autoRange = false; d.settings.ranges.brightness = [0, 500 * Math.PI]; d.settings.steps = 0; d.settings.ambient = 0;
+    d.settings.blend = true; d.settings.ranges.brightness = [0, 500 * Math.PI]; d.settings.steps = 0; d.settings.ambient = 0;
   });
   a.actions.select([]);
 });

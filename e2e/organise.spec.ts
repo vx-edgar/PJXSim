@@ -527,7 +527,7 @@ test('a test pattern shows only in Coverage; other analyses look as without it',
   const shot = () => page.evaluate(() => (window as any).__pjx.app.vp.screenshot());
   const mode = (m: string) => page.evaluate((m) => (window as any).__pjx.app.store.commit('Analysis mode', (d: any) => { d.settings.mode = m; }), m);
   const pattern = (on: boolean) => page.evaluate((on) => (window as any).__pjx.app.store.commit('Pattern', (d: any) => { const x = d.projectors.find((y: any) => y.name === 'PJ 1'); if (on) x.pattern = 'grid'; else delete x.pattern; }), on);
-  await page.evaluate(() => (window as any).__pjx.app.store.commit('Fixed range', (d: any) => { d.settings.autoRange = false; })); // the colours would shift when the figures arrive between two pictures
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('Fixed range', (d: any) => { })); // the colours would shift when the figures arrive between two pictures
   await mode('coverage');
   let plain = await shot();
   await pattern(true);

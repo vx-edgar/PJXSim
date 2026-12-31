@@ -6,11 +6,11 @@ import { rampBand, bandCss, overCss } from '../analysis/shader';
 import { histogramSvg } from '../analysis/histogram';
 import { stepShares, type SurfaceStats } from '../analysis/stats';
 import type { LitSample } from '../analysis/lit-samples';
-import { BRIGHT_MAX, contrastRatio, nitsFromLux, AMBIENT_PRESETS, STRETCH_MAX, STRETCH_OK } from '../model/photometry';
+import { BRIGHT_MAX, PIXEL_MAX, contrastRatio, nitsFromLux, AMBIENT_PRESETS, STRETCH_MAX, STRETCH_OK } from '../model/photometry';
 import { computeStats } from './StatsPanel';
-import { autoFit, coverageLook, held, mapRamp, rangeFor, shadowsOn, solo } from '../core/view-prefs';
+import { coverageLook, held, mapRamp, rangeFor, shadowsOn, solo } from '../core/view-prefs';
 import { lookCss } from '../analysis/looks';
-import { fitRange, sharpSpan, stretchShares } from '../analysis/stats';
+import { sharpSpan, stretchShares } from '../analysis/stats';
 import { GOOD_FIRST_CSS, SHARP, SHARP_CSS } from '../model/focus';
 import type { Settings } from '../model/types';
 
@@ -21,11 +21,6 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
   const s = store.project.value.settings;
   const [live, setStats] = useState<Pick<SurfaceStats, 'lit'> | null>(null), stats = lit ? { lit } : live;
   const sharp = s.mode === 'pixels' && s.pixelUnit === 'sharp', flat = sharp || (s.mode === 'pixels' && s.pixelUnit === 'stretch'), measured = s.mode === 'pixels' || s.mode === 'brightness', ramped = measured && !flat; // flat: fixed colours, no range
-  useEffect(() => { // Auto range: fit the pixel maps to the lit surfaces
-    if (!stats || !ramped || readOnly || s.mode !== 'pixels') return;
-    const f = fitRange(stats.lit.map((x) => ({ v: valueOf(s, 'pixels', x), area: x.area })));
-    if (f && autoFit.value?.join() !== f.join()) { autoFit.value = f; app.vp?.invalidate(); } // the map takes the new range at once, not at the next move
-  }, [stats, s.mode, s.pixelUnit]);
   useEffect(() => {
     if (!measured || readOnly || held.value) return;
     let live = true;
@@ -102,10 +97,8 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
   );
   const pix = s.mode === 'pixels', key = pix ? 'pixels' : 'brightness';
   const contrast = !pix && s.brightnessUnit === 'contrast', nits = !pix && s.brightnessUnit === 'nits';
-  const auto = pix && s.autoRange !== false; // only the pixel maps can follow the scene
   const [lo, hi] = rangeFor(s, key);
-  // typing a value takes over from Auto, starting from the range on show
-  const setRange = (i: 0 | 1, v: number) => commit('Legend range', (d) => { const k = pix ? 'pixels' : contrast ? 'contrast' : 'brightness', r: [number, number] = pix ? [lo, hi] : [...d.ranges[k]]; r[i] = nits ? v * Math.PI : v; d.ranges[k] = r; if (pix) d.autoRange = false; });
+  const setRange = (i: 0 | 1, v: number) => commit('Legend range', (d) => { const k = pix ? (d.pixelUnit === 'px/m' ? 'density' : 'pixels') : contrast ? 'contrast' : 'brightness', r: [number, number] = [...d.ranges[k]]; r[i] = nits ? v * Math.PI : v; d.ranges[k] = r; });
   const typed = (v: number) => (pix || contrast ? v : +v.toFixed(nits ? 0 : 1)); // one unit's round number is not the other's
   const grain = 10 ** (Math.floor(Math.log10(Math.max(1e-3, Math.abs(hi - lo)))) - 1); // a drag step: 0.1 on 0 to 6 mm, 100 on 0 to 1500 lux
   const steps = pix ? 0 : s.steps ?? 8; // the pixel maps are smooth
@@ -119,12 +112,7 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
   const top = Math.max(1, over ?? 0, ...(shares ?? [1])), overPct = over === null ? '' : `${over.toFixed(0)} %`;
   const range = !readOnly && <div class="scale-range">
         <label>from <input class="field tiny" type="number" step="any" data-steps={grain} data-reset="0" aria-label="Range low" value={typed(lo)} onChange={(e) => setRange(0, +e.currentTarget.value)} /></label>
-        <label>to <input class="field tiny" type="number" step="any" data-steps={grain} data-reset={pix ? (s.pixelUnit === 'mm' ? 6 : 1000) : contrast ? BRIGHT_MAX.contrast : nits ? typed(nitsFromLux(BRIGHT_MAX.lux)) : BRIGHT_MAX.lux} aria-label="Range high" value={typed(hi)} onChange={(e) => setRange(1, +e.currentTarget.value)} /></label>
-        {pix && <>{stats && stats.lit.length > 0 && <button class="btn small" title="Set from and to the lowest and highest values on the lit surfaces" onClick={() => {
-          const vs = stats.lit.map(value), a = vs.reduce((m, x) => Math.min(m, x), Infinity), b = vs.reduce((m, x) => Math.max(m, x), 0), r = (v: number) => +v.toPrecision(3);
-          commit('Fit range', (d) => { d.ranges.pixels = [r(a), r(b > a ? b : a + 1)]; d.autoRange = false; });
-        }}>Fit</button>}
-        <button class={`btn small${auto ? ' on' : ''}`} aria-pressed={auto} title="Follow the lit surfaces: the range updates as projectors and surfaces change" onClick={() => commit('Auto range', (d) => { d.autoRange = !auto; if (auto) d.ranges.pixels = [lo, hi]; })}>Auto</button></>}
+        <label>to <input class="field tiny" type="number" step="any" data-steps={grain} data-reset={pix ? (s.pixelUnit === 'mm' ? PIXEL_MAX.mm : PIXEL_MAX.density) : contrast ? BRIGHT_MAX.contrast : nits ? typed(nitsFromLux(BRIGHT_MAX.lux)) : BRIGHT_MAX.lux} aria-label="Range high" value={typed(hi)} onChange={(e) => setRange(1, +e.currentTarget.value)} /></label>
         {!pix && <label>steps <select class="field tiny" aria-label="Colour steps" value={steps} onChange={(e) => commit('Colour steps', (d) => { d.steps = +e.currentTarget.value; })}>
           {[0, 4, 5, 6, 8, 10, 12].map((n) => <option key={n} value={n}>{n || 'smooth'}</option>)}</select></label>}
       </div>;
@@ -172,7 +160,7 @@ function PixelKinds({ s, commit }: { s: Settings; commit: (label: string, fn: (d
   return <div class="seg small" role="radiogroup" aria-label="Pixels">
     {KINDS.map(([k, n]) => <button key={k} role="radio" data-help={`pixels.${k}`} aria-checked={now === k} class={now === k ? 'on' : ''} onClick={() => now !== k && commit('Pixels', (d) => {
       d.mode = k === 'acuity' ? 'acuity' : 'pixels';
-      if (k !== 'acuity' && d.pixelUnit !== k) { d.pixelUnit = k; d.ranges.pixels = k === 'px/m' ? [0, 1000] : [0, 6]; }
+      if (k !== 'acuity') d.pixelUnit = k;
     })}>{n}</button>)}
   </div>;
 }

@@ -3,7 +3,7 @@
 import font from '@fontsource/source-sans-3/files/source-sans-3-latin-300-italic.woff2?inline';
 
 export const DISCLAIMERS = {
-  general: 'General disclaimer: this report is a computer simulation made from the 3D model and the makers’ specifications, for planning only. It is not a site measurement. Results on site can differ, so check the design on site before the installation.',
+  general: 'General disclaimer: this report is a computer simulation made from the 3D model and the makers’ specifications, for planning only. It is not a site measurement. Results on site can differ, so check the design on site before the installation. Trusses and scaffolds are drawn to plan the space; PJxSim does not check if they are safe. A qualified structural engineer has to approve the loads and hanging points.',
   light: 'Simulated: brightness is worked out from the projectors’ lumens, the distance and the angle. Real levels depend on the age of the projector, the lens, the surface and the ambient light.',
   contrast: 'Simulated: contrast compares the projected light with the ambient light set in the project. Measure the ambient light on site at show time.',
   pixels: 'Simulated: pixel sizes come from the 3D model and the lens settings. The real size changes with the final position, zoom and warp.',

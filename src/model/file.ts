@@ -83,11 +83,14 @@ export function parseProject(text: string): Project {
   return v === 2 ? fromV2(out) : out;
 }
 
-// Up to 1.8.2 lux and nits shared one scale that fitted itself to the scene. One the person had typed stays; any other becomes the set maximum.
-function withRanges(s: Settings): Settings {
-  if (s.ranges.contrast) return s;
-  const { pixels, brightness: old } = s.ranges, out = { ...emptyProject().settings.ranges, pixels }, nits = s.brightnessUnit === 'nits';
-  if (s.autoRange === false && old && old.join() !== (nits ? '0,500' : '0,1500')) out.brightness = nits ? [old[0] * Math.PI, old[1] * Math.PI] : old; // those two were the defaults
+// Up to 1.8.2 lux and nits shared one scale, and mm and px/m another, and both fitted themselves to the scene. One the person had typed stays with its unit; any other becomes the set maximum.
+function withRanges({ autoRange, ...s }: Settings & { autoRange?: boolean }): Settings {
+  const { pixels, brightness, contrast, density } = s.ranges, out = { ...emptyProject().settings.ranges };
+  if (contrast && density) return s;
+  const typed = (r: [number, number] | undefined, was: string) => autoRange === false && r && r.join() !== was; // was: the default of then
+  const nits = s.brightnessUnit === 'nits', perM = s.pixelUnit === 'px/m';
+  if (typed(brightness, nits ? '0,500' : '0,1500')) out.brightness = nits ? [brightness[0] * Math.PI, brightness[1] * Math.PI] : brightness;
+  if (typed(pixels, perM ? '0,1000' : '0,6')) out[perM ? 'density' : 'pixels'] = pixels;
   return { ...s, ranges: out };
 }
 

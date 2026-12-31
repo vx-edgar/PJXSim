@@ -161,7 +161,7 @@ test('disclaimers: a general one on the first page, one that fits on every page 
   await page.evaluate(() => (window as any).__pjx.app.store.commit('a', (d: any) => { d.settings.ambient = 5; }));
   await report(page);
   const tab = await opened(page, 'Open report'), says = (t: Page, sel: string, title: string) => t.locator(sel, { has: t.locator('h2', { hasText: title }) }).first().locator('.sim-note');
-  await expect(tab.locator('.sheet').first().locator('.sim-note')).toHaveText(/^General disclaimer: /, { timeout: 30_000 });
+  await expect(tab.locator('.sheet').first().locator('.sim-note')).toHaveText(/^General disclaimer: .*structural engineer/, { timeout: 30_000 });
   await expect(says(tab, '.sheet', 'Brightness (estimate)')).toContainText('Simulated: brightness'); await expect(says(tab, '.sheet', 'Contrast in ambient light')).toContainText('Simulated: contrast'); await expect(says(tab, '.sheet', 'Pixel size')).toContainText('Simulated: pixel');
   await expect(says(tab, '.sheet', 'Loads')).toHaveCount(0); await expect(tab.getByText('General disclaimer')).toHaveCount(1);
   expect(await tab.evaluate(async () => { await document.fonts.ready; return [...document.fonts].map((f) => f.status); })).toEqual(['loaded']);

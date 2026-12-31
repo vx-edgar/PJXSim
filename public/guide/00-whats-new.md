@@ -27,6 +27,8 @@
 - **Barco TLD+ throws match Barco's calculator:** seven zooms, from the TLD+ 0.8-1.16 to the 7.5-11.2, now include the 0.11 to 0.58 m that Barco adds to every distance. In a saved project, pick the lens again to get it. See [The projector library](13-adding-projectors.md#the-projector-library).
 - **You set the maximum of the Brightness scale:** it no longer fits itself to the stage, so an evenly lit wall has one even colour. It starts at 500 lux, which is 159 nits, and at 16:1 for contrast; type your own under **Scale**. Nits follow lux. The reports and share previews use the same scale. See [The legend](18-analysis.md#the-legend).
 - **Disclaimer:** at the foot of the Brightness legend, what the results are and what to check on site. See [The legend](18-analysis.md#the-legend).
+- **You set the maximum of Pixel size and Pixel density too:** they start at 10 mm and 500 pixels per metre, and each keeps the maximum you type. **Auto** and **Fit** are gone. See [Pixel size](18-analysis.md#pixel-size).
+- **Structures in the report's disclaimer:** the first page of both reports now says that a qualified structural engineer has to approve the loads and hanging points of trusses and scaffolds. See [Disclaimers](25-reports.md#disclaimers).
 
 ## 30 December 2026
 

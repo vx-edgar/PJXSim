@@ -171,7 +171,7 @@ test('Brightness: the person sets the maximum, it never fits itself; nits follow
   await unit('nits'); await expect(high).toHaveValue('318'); await high.fill('159.155'); await high.press('Enter');
   await unit('contrast'); await expect(high).toHaveValue('16'); await expect.poll(drawn).toBe('0,16');
   await unit('nits'); await expect(high).toHaveValue('159'); await unit('lux'); await expect(high).toHaveValue('500');
-  await legend.getByRole('button', { name: 'Disclaimer' }).click(); await expect(page.getByRole('dialog', { name: 'Disclaimer' })).toContainText('not a site measurement');
+  await legend.getByRole('button', { name: 'Disclaimer' }).click(); await expect(page.getByRole('dialog', { name: 'Disclaimer' })).toContainText('not a site measurement'); await expect(page.getByRole('dialog', { name: 'Disclaimer' })).not.toContainText('Trusses'); // that part is in the reports (Edgar)
   await page.keyboard.press('Escape'); await expect(page.getByRole('dialog', { name: 'Disclaimer' })).toHaveCount(0);
 });
 
@@ -188,21 +188,16 @@ test('one projector on a flat wall, panned by a tenth of a degree: one even colo
   await expect.poll(async () => Math.max(...await shares())).toBeGreaterThan(98);
 });
 
-test('Pixels: the range follows the lit surfaces on its own (Auto), until a value is typed', async ({ page }) => {
+test('Pixels: Size and Density each keep a maximum of their own, and never fit themselves', async ({ page }) => {
   await freshPreset(page);
   await analysis(page, 'Pixels');
-  const auto = page.locator('.legend').getByRole('button', { name: 'Auto', exact: true });
-  await expect(auto).toHaveAttribute('aria-pressed', 'true');
-  const range = async () => [+(await page.getByLabel('Range low').inputValue()), +(await page.getByLabel('Range high').inputValue())];
-  await expect.poll(async () => (await range()).join()).not.toBe('0,6'); // fitted, not the stored default
-  const [lo, hi] = await range(), stats = await page.evaluate(async () => (await (window as any).__pjx.computeStats()).stats.pixelMm);
-  expect(lo).toBeLessThanOrEqual(stats.avg); expect(hi).toBeGreaterThanOrEqual(stats.avg);
-  // the map is drawn again with the new range by itself, not at the next move of the mouse
-  await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.vp.sync.range().join())).toBe([lo, hi].join());
-  // typing a value turns Auto off and keeps it
-  await page.getByLabel('Range high').fill('9'); await page.getByLabel('Range high').press('Enter');
-  await expect(auto).toHaveAttribute('aria-pressed', 'false');
-  expect((await range())[1]).toBe(9);
+  const legend = page.locator('.legend'), high = page.getByLabel('Range high'), kind = (n: string) => legend.getByRole('radio', { name: n }).click(), drawn = () => page.evaluate(() => (window as any).__pjx.app.vp.sync.range().join());
+  await expect(legend.getByRole('button', { name: 'Auto', exact: true })).toHaveCount(0); await expect(legend.getByRole('button', { name: 'Fit', exact: true })).toHaveCount(0);
+  await expect(legend.locator('.over')).toContainText('%'); await expect(high).toHaveValue('10'); await expect.poll(drawn).toBe('0,10');
+  await high.fill('4'); await high.press('Enter'); await expect.poll(drawn).toBe('0,4');
+  await kind('Density'); await expect(high).toHaveValue('500'); await expect.poll(drawn).toBe('0,500');
+  await high.fill('300'); await high.press('Enter');
+  await kind('Size'); await expect(high).toHaveValue('4'); await kind('Density'); await expect(high).toHaveValue('300');
 });
 
 test("a projector's case blocks another projector's light (shadow on the wall), never its own", async ({ page }) => {

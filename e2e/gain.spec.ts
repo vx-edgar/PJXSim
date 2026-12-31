@@ -25,7 +25,7 @@ for (const renderer of ['webgl', 'webgpu']) test(`gain changes nits and Coverage
       const w = d.surfaces[0]; w.params = { ...w.params, width: 4, height: 4 };
       d.surfaces = [{ ...w, id: 'l', name: 'Left', position: [-2, 0, 0] }, { ...w, id: 'r', name: 'Right', position: [2, 0, 0] }];
       d.projectors = [Object.assign(d.projectors[0], { position: [0, 1.5, 8], pan: 0, tilt: 0, roll: 0, shiftH: 0, shiftV: 0, throwRatio: 1.2, pattern: 'white' })]; delete d.projectors[0].aimLock;
-      d.settings.autoRange = false; d.settings.ranges.brightness = [0, 1200]; d.settings.steps = 0; d.settings.ambient = 100;
+      d.settings.ranges.brightness = [0, 1200]; d.settings.steps = 0; d.settings.ambient = 100;
     });
     a.actions.select(['r']);
   });
@@ -91,7 +91,7 @@ for (const renderer of ['webgl', 'webgpu']) test(`glass sets gain and transparen
       const w = d.surfaces[0]; w.params = { ...w.params, width: 8, height: 4 };
       d.surfaces = [{ ...w, id: 'back', name: 'Back', position: [0, 0, 0] }, { ...w, id: 'pane', name: 'Pane', params: { ...w.params, width: 3 }, position: [-1.5, 0, 2] }];
       d.projectors = [Object.assign(d.projectors[0], { position: [0, 1.5, 8], pan: 0, tilt: 0, roll: 0, shiftH: 0, shiftV: 0, throwRatio: 1.2, pattern: 'white' })]; delete d.projectors[0].aimLock;
-      d.settings.autoRange = false; d.settings.ranges.brightness = [0, 1200]; d.settings.steps = 0;
+      d.settings.ranges.brightness = [0, 1200]; d.settings.steps = 0;
     });
     a.actions.select(['pane']);
   });

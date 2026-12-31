@@ -286,7 +286,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'inspector.foldAll': { name: 'Collapse all sections', tip: 'Fold all sections shut, or open them all', desc: 'Click a section title to open it; the one that was open folds shut. This button folds them all, so only the titles show. When none is open, it opens them all together.' },
   'legend.fold': { name: 'Fold or open the legend', tip: 'Fold the legend to its title, or open it again', desc: 'Folds the legend to a small title, so it does not cover the 3D view. Press the title to open it. Switching to another analysis always opens the legend.' },
   'legend.scale': { name: 'Scale', tip: 'Range and number of colours', desc: 'Opens the values the colours run from and to, and the number of colour steps. You set the maximum: 500 lux or 16:1 until you type another. It never changes by itself. Nits follow lux: nits = lux ÷ π, so 500 lux is 159 nits, and typing one changes the other.' },
-  'legend.disclaimer': { name: 'Disclaimer', tip: 'What these results are, and what to check on site', desc: 'Opens our disclaimer: the results are a simulation for planning. It says what to measure on site, what to try with the real projector, and who has to approve trusses and scaffolds.' },
+  'legend.disclaimer': { name: 'Disclaimer', tip: 'What these results are, and what to check on site', desc: 'Opens our disclaimer: the results are a simulation for planning. It says what to measure on site and what to try with the real projector.' },
   'disclaimer.close': { name: 'Close', tip: 'Back to the stage', desc: 'Closes the disclaimer.' },
   'legend.over': { name: 'Above the maximum', tip: 'Dotted in the map: above the scale', desc: 'Surfaces with a value above the maximum of the scale have the top colour with dots over it. The percentage is their share of the lit surface. Set the maximum in the field “to”.' },
   'legend.histogram': { name: 'Histogram', tip: 'Share of the lit area per value', desc: 'A smooth curve of how much of the lit surface sits at each value, low on the left and high on the right, over the legend range. Peaks show the values most of the surface gets; dips and long tails show uneven areas. Values outside the range pile up at the ends. Brightness is an estimate.' },
@@ -451,8 +451,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   // ---------- legend and stats
   lux: { tip: 'Illuminance (estimate)' }, nits: { tip: 'Luminance: lux × the surface\'s gain ÷ π (estimate)' },
   contrast: { tip: 'How well the image stands out in this room (estimate)', desc: '(projector lux + ambient lux) ÷ ambient lux. Set the ambient light below: the brighter the room, the weaker the map. The scale is fixed, so you can compare rooms.' },
-  'Range low': { tip: 'Bottom of the colour scale' }, 'Range high': { tip: 'Top of the colour scale' },
-  Auto: { tip: 'Range follows the lit surfaces' }, Fit: { tip: 'Set the range to the current values once' },
+  'Range low': { tip: 'Bottom of the colour scale' }, 'Range high': { tip: 'Top of the colour scale: what is above it is dotted', desc: 'You set the maximum, and it never changes by itself. It starts at 500 lux, 16:1 contrast, 10 mm pixel size and 500 px/m pixel density. Right-click puts that back.' },
   'Colour steps': { tip: 'Number of colour bands in Brightness' },
 
   // ---------- action ring (right-click in the view)

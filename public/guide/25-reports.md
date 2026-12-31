@@ -152,7 +152,7 @@ The pictures of the stage keep their dark background in both. To print dark page
 
 **How to use it:** nothing to do. Both layouts print them in italics at the bottom of the page.
 
-- The first page has the **general disclaimer** for the whole report.
+- The first page has the **general disclaimer** for the whole report. It also says that a structural engineer has to approve the loads and hanging points of trusses and scaffolds.
 - Every page with simulated results has a line of its own: brightness, contrast, pixel size, positions, focus or pictures.
 - Pages with only the makers' data, such as **Power and weight**, have none.
 
