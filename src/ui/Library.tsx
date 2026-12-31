@@ -4,7 +4,7 @@ import { Fragment, type VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { app, overlay } from './app-parts';
-import { searchModels, brands, saveCustomModel, deleteCustomModel, exportCustomModels, importCustomModels } from '../library/library';
+import { byThrow, throwText, searchModels, brands, saveCustomModel, deleteCustomModel, exportCustomModels, importCustomModels } from '../library/library';
 import { missingFor } from '../library/brands';
 import { BrandLine, missingBrands } from './Brands';
 import { parseSpecCsv } from '../library/csv';
@@ -82,7 +82,6 @@ function CameraList() {
 export const libVersion = signal(0); // bump after the custom list changes
 export const editing = signal<ProjectorModel | null>(null);
 export const bump = () => { libVersion.value++; };
-const throwText = (l: LensSpec) => (l.throwMin === l.throwMax ? `${l.throwMin}` : `${l.throwMin}–${l.throwMax}`);
 
 function ProjectorList({ q = '', mine }: { q?: string; mine?: boolean }) {
   libVersion.value; // read here too: with the same props, a parent's redraw does not reach this list
@@ -151,7 +150,7 @@ function modelRow(m: ProjectorModel) {
             </button>
             <details class="lenses">
               <summary>Lenses</summary>
-              {m.lenses.map((l) => <button key={l.id} class="lens" data-help="library.lens" onClick={() => add(l.id)}>{l.name} <span class="muted">{throwText(l)}:1</span></button>)}
+              {byThrow(m.lenses).map((l) => <button key={l.id} class="lens" data-help="library.lens" onClick={() => add(l.id)}>{l.name} <span class="muted">{throwText(l)}:1</span></button>)}
               {m.custom && <div class="lib-tools">
                 <button class="btn small" data-help="library.edit" onClick={() => { editing.value = structuredClone(m); overlay.value = 'model-editor'; }}>Edit</button>
                 <button class="btn small danger" data-help="library.delete" onClick={async () => { await deleteCustomModel(m.id); bump(); }}>Delete</button>
