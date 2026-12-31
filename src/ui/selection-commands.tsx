@@ -10,12 +10,14 @@ import { viewers } from '../model/people';
 import { soloed } from '../model/project';
 import { componentOf, copiesOf } from '../model/scene';
 import type { ViewKind } from '../scene/viewport';
-import { IconAimLock, IconAnchor, IconCircleArray, IconComponent, IconCopy, IconEye, IconGroup, IconInstance, IconLayers, IconLayoutFour, IconMirror, IconPencil, IconPicture, IconRepeat, IconSpark, IconTrash } from './icons';
+import { IconAimLock, IconAnchor, IconCircleArray, IconComponent, IconCopy, IconEnter, IconEye, IconGroup, IconInstance, IconLayers, IconLayoutFour, IconMirror, IconPencil, IconPicture, IconRepeat, IconSpark, IconTrash } from './icons';
 
 export interface Command { key: string; name: string; help: string; icon: (p: { size?: number }) => ComponentChildren; on?: boolean; run: () => unknown }
 
 const byKey = (id: string, help: string, icon: Command['icon']): Command => ({ key: id, name: keyName(id), help, icon, run: RUN[id] });
 const seeFrom = (name: string, help: string, view: Exclude<ViewKind, string>, on: boolean): Command => ({ key: 'see', name, help, icon: IconEye, on, run: () => app.vp.setView(on ? 'persp' : view) });
+
+const goIn = (name: string, id: string): Command => ({ key: 'inside', name, help: name, icon: IconEnter, run: () => { app.actions.openComponent(id); app.refreshHandles(); } });
 
 export function selectionCommands(): { own: Command[]; copies: Command[] } {
   const { store, actions, vp } = app, p = store.project.value, ids = store.selection.value, [id] = ids, view = vp.view.value;
@@ -32,8 +34,8 @@ export function selectionCommands(): { own: Command[]; copies: Command[] } {
     } else if (p.cameras.some((x) => x.id === id)) own.push(seeFrom('Through lens', 'View from camera', { lens: id }, at(id)));
     else if (viewer) own.push(seeFrom('View from here', `View from this ${'eyeHeight' in viewer ? 'seat' : 'person'}`, { seat: id }, at(id)));
     else if (!edit) return { own, copies: [] };
-    else if (componentOf(p, id)) own.push(...[{ key: 'another', name: 'Place a copy', help: 'Place a copy', icon: IconInstance, run: () => actions.addInstance() }, { key: 'unique', name: 'Make unique', help: 'Make unique', icon: IconPencil, run: () => actions.makeUnique() }, { key: 'explode', name: 'Explode', help: 'Explode', icon: IconLayoutFour, run: () => actions.explode() }].filter((c) => c.key !== 'unique' || copiesOf(p, componentOf(p, id)!.id).length > 1)); // the only copy is unique already
-    else if (node) own.push(byKey('ungroup', 'Ungroup', IconLayoutFour), byKey('component', 'Organise › Component', IconComponent));
+    else if (componentOf(p, id)) own.push(goIn('Edit component', id), ...[{ key: 'another', name: 'Place a copy', help: 'Place a copy', icon: IconInstance, run: () => actions.addInstance() }, { key: 'unique', name: 'Make unique', help: 'Make unique', icon: IconPencil, run: () => actions.makeUnique() }, { key: 'explode', name: 'Explode', help: 'Explode', icon: IconLayoutFour, run: () => actions.explode() }].filter((c) => c.key !== 'unique' || copiesOf(p, componentOf(p, id)!.id).length > 1)); // the only copy is unique already
+    else if (node) own.push(...(node.type === 'group' ? [goIn('Edit group', id)] : []), byKey('ungroup', 'Ungroup', IconLayoutFour), byKey('component', 'Organise › Component', IconComponent));
     else if (p.effectors.some((x) => x.id === id)) own.push({ key: 'bake', name: 'Bake', help: 'Bake into a group', icon: IconLayers, run: () => actions.bake(id) });
     else if (p.surfaces.some((x) => x.id === id && x.plan)) own.push({ key: 'picture', name: 'Edit picture', help: 'Edit picture…', icon: IconPicture, run: () => actions.planPicture(id) });
   }
