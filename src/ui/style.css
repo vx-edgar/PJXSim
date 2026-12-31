@@ -160,7 +160,6 @@ select.field { padding-right: 4px; }
 .panel h3 { margin: 0; padding: 10px 12px 6px; font-size: 12.5px; font-weight: 650; display: flex; gap: 8px; align-items: baseline; }
 .inspector h3 .fold-all { margin-left: auto; align-self: center; display: grid; place-items: center; width: 24px; height: 22px; padding: 0; border: 1px solid var(--line, #333); border-radius: 5px; background: transparent; color: inherit; cursor: pointer; }
 .inspector h3 .fold-all:hover { background: rgba(255,255,255,0.08); }
-.inspector h3 .fold-all.up svg { transform: rotate(180deg); }
 .panel h4 { margin: 10px 0 4px; font-size: 11.5px; font-weight: 600; color: var(--muted); display: flex; gap: 6px; }
 .panel .scroll { overflow-y: auto; padding: 0 12px 12px; min-height: 0; flex: 1; }
 .count { font-weight: 400; } .empty { color: var(--muted); margin: 4px 0; padding: 0 0 0 2px; }

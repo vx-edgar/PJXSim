@@ -84,7 +84,8 @@ With several projectors selected, one change goes to all of them: see [Several p
 
 1. Open the **Scene** tab on the left and click a row to select it. Double-click it to zoom to it.
 2. Type in **Filter by name** (1). The button beside it opens two lists to show only one type (2) or one folder; press it again to close them and see everything.
-3. Drag a row onto a group, anchor, array or truss to put it inside.
+3. **Collapse all** (7), the button with two arrows at the end of that line, closes every group, array and structure. Press it again to open them all.
+4. Drag a row onto a group, anchor, array or truss to put it inside.
 
 **The item's menu:** right-click a row, or press and hold it on an iPad, to frame, copy, cut, duplicate, group, switch off, lock, unlock or delete it. If several items are selected it acts on all of them. On the empty part of the list the menu has **Paste**. See [Duplicate, copy and paste](06-moving.md#duplicate-copy-and-paste).
 
