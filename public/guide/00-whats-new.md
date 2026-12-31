@@ -47,6 +47,7 @@
 - **Projection on metal in both reports:** with metal on the stage, one page shows its hot spot, how much dimmer the image is from the side, and what helps. On this page and on **Projection on glass** an amber border shows which surface is meant, and the largest one is the example. See [Projection on metal](25-reports.md#projection-on-metal).
 - **Keys for Boxy and Simplify:** **Ctrl + B** (**⌘ B** on a Mac) switches Boxy, and **Alt + S** (**⌥ S**) switches Simplify. A key you set yourself stays as it is. See [Keyboard shortcuts](29-shortcuts.md).
 - **Drag a number past the edge of the screen on a Mac:** in the Mac app and in Safari the pointer now stays put while you drag a number, as it already did in Chrome and on Windows. See [Exact values in the inspector](06-moving.md#exact-values-in-the-inspector).
+- **Dimension size in Settings:** set the text size in pixels for all your dimensions under **Settings › Look › Dimensions**, beside their colour. A dimension with a size of its own keeps it. See [Settings](28-settings.md).
 
 ## 30 December 2026
 

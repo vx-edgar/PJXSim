@@ -98,8 +98,11 @@ function Look() {
         {ACCENTS.map(([n, c]) => <button key={n} role="radio" aria-label={n} aria-checked={d.accent === c} class={d.accent === c ? 'on' : ''} data-help={`settings.accent.${n}`} style={{ background: c }} onClick={() => set({ accent: c })} />)}
         <label class={accent ? '' : 'on'} data-help="settings.accent.custom" style={accent ? undefined : { background: d.accent }}><input type="color" aria-label="Your own accent colour" data-help="settings.accent.custom" value={d.accent} onInput={(e) => set({ accent: e.currentTarget.value })} /></label>
       </div></Row>
-    <Row id="dimension" name="Dimension colour">
-      <label class="f set-row" data-help="Default dimension colour"><span>Colour of new dimensions</span><input type="color" aria-label="Default dimension colour" value={d.measureColor} onInput={(e) => set({ measureColor: e.currentTarget.value })} /></label></Row>
+    <Row id="dimension" name="Dimensions" value={`${d.measureSize} px`}>
+      <label class="f set-row" data-help="Default dimension colour"><span>Colour</span><input type="color" aria-label="Default dimension colour" value={d.measureColor} onInput={(e) => set({ measureColor: e.currentTarget.value })} /></label>
+      <label class="f set-row" data-help="Default dimension text size"><span>Text size <i>px</i></span><input class="field" type="number" step="any" data-steps={1} data-reset={factory().measureSize} min="6" aria-label="Default dimension text size" value={d.measureSize}
+        onChange={(e) => { const v = Math.round(+e.currentTarget.value); if (v >= 6) set({ measureSize: v }); else e.currentTarget.value = String(d.measureSize); }} /></label>
+      <Note>For every dimension without a colour or text size of its own.{pad && ' On the iPad the text is drawn at 75% of this size.'}</Note></Row>
     <Row id="stage" name="Scene background" value={`${d.backdrop} %`}>
       <label class="set-row stage"><span>Dark</span><input type="range" data-help="settings.stage" min={0} max={100} step={1} value={d.backdrop} aria-label="Scene background" aria-valuetext={`${d.backdrop} %`} onInput={(e) => set({ backdrop: +e.currentTarget.value })} /><span>Bright</span></label>
       <div class="set-row"><span>{d.backdrop} %</span><button class="btn" data-help="settings.stageReset" disabled={d.backdrop === factory().backdrop} onClick={() => set({ backdrop: factory().backdrop })}>Use default</button></div>
