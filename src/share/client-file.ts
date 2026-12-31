@@ -44,20 +44,15 @@ async function packVideo({ name, ref }: { name: string; ref: VideoRef }, onProgr
 
 const asset = async (path: string) => { const r = await fetch(`${import.meta.env.BASE_URL}${path}`); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r; };
 
-// The client's scale is in lux or nits, and in mm, fitted to what is lit now, so it opens right without measuring anything there.
+// The client sees the brightness scales as set here, and pixels in mm, fitted to what is lit now, so it opens right without measuring anything there.
 async function litNow(p: Project, blend: boolean): Promise<LitSample[]> {
   const roots = resolveScene(p).surfaces.filter((x) => x.visible && takesLight(x)).map((x) => app.vp.sync.objectFor(x.id)).filter((o) => !!o);
   return thinLit(await litSamples(app.vp.renderer, app.vp.scene, app.actions.litProjectors(), new Set(roots), p.settings.efficiency, 256, blend));
 }
-function fixedRanges(p: Project, lit: LitSample[], unit: 'lux' | 'nits' = 'lux'): Project['settings'] {
-  const s = p.settings, out = { ...s, pixelUnit: 'mm' as const, brightnessUnit: unit, autoRange: false, ranges: { pixels: [0, 6] as [number, number], brightness: (unit === 'lux' ? [0, 1500] : [0, 500]) as [number, number] } };
-  const keep = { pixels: s.pixelUnit === 'mm', brightness: s.brightnessUnit === unit }; // a range typed in another unit can't be carried over
-  for (const key of ['pixels', 'brightness'] as const) {
-    if (keep[key]) out.ranges[key] = s.ranges[key];
-    if (s.autoRange === false && keep[key]) continue;
-    out.ranges[key] = fitRange(lit.map((x) => ({ v: valueOf(out, key, x), area: x.area }))) ?? out.ranges[key];
-  }
-  return out;
+function fixedRanges(p: Project, lit: LitSample[]): Project['settings'] {
+  const s = p.settings, out = { ...s, pixelUnit: 'mm' as const, brightnessUnit: 'lux' as const, autoRange: false }, mm = s.pixelUnit === 'mm'; // a range typed in another unit can't be carried over
+  const pixels = mm && s.autoRange === false ? s.ranges.pixels : fitRange(lit.map((x) => ({ v: x.pix, area: x.area }))) ?? (mm ? s.ranges.pixels : [0, 6] as [number, number]);
+  return { ...out, ranges: { ...s.ranges, pixels } };
 }
 
 // A picture at most `side` pixels wide or high, as WebP (JPEG where the browser can't write that). Never bigger than it was.
@@ -126,7 +121,7 @@ async function makePage({ pin = '', options = [], hidden, live, count }: ShareWh
   const look = vp.orbitView().look!, only = solo.value, now = store.project.value;
   // the opening picture and the report go without them too
   const taken = await (hidden?.length ? borrow(leaveOut(now, hidden), () => { solo.value = only; return takeEach(ids, step); }) : takeEach(ids, step)), { view } = taken[0];
-  const lit = taken.flatMap((x) => (p.settings.blend ? x.lit.blend : x.lit.plain)), ranges = fixedRanges(p, lit), nits = fixedRanges(p, lit, 'nits').ranges.brightness; // one scale for all options, so their colours compare
+  const lit = taken.flatMap((x) => (p.settings.blend ? x.lit.blend : x.lit.plain)), ranges = fixedRanges(p, lit); // one scale for all options, so their colours compare
   const all: Project['assets'] = Object.assign({}, ...projects.map((x) => x.assets)), at = new Map<string, number>(), surfaces = projects.flatMap((x) => x.surfaces);
   const shows = taken.map((x, i) => ({ name: x.name, zone: x.zone, view: x.view, lit: x.lit, report: takePictures(x.report, at).report,
     project: { ...projects[i], assets: {}, settings: { ...ranges, blend: view.look?.blend ?? p.settings.blend, mode: view.mode } } }));
@@ -136,7 +131,7 @@ async function makePage({ pin = '', options = [], hidden, live, count }: ShareWh
   await Promise.all([...new Set(surfaces.flatMap((s) => (s.person ? personFiles(s.person) : [])))].map(async (path) => {
     files[path] = `data:${path.endsWith('.glb') ? 'model/gltf-binary' : 'image/jpeg'};base64,${await base64(await (await asset(path)).blob())}`;
   }));
-  const show: ClientData = { shows, nits, live, count, assets: {}, view, look, pictures: [], solo: only, units: lengthUnit.value, measureColor: measureColor.value, coverageLook: coverageLook.value, backdrop: backdrop.value, ramp: mapRamp.value, date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+  const show: ClientData = { shows, live, count, assets: {}, view, look, pictures: [], solo: only, units: lengthUnit.value, measureColor: measureColor.value, coverageLook: coverageLook.value, backdrop: backdrop.value, ramp: mapRamp.value, date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
     meshes: await packedMeshes(new Set(bodies)), files };
   // What is left of the limit goes to the pictures (half of it at most) and then to the imported models.
   const models = new Set(surfaces.map((s) => s.model?.assetId)), images = Object.entries(all).filter(([id]) => !models.has(id)), reported = [...at.keys()];

@@ -1,5 +1,5 @@
 // Project files: JSON with a top-level schemaVersion. Bump it on breaking changes and add a migration.
-import type { Asset, Project, Surface, SurfaceKind, Units } from './types';
+import type { Asset, Project, Settings, Surface, SurfaceKind, Units } from './types';
 import { emptyProject } from './project';
 import { createProjector } from './projector';
 import { STAGE, stageOf } from './options';
@@ -74,13 +74,21 @@ export function parseProject(text: string): Project {
   if (v > SCHEMA_VERSION) throw new Error(`This project was saved by a newer version of PJxSim (schema ${v}). Update the app to open it.`);
   const p: Project = v === 1 ? fromV1(raw) : raw;
   const base = emptyProject();
-  const out = { ...base, ...p, settings: { ...base.settings, ...p.settings } };
-  for (const z of out.zones ?? []) if (z.data) z.data.settings = { ...base.settings, ...z.data.settings };
+  const out = { ...base, ...p, settings: withRanges({ ...base.settings, ...p.settings }) };
+  for (const z of out.zones ?? []) if (z.data) z.data.settings = withRanges({ ...base.settings, ...z.data.settings });
   if (v > 2) return out;
   // Effectors became folders: sources not yet inside one move into their effector (same folder as before).
   for (const e of out.effectors) for (const x of [...out.surfaces, ...out.projectors, ...out.seats, ...out.cameras])
     if (e.sourceIds.includes(x.id) && x.parentId === e.parentId) x.parentId = e.id;
   return v === 2 ? fromV2(out) : out;
+}
+
+// Up to 1.8.2 lux and nits shared one scale that fitted itself to the scene. One the person had typed stays; any other becomes the set maximum.
+function withRanges(s: Settings): Settings {
+  if (s.ranges.contrast) return s;
+  const { pixels, brightness: old } = s.ranges, out = { ...emptyProject().settings.ranges, pixels }, nits = s.brightnessUnit === 'nits';
+  if (s.autoRange === false && old && old.join() !== (nits ? '0,500' : '0,1500')) out.brightness = nits ? [old[0] * Math.PI, old[1] * Math.PI] : old; // those two were the defaults
+  return { ...s, ranges: out };
 }
 
 // Schema 2: one stage for all options, where a surface, projector or component copy could be on a single one (layerId).

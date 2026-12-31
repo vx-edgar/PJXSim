@@ -24,6 +24,8 @@
 - **The panels fade too on the iPad:** in Modern, while you orbit or pan, the Scene list and the inspector now fade with the bars, and return when you lift your finger. See [Modern on an iPad](28-settings.md#modern-on-an-ipad).
 - **Stronger handle colours:** the Move, Rotate and Scale handles are a deeper red, green and blue, and the one you hold turns bright. See [Move, Rotate and Scale](06-moving.md).
 - **Barco TLD+ throws match Barco's calculator:** seven zooms, from the TLD+ 0.8-1.16 to the 7.5-11.2, now include the 0.11 to 0.58 m that Barco adds to every distance. In a saved project, pick the lens again to get it. See [The projector library](13-adding-projectors.md#the-projector-library).
+- **You set the maximum of the Brightness scale:** it no longer fits itself to the stage, so an evenly lit wall has one even colour. It starts at 500 lux, which is 159 nits, and at 16:1 for contrast; type your own under **Scale**. Nits follow lux. The reports and share previews use the same scale. See [The legend](18-analysis.md#the-legend).
+- **Disclaimer:** at the foot of the Brightness legend, what the results are and what to check on site. See [The legend](18-analysis.md#the-legend).
 
 ## 30 December 2026
 

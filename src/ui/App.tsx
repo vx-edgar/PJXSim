@@ -139,6 +139,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       {o === 'map' && <Lazy key="map" name="the project map" load={() => import('./ZoneMap').then((m) => m.ZoneMap)} />}
       {o === 'warp' && <Lazy key="warp" name="Warp preview" load={() => import('./WarpPreview').then((m) => m.WarpPreview)} />}
       {o === 'ndi' && <Lazy key="ndi" name="NDI source" load={() => import('./NdiPicker').then((m) => m.NdiPicker)} />}
+      {o === 'disclaimer' && <Lazy key="disclaimer" name="the disclaimer" load={() => import('./Disclaimer').then((m) => m.Disclaimer)} />}
       {o === 'share' && <Lazy key="share" name="Share preview" load={() => import('./ShareDialog').then((m) => m.ShareDialog)} />}
       {turnAsk.value && <div class="turn-ask" role="alert"><span><strong>{turnAsk.value.name}</strong> {turnAsk.value.name.startsWith('You') ? 'ask' : 'asks'} to edit this project</span>
         <button class="btn primary" data-help="drive.approve" onClick={turnAsk.value.yes}>Approve</button><button class="btn" data-help="drive.refuse" onClick={turnAsk.value.no}>Not now</button></div>}

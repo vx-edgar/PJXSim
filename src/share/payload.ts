@@ -10,7 +10,6 @@ import type { OpeningView } from './client-project';
 export interface ClientShow { name: string; zone?: string; view: OpeningView; project: Project; lit: { blend: LitSample[]; plain: LitSample[] }; report: string }
 export interface ClientData {
   shows: ClientShow[]; assets: Project['assets']; view: OpeningView; look: ViewLook; // the opening view, and the stage's own look for views saved without one
-  nits: [number, number]; // the scale's range in nits; the one in lux is in the settings
   count?: { url: string; id: string }; // where the page says it was opened
   live?: { url: string; room: string; stamp: number }; // a live link: where the work in progress comes from, and when this page was made
   pictures: string[]; solo: string | null; units: LengthUnit; measureColor: string; coverageLook: LookId; backdrop: number; ramp: RampId; date: string;

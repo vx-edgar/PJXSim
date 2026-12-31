@@ -18,7 +18,7 @@ import { cameraAspect, cameraLens } from '../model/camera';
 import { cameraFigures } from '../ui/camera-figures';
 import { toUp } from '../core/axes';
 import { GOOD_FIRST_CSS, SHARP, SHARP_CSS } from '../model/focus';
-import { bandShares, stepShares, fitRange, sharpSpan, stretchShares, type SurfaceStats } from '../analysis/stats';
+import { stepShares, fitRange, sharpSpan, stretchShares, type SurfaceStats } from '../analysis/stats';
 import { histogramSvg } from '../analysis/histogram';
 import { lookCss } from '../analysis/looks';
 import { bandCss, overCss, rampBand } from '../analysis/shader';
@@ -108,15 +108,15 @@ ${r ? `<p><b>${r.good.toFixed(0)} %</b> of the lit surface is ${100 * SHARP} % s
   const s = p.settings, pix = mode === 'pixels', con = !pix && s.brightnessUnit === 'contrast', steps = s.steps || 8;
   const unit = pix ? s.pixelUnit : s.brightnessUnit;
   const value = (x: { lux: number; pix: number }) => valueOf(s, mode, x);
-  const [lo, hi] = (!con && s.autoRange !== false && fit && fitRange(fit.lit.map((x) => ({ v: value(x), area: x.area })))) || (con ? rangeFor(s, mode) : s.ranges[mode]);
-  const values = stats?.lit.map((x) => ({ v: value(x), area: x.area })) ?? [], { shares, over } = con ? { shares: bandShares(values, lo, hi, steps), over: 0 } : stepShares(values, lo, hi, steps);
-  const lab = (v: number) => con ? `${+v.toFixed(1)}:1` : (Math.abs(hi - lo) >= 20 ? Math.round(v).toLocaleString() : (+v.toFixed(2)).toString());
+  const [lo, hi] = (pix && s.autoRange !== false && fit && fitRange(fit.lit.map((x) => ({ v: value(x), area: x.area })))) || (pix ? s.ranges.pixels : rangeFor(s, mode));
+  const values = stats?.lit.map((x) => ({ v: value(x), area: x.area })) ?? [], { shares, over } = stepShares(values, lo, hi, steps);
+  const lab = (v: number) => con ? `${+v.toFixed(1)}:1` : (Math.abs(hi - lo) >= 20 ? (+v.toFixed(pix || s.brightnessUnit === 'nits' ? 0 : 1)).toLocaleString() : (+v.toFixed(2)).toString());
   const edge = (i: number) => lo + ((hi - lo) * i) / steps;
   const top = Math.max(1, over, ...shares);
   const row = (css: string, r: string, share: number) => `<tr><td><i class="sq" style="background:${css}"></i></td><td class="n b">${r}</td><td class="barc"><span class="bar" style="width:${(100 * share) / top}%;background:${css}"></span></td><td class="n">${share.toFixed(0)} %</td></tr>`;
-  const above = con ? '' : row(overCss(), `&gt; ${lab(hi)}`, over); // dotted in the pictures
+  const above = row(overCss(), `&gt; ${lab(hi)}`, over); // dotted in the pictures
   const rows = above + Array.from({ length: steps }, (_, i) => steps - 1 - i).map((i) => {
-    const r = i === steps - 1 && con ? `≥ ${lab(edge(i))}` : i === 0 ? `< ${lab(edge(1))}` : `${lab(edge(i))} – ${lab(edge(i + 1))}`;
+    const r = i === 0 ? `< ${lab(edge(1))}` : `${lab(edge(i))} – ${lab(edge(i + 1))}`;
     return row(bandCss(i, steps), r, shares[i]);
   }).join('');
   const curve = stats?.lit.length ? `<div class="hist">${histogramSvg(values, lo, hi, ink)}</div>` : '';
@@ -144,16 +144,13 @@ export function legendRow(p: Project, mode: AnalysisMode, unit: ShotUnit = mode 
   const con = mode === 'brightness' && unit === 'contrast', s = con ? inContrast(p).settings : { ...p.settings, ...(mode === 'pixels' ? { pixelUnit: unit as Settings['pixelUnit'] } : { brightnessUnit: unit as Settings['brightnessUnit'] }) };
   const [lo, hi] = rangeFor(s, mode as 'pixels' | 'brightness'), n = mode === 'pixels' ? 0 : s.steps ?? 8, v = (x: number) => (con ? `${+x.toFixed(1)}:1` : hi - lo >= 20 ? Math.round(x).toLocaleString() : `${+x.toFixed(2)}`);
   const bar = n ? `linear-gradient(90deg,${Array.from({ length: n }, (_, i) => `${bandCss(i, n)} ${(100 * i) / n}% ${(100 * (i + 1)) / n}%`).join(',')})` : rampBand();
-  return smooth(mode === 'pixels' ? (unit === 'mm' ? 'Pixel size' : 'Pixel density') : con ? 'Contrast (estimate)' : 'Brightness (estimate)', v(lo), bar, `${v(hi)}${con ? '' : ` ${unit}`}`, con ? '' : k(overCss(), 'above'));
+  return smooth(mode === 'pixels' ? (unit === 'mm' ? 'Pixel size' : 'Pixel density') : con ? 'Contrast (estimate)' : 'Brightness (estimate)', v(lo), bar, `${v(hi)}${con ? '' : ` ${unit}`}`, k(overCss(), 'above'));
 }
 
-// The 3D view's auto range is fitted by the legend only for the mode on screen: fit both here, so every snapshot's colours match the report's scales.
-export function fitAutoRanges(p: Project, stats: SurfaceStats | undefined) {
+// The auto range of the pixel maps is fitted by the legend only while they are on screen: fit it here too, so every snapshot's colours match the report's scales.
+export function fitAutoRange(p: Project, stats: SurfaceStats | undefined) {
   if (p.settings.autoRange === false || !stats) return;
-  for (const key of ['pixels', 'brightness'] as const) {
-    const f = fitRange(stats.lit.map((x) => ({ v: valueOf(p.settings, key, x), area: x.area })));
-    if (f) autoFit.value = { ...autoFit.value, [key]: f };
-  }
+  autoFit.value = fitRange(stats.lit.map((x) => ({ v: valueOf(p.settings, 'pixels', x), area: x.area }))) ?? autoFit.value;
 }
 
 // Lux or nits for the report's brightness figures, mm or px/m for its pixels; contrast, stretch and sharpness have pages of their own, whatever the legend shows now.
@@ -194,7 +191,7 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
   const { CONSULTANT_CSS, DOME_CSS, ...pro } = await import('./consultant'), seen = await pro.study(prj, shown, facts, room);
   const walls = all && seen.mean, main = walls ?? all; // several faces: the figures are those of its faces, as in the checks; the colours stay as in the 3D view
   const uncounted = walls && !walls.all ? '<p class="note">Small parts (ledges, window sides, small domes) and walls hidden far behind the front are not counted.</p>' : '';
-  fitAutoRanges(p, all);
+  fitAutoRange(p, all);
 
   // snapshots
   const views: Omit<SavedView, 'id'>[] = opts.viewIds === 'standard' ? standardViews() : p.views.filter((v) => (opts.viewIds as string[]).includes(v.id));
@@ -295,10 +292,8 @@ ${all ? `<table><tr><th></th><th class="n">min</th><th class="n">avg</th><th cla
 
   // 4 glass: one page, whatever there is of it
   if (opts.glass && glassKinds) {
-    const q = s.autoRange === false ? p : inNits(p); // in nits: lux is the same on glass as on a wall
-    fitAutoRanges(q, all);
+    const q = inNits(p); // in nits: lux is the same on glass as on a wall
     pages.push(`<section class="page"><h2>${GLASS}</h2>${await glass.glassPage(q, room.w, room.h, true, (v, mode, w, h) => shoot({ ...v, mode }, w, h, q.settings.brightnessUnit).img, next)}</section>`);
-    fitAutoRanges(p, all);
   }
   says('glass', GLASS, 'light');
 

@@ -63,8 +63,7 @@ async function boot() {
   setApp({ store, vp } as any); // the scale reads the project from it; nothing here edits
   let p = store.project.value; // the option on stage
   type Unit = typeof p.settings.brightnessUnit;
-  const ranges = { lux: p.settings.ranges.brightness, nits: d.nits };
-  const inUnit = (s: typeof p.settings, unit: Unit) => { s.brightnessUnit = unit; if (unit !== 'contrast') s.ranges.brightness = [...ranges[unit]]; };
+  const inUnit = (s: typeof p.settings, unit: Unit) => { s.brightnessUnit = unit; };
   const set = (fn: (s: typeof p.settings) => void) => store.commit('view', (q) => fn(q.settings), { amend: true });
 
   // ---- the border and the ID on the projectors' images: as in the project until the client switches one ----

@@ -29,10 +29,10 @@ export function rampCss(t: number) {
 export const bandCss = (i: number, n: number) => rampCss(n > 1 ? i / (n - 1) : 0.5);
 // Above the scale's maximum: the top colour with dots, as CSS for the legend and the reports.
 export const overCss = () => `radial-gradient(circle, ${rampDots(mapRamp.value)}e6 0.4px, #0000 0.9px) 0 0 / 5px 5px, linear-gradient(${rampCss(1)}, ${rampCss(1)})`;
-// The same for the shaders: the dots' colour in linear light, and how many pixels apart they are. 0 = none: the contrast scale is fixed, nobody set its maximum.
-export function overDots(s: Pick<Project['settings'], 'mode' | 'brightnessUnit'>, apart: number, to: THREE.Vector4) {
+// The same for the shaders: the dots' colour in linear light, and how many pixels apart they are. 0 = none.
+export function overDots(apart: number, to: THREE.Vector4) {
   tmp.set(rampDots(mapRamp.value));
-  return to.set(tmp.r, tmp.g, tmp.b, s.mode === 'brightness' && s.brightnessUnit === 'contrast' ? 0 : apart);
+  return to.set(tmp.r, tmp.g, tmp.b, apart);
 }
 const glslStops = (name: string, l: number[][]) => `const vec3 ${name}[${l.length}] = vec3[](${l.map((c) => `vec3(${c.map((v) => v.toFixed(5)).join(', ')})`).join(', ')});`;
 export const PIXEL_UNIT: Record<Project['settings']['pixelUnit'], number> = { mm: 0, 'px/m': 1, stretch: 2, sharp: 3 };
@@ -524,7 +524,7 @@ export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Proje
   u.uBrightUnit.value = s.brightnessUnit === 'contrast' ? 2 : s.brightnessUnit === 'nits' ? 1 : 0;
   const range = rangeFor(s, s.mode === 'pixels' ? 'pixels' : 'brightness');
   u.uRange.value.set(range[0], range[1]);
-  overDots(s, dotsApart, u.uDots.value);
+  overDots(dotsApart, u.uDots.value);
   u.uEfficiency.value = s.efficiency;
   u.uAmbient.value = s.ambient ?? 0;
   u.uBrightest.value = brightest;
