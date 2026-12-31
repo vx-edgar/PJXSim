@@ -46,6 +46,24 @@ If a new lens can't keep the old zoom or shift, the value moves to its nearest l
 - At the limit, the dot and the image outline turn **orange**.
 - The round arrow beside each shift slider puts it back to 0. Right-clicking the pad, a slider or a field does the same.
 
+## The lens ring
+
+**What it is for:** setting the lens and the aim while you look at the image, without going to the inspector.
+
+**How to use it**
+
+1. Select one projector. The ring comes up at the foot of the 3D view.
+2. Click what you want to change: **Zoom**, **Shift H**, **Shift V**, **Pan** or **Tilt**.
+3. Scroll over the ring: up is more. Hold **Ctrl** (or ⌘) for steps ten times finer, **Shift** for steps ten times coarser. Dragging the ring sideways works too, with the same keys.
+
+![The lens ring](img/14-ring.jpg)
+
+- The ring ends where the lens ends. One turn of the wheel, or one drag, is one step for **Undo**.
+- Pan and Tilt are off while the aim is locked. 
+- **The lock** at the right locks the projector: the ring fades and nothing moves it. Press it again to unlock. If its group or layer holds the lock, that one is unlocked, and a message says so.
+- It steps aside while you measure, work on the report or split the view.
+- On an iPad it is part of the Modern look: slide it with your thumb. See [Modern on an iPad](28-settings.md#modern-on-an-ipad).
+
 ## Aim
 
 **What it is for:** pointing the projector.

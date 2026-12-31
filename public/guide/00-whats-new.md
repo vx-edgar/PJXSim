@@ -10,6 +10,7 @@
 - **Right-click an empty part of the stage to insert:** new items and the library open at the mouse, with **Paste** and **Lock all** below. See [Insert with a right-click](05-selecting.md#insert-with-a-right-click).
 - **Settings has a shortcut:** Ctrl/⌘ comma. See [Keyboard shortcuts](29-shortcuts.md).
 - **Barco UDX, true to size:** the UDX-4K40 FLEX now has its real case and TLD+ lenses, and the W40 FLEX, U40, 4K32, W32 and U32 are new in the library. In a saved project, pick the model again. See [The projector library](13-adding-projectors.md#the-projector-library).
+- **The lens ring on a computer:** select one projector and its ring stands at the foot of the 3D view, on Mac, Windows and the web. Click **Zoom**, **Shift H**, **Shift V**, **Pan** or **Tilt** and scroll; Ctrl is fine, Shift is coarse. Its **lock**, also on the iPad, locks the projector and unlocks it again. See [The lens ring](14-projector-settings.md#the-lens-ring).
 - **Panasonic projectors in more detail:** every Panasonic body and lens is made again, with vents, buttons, sockets, screws and round lens glass. The four families that were plain boxes (RZ990, VW360, LB426 and TW381R) now have their real shape. See [True size and shape](13-adding-projectors.md#true-size-and-shape).
 
 ## 30 December 2026

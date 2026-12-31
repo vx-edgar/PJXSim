@@ -100,6 +100,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Model and lens](14-projector-settings.md#model-and-lens) | Choosing the hardware |
 | [Resolution and aspect ratio](14-projector-settings.md#resolution-and-aspect-ratio) | Planning with what the projector really sends out: 4K or its native resolution, and a 16:10, 16:9 or 4:3 image |
 | [Zoom and lens shift](14-projector-settings.md#zoom-and-lens-shift) | The size of the image, and sliding it into place without turning the projector, so it stays a clean rectangle |
+| [The lens ring](14-projector-settings.md#the-lens-ring) | Zoom, shift, pan and tilt with the scroll wheel, over the 3D view |
 | [Aim](14-projector-settings.md#aim) | Pointing the projector |
 | [Distance and labels](14-projector-settings.md#distance-and-labels) | Reading the throw, the image size, its diagonal in inches and the figures at the centre without opening anything |
 | [Image size limit](14-projector-settings.md#image-size-limit) | Knowing when a picture is bigger than the projector can show well |
