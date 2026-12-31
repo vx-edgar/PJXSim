@@ -68,7 +68,7 @@ If a new lens can't keep the old zoom or shift, the value moves to its nearest l
 - Pan and Tilt are off while the aim is locked. 
 - **The lock** at the right locks the projector: the ring fades and nothing moves it. Press it again to unlock. If its group or layer holds the lock, that one is unlocked, and a message says so.
 - It steps aside while you measure, work on the report or split the view.
-- On an iPad it is part of the Modern look: slide it with your thumb. See [Modern on an iPad](28-settings.md#modern-on-an-ipad).
+- On an iPad, slide it with your thumb. It is there in Classic and in Modern. See [Modern on an iPad](28-settings.md#modern-on-an-ipad).
 
 ## Aim
 

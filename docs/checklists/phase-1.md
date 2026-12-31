@@ -1021,6 +1021,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 ## Lens ring on Mac and PC (31 December)
 
 - [ ] Select one projector: the lens ring stands at the foot of the 3D view, in Classic and in Modern, on the Mac and on the PC.
+- [ ] On the iPad pick **Classic** in Settings › Look and select one projector: the ring is there too. Slide it, press its lock, and hold the iPad both ways: it lies on no bar, panel or legend.
 - [ ] Click **Zoom** and scroll over the ring: up is more. **Ctrl** is fine, **Shift** is coarse. The same with Shift H, Shift V, Pan and Tilt.
 - [ ] Press the lock on the ring: it fades and nothing moves the projector. Press it again: it works again. The same on the iPad.
 - [ ] Right-click a value on the ring, or tap it twice on the iPad: Shift, Pan and Tilt go to 0, Zoom to 1.5:1 or the nearest the lens can do. Two quick slides don't reset.
