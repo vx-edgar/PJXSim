@@ -47,7 +47,7 @@ Two things stay on each device: the **Claude connector**, since its key belongs 
 
 Modern has the look of the computer you are on:
 
-- **On a Mac:** a row of menus, one tool bar, and panels that float over a stage as wide as the window.
+- **On a Mac:** a row of menus, a tool bar with a name under every button (**Settings** at its right end), and the views and switches such as **Grid** and **Beams** over the stage. The panels float over a stage as wide as the window.
 - **On Windows:** menus beside the project's name, a command bar under them, and **Home**, **Scene**, **Layers**, **Guide** and **Settings** on the left.
 
 ![Modern on a Mac](img/28-window-mac.jpg)
@@ -59,11 +59,12 @@ Everything from Classic is there, in these places:
 | In Classic | In Modern |
 |---|---|
 | **Add** tab | **Insert** |
-| Grid, Ruler, Beams, X-ray, Boxy, Simplify, Blend, Shadows, Clearance | **Show** (the eye) |
-| Views, lens and seat views, saved views, split view | The button with the name of the view, or the **View** menu |
+| Grid, Ruler, Beams, X-ray, Boxy, Simplify, Blend, Shadows, Clearance | Mac: the bars over the stage, as in Classic. Windows: **Show** (the eye) |
+| Views, lens and seat views, saved views, split view | Mac: the bar over the stage. Windows: the button with the name of the view. Both: the **View** menu |
 | Anchor, Group, Component and the live copies | **Arrange** |
 | Layers, options, zones and the project map | The arrow by the project's name; display layers stay beside **Scene** |
-| Undo, Redo, Cut, Copy, Paste | The **Edit** menu, and their keys |
+| Undo, Redo | The tool bar |
+| Cut, Copy, Paste | The **Edit** menu, and their keys |
 
 A closed section of the inspector shows what it is set to, such as the throw ratio or the position. The buttons for the left and right panel hide them. With a menu open, the arrow keys go through it.
 

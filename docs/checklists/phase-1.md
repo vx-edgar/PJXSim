@@ -877,6 +877,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Desktop app: **Settings**, **Look**, **Window style**, pick **Modern**: the window changes at once. Pick **Classic**: it is back as before.
 - [ ] On the Windows PC: menus at the top, the command bar, **Home** to **Settings** on the left. Add a projector from **Insert**.
 - [ ] On a Mac: the stage goes on under the panels; the two panel buttons hide and show them.
+- [ ] On a Mac: **Settings**, **Home**, **Undo**, **Report** and **Share** are buttons with their names in the tool bar; **⌘ ,** opens Settings.
 - [ ] Close the app and open it again: the choice is kept.
 - [ ] On the web, on a computer and on the iPad: no **Window style** in Settings, always Classic, also after you picked **Modern** in the desktop app.
 

@@ -1,5 +1,5 @@
 // Settings › Window style › Modern: what stands in place of the title bar and the two strips under it on a computer, in the look of the system it runs on.
-// A Mac: menus, and one tool bar over a stage that goes on under the panels. Windows 11: menus in the title bar, a command bar and a rail on the left.
+// A Mac: menus, a tool bar with a name under every button, and the view bar of Classic over a stage that goes on under the panels: nothing of every day is only in a menu (Edgar, 2026-12-31). Windows 11: menus in the title bar, a command bar and a rail on the left.
 // Everything here calls what the Classic buttons call; the panels are the same components, dressed by modern.css. Loaded when chosen.
 import './modern.css';
 import type { ComponentChildren } from 'preact';
@@ -21,7 +21,7 @@ import { ZoneItems, ZoneName } from './ZoneMenu';
 import { AppNotes, Export3D, ProjectName, ProjectNotes, SaveIcon, UnsavedDot } from './TopBar';
 import { LensItems, MODES, MODE_ICONS, SavedViews, ScaleItems, SeatItems, setMode, shown } from './ViewBar';
 import { leftTab } from './Outliner';
-import { AppLogo, IconBook, IconChevron, IconComponent, IconCube, IconEye, IconHome, IconLayers, IconPlus, IconRedo, IconReport, IconTree, IconUndo, IconWrench } from './icons';
+import { AppLogo, IconBook, IconChevron, IconComponent, IconCube, IconEye, IconHome, IconLayers, IconOpen, IconPlus, IconRedo, IconReport, IconTree, IconUndo, IconWrench } from './icons';
 import { IconShare } from './section-icons';
 import type { Projector } from '../model/types';
 
@@ -139,14 +139,14 @@ function useTight(px: number) {
 }
 
 function Tools() {
-  const onMac = mac(), bar = useTight(onMac ? 890 : 1190);
+  const onMac = mac(), bar = useTight(onMac ? 1230 : 1190);
   const pops = <>
     <Pop name={viewName()} help="modern.view" icon={<IconCube />} cls="views">{(close) => <ViewItems close={close} />}</Pop>
     <Pop name="Show" help="modern.show" icon={<IconEye />}>{(close) => <ShowItems close={close} />}</Pop></>;
   const arrange = <Pop name="Arrange" help="modern.arrange" icon={<IconComponent />}>{(close) => <ArrangeItems close={close} />}</Pop>, insert = <Pop name="Insert" help="modern.menu.Insert" icon={<IconPlus />} cls="insert">{(close) => <InsertItems close={close} />}</Pop>;
   const save = <button class="btn" aria-label="Save" data-help="File › Save" onClick={() => app.actions.saveProjectFile()}><SaveIcon /></button>;
-  if (onMac) return <div class="mtools" ref={bar} role="toolbar" aria-label="Tools"><div class="cap plain"><Panel side="left" /></div><Title /><div class="grow" /><div class="cap"><Modes /></div><div class="grow" />
-    <div class="cap">{pops}{arrange}{insert}</div><div class="cap">{save}<Do id="share" help="File › Share preview" icon={<IconShare />} /></div><div class="cap plain"><Panel side="right" /></div></div>;
+  if (onMac) return <div class="mtools" ref={bar} role="toolbar" aria-label="Tools"><Panel side="left" /><Do id="home" help="File › Home" icon={<IconHome />} word /><Do id="open" help="File › Open" icon={<IconOpen />} word /><Do id="save" help="File › Save" icon={<SaveIcon />} word /><i class="line" /><Do id="undo" icon={<IconUndo />} word /><Do id="redo" icon={<IconRedo />} word /><i class="line" /><Title />
+    <div class="grow" /><Modes /><div class="grow" />{insert}{arrange}<i class="line" /><Do id="report" help="File › Report" icon={<IconReport />} word /><Do id="share" name="Share" help="File › Share preview" icon={<IconShare />} word /><Do id="settings" help="File › Settings" icon={<IconWrench />} word /><Panel side="right" /></div>;
   return <div class="mtools" ref={bar} role="toolbar" aria-label="Tools">{insert}{arrange}<i class="line" />{pops}<div class="grow" /><Modes /><div class="grow" />
     <Do id="undo" icon={<IconUndo />} /><Do id="redo" icon={<IconRedo />} />{save}<i class="line" /><Do id="report" help="File › Report" icon={<IconReport />} word /><Do id="share" help="File › Share preview" icon={<IconShare />} /><i class="line" /><Panel side="right" /></div>;
 }

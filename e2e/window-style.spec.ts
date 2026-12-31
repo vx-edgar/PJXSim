@@ -55,11 +55,22 @@ for (const [platform, look] of [['MacIntel', 'mac'], ['Win32', 'win']] as const)
 
   // Show stays open for more than one switch; the maps are one click
   const tools = page.getByRole('toolbar', { name: 'Tools' });
-  await tools.getByRole('button', { name: 'Show', exact: true }).click();
-  const shadows = page.getByRole('menuitemcheckbox', { name: 'Shadows' }), blend = page.getByRole('menuitemcheckbox', { name: 'Blend' }), was = (await settings(page)).blend;
-  await shadows.click(); await expect(shadows).toHaveAttribute('aria-checked', 'true');
-  await blend.click(); expect((await settings(page)).blend).toBe(!was);
-  await page.keyboard.press('Escape');
+  const was = (await settings(page)).blend;
+  if (look === 'win') {
+    await tools.getByRole('button', { name: 'Show', exact: true }).click();
+    const shadows = page.getByRole('menuitemcheckbox', { name: 'Shadows' }), blend = page.getByRole('menuitemcheckbox', { name: 'Blend' });
+    await shadows.click(); await expect(shadows).toHaveAttribute('aria-checked', 'true');
+    await blend.click(); expect((await settings(page)).blend).toBe(!was);
+    await page.keyboard.press('Escape');
+  } else { // on a Mac nothing of every day is only in a menu
+    for (const name of ['Home', 'Open', 'Save', 'Undo', 'Redo', 'Insert', 'Arrange', 'Report', 'Share', 'Settings']) await expect(tools.getByRole('button', { name, exact: true })).toBeVisible();
+    for (const name of ['Grid', 'Ruler', 'Beams', 'X-ray', 'Boxy', 'Simplify', 'Shadows']) await expect(page.locator('.centre').getByRole('button', { name, exact: true })).toBeVisible();
+    await expect(page.locator('.centre').getByRole('button', { name: 'Check clearance' })).toBeVisible();
+    await page.getByRole('button', { name: 'Simulate blend' }).click(); expect((await settings(page)).blend).toBe(!was);
+    await page.keyboard.press('ControlOrMeta+,'); await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible(); await page.getByRole('button', { name: 'Close settings' }).click();
+    await page.setViewportSize({ width: 1280, height: 800 }); // one row each in a small window
+    for (const [bar, most] of [['.mtools', 60], ['.viewbar', 40], ['.toolbar', 42]] as const) { const b = (await page.locator(bar).boundingBox())!; expect(b.height, bar).toBeLessThanOrEqual(most); expect(b.x + b.width, bar).toBeLessThanOrEqual(1280); }
+  }
   await page.setViewportSize({ width: 1700, height: 900 });
   await tools.getByRole('radio', { name: 'Brightness' }).click(); expect((await settings(page)).mode).toBe('brightness');
 
@@ -70,7 +81,7 @@ for (const [platform, look] of [['MacIntel', 'mac'], ['Win32', 'win']] as const)
 
   await page.reload();
   await expect(page.locator(`.app.modern.${look}`)).toBeVisible(); // kept
-  await menu(page, look === 'mac' ? 'PJxSim' : 'File').click(); await page.getByRole('menuitem', { name: 'Settings' }).click();
+  if (look === 'mac') await page.getByRole('toolbar', { name: 'Tools' }).getByRole('button', { name: 'Settings' }).click(); else { await menu(page, 'File').click(); await page.getByRole('menuitem', { name: 'Settings' }).click(); }
   await settingsRow(page, 'Window style'); await page.getByRole('radio', { name: 'Classic' }).click();
   await expect(page.locator('.modern')).toHaveCount(0);
   await expect(page.getByRole('navigation', { name: 'Tools' })).toBeVisible();
