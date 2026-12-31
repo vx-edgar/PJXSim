@@ -1,5 +1,5 @@
 // What kind of thing an item is, for the scene list's filter and the selection filter, and what a click selects under it.
-import { ancestors, findPosed, isLocked, isMeasurement, isCamera, isNode, isEffector, pickTarget, resolveScene, sortedChildren, type Posed } from './scene';
+import { ancestors, findPosed, isLocked, onLockedLayer, isMeasurement, isCamera, isNode, isEffector, pickTarget, resolveScene, sortedChildren, type Posed } from './scene';
 import { isStructure } from './structures';
 import type { Project } from './types';
 
@@ -37,6 +37,14 @@ export function pickKind(p: Project, hits: string[], kind: Kind, open?: string |
       .find((y) => !closedComponent(p, y, open) && (anyLock || !isLocked(p, y.id)));
     if (found) return found.id;
   }
+}
+// What a click picks where everything is locked: the group or item that holds the lock, so it can be seen in the Scene list and unlocked. Nothing on a locked layer.
+export function pickLocked(p: Project, hits: string[], kind: Kind, open?: string | null): string | undefined {
+  const free = hits.filter((id) => !onLockedLayer(p, id));
+  if (kind !== 'all') return pickKind(p, free, kind, open, true);
+  const id = hits[0], x = id === free[0] ? findPosed(p, id) : undefined, t = x && pickTarget(p, id, open);
+  if (!x || !t || isLocked(p, t)) return t;
+  return ([x, ...ancestors(p, x)] as Posed[]).reverse().find((y) => (y as { locked?: boolean }).locked && !closedComponent(p, y, open))?.id; // the lock is inside a group that isn't locked
 }
 // Every item of a kind that shows and isn't locked. Everything: the top of the scene list, which holds the rest, or what is in the open group.
 export function allOfKind(p: Project, kind: Kind, open?: string | null): string[] {

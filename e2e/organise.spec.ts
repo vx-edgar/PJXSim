@@ -718,7 +718,7 @@ test('a dimension keeps its size on screen at any zoom, and a click near its lin
   await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.store.selection.value)).toEqual(['m1']);
 });
 
-test('action ring: right-click shows round actions by the cursor; Lock stops clicks and handles, Lock all / Unlock all, view from projector', async ({ page }) => {
+test('action ring: right-click shows round actions by the cursor; Lock stops handles and Delete, Lock all / Unlock all, view from projector', async ({ page }) => {
   await freshPreset(page);
   const c = await viewportCentre(page);
   await page.mouse.click(c.x, c.y, { button: 'right' });
@@ -729,10 +729,13 @@ test('action ring: right-click shows round actions by the cursor; Lock stops cli
   await ring.getByRole('menuitem', { name: 'Lock' }).click();
   const wall = () => P(page).then((p) => p.surfaces.find((x: any) => x.name === 'Screen wall'));
   await expect.poll(async () => (await wall()).locked).toBe(true);
-  // a locked item can't be clicked or moved in the view
+  // a click selects a locked item, which stays locked: no handles, no delete
   await page.mouse.click(c.x - 300, c.y - 200); // empty space first
   await page.mouse.click(c.x, c.y);
-  await expect(page.locator('.inspector h3')).not.toHaveText('Screen wall');
+  await expect(page.locator('.inspector h3')).toHaveText('Screen wall');
+  expect(await page.evaluate(() => { let on = false; (window as any).__pjx.app.vp.scene.traverse((o: any) => { on ||= !!o.isTransformControlsRoot && o.visible && !!o.controls.object; }); return on; })).toBe(false);
+  await page.keyboard.press('Delete');
+  expect((await wall()).locked).toBe(true);
   // it can be unlocked from the ring
   await page.mouse.click(c.x, c.y, { button: 'right' });
   await ring.getByRole('menuitem', { name: 'Unlock' }).click();
