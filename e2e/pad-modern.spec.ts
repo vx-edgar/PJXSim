@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { freshPreset, settingsRow } from './helpers';
 
-test.use({ hasTouch: true, isMobile: true, viewport: { width: 1376, height: 1032 } });
+test.use({ hasTouch: true, isMobile: true, viewport: { width: 1376, height: 1032 }, storageState: { cookies: [], origins: [] } }); // nothing kept: what a new iPad gets
 const missing = (page: Page) => page.evaluate(() => {
   const { controlName, helpFor } = (window as any).__pjx;
   return [...document.querySelectorAll('[data-help],button,select,input,textarea,label.f,label.check,[role=menuitem],[role=tab],[role=radio],[role=slider]')]
@@ -11,12 +11,9 @@ const first = (page: Page) => page.evaluate(() => { const p = (window as any).__
 const modern = (page: Page) => page.evaluate(() => { const { app, overlay } = (window as any).__pjx; overlay.value = null; app.actions.select([app.store.project.value.projectors[0].id]); });
 const slide = async (page: Page, by: number) => { const r = (await page.locator('.ring').boundingBox())!, x = r.x + r.width / 2, y = r.y + 30; await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x - by, y, { steps: 4 }); await page.mouse.up(); };
 
-test('Modern on a tablet: Classic until chosen there, every control has help, the menus reach Settings and Classic comes back', async ({ page }) => {
-  await page.addInitScript(() => { if (!localStorage.getItem('pjx:defaults')) localStorage.setItem('pjx:defaults', JSON.stringify({ windowStyle: 'modern' })); }); // the desktop's choice leaves the tablet alone
+test('Modern on a tablet: the default there, also when the desktop is on Classic; every control has help, the menus reach Settings and Classic comes back', async ({ page }) => {
+  await page.addInitScript(() => { if (!localStorage.getItem('pjx:defaults')) localStorage.setItem('pjx:defaults', JSON.stringify({ windowStyle: 'classic' })); }); // the desktop's choice leaves the tablet alone
   await freshPreset(page);
-  await expect(page.locator('.modern')).toHaveCount(0);
-  await page.evaluate(() => { (window as any).__pjx.overlay.value = 'defaults'; });
-  await settingsRow(page, 'Window style'); await page.getByRole('radio', { name: 'Modern' }).tap();
   await expect(page.locator('.app.modern.ipad')).toBeVisible(); expect(await missing(page)).toEqual([]);
   await modern(page); await expect(page.locator('.lens-ring')).toBeVisible(); expect(await missing(page)).toEqual([]);
   expect((await page.locator('.viewport canvas').boundingBox())!.width).toBe(1376); // the stage fills the screen
@@ -49,12 +46,28 @@ test('the lens ring zooms, stops where the lens stops, is one undo step, and lea
   await expect(page.getByRole('tab', { name: 'Pan' })).toBeDisabled();
 });
 
+test('the screen follows the selection: its own buttons, the inspector and the tools come and go, and all step back under a finger', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pjx:defaults', JSON.stringify({ padStyle: 'modern' })));
+  await freshPreset(page); await page.evaluate(() => { (window as any).__pjx.overlay.value = null; });
+  const pick = (f: string) => page.evaluate((f) => { const { app } = (window as any).__pjx, p = app.store.project.value; app.actions.select(f === 'none' ? [] : f === 'two' ? p.projectors.slice(0, 2).map((x: any) => x.id) : [p[f][0].id]); }, f);
+  const bar = page.getByRole('group', { name: 'For the selection' }), can = (name: string) => bar.getByRole('button', { name, exact: true }), inspector = page.getByRole('region', { name: 'Inspector' }), move = page.locator('.toolbar').getByRole('radio', { name: 'Move', exact: true });
+  await pick('none'); await expect(bar).toHaveCount(0); await expect(inspector).toBeHidden(); await expect(move).toBeHidden();
+  await pick('projectors'); await expect(can('Solo')).toBeVisible(); await expect(inspector).toBeVisible(); await expect(move).toBeVisible(); expect(await missing(page)).toEqual([]);
+  await pick('surfaces'); await expect(can('Line')).toBeVisible(); await expect(can('Solo')).toHaveCount(0);
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.duplicateSelection(); }); await pick('surfaces');
+  const n = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces.length), was = await n(); await can('Duplicate').tap(); expect(await n()).toBe(was + 1); await can('Delete').tap(); expect(await n()).toBe(was);
+  await expect(inspector).toBeHidden(); // nothing left selected
+  await pick('surfaces'); await page.getByRole('button', { name: 'Inspector', exact: true }).tap(); await pick('none'); await pick('surfaces'); await expect(inspector).toBeHidden(); // closed by hand: stays closed
+  await page.mouse.move(700, 500); await page.mouse.down(); await expect(page.locator('.app.held')).toHaveCount(1); await page.mouse.up(); await expect(page.locator('.app.held')).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Layers' }).tap(); await expect(page.locator('.tabs span:visible')).toHaveText(['Layers']);
+});
+
 for (const [w, h] of [[1376, 1032], [1194, 834], [1032, 1376], [820, 1180], [744, 1133]]) test(`Modern at ${w} x ${h}: no bar lies on another`, async ({ page }) => {
   await page.setViewportSize({ width: w, height: h });
   await page.addInitScript(() => localStorage.setItem('pjx:defaults', JSON.stringify({ padStyle: 'modern' })));
   await freshPreset(page); await modern(page); await expect(page.locator('.lens-ring')).toBeVisible();
   const hits = () => page.evaluate(() => {
-    const all = [...document.querySelectorAll('.mtools > *, .history, .lens-ring, .toolbar, .legend, .cube-stage, .cube-rail, .report-strip, .pane > .field, .pane-look, aside')].map((e) => [e.className, e.getBoundingClientRect()] as const).filter(([, r]) => r.width && r.height), out: string[] = [];
+    const all = [...document.querySelectorAll('.mtools > *, .history, .lens-ring, .pad-follow, .toolbar, .legend, .cube-stage, .cube-rail, .report-strip, .pane > .field, .pane-look, aside')].map((e) => [e.className, e.getBoundingClientRect()] as const).filter(([, r]) => r.width && r.height), out: string[] = [];
     all.forEach(([a, x], i) => { if (x.left < -1 || x.right > innerWidth + 1 || x.bottom > innerHeight + 1) out.push(`${a} outside`); all.slice(i + 1).forEach(([b, y]) => { if (Math.min(x.right, y.right) - Math.max(x.left, y.left) > 2 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 2) out.push(`${a} / ${b}`); }); });
     return out;
   });

@@ -13,7 +13,7 @@ export interface Defaults { snap: Settings['snap']; units: LengthUnit; unitsRev:
 const KEY = 'pjx:defaults';
 export const SPEEDS = [0.1, 2] as const; // slowest and fastest orbit and pan (Edgar)
 export const ACCENT = '#ff4040'; // as --accent in ui/style.css
-export const factory = (): Defaults => ({ snap: emptyProject().settings.snap, units: 'mm', unitsRev: 1, beams: false, ruler: false, beamInfo: true, proxy: false, quickBodies: false, simplify: true, moveSpeed: 1, measureColor: '#c6ff00', accent: ACCENT, uiSize: 'tight', windowStyle: 'classic', padStyle: 'classic', look: 'aurora', backdrop: 10, ramp: 'rainbow', fastView: false, renderer: 'webgl', autosave: 0, keys: {}, sections: {} });
+export const factory = (): Defaults => ({ snap: emptyProject().settings.snap, units: 'mm', unitsRev: 1, beams: false, ruler: false, beamInfo: true, proxy: false, quickBodies: false, simplify: true, moveSpeed: 1, measureColor: '#c6ff00', accent: ACCENT, uiSize: 'tight', windowStyle: 'classic', padStyle: 'modern', look: 'aurora', backdrop: 10, ramp: 'rainbow', fastView: false, renderer: 'webgl', autosave: 0, keys: {}, sections: {} });
 
 function load(): Defaults {
   try { const d = JSON.parse(localStorage.getItem(KEY) ?? 'null');

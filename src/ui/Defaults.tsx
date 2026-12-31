@@ -81,8 +81,8 @@ const set = (patch: Partial<typeof defaults.value>) => { defaults.value = { ...d
 const nameOf = <T,>(list: readonly (readonly [T, string])[], v: T) => list.find(([k]) => k === v)?.[1];
 
 const pad = document.documentElement.classList.contains('touch'), mac = /Mac/.test(navigator.platform), STYLES = [['classic', 'Classic'], ['modern', 'Modern']] as const;
-registerHelp('settings.window.classic', { name: 'Window style: Classic', tip: 'The bars PJxSim came with (default)' });
-registerHelp('settings.window.modern', { name: 'Window style: Modern', tip: pad ? 'The look of an iPad app' : mac ? 'The look of a Mac app' : 'The look of a Windows 11 app', desc: 'The same tools and panels, arranged as in the other apps of this device. New things are under Insert. Your projects, reports and Home stay as they are.' });
+registerHelp('settings.window.classic', { name: 'Window style: Classic', tip: `The bars PJxSim came with${pad ? '' : ' (default)'}` });
+registerHelp('settings.window.modern', { name: 'Window style: Modern', tip: pad ? 'The look of an iPad app (default)' : mac ? 'The look of a Mac app' : 'The look of a Windows 11 app', desc: `The same tools and panels, arranged as in the other apps of this device. New things are ${pad ? 'in the Assets tab' : 'under Insert'}. Your projects, reports and Home stay as they are.` });
 function Look() {
   const d = defaults.value, accent = ACCENTS.find(([, c]) => c === d.accent)?.[0], sizes = (Object.keys(SIZES) as UiSize[]).map((k) => [k, SIZES[k][0]] as const);
   return <>
