@@ -6,8 +6,8 @@ import { BODY_LAYER, HELPER_LAYER, panes } from '../analysis/shadowmaps';
 import { frostOn, type backUniforms, type mirrorUniforms } from '../analysis/shader';
 import type { AnyRenderer } from '../analysis/gpu';
 
-// light: its light copy, if it has one (sync.ts)
-export interface Metal { root: THREE.Object3D; light: () => THREE.Object3D | undefined; u: ReturnType<typeof mirrorUniforms>; target: THREE.WebGLRenderTarget | null; plane?: THREE.Plane | null; box?: THREE.Box3 }
+// light: its light copy, if it has one (sync.ts). blank: what its shader holds while there is no picture for it
+export interface Metal { root: THREE.Object3D; light: () => THREE.Object3D | undefined; u: ReturnType<typeof mirrorUniforms>; blank?: [any, any]; plane?: THREE.Plane | null; box?: THREE.Box3 }
 const MOST = 6; // shortcut: only the six biggest metal surfaces in the view mirror what is around them, as each one draws the scene again; the others keep their hot spot
 
 // The plane a surface lies in, seen from its root; null when it is round or has more than one side.
@@ -29,8 +29,13 @@ function planeOf(root: THREE.Object3D): THREE.Plane | null {
 }
 const boxOf = (root: THREE.Object3D) => { const b = new THREE.Box3(); root.traverse((o) => { if ((o as THREE.Mesh).isMesh) b.expandByObject(o); }); return b; };
 
-export function createFrost(renderer: AnyRenderer, u: Record<keyof typeof backUniforms, { value: any }>, metals: Map<string, Metal>) {
+// Depth alone, a hair further back, drawn before everything else: a metal's costly mirror is then worked out only for the faces you see.
+const depthOnly = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, forceSinglePass: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 });
+
+export function createFrost(renderer: AnyRenderer, u: Record<keyof typeof backUniforms, { value: any }>, metals: Map<string, Metal>, scene: THREE.Scene) {
+  const first = new THREE.Group(); first.visible = false; scene.add(first); // depthOnly, a mesh for each one of the mirroring metals
   let target: THREE.WebGLRenderTarget | null = null, busy = false;
+  const flat: THREE.WebGLRenderTarget[] = [], round: THREE.WebGLRenderTarget[] = []; // the pictures of the metals, at most MOST of each shape: every drawing uses them again
   const size = new THREE.Vector4(), frustum = new THREE.Frustum(), m = new THREE.Matrix4();
   const r = renderer as THREE.WebGLRenderer;
   // The scene without `hidden` into a target (made, or fitted to w x h).
@@ -76,7 +81,21 @@ export function createFrost(renderer: AnyRenderer, u: Record<keyof typeof backUn
     return c;
   }
 
-  return (scene: THREE.Scene, camera: THREE.Camera) => {
+  const lay = (roots: THREE.Object3D[]) => {
+    let i = 0;
+    for (const root of roots) root.traverse((o) => {
+      const of = o as THREE.Mesh; if (!of.isMesh || o.userData.structure) return;
+      let d = first.children[i++] as THREE.Mesh | undefined;
+      if (!d) { first.add(d = new THREE.Mesh(of.geometry, depthOnly)); d.matrixAutoUpdate = d.matrixWorldAutoUpdate = false; d.renderOrder = -1; d.layers.set(HELPER_LAYER); d.raycast = () => {}; }
+      d.geometry = of.geometry; d.matrixWorld.copy(of.matrixWorld);
+    });
+    for (const d of first.children.slice(i)) d.removeFromParent();
+    first.visible = i > 0;
+  };
+  scene.onAfterRender = () => { if (!busy) first.visible = false; }; // for the view alone: never in shadows, figures or the mirror pictures
+
+  // mirrors: does this view show what the metals mirror at all?
+  return (camera: THREE.Camera, mirrors: boolean) => {
     if (busy) return;
     const frosted = [...panes].filter((o) => o.visible && frostOn(o));
     if (!frosted.length && !metals.size) return;
@@ -87,25 +106,28 @@ export function createFrost(renderer: AnyRenderer, u: Record<keyof typeof backUn
 
     const seen: { metal: Metal; big: number }[] = [], eye = new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld);
     for (const metal of metals.values()) {
-      metal.u.uMirror.value = 0; // also while the others' pictures are drawn
-      if (!metal.root.visible || !metal.root.children.length) continue;
+      const x = metal.u; x.uMirror.value = 0; // also while the others' pictures are drawn, one of which may go where its own last one was
+      metal.blank ??= [x.uBack.value, x.uBackDepth.value]; [x.uBack.value, x.uBackDepth.value] = metal.blank;
+      if (!mirrors || !metal.root.visible || !metal.root.children.length) continue;
       const box = boxOf(metal.root);
       if (!box.isEmpty() && frustum.intersectsBox(box)) { metal.box = box; seen.push({ metal, big: box.getSize(new THREE.Vector3()).length() / Math.max(0.1, box.distanceToPoint(eye)) }); }
     }
-    const drawn = seen.sort((a, b) => b.big - a.big).slice(0, MOST).map(({ metal }) => {
+    const used = [0, 0], drawn = seen.sort((a, b) => b.big - a.big).slice(0, MOST).map(({ metal }) => {
       if (metal.plane === undefined) metal.plane = planeOf(metal.root);
       const plane = metal.plane?.clone().applyMatrix4(metal.root.matrixWorld), c = plane ? mirrored(camera, plane) : outward(camera, metal.box!);
       const light = metal.light(), hidden = [metal.root, ...(light?.visible ? [light] : []), ...frosted], side = Math.min(1024, Math.max(w, h));
-      const t = metal.target = draw(metal.target, plane ? w : side, plane ? h : side, scene, c, hidden), x = metal.u;
-      x.uBack.value = t.texture; x.uBackDepth.value = t.depthTexture; x.uBackInv.value.copy(c.projectionMatrixInverse); x.uBackView.value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);
+      const pool = plane ? flat : round, i = used[+!plane]++, t = pool[i] = draw(pool[i] ?? null, plane ? w : side, plane ? h : side, scene, c, hidden), x = metal.u;
+      x.uBackInv.value.copy(c.projectionMatrixInverse); x.uBackView.value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);
       x.uBackScale.value = c.projectionMatrix.elements[5] * t.height / 2; x.uBackAt.value.copy(c.position); c.getWorldDirection(x.uBackFwd.value);
-      return metal;
+      return { x, t, of: metal.root.userData, shown: light?.visible ? light : metal.root };
     });
-    for (const x of drawn) { x.u.uMirror.value = x.root.userData.metal; x.u.uFrost.value = x.root.userData.spread; }
+    for (const { x, t, of } of drawn) { x.uBack.value = t.texture; x.uBackDepth.value = t.depthTexture; x.uMirror.value = of.metal; x.uFrost.value = of.spread; }
+    const early = () => lay(drawn.map((d) => d.shown));
 
-    if (!frosted.some((o) => frustum.intersectsObject(o))) return;
+    if (!frosted.some((o) => frustum.intersectsObject(o))) return early();
     target = draw(target, w, h, scene, camera, frosted);
     u.uBack.value = target.texture; u.uBackDepth.value = target.depthTexture;
     u.uBackView.value.copy(m); u.uBackInv.value.copy(camera.projectionMatrixInverse); u.uBackScale.value = camera.projectionMatrix.elements[5] * h / 2;
+    early();
   };
 }

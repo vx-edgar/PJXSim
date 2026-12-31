@@ -93,3 +93,22 @@ for (const renderer of ['webgl', 'webgpu']) test(`metal shows a hot spot and a b
   expect(Math.abs(peak(left) + peak(right) - 399)).toBeLessThan(40); expect(Math.abs(peak(left) - peak(right))).toBeGreaterThan(20);
   expect(errors.filter((e) => /shader|WebGL|GL_|TSL/i.test(e))).toEqual([]);
 });
+
+for (const renderer of ['webgl', 'webgpu']) test(`many metals: six pictures a view at most, none for the maps, and nothing left over (${renderer})`, async ({ browser }, info) => {
+  test.skip(info.project.name !== 'chromium', 'picks its own renderer');
+  const page = await (await browser.newContext({ viewport: { width: 1000, height: 700 } })).newPage();
+  await page.addInitScript((r) => { localStorage.setItem('pjx:forceWebGL', '1'); localStorage.setItem('pjx:defaults', JSON.stringify({ renderer: r })); }, renderer);
+  await freshPreset(page);
+  const seen = await page.evaluate(async () => {
+    const { app } = (window as any).__pjx, { vp } = app, R = vp.renderer, wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    app.store.commit('metals', (d: any) => { const w = d.surfaces[0]; d.surfaces = Array.from({ length: 16 }, (_, i) => ({ ...w, id: `m${i}`, kind: 'sphere', position: [(i % 4) * 3 - 4.5, 0, Math.floor(i / 4) * 3], rotation: [0, 0, 0], params: { radius: 1 }, fabric: 'Glossy metal', gain: 0.15 })); });
+    app.actions.select([]); await wait(800);
+    let targets = new Set<unknown>(), most = 0, now = 0, depth = 0; const render = R.render.bind(R), first = () => vp.scene.children.filter((o: any) => o.children[0]?.material?.colorWrite === false && o.children[0].renderOrder === -1 && o.visible).length;
+    R.render = (s: any, c: any) => { if (depth && s === vp.scene) { targets.add(R.getRenderTarget()); now++; } depth++; render(s, c); depth--; if (!depth) { most = Math.max(most, now); now = 0; } };
+    const round = async (mode: string) => { app.store.commit('mode', (d: any) => { d.settings.mode = mode; }); await wait(500); targets = new Set(); most = 0; // all the way round: other metals are the nearest six every time
+      for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; vp.camera.position.set(14 * Math.sin(a), 3, 4.5 + 14 * Math.cos(a)); vp.orbit.target.set(0, 1, 4.5); vp.camera.lookAt(0, 1, 4.5); vp.invalidate(); await wait(120); }
+      return [most, targets.size]; };
+    return { coverage: await round('coverage'), brightness: await round('brightness'), left: first() };
+  });
+  expect(seen).toEqual({ coverage: [6, 6], brightness: [0, 0], left: 0 });
+});

@@ -133,9 +133,9 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   const people = createPeople((t) => nodeAnalysis ? nodeAnalysis.withSkin(t) : withSkin(material as THREE.ShaderMaterial, t), () => onRedraw?.());
   // each drawing picks the detail of every person for its own camera; the shadow and figure maps (overrideMaterial) take the light one
   const metals = new Map<string, Metal>(); // by surface
-  const frost = createFrost(renderer, nodeAnalysis?.back ?? backUniforms, metals);
+  const frost = createFrost(renderer, nodeAnalysis?.back ?? backUniforms, metals, scene);
   scene.onBeforeRender = (r, _s, camera) => {
-    if (!scene.overrideMaterial) frost(scene, camera);
+    if (!scene.overrideMaterial) frost(camera, (nodeAnalysis ? nodeAnalysis.u.mode : (material as THREE.ShaderMaterial).uniforms.uMode).value === 0 && (!wire || inside > 0)); // where the shader adds them
     for (const b of selectionBoxes.children) b.visible = 'tintOf' in b.userData ? (!lights.has(b.userData.tintOf) || !!b.userData.light === lightOn) : !b.userData.of || b.userData.of !== camera.userData.eyesOf; // no box round your own eyes
     if (plainNext) showPlain(!scene.overrideMaterial);
     people.show(scene.overrideMaterial ? null : camera, camera.userData.height ?? r.getSize(new THREE.Vector2()).y);
@@ -194,7 +194,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     return m;
   }
   function dropMetal(id: string) {
-    metals.get(id)?.target?.dispose(); metals.delete(id);
+    metals.delete(id);
     for (const k of contentMaterials.keys()) if (k.slice(0, k.lastIndexOf(':')) === `metal:${id}`) dropMaterial(k);
   }
   function ndiTexture(name: string) {
@@ -361,7 +361,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     if (!e || e.key !== key) {
       if (e) { dispose(e.root); dropMetal(s.id); }
       const root = new THREE.Group();
-      if (isMetal(s)) metals.set(s.id, { root, light: () => lights.get(root)?.mesh, u: nodeAnalysis?.mirror() ?? mirrorUniforms(), target: null });
+      if (isMetal(s)) metals.set(s.id, { root, light: () => lights.get(root)?.mesh, u: nodeAnalysis?.mirror() ?? mirrorUniforms() });
       root.userData.pickId = effectorOfCopy(s.id) ?? s.id; // a click on a live copy picks its effector
       scene.add(root);
       e = { root, key };
