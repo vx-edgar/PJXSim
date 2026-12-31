@@ -13,7 +13,7 @@ import { rem } from '../core/view-prefs';
 import { AddPanel } from './AddPanel';
 import { contextMenu, eatClick, selectMany, toggled } from '../scene/interact';
 import { copied, isDesktop } from '../actions';
-import { IconPaste, IconLock, IconUnlock, IconAimLock, IconAimUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, IconPerson, IconCamera, SurfaceGlyph, IconRuler, IconTape, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers, IconChevron, IconTree } from './icons';
+import { IconPaste, IconLock, IconUnlock, IconAimLock, IconAimUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, IconPerson, IconCamera, SurfaceGlyph, IconRuler, IconTape, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers, IconChevron, IconCollapseAll, IconExpandAll, IconTree } from './icons';
 import { IconFilter } from './section-icons';
 import { formatDistance } from '../scene/measure-math';
 import { clearance } from './Clearance';
@@ -173,18 +173,19 @@ function SceneList() {
     const node = make(); drawn.current.set(x.id, { looks, node }); return node;
   };
   if (drawn.current.size > rows.length) { const here = new Set(rows.map((r) => r.x.id)); for (const id of drawn.current.keys()) if (!here.has(id)) drawn.current.delete(id); }
-  const toggleOpen = (id: string) => {
-    const n = new Set(closedFolders.value); if (!n.delete(id)) n.add(id);
-    closedFolders.value = n; localStorage.setItem('pjx:sceneClosed', JSON.stringify([...n]));
-  };
+  const setClosed = (n: Set<string>) => { closedFolders.value = n; localStorage.setItem('pjx:sceneClosed', JSON.stringify([...n])); };
+  const toggleOpen = (id: string) => { const n = new Set(closedFolders.value); if (!n.delete(id)) n.add(id); setClosed(n); };
 
   const folders = [...p.nodes, ...p.effectors, ...p.surfaces.filter((s) => isStructure(s.kind))];
+  const anyOpen = !folders.length || folders.some((f) => !closed.has(f.id)), foldLabel = anyOpen ? 'Collapse all folders' : 'Expand all folders';
+  const foldAll = () => { const n = new Set(closed); for (const f of folders) if (anyOpen) n.add(f.id); else n.delete(f.id); setClosed(n); };
   return (
     <>
       <h3 class="sr-only">Scene <span class="count">{rows.length}</span></h3>
       <div class="find-row">
         <input class="field filter" type="search" placeholder="Filter by name" aria-label="Filter the scene list" value={q} onInput={(e) => setQ(e.currentTarget.value)} />
         <button class="btn icon ghost" data-help="scene.filters" aria-label="Filter by type or folder" aria-pressed={showFilters} onClick={() => { setMore(!showFilters); setKind('all'); setInFolder(''); }}><IconFilter /></button>
+        <button class="btn icon ghost" data-help="scene.foldAll" aria-label={foldLabel} title={foldLabel} disabled={!folders.length || filtering} onClick={foldAll}>{anyOpen ? <IconCollapseAll /> : <IconExpandAll />}</button>
       </div>
       {showFilters && <div class="filter-row">
         <select class="field" aria-label="Show only this type" value={kind} onChange={(e) => setKind(e.currentTarget.value as Kind)}>

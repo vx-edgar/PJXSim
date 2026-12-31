@@ -14,7 +14,7 @@ import { openSpread } from './SpreadPicker';
 import { Num, Slider, Group, Sub, SectionKind } from './fields';
 import { LensSelect } from './LensSelect';
 import { SECTIONS, isOpen, kindOf, setAllOpen, type Kind } from './sections';
-import { IconTrash, IconFrame, IconChevron } from './icons';
+import { IconTrash, IconFrame, IconCollapseAll, IconExpandAll } from './icons';
 import { BoxNote, BrandLine, missingBrands } from './Brands';
 import { missingFor } from '../library/brands';
 import { allModels, findModel, suggestLenses, imageLimits } from '../library/library';
@@ -1050,9 +1050,9 @@ function ProjectSettings() {
 // Folds every section shut, or opens them all when none is open (Edgar).
 function FoldAll({ kind }: { kind: Kind }) {
   const any = SECTIONS[kind].some((s) => isOpen(kind, s)), label = any ? 'Collapse all sections' : 'Expand all sections';
-  return <button class={`fold-all${any ? ' up' : ''}`} data-help="inspector.foldAll" aria-label={label} title={label}
+  return <button class="fold-all" data-help="inspector.foldAll" aria-label={label} title={label}
     onClick={() => setAllOpen(kind, any ? [] : [...document.querySelectorAll<HTMLElement>('.inspector [data-section]')].map((d) => d.dataset.section!))}>
-    <IconChevron size={14} /></button>;
+    {any ? <IconCollapseAll size={14} /> : <IconExpandAll size={14} />}</button>;
 }
 
 // Every word of the search must appear in the model's brand, name or lumens ("pt-mz882", "panasonic 10000").

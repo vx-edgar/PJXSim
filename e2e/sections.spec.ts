@@ -38,6 +38,20 @@ test('the inspector is an accordion, the scene list is grouped by type', async (
   await expect(heads).toHaveCount(2);
 });
 
+test('the scene list closes and opens every folder at once', async ({ page }) => {
+  await freshPreset(page);
+  const all = page.locator('[data-help="scene.foldAll"]'), rows = page.locator('.tree [role=treeitem]');
+  await expect(all).toBeDisabled(); // no folders yet
+  await page.evaluate(() => { const { actions, store } = (window as any).__pjx.app; // a group inside a group
+    actions.select([store.project.value.projectors[0].id]); actions.addNode('group'); actions.addNode('group'); });
+  const n = await rows.count(), shut = page.locator('.tree [aria-expanded=false]');
+  await expect(page.locator('.tree [aria-expanded=true]')).toHaveCount(2);
+  await all.click(); await expect(rows).toHaveCount(n - 2); await expect(shut).toHaveCount(1);
+  await page.getByRole('button', { name: 'Expand all folders' }).click();
+  await expect(rows).toHaveCount(n); await expect(shut).toHaveCount(0);
+  await page.getByLabel('Filter the scene list').fill('a'); await expect(all).toBeDisabled(); // a filter shows every match
+});
+
 test('inspector sections: drag, keep, fold, set in Settings, reset', async ({ page }) => {
   await freshPreset(page);
   await select(page, 'projectors');

@@ -74,7 +74,7 @@ Drag the inner edge of a side panel to make it wider; double-click the edge to r
 **How to use it**
 
 1. Click a title to open its section; the one that was open folds shut. Click it again to fold it.
-2. The arrow button at the top folds them all. When none is open, it opens them all together.
+2. **Collapse all**, the button with two arrows beside the item's name, folds them all. When none is open, it opens them all together.
 3. Drag a section by its title to put it higher or lower; a line shows where it will land.
 
 ![Dragging a section of the inspector](img/01-inspector-drag.jpg)

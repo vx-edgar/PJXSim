@@ -110,7 +110,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Select a surface → Placement → Layer → another option. Expect it to show only on that option.
 - Type in "Filter by name". Expect the scene list narrowed to matching names.
 - Look at the scene list. Expect a heading with a count for each type (Projectors, Surfaces, People…). The button beside the search opens the type and folder lists.
-- Select a projector and click Position in the inspector. Expect Position open and Lens folded shut; the arrow button at the top folds everything.
+- Select a projector and click Position in the inspector. Expect Position open and Lens folded shut; the button with two arrows at the top folds everything.
 - ⌘C, ⌘V on a selection. Expect a copy next to it; ⌘X removes it, ⌘V brings it back.
 - Add → Blank anchor. Drag a surface row onto it in the scene list, or use "Child of" in the inspector. Expect it listed under the anchor; moving or turning the anchor carries it.
 - Select two items → ⌘G. Expect a group; a click in the view on either item selects the group. ⇧⌘G ungroups.
@@ -1135,3 +1135,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] On the Mac: **Map** is in the tool bar, before the project's name. Press it: the project map opens.
 - [ ] On the iPad: the map icon is at the top left, beside the Home arrow, on its side and upright.
+
+## Collapse all (31 December)
+
+- [ ] In the Scene list, press the button with two arrows beside the filter: every group, array and structure closes. Press it again: they all open. The same on the iPad.
+- [ ] Select a projector and press the same button beside its name in the inspector: every section folds. Press it again: they all open.

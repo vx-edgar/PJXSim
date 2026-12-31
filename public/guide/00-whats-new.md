@@ -52,6 +52,7 @@
 - **Dimension size in Settings:** set the text size in pixels for all your dimensions under **Settings › Look › Dimensions**, beside their colour. A dimension with a size of its own keeps it. See [Settings](28-settings.md).
 - **Short names for copies:** copies made by an array count on from their original: **PJ 2**, **PJ 2.2**, **PJ 2.3**. An array inside an array goes on with the same count, so names no longer run into each other on the wall. See [Names of the copies](23-live-copies.md#names-of-the-copies).
 - **Beam values stay with their beam:** the sizes, throw ratio, distance and lux of the selected projector now go along when you drag it beside a flat wall. Before, they could stay where the beam was. See [Distance and labels](14-projector-settings.md#distance-and-labels).
+- **Collapse all:** a button with two arrows beside the Scene list's filter closes every group, array and structure at once, or opens them all. The inspector's button has the same icon and folds its sections. See [The Scene list](05-selecting.md#the-scene-list).
 
 ## 30 December 2026
 
