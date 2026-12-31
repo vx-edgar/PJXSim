@@ -187,7 +187,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] After a drag, type a number and Enter: it moves or turns exactly that far, in the direction you dragged (a positive number). Click an arrow or ring without dragging: a box opens there to type into; a negative number goes the other way.
 - [ ] Select a projector: width, height and throw-ratio labels are half the old size.
 - [ ] Right-click in the view: round action buttons around the cursor (Lock / Unlock, Frame, Duplicate, Delete, More…; on a projector also View from projector, Lock aim, Aim point…). On empty space: Lock all / Unlock all.
-- [ ] A locked item can't be clicked, moved or re-aimed in the view; a lock icon in the Scene list unlocks it.
+- [ ] A locked item can't be moved, re-aimed or deleted in the view; a lock icon in the Scene list unlocks it.
 - [ ] Click a projector's "+": the same ring opens, with the aim lock in it.
 - [ ] The tool strip and the bottom bar are 1.25x bigger.
 
@@ -1091,6 +1091,12 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] The same with the Pencil, with your hand resting on the glass. On an iPad that feels the Pencil above the glass, the crosshair shows before you touch.
 - [ ] Press **Guide**, pull from an edge, lift, and type the distance on the number pad.
 - [ ] Two fingers move and zoom the view while measuring, and leave no point. Press **Measure** again: one finger turns the view.
+
+## Click something locked (31 December)
+
+- [ ] Lock a group in the Scene list, then click one of its parts in the 3D view: the group is selected and marked in the Scene list, its lock stays on, and no handles show.
+- [ ] Press **Delete**: it stays, with a message to unlock first.
+- [ ] Lock one item inside a group that is not locked, and click it: that item is selected, not the group.
 
 ## Double-click a copy to select its original (31 December)
 

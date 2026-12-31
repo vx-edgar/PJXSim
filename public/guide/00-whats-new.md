@@ -38,6 +38,7 @@
 - **You set the maximum of Pixel size and Pixel density too:** they start at 10 mm and 500 pixels per metre, and each keeps the maximum you type. **Auto** and **Fit** are gone. See [Pixel size](18-analysis.md#pixel-size).
 - **Structures in the report's disclaimer:** the first page of both reports now says that a qualified structural engineer has to approve the loads and hanging points of trusses and scaffolds. See [Disclaimers](25-reports.md#disclaimers).
 - **Beta beside the version:** Home and Settings now show **Beta** after the version number, until the first major release.
+- **Click something locked to find it:** a click on any part of a locked group selects that group and marks it in the Scene list. It stays locked: no handles, and it can't be deleted until you unlock it. A locked single item works the same; items on a locked layer still can't be clicked. See [Select in the view](05-selecting.md#select-in-the-view).
 - **Double-click a copy to select its original:** in a **Line**, **Circle** or **Symmetry**, a click on any copy selects the array, and a double-click the projector, surface or other item it was made from. A click on a copied projector, seat or camera used to select nothing useful. See [Find the original](23-live-copies.md#find-the-original).
 
 ## 30 December 2026

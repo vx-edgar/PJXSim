@@ -288,6 +288,7 @@ export function onActiveLayer<T extends { viewLayerId?: string }>(p: Project, x:
 export const viewLayerOn = (p: Project, x: { viewLayerId?: string }) => viewLayerOf(p, x)?.visible !== false;
 export const viewLayerLocked = (p: Project, id: string) => { const x = findPosed(p, id); return !!x && !!viewLayerOf(p, x)?.locked; };
 // Locked: can't be clicked or moved in the view (still listed and editable in the inspector). Locked itself, by a group it sits in, or by its display layer.
+export const onLockedLayer = (p: Project, id: string) => { const x = findPosed(p, id); return !!x && [x, ...ancestors(p, x)].some((y) => viewLayerOf(p, y)?.locked); };
 export const isLocked = (p: Project, id: string): boolean => {
   const x = findPosed(p, id);
   return !!x && (!!(x as { locked?: boolean }).locked || !!viewLayerOf(p, x)?.locked || (!!x.parentId && isLocked(p, x.parentId)));

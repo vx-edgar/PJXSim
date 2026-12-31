@@ -210,7 +210,11 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       commit(`Add ${c.name}`, (d) => { d.cameras.push(onActiveLayer(d, c)); nestNew(d, home, c.id); });
       select([c.id]);
     },
-    deleteSelection() { deleteIds(sel(), true); },
+    deleteSelection() {
+      const p = store.project.value, held = sel().filter((id) => isLocked(p, id)), rest = sel().filter((id) => !held.includes(id));
+      if (rest.length) deleteIds(rest, true);
+      if (held.length) { select(held); toast(`${held.length === 1 ? 'A locked item stays' : `${held.length} locked items stay`}: unlock first to delete`); }
+    },
     ungroup() {
       const p = store.project.value, groups = p.nodes.filter((n) => sel().includes(n.id));
       if (sel().some((id) => componentOf(p, id))) return actions.explode(); // a component copy explodes into loose items
@@ -233,6 +237,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     },
     cutSelection() {
       if (!sel().length) return toast('Select something to cut');
+      if (sel().some((id) => isLocked(store.project.value, id))) return toast('Locked: unlock first to cut');
       if (!keep(true)) return;
       actions.deleteSelection();
     },
@@ -517,6 +522,8 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       const ids = new Set(sel());
       const { projectors, cameras } = store.project.value;
       if (![...projectors, ...cameras].some((x) => ids.has(x.id))) return toast('Select a projector or camera first');
+      for (const id of ids) if (isLocked(store.project.value, id)) ids.delete(id);
+      if (![...projectors, ...cameras].some((x) => ids.has(x.id))) return toast('Locked: unlock first to aim');
       commit('Aim', (d) => {
         for (const p of d.projectors) if (ids.has(p.id)) Object.assign(p, aimAt(p, point));
         for (const c of d.cameras) if (ids.has(c.id)) aimCamera(c, point);
