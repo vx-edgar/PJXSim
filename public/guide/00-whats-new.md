@@ -48,6 +48,7 @@
 - **Keys for Boxy and Simplify:** **Ctrl + B** (**⌘ B** on a Mac) switches Boxy, and **Alt + S** (**⌥ S**) switches Simplify. A key you set yourself stays as it is. See [Keyboard shortcuts](29-shortcuts.md).
 - **Drag a number past the edge of the screen on a Mac:** in the Mac app and in Safari the pointer now stays put while you drag a number, as it already did in Chrome and on Windows. See [Exact values in the inspector](06-moving.md#exact-values-in-the-inspector).
 - **Short names for copies:** copies made by an array count on from their original: **PJ 2**, **PJ 2.2**, **PJ 2.3**. An array inside an array goes on with the same count, so names no longer run into each other on the wall. See [Names of the copies](23-live-copies.md#names-of-the-copies).
+- **Beam values stay with their beam:** the sizes, throw ratio, distance and lux of the selected projector now go along when you drag it beside a flat wall. Before, they could stay where the beam was. See [Distance and labels](14-projector-settings.md#distance-and-labels).
 
 ## 30 December 2026
 
