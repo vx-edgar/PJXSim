@@ -7,7 +7,8 @@ import { AXIS_COLOUR } from './axis-colour';
 
 type Axis = 'X' | 'Y' | 'Z';
 type Mode = 'translate' | 'rotate' | 'scale';
-const HELD: Record<Axis, string> = { X: '#ff8a80', Y: '#93bcff', Z: '#86f0a0' }, INK = '#f2f2f3', EDGE = '#08080a', AMBER = '#d8b23a';
+// deep at rest, the bright axis colour under the mouse: a lighter tint looked pastel (Edgar, 2026-12-31)
+const DEEP: Record<Axis, string> = { X: '#d0201a', Y: '#1f5be0', Z: '#12933a' }, HELD = AXIS_COLOUR, INK = '#f2f2f3', EDGE = '#08080a', AMBER = '#b8860b';
 const AXES: Axis[] = ['X', 'Y', 'Z'];
 // where each arrow points: the way that axis counts up for the person, and their Y is -Z in the data
 const DIR: Record<Axis, THREE.Vector3> = { X: new THREE.Vector3(1, 0, 0), Y: new THREE.Vector3(0, 1, 0), Z: new THREE.Vector3(0, 0, -1) };
@@ -81,7 +82,7 @@ export function dressHandles(handles: TransformControls, solid: boolean) {
   function fineLine() {
     const T = 0.0028, thin = (e: number) => T + e * 0.4, small = (e: number) => e * 0.5;
     for (const n of AXES) {
-      const c = AXIS_COLOUR[n], side = DIR[n === 'Y' ? 'X' : 'Y'];
+      const c = DEEP[n], side = DIR[n === 'Y' ? 'X' : 'Y'];
       const mark = (d: number, w: number, e: number) => seg(at(n, d).addScaledVector(side, -w), at(n, d).addScaledVector(side, w), thin(e));
       // marks along the line, like a rule
       line('translate', n, (e) => mergeGeometries([seg(at(n, 0.045), at(n, 0.6), thin(e)), ...[0.15, 0.25, 0.35, 0.45, 0.55].map((d) => mark(d, 0.011, e))]), c);
@@ -94,8 +95,8 @@ export function dressHandles(handles: TransformControls, solid: boolean) {
     // two axes at once: an open corner square lying in its plane
     for (const [name, [n, a, b]] of Object.entries(PLANES)) {
       const p = (x: number, y: number) => at(a, x).add(at(b, y)), q = [p(0.2, 0.2), p(0.3, 0.2), p(0.3, 0.3), p(0.2, 0.3)];
-      put('translate', name, new THREE.BufferGeometry().setFromPoints([q[0], q[1], q[2], q[0], q[2], q[3]]), paint(AXIS_COLOUR[n], 0.12, { side: THREE.DoubleSide }), { held: HELD[n], heldOpacity: 0.4 });
-      line('translate', name, (e) => outline(q, thin(e)), AXIS_COLOUR[n], { held: HELD[n] });
+      put('translate', name, new THREE.BufferGeometry().setFromPoints([q[0], q[1], q[2], q[0], q[2], q[3]]), paint(DEEP[n], 0.12, { side: THREE.DoubleSide }), { held: HELD[n], heldOpacity: 0.4 });
+      line('translate', name, (e) => outline(q, thin(e)), DEEP[n], { held: HELD[n] });
     }
     // the middle: a crosshair in a circle or a square
     const cross = (r: number) => [0, 1, 2, 3].map((k) => seg(new THREE.Vector3(0.022, 0, 0), new THREE.Vector3(0.05, 0, 0), r).rotateZ(k * Math.PI / 2));
@@ -106,7 +107,7 @@ export function dressHandles(handles: TransformControls, solid: boolean) {
     // the ring that turns in the view: a mark each 5 degrees, longer each 15, a triangle each 90
     line('rotate', 'E', (e) => mergeGeometries([new THREE.TorusGeometry(OUTER, thin(e), 10, 128),
       ...Array.from({ length: 72 }, (_, k) => seg(new THREE.Vector3(OUTER, 0, 0), new THREE.Vector3(OUTER - (k % 3 ? 0.012 : 0.024), 0, 0), T * 0.7 + e * 0.2).rotateZ(k * Math.PI / 36)),
-      ...[0, 1, 2, 3].map((k) => new THREE.ConeGeometry(0.012 + small(e), 0.045 + small(e), 12).rotateX(Math.PI).translate(0, OUTER - 0.024, 0).rotateZ(k * Math.PI / 2))]), AMBER, { held: '#ffe08a', opacity: 0.65, faces: true });
+      ...[0, 1, 2, 3].map((k) => new THREE.ConeGeometry(0.012 + small(e), 0.045 + small(e), 12).rotateX(Math.PI).translate(0, OUTER - 0.024, 0).rotateZ(k * Math.PI / 2))]), AMBER, { held: '#f0b400', opacity: 0.65, faces: true });
     put('rotate', 'XYZE', new THREE.CircleGeometry(0.25, 48), paint(INK, 0), { heldOpacity: 0.14, faces: true }); // turning freely: shows only under the mouse
   }
   // Every piece bulges outwards, so drawing the far ones first is enough and the scene's depth can stay as it is.
@@ -116,7 +117,7 @@ export function dressHandles(handles: TransformControls, solid: boolean) {
       put(mode, name, geo, new THREE.MeshMatcapMaterial({ matcap, color, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false }), { held, middle: geo.boundingBox!.getCenter(new THREE.Vector3()) });
     };
     for (const n of AXES) {
-      const c = AXIS_COLOUR[n], out = (g: THREE.BufferGeometry) => turnedTo(g, DIR[n]);
+      const c = DEEP[n], out = (g: THREE.BufferGeometry) => turnedTo(g, DIR[n]);
       piece('translate', n, out(lathe([[0, 0.13], [0.02, 0.13], [0.02, 0.5], [0, 0.5]])), c);
       piece('translate', n, out(lathe([[0, 0.5], [0.072, 0.5], [0.08, 0.507], [0.08, 0.518], [0.012, 0.705], [0.006, 0.712], [0, 0.714]])), c);
       piece('scale', n, out(lathe([[0, 0.13], [0.02, 0.13], [0.02, 0.54], [0, 0.54]])), c);
@@ -124,7 +125,7 @@ export function dressHandles(handles: TransformControls, solid: boolean) {
       piece('rotate', n, arc(n, 0.024, -Math.PI / 2, Math.PI), c);
     }
     for (const [name, [n, a, b]] of Object.entries(PLANES))
-      piece('translate', name, rounded(0.13, 0.13, 0.024, 0.011).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), DIR[n])).translate(...at(a, 0.26).add(at(b, 0.26)).toArray()), AXIS_COLOUR[n], HELD[n]);
+      piece('translate', name, rounded(0.13, 0.13, 0.024, 0.011).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), DIR[n])).translate(...at(a, 0.26).add(at(b, 0.26)).toArray()), DEEP[n], HELD[n]);
     piece('translate', 'XYZ', new THREE.SphereGeometry(0.075, 32, 20), '#e4e4e7', '#ffffff');
     piece('scale', 'XYZ', rounded(0.13, 0.13, 0.13, 0.022), '#e4e4e7', '#ffffff');
     piece('rotate', 'XYZE', new THREE.SphereGeometry(0.09, 32, 20), '#9a9ca3', '#ffffff');
@@ -184,7 +185,7 @@ export function dressHandles(handles: TransformControls, solid: boolean) {
     const p = wedge.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < STEPS; i++) { const a = on(RING, turn * i / STEPS), b = on(RING, turn * (i + 1) / STEPS); p.setXYZ(i * 3 + 1, a.x, a.y, 0); p.setXYZ(i * 3 + 2, b.x, b.y, 0); }
     p.needsUpdate = true;
-    lit.color.set(HELD[axis]); fill.color.set(AXIS_COLOUR[axis]);
+    lit.color.set(HELD[axis]); fill.color.set(DEEP[axis]);
   }
 
   // after three.js has placed the parts: ours are coloured here (the held one lighter, the others faint while dragging)

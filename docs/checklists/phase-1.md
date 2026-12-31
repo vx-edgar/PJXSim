@@ -1030,3 +1030,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 ## Lens shift sliders in the Modern look (31 December)
 
 - [ ] On the Mac (Modern) and the iPad, select a projector and open **Lens**: **Shift horizontal** and **Shift vertical** have a slider with its range, its value and the round arrow, as on Windows.
+
+## Darker handle colours (31 December)
+
+- [ ] Select a wall and press **M**, **R**, then **E**: the handles are a deep red, green and blue, not pastel. Drag one: it turns bright and the others fade.
+- [ ] The same on the iPad with the solid handles.
