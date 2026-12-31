@@ -42,6 +42,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Select every item of a type](05-selecting.md#select-every-item-of-a-type) | Changing all projectors at once, or picking a projector that stands behind a wall |
 | [The Scene list](05-selecting.md#the-scene-list) | Finding, grouping, hiding and locking anything in the project |
 | [The action ring](05-selecting.md#the-action-ring) | The most common actions, right where your mouse is |
+| [Insert with a right-click](05-selecting.md#insert-with-a-right-click) | Adding something new without going to the bars |
 | [Solo a projector](05-selecting.md#solo-a-projector) | Checking one projector's light on its own, without switching the others off one by one |
 | [Move](06-moving.md#move) | Placing anything by eye, or by an exact distance |
 | [Rotate](06-moving.md#rotate) | Turning an item around its anchor point |

@@ -267,7 +267,7 @@ function EffectorFields({ e }: { e: Effector }) {
         <label class="check"><input type="checkbox" checked={full} onChange={(ev) => arc('Angle', (x) => { x.angleDeg = ev.currentTarget.checked ? 360 : 180; })} /> Full circle (copies spread evenly)</label>
       </>}
       {e.effect !== 'mirror' && <div class="f"><span>Spread</span><div class="seg" role="radiogroup" aria-label="Spread">
-        {([['start', 'From the original'], ['centre', 'Centre spread']] as const).map(([k, v]) => { const on = (e.spread ?? 'start') === k; return <button key={k} role="radio" aria-checked={on} class={on ? 'on' : ''}
+        {([['start', 'From the original'], ['centre', 'Centre spread']] as const).map(([k, v]) => { const on = (e.spread ?? 'start') === k; return <button key={k} data-help={`Spread › ${v}`} role="radio" aria-checked={on} class={on ? 'on' : ''}
           onClick={() => arc('Spread', (x) => { x.spread = k; })}>{v}</button>; })}
       </div></div>}
       {e.effect === 'mirror' && <button class="btn" onClick={() => { symmetryTarget.value = e.id; overlay.value = 'symmetry'; }}>Choose the mirror plane…</button>}
