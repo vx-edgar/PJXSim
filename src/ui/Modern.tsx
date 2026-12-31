@@ -1,5 +1,5 @@
 // Settings › Window style › Modern: what stands in place of the title bar and the two strips under it on a computer, in the look of the system it runs on.
-// A Mac: menus, a tool bar with a name under every button, and the view bar of Classic over a stage that goes on under the panels: nothing of every day is only in a menu (Edgar, 2026-12-31). Windows 11: menus in the title bar, a command bar and a rail on the left.
+// A Mac: menus, a tool bar with a name under every button, and the view bar of Classic over a stage that goes on under the panels: nothing of every day is only in a menu (Edgar, 2026-12-31). Windows 11: Classic's places and words, dressed as Windows: its title bar, a command bar with a name under every button (greyed out while it has nothing to work on, more of them with a selection, as in File Explorer), its view bar and tabs.
 // Everything here calls what the Classic buttons call; the panels are the same components, dressed by modern.css. Loaded when chosen.
 import './modern.css';
 import type { ComponentChildren } from 'preact';
@@ -22,10 +22,9 @@ import { LayoutItems } from './Panes';
 import { Menu } from './Menu';
 import { OptionItems, OptionName } from './LayerMenu';
 import { ZoneItems, ZoneName } from './ZoneMenu';
-import { AppNotes, Export3D, ProjectName, ProjectNotes, SaveIcon, UnsavedDot } from './TopBar';
+import { AppNotes, Export3D, FileMenu, TopBar, ProjectName, ProjectNotes, SaveIcon, UnsavedDot } from './TopBar';
 import { LensItems, MODES, MODE_ICONS, SavedViews, ScaleItems, SeatItems, setMode, shown } from './ViewBar';
-import { leftTab } from './Outliner';
-import { AppLogo, IconBook, IconChevron, IconComponent, IconCube, IconEye, IconHome, IconLayers, IconOpen, IconPlus, IconRedo, IconReport, IconTree, IconUndo, IconWrench } from './icons';
+import { IconAnchor, IconBook, IconChevron, IconCircleArray, IconComponent, IconCopy, IconGroup, IconHome, IconMenu, IconMirror, IconOpen, IconRedo, IconRepeat, IconReport, IconUndo, IconWrench } from './icons';
 import { IconShare } from './section-icons';
 import type { Projector } from '../model/types';
 
@@ -69,7 +68,7 @@ const AnalysisItems = ({ close }: Close) => <>{MODES.map(([k, n]) => <button key
 
 const pad = () => document.documentElement.classList.contains('touch'), mac = () => pad() || /Mac/.test(navigator.platform);
 const MENUS: [string, (p: Close) => ComponentChildren][] = [
-  ['File', ({ close }) => <><List group="File" ids={['home', 'open', 'versions', '-', 'save', 'saveAs', 'saveCopy', '-', 'report', 'share']} close={close} /><Export3D close={close} />{!mac() && <><hr /><It id="settings" help="File › Settings" close={close} /></>}</>],
+  ['File', ({ close }) => <><List group="File" ids={['home', 'open', 'versions', '-', 'save', 'saveAs', 'saveCopy', '-', 'report', 'share']} close={close} /><Export3D close={close} /></>],
   ['Edit', ({ close }) => <List group="Edit" ids={['undo', 'redo', '-', 'cut', 'copy', 'paste', 'duplicate', 'delete', '-', 'enabled']} close={close} />],
   ['View', ({ close }) => <><ViewItems close={close} /><hr /><Fold name="Show" help="modern.show"><ShowItems close={close} /></Fold></>],
   ['Insert', InsertItems],
@@ -79,9 +78,9 @@ const MENUS: [string, (p: Close) => ComponentChildren][] = [
 ];
 const PJX: [string, (p: Close) => ComponentChildren] = ['PJxSim', ({ close }) => <It id="settings" help="File › Settings" close={close} />];
 
-// The row of menus. One open: the mouse over another opens that one, as do ← and →; ↑ and ↓ go through its lines.
+// The row of menus of a Mac. One open: the mouse over another opens that one, as do ← and →; ↑ and ↓ go through its lines.
 function MenuBar() {
-  const all = mac() ? [PJX, ...MENUS] : MENUS, [at, setAt] = useState(-1), bar = useRef<HTMLElement>(null), close = () => setAt(-1);
+  const all = [PJX, ...MENUS], [at, setAt] = useState(-1), bar = useRef<HTMLElement>(null), close = () => setAt(-1);
   useEffect(() => {
     if (at < 0) return;
     const out = (e: Event) => { const t = e.target as Element; if (!bar.current?.contains(t) && !t.closest?.('.stepper')) close(); }, esc = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
@@ -136,16 +135,22 @@ export function useTight(px: number) {
 }
 
 function Tools() {
-  const onMac = mac(), bar = useTight(onMac ? 1060 : 1190);
-  const pops = <>
-    <Pop name={viewName()} help="modern.view" icon={<IconCube />} cls="views">{(close) => <ViewItems close={close} />}</Pop>
-    <Pop name="Show" help="modern.show" icon={<IconEye />}>{(close) => <ShowItems close={close} />}</Pop></>;
-  const arrange = <Pop name="Arrange" help="modern.arrange" icon={<IconComponent />}>{(close) => <ArrangeItems close={close} />}</Pop>, insert = <Pop name="Insert" help="modern.menu.Insert" icon={<IconPlus />} cls="insert">{(close) => <InsertItems close={close} />}</Pop>;
-  const save = <button class="btn" aria-label="Save" data-help="File › Save" onClick={() => app.actions.saveProjectFile()}><SaveIcon /></button>;
-  if (onMac) return <div class="mtools" ref={bar} role="toolbar" aria-label="Tools"><Panel side="left" /><Do id="home" help="File › Home" icon={<IconHome />} word /><Do id="open" help="File › Open" icon={<IconOpen />} word /><Do id="save" help="File › Save" icon={<SaveIcon />} word /><i class="line" /><Do id="undo" icon={<IconUndo />} word /><Do id="redo" icon={<IconRedo />} word /><i class="line" /><Title />
+  const bar = useTight(1060);
+  return <div class="mtools" ref={bar} role="toolbar" aria-label="Tools"><Panel side="left" /><Do id="home" help="File › Home" icon={<IconHome />} word /><Do id="open" help="File › Open" icon={<IconOpen />} word /><Do id="save" help="File › Save" icon={<SaveIcon />} word /><i class="line" /><Do id="undo" icon={<IconUndo />} word /><Do id="redo" icon={<IconRedo />} word /><i class="line" /><Title />
     <div class="grow" /><Modes /><div class="grow" /><Do id="report" help="File › Report" icon={<IconReport />} word /><Do id="share" name="Share" help="File › Share preview" icon={<IconShare />} word /><Do id="settings" help="File › Settings" icon={<IconWrench />} word /><Panel side="right" /></div>;
-  return <div class="mtools" ref={bar} role="toolbar" aria-label="Tools">{insert}{arrange}<i class="line" />{pops}<div class="grow" /><Modes /><div class="grow" />
-    <Do id="undo" icon={<IconUndo />} /><Do id="redo" icon={<IconRedo />} />{save}<i class="line" /><Do id="report" help="File › Report" icon={<IconReport />} word /><Do id="share" help="File › Share preview" icon={<IconShare />} /><i class="line" /><Panel side="right" /></div>;
+}
+
+// Windows: the strip of Classic, in its order. What works on a selection is grey without one; what only this selection can do stands after it, so nothing moves.
+function CommandBar() {
+  const { own, copies } = selectionCommands(), fixed = ['group', 'anchor', 'component'], more = own.filter((c) => !fixed.includes(c.key)), none = !app.store.selection.value.length;
+  const C = ({ id, help, icon: I, idle }: { id: string; help: string; icon: Command['icon']; idle?: boolean }) => <button class="btn" data-help={help} aria-label={keyName(id)} disabled={off(id) || idle} onClick={() => void RUN[id]()}><I /><span class="word">{keyName(id)}</span></button>;
+  return <div class="mtools" role="toolbar" aria-label="Tools">
+    <Menu help="file.menu" name="File" cls="drawer" label={<><IconMenu /><span class="word">File</span></>}>{(close) => <FileMenu close={close} />}</Menu>
+    <Do id="home" help="File › Home" icon={<IconHome />} word /><Do id="open" help="File › Open" icon={<IconOpen />} word /><Do id="save" help="File › Save" icon={<SaveIcon />} word /><Do id="settings" help="File › Settings" icon={<IconWrench />} word /><i class="line" />
+    <C id="anchor" help="Organise › Anchor" icon={IconAnchor} /><C id="group" help="Organise › Group" icon={IconGroup} idle={none} /><C id="component" help="Organise › Component" icon={IconComponent} idle={none} /><i class="line" />
+    <C id="line" help="Copies › Line" icon={IconRepeat} idle={!copies.length} /><C id="circle" help="Copies › Circle" icon={IconCircleArray} idle={!copies.length} /><C id="symmetry" help="Copies › Symmetry" icon={IconMirror} idle={!copies.length} /><C id="duplicate" help="Duplicate" icon={IconCopy} idle={!copies.length} />
+    {!!more.length && <><i class="line" /><div class="with-sel" key={app.store.selection.value.join()} role="group" aria-label="Selection">{more.map((c) => <button key={c.key} class={`btn${c.on ? ' on' : ''}`} data-help={c.help} aria-label={c.name} aria-pressed={c.on} onClick={() => { void c.run(); app.refreshHandles(); }}><c.icon /><span class="word">{c.name}</span></button>)}</div></>}
+    <div class="grow" /><Do id="report" help="File › Report" icon={<IconReport />} word /><Do id="share" name="Share" help="File › Share preview" icon={<IconShare />} word /><Do id="guide" name="Guide" help="File › Guide" icon={<IconBook />} word /></div>;
 }
 
 // A Mac: under the view bar, what the selection can do. It comes and goes with the selection, and steps aside while a handle is held (Edgar: "make the UI reactive").
@@ -155,14 +160,6 @@ function Follow() {
   const B = (c: Command) => <button key={c.key} class={`btn${c.on ? ' on' : ''}`} data-help={c.help} aria-label={c.name} aria-pressed={c.on} onClick={() => { void c.run(); app.refreshHandles(); }}><c.icon size={14} /><span class="word">{c.name}</span></button>;
   return !own.length && !copies.length ? null : <div class={`follow${dragging.value ? ' away' : ''}`}>
     <div class="follow-pill" key={app.store.selection.value.join()} role="toolbar" aria-label="Selection">{own.map(B)}{!!own.length && !!copies.length && <i class="line" />}<div class="copies">{copies.map(B)}</div></div></div>;
-}
-
-function Rail() {
-  const open = !shut.value.left, T = ({ k, n, Icon }: { k: 'scene' | 'layers'; n: string; Icon: typeof IconTree }) => { const on = open && leftTab.value === k;
-    return <button class={on ? 'on' : ''} data-help={`modern.rail.${k}`} aria-label={n} aria-pressed={on} onClick={() => { setShut('left', on); leftTab.value = k; }}><Icon size={18} />{n}</button>; };
-  const G = ({ id, n, help, Icon }: { id: string; n: string; help: string; Icon: typeof IconTree }) => <button data-help={help} aria-label={n} onClick={() => void RUN[id]()}><Icon size={18} />{n}</button>;
-  return <nav class="mrail" aria-label="Places"><G id="home" n="Home" help="File › Home" Icon={IconHome} /><T k="scene" n="Scene" Icon={IconTree} /><T k="layers" n="Layers" Icon={IconLayers} />
-    <div class="grow" /><G id="guide" n="Guide" help="File › Guide" Icon={IconBook} /><G id="settings" n="Settings" help="File › Settings" Icon={IconWrench} /></nav>;
 }
 
 // What a closed section of the inspector is set to.
@@ -177,9 +174,8 @@ const valueOf = (id: string) => {
 };
 
 export function Modern() {
-  useEffect(() => { if (!mac() && leftTab.value === 'add') leftTab.value = 'scene'; sectionValue.value = valueOf; return () => { sectionValue.value = null; }; }, []); // on Windows new things are under Insert, elsewhere in the Assets tab
+  useEffect(() => { sectionValue.value = valueOf; return () => { sectionValue.value = null; }; }, []);
   if (pad()) return <PadTools />;
-  return <>
-    <header class="mtop">{!mac() && <AppLogo />}<MenuBar />{!mac() && <Title />}<div class="notes"><ProjectNotes /><AppNotes /></div></header>
-    {!mac() && <Rail />}<Tools />{mac() && <Follow />}</>;
+  if (!mac()) return <><TopBar /><CommandBar /></>;
+  return <><header class="mtop"><MenuBar /><div class="notes"><ProjectNotes /><AppNotes /></div></header><Tools /><Follow /></>;
 }

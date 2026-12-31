@@ -112,7 +112,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       {upright.value && <Splitter side="list" />}
       <main class="centre">
         {!upright.value && <Splitter side="left" />}<Splitter side="right" />
-        {(!own || mac && !pad) && <ViewBar />}
+        {!(own && pad) && <ViewBar />}
         <div class={`viewport-wrap${defaults.value.ruler ? ' ruled' : ''}`}><div class="viewport" data-help="viewport" ref={slot} /><Ruler /><LensFrame /><Panes /><ViewCube tablet={document.documentElement.classList.contains('touch') && <Lazy key="cube" name="the view controls" load={() => import('./CubeTablet').then((m) => m.TabletControls)} />} /><SeatStick /><Legend /><EmptyStage /><ComponentBanner /><SoloBanner /><ClearancePanel /><MediaBar />{importCheck.value && <Lazy key="import-check" name="the size check" load={() => import('./ImportCheck').then((m) => m.ImportCheck)} />}</div>{aimPop.value && <Lazy key="aim" name="the aim point" load={() => import('./AimPop').then((m) => m.AimPop)} />}<PatternPanel />
         <div class="centre-foot">{reportOpen.value && <Lazy key="strip" name="Report" load={() => import('./ReportStrip').then((m) => m.ReportStrip)} />}<ToolBar /></div>
       </main>

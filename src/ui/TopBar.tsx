@@ -105,7 +105,7 @@ export function Export3D({ close }: { close: () => void }) {
   </>;
 }
 
-function FileMenu({ close }: { close: () => void }) {
+export function FileMenu({ close }: { close: () => void }) {
   const { actions } = app;
   const I = ({ icon, name, hint, off, go }: { icon: ComponentChildren; name: string; hint?: string; off?: boolean; go: () => void }) =>
     <MenuItem hint={hint} disabled={off} onClick={() => { close(); go(); }}>{icon}{name}</MenuItem>;
