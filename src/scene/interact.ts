@@ -7,7 +7,7 @@ import type { Store } from '../store/store';
 import type { Viewport } from './viewport';
 import { duplicateAsk, toast, type Actions } from '../actions';
 import type { MeasureAnchor, Measurement, Projector, Surface, Vec3 } from '../model/types';
-import { moveSpeed } from '../core/view-prefs';
+import { dimensionsOn, moveSpeed } from '../core/view-prefs';
 import { toSample, type HoverTarget } from './sync';
 import { snapValue, dragPlaneNormal } from './snap';
 import { nearestVertex, nearestOnSegments, nearestSegment, closestOnAxis, closestOnLine, boxSnapPoints, tapeEnd, atLength } from './measure-math';
@@ -844,6 +844,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const a = measureStart.value;
     measureStart.value = null;
     showMeasureCursor(e);
+    dimensionsOn.value = true; // a new one is never drawn out of sight
     addMeasure('Measure', 'Measurements', { id: newId('msr'), a, b: m.p, ...(startAt && { aAt: startAt }), ...(at && { bAt: at }) });
   }
 
@@ -869,7 +870,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
 
   // ---- WASD: fly the camera (and its orbit point) forward / left / back / right; Shift is faster ----
   const held = new Set<string>();
-  window.addEventListener('keydown', (e) => { const k = e.key.toLowerCase(); if (!typing() && !e.metaKey && !e.ctrlKey && 'wasd'.includes(k) && k.length === 1) held.add(k); if (e.shiftKey) held.add('shift'); });
+  window.addEventListener('keydown', (e) => { const k = e.key.toLowerCase(); if (!typing() && !e.metaKey && !e.ctrlKey && !e.altKey && 'wasd'.includes(k) && k.length === 1) held.add(k); if (e.shiftKey) held.add('shift'); });
   window.addEventListener('keyup', (e) => { held.delete(e.key.toLowerCase()); if (!e.shiftKey) held.delete('shift'); });
   window.addEventListener('blur', () => held.clear());
   let last = performance.now();

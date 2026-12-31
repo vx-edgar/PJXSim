@@ -112,6 +112,7 @@ export default {
     const [x, y] = await s.at([-4.95, 0, 3.95]); await s.page.mouse.move(x, y, { steps: 5 }); await s.wait();
     await s.shot('07-measure', { clip: '.centre', mouse: null });
     await s.page.keyboard.press('Escape'); await s.page.keyboard.press('v');
+    await s.page.keyboard.press('Alt+d'); await s.wait(); await s.shot('07-hidden', { clip: '.centre', mouse: null }); await s.page.keyboard.press('Alt+d');
     await s.run(({ A, P }) => A.select([P().measurements.at(-1).id])); await s.wait(); await s.sections('Measurement', 'Start', 'End'); await s.shot('07-measure-fields', { clip: [s.section('Measurement'), s.section('End')], pad: 6 });
     s = await flat(undefined, { place: false }); await s.cam([4, -12, 4], [0, 0, 2]);
     await s.run(({ commit }) => commit((d) => { d.surfaces.push({ ...JSON.parse(JSON.stringify(d.surfaces[0])), id: 'box', name: 'Box', kind: 'box', params: { width: 2, height: 2, depth: 2 }, position: [1, 0, 3], rotation: [0, 0, 0] }); }));

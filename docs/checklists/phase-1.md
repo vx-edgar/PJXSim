@@ -1072,3 +1072,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 ## Dimensions keep their size (31 December)
 
 - [ ] Measure a wall with **T**, then zoom far out and close in: the text and arrows stay the same size. The same in Top and Front, and on the iPad.
+## Hide all dimensions (31 December)
+
+- [ ] Draw three dimensions and hide one with its eye in the Scene list. Press **Alt D** (⌥ D on the Mac): the other two go too. Press it again: those two are back, the hidden one is not.
+- [ ] **Dims** in the view bar does the same; on the iPad it is **Dimensions** in the **Show** list.
+- [ ] Hold **D** alone: the camera still flies. With **Alt D** it stays where it is.

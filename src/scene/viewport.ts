@@ -491,7 +491,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   // inside: an X-ray picture, for light that this view would hide: surfaces as lines, with the light on them seen from any side.
   function snapshot(s: Omit<SavedView, 'id' | 'name'> | { lens: string; mode: SavedView['mode'] }, w = 1400, h = 900, unit?: ShotUnit, type: 'image/jpeg' | 'image/png' = 'image/jpeg', inside = false, stripes = true): string {
     const before = { view: view.value, cv: currentView(), look: currentLook() };
-    sync.setModeOverride(s.mode, unit, stripes);
+    sync.setModeOverride(s.mode, unit, stripes); sync.showDimensions(true);
     fullQuality();
     if ('lens' in s) setView({ lens: s.lens }); else applyView(s);
     camera.userData.ui = 1; camera.userData.free = undefined; // Settings › Interface size is for the screen; resize() below puts it back
@@ -513,7 +513,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     }
     shotCamera = camera.clone();
     const url = renderer.domElement.toDataURL(type, 0.9);
-    sync.setModeOverride(null);
+    sync.setModeOverride(null); sync.showDimensions();
     if (before.cv) applyView(before.cv); else setView(before.view);
     applyLook(before.look); // a lens view has no preset to bring it back
     resize();

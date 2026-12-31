@@ -63,7 +63,7 @@ Modern has the look of the device you are on:
 | In Classic | In Modern on a Mac |
 |---|---|
 | **Add** tab | The **Assets** tab beside **Scene** and **Layers**, and the **Insert** menu |
-| Grid, Ruler, Beams, X-ray, Boxy, Simplify, Blend, Shadows, Clearance | The bars over the stage, as in Classic |
+| Grid, Ruler, Dimensions, Beams, X-ray, Boxy, Simplify, Blend, Shadows, Clearance | The bars over the stage, as in Classic |
 | Views, lens and seat views, saved views, split view | The bar over the stage, and the **View** menu |
 | Anchor, Group, Component | The bar of the selection, and the **Arrange** menu |
 | Line, Circle, Symmetry | The same bar, while the selection can be copied |

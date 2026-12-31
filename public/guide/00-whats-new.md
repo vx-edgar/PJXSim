@@ -30,6 +30,7 @@
 - **Dimensions keep their size:** the text and arrows of a measurement stay the same size on screen however far you zoom. **Text size** is now in pixels, 13 unless you change it; a size set in metres before goes back to 13. See [Change a dimension](07-measuring.md#change-a-dimension).
 - **Barco TLD+ throws match Barco's calculator:** seven zooms, from the TLD+ 0.8-1.16 to the 7.5-11.2, now include the 0.11 to 0.58 m that Barco adds to every distance. In a saved project, pick the lens again to get it. See [The projector library](13-adding-projectors.md#the-projector-library).
 - **See what you are about to select:** with the **Select** tool (**V**), what is under the mouse gets a white border, dashed when it is locked. Inside a group or model, only the part you point at lights up. What you click turns **amber**, instead of blue. See [See what a click will pick](05-selecting.md#see-what-a-click-will-pick).
+- **Hide all dimensions with one key:** **Alt + D** (**⌥ D** on a Mac), or **Dims** in the view bar, hides every dimension in the 3D view and brings them back. The ones you hid in the Scene list stay hidden. See [Hide all dimensions](07-measuring.md#hide-all-dimensions).
 
 ## 30 December 2026
 
