@@ -47,10 +47,10 @@ export function meshGeometry(key: string): THREE.BufferGeometry | null {
   if (g) return g;
   const m = packed.get(key);
   if (!m) { void ask(key); return null; }
-  let q = new Int16Array(bytes(m.p)), i = m.n ? new Uint32Array(m.n[1]) : m.i32 ? new Uint32Array(bytes(m.i)) : new Uint16Array(bytes(m.i)), w = 3; // w: numbers a vertex
+  const w = m.n ? 4 : 3, q = m.n ? new Int16Array(m.n[0] * w) : new Int16Array(bytes(m.p)); // w: numbers a vertex
+  const i = m.n ? new Uint32Array(m.n[1]) : m.i32 ? new Uint32Array(bytes(m.i)) : new Uint16Array(bytes(m.i));
   if (m.n) {
-    const from = q.buffer; w = 4; q = new Int16Array(m.n[0] * w);
-    decoder.decodeVertexBuffer(new Uint8Array(q.buffer), m.n[0], 8, new Uint8Array(from));
+    decoder.decodeVertexBuffer(new Uint8Array(q.buffer), m.n[0], 8, new Uint8Array(bytes(m.p)));
     decoder.decodeIndexBuffer(new Uint8Array(i.buffer), m.n[1], 4, new Uint8Array(bytes(m.i)));
   }
   const pos = new Float32Array(i.length * 3);

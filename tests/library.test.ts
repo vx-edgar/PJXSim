@@ -230,4 +230,7 @@ test('a squeezed library mesh comes out as it went in: same points, same triangl
   await addMeshes({ 'pana-plain': plain, 'pana-small': small });
   const tris = (k: string) => { const a = [...meshGeometry(k)!.getAttribute('position').array], out: string[] = []; for (let t = 0; t < a.length; t += 9) { const v = [0, 3, 6].map((o) => a.slice(t + o, t + o + 3).join()), s = v.indexOf([...v].sort()[0]); out.push([...v.slice(s), ...v.slice(0, s)].join(' ')); } return out.sort(); };
   expect(tris('pana-small')).toEqual(tris('pana-plain'));
+  const { meshes } = JSON.parse(readFileSync('public/library/panasonic-meshes.json', 'utf8')); // and the real ones all open
+  await addMeshes(meshes);
+  for (const k of Object.keys(meshes)) expect(meshGeometry(k)!.getAttribute('position').count, k).toBe(meshes[k].n[1]);
 });

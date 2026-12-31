@@ -221,6 +221,19 @@ function withoutStrips({ P, I }) {
   return I.filter((_, i) => !strip(root(I[i - (i % 3)])));
 }
 
+// Leaves out the small loose chips at the mount end (the last `deep` mm) of a stored, unpacked mesh: bits of the case's own
+// connector block that come along where the maker's file has lens and case in one piece.
+export function withoutChips(m, deep = 75, few = 60) {
+  const bytes = (s) => new Uint8Array(Buffer.from(s, 'base64')).buffer, p = new Int16Array(bytes(m.p)), i = new (m.i32 ? Uint32Array : Uint16Array)(bytes(m.i));
+  const same = new Map(), v = Array.from({ length: p.length / 3 }, (_, k) => { const s = p.slice(k * 3, k * 3 + 3).join(); if (!same.has(s)) same.set(s, k); return same.get(s); });
+  const up = v.map((_, k) => k), root = (k) => { while (up[k] !== k) k = up[k] = up[up[k]]; return k; }, n = new Map(), front = new Map();
+  for (let t = 0; t < i.length; t += 3) { up[root(v[i[t]])] = root(v[i[t + 1]]); up[root(v[i[t + 2]])] = root(v[i[t + 1]]); }
+  let end = -1e9; for (const k of i) end = Math.max(end, p[k * 3 + 2]);
+  i.forEach((k, t) => { const r = root(v[k]); if (t % 3 === 0) n.set(r, (n.get(r) ?? 0) + 1); front.set(r, Math.min(front.get(r) ?? 1e9, p[k * 3 + 2])); });
+  const keep = i.filter((_, t) => { const r = root(v[i[t - t % 3]]); return n.get(r) >= few || front.get(r) < end - deep / 1000 / m.q; });
+  return { ...m, i: Buffer.from(keep.buffer).toString('base64') };
+}
+
 // The triangles that show from outside, looking from 74 directions (depth pictures on a px mm grid).
 export function visible({ P, I }, px = 0.7) {
   const dirs = [], keep = new Uint8Array(I.length / 3);
@@ -436,6 +449,11 @@ export function lens(file, bodyInfo, D, opt = {}) {
   const ring = { c: [(fr[0] + fr[2]) / 2, (fr[1] + fr[3]) / 2], d: Math.max(fr[2] - fr[0], fr[3] - fr[1]) };
   const axis = opt.axis ?? ring.c, origin = [axis[0], axis[1], tip];
   const m = opt.measure ? { P: new Float32Array(3), I: new Uint32Array(3) } : moved(opt.fine ? fine(vis, opt.fine) : direct(vis, 2, opt.err), origin), bb = bbox(m);
+  if (opt.plate && !opt.measure) { // [inner radius, outer radius, mm behind the lens front]: a plain ring over cut-out lettering
+    const [a, b, z] = opt.plate, N = 72, n = m.P.length / 3, P = [...m.P], I = [...m.I];
+    for (let k = 0; k < N; k++) { const t = k / N * 2 * Math.PI, c = Math.cos(t), s = Math.sin(t), i = n + 2 * k, j = n + 2 * ((k + 1) % N); P.push(a * c, a * s, z, b * c, b * s, z); I.push(i, j, i + 1, i + 1, j, j + 1); }
+    m.P = Float32Array.from(P); m.I = Uint32Array.from(I);
+  }
   return { protrusion: Math.round(front - tip), ring: { c: ring.c.map(Math.round), d: Math.round(ring.d) },
     extent: [bb.mn.map(Math.round), bb.mx.map(Math.round)], mesh: pack(m, opt.fine && (opt.fine.step ?? 0.02)), tris: m.I.length / 3, local: m };
 }

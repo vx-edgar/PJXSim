@@ -8,9 +8,13 @@
 import fs from 'fs';
 import path from 'path';
 import { pack, unpack } from './mesh-pack.mjs';
-import { body, lens, exitFace } from './step-geo.mjs';
+import { body, lens, exitFace, withoutChips } from './step-geo.mjs';
 
 const FINE = { err: 0.15 }; // how far simplifying may move a face (mm)
+// lenses that need more triangles (many thin rings), a plain ring over their lettering, or the case's bay frame left out
+const LENS = { D3LES20: { max: 30000 }, DLE170: { plate: [39.3, 43, 6.2] }, ELS20: { radius: 60 }, ELW21: { radius: 60 } };
+
+const CHIPS = ['d3les250', 'd3leu101', 'd3lew201', 'd3lew300']; // only in the RQ45K's files, which have case and lens in one piece
 
 const BIN = process.env.STEP_BIN ?? 'step-bin';
 const bin = (dir, file, root = BIN) => path.join(root, (dir ? `${dir}/${file}` : file).replace(/[/ ,()]/g, '_') + '.bin');
@@ -22,17 +26,17 @@ const STEP = 'https://pim-api.connect.panasonic.com/mediaStream/';
 const SERIES = [
   { id: 'rq50k', zip: 184301, size: [720, 445, 1070], dir: 'PT-RQ50K Step data', pre: 'RQ50K_', suf: '_FACE', body: { file: 'FACE' },
     lenses: ['D3QS400', 'D3QT500', 'D3QT600', 'D3QT700', 'D3QT800', 'D3QW300', 'D3QW200_D', 'D3QW200_L', 'D3QW200_R', 'D3QW200_U'] },
-  { id: 'rq35k', zip: 184303, size: [598, 353, 780], dir: 'PT-RQ35K2(RQ35K) series Step data', pre: 'RQ35K2(RQ35K) series_', suf: '_FACE', body: { file: 'FACE' },
+  { id: 'rq35k', logo: [[1, 1, -50, -120, 50, 120]], zip: 184303, size: [598, 353, 780], dir: 'PT-RQ35K2(RQ35K) series Step data', pre: 'RQ35K2(RQ35K) series_', suf: '_FACE', body: { file: 'FACE' },
     lenses: ['D3LEF70', 'D3LES20', 'D3LET30', 'D3LET40', 'D3LET80', 'D3LEU100_D', 'D3LEU100_L', 'D3LEU100_R', 'D3LEU100_U', 'D3LEW10',
       'D3LEW200_D', 'D3LEW200_L', 'D3LEW200_R', 'D3LEW200_U', 'D3LEW50', 'D3LEW60', 'D75LE10', 'D75LE20', 'D75LE30', 'D75LE40', 'D75LE50', 'D75LE6', 'D75LE8', 'D75LE90', 'D75LE95'] },
   { id: 'rq25k', zip: 184304, size: [550, 220, 570], dir: 'PT-RQ25K series_PT-RZ14K Step data', pre: 'RQ25K series, RZ14K_', suf: '_FACE', body: { file: 'FACE' },
     lenses: ['D3LEF70', 'D3LES20', 'D3LET30', 'D3LET40', 'D3LET80', 'D3LEU100', 'D3LEW10', 'D3LEW200', 'D3LEW50', 'D3LEW600', 'D3LEW60',
       'D75LE10', 'D75LE20', 'D75LE30', 'D75LE40', 'D75LE50', 'D75LE6', 'D75LE8', 'D75LE90', 'D75LE95'] },
-  { id: 'rq45k', fine: { flat: 0.25, max: 70000 }, zip: 184302, size: [598, 352, 780], dir: 'PT-RQ45K series Step data', pre: 'RQ45K series_', suf: '_SRF', body: { pair: ['D3LES20', 'D3LET80'] },
+  { id: 'rq45k', logo: [[1, 1, -60, -95, 60, 95]], fine: { flat: 0.4, max: 70000 }, zip: 184302, size: [598, 352, 780], dir: 'PT-RQ45K series Step data', pre: 'RQ45K series_', suf: '_SRF', body: { pair: ['D3LES20', 'D3LET80'] },
     lenses: ['D3LEF70', 'D3LES20', 'D3LES250', 'D3LET30', 'D3LET40', 'D3LET80', 'D3LEU101', 'D3LEW10', 'D3LEW201', 'D3LEW300', 'D3LEW50', 'D3LEW600', 'D3LEW60', 'D75LE95'] },
   { id: 'req15', logo: [[1, 1, -16, -80, 20, 80]], zip: 184306, size: [498, 212, 538], dir: 'PT-REQ15, REZ15 series Step data', pre: 'REQ15, REZ15 series_', suf: '_SRF', body: { file: 'SRF', bare: true },
     lenses: ['C1S600(standard lens)', 'C1U100', 'C1U200', 'C1W300', 'C1W400', 'C1W500'] },
-  { id: 'rq7', logo: [[1, 1, -20, -75, 20, 75], [0, 1, -21, -44, 6.5, 26], [0, 1, 0, -157, 6.5, -92]], floor: [0, 0, 75, 110], zip: 184305, size: [498, 170, 440], bottom: 'feet', dir: 'PT-RQ7 series Step data', pre: 'RQ7 series_', suf: '_SRF', body: { pair: ['DLE150', 'DLE450'] },
+  { id: 'rq7', fine: { max: 50000 }, logo: [[1, 1, -20, -75, 20, 75], [0, 1, -21, -44, 6.5, 26], [0, 1, 0, -157, 6.5, -92]], floor: [0, 0, 75, 110], zip: 184305, size: [498, 170, 440], bottom: 'feet', dir: 'PT-RQ7 series Step data', pre: 'RQ7 series_', suf: '_SRF', body: { pair: ['DLE150', 'DLE450'] },
     lenses: ['DLE020', 'DLE035', 'DLE055', 'DLE060', 'DLE085', 'DLE105', 'DLE150', 'DLE170', 'DLE250', 'DLE350', 'DLE450'] },
   { id: 'mz20k', zip: 184308, size: [650, 185, 440], dir: 'PT-MZ20K(MZ16K) series Step data', pre: 'MZ20K(MZ16K) series_', suf: '_FACE', body: { file: 'FACE' },
     lenses: ['EMS600', 'EMT700', 'EMT800', 'EMU100_SRF!', 'EMW200', 'EMW300', 'EMW400', 'EMW500'] },
@@ -90,7 +94,7 @@ for (const s of SERIES) {
   const axis = [med(0), med(1)];
   f.mount = { x: axis[0], y: Math.round(axis[1] + H / 2) };
   for (const [n] of rows) {
-    const l = lens(file(s, n), b, D, { axis, deep: 40, fine: { ...FINE, max: 12000, panel: 300, slot: 0 } });
+    const l = lens(file(s, n), b, D, { axis, deep: 40, ...LENS[n], fine: { ...FINE, max: LENS[n]?.max ?? 12000, panel: 300, slot: 0 } });
     const k = lensKey(n);
     if (!fresh.has(k)) { meshes[k] = l.mesh; fresh.add(k); } // a lens's own shape is the same on every body: first series in this run wins
     // a bent head: its front face (the "ring" found at the tip) sits well off the mount axis, on the side it turns to
@@ -136,6 +140,7 @@ if (OUT && only[0] !== 'merge') {
     for (let i = 0; i < p.length; i += 3) { r[i] = c * p[i] - si * p[i + 1]; r[i + 1] = si * p[i] + c * p[i + 1]; }
     meshes[`pana-lens-${n}-${d}`] = { ...m, p: Buffer.from(r.buffer).toString('base64') };
   }
+  for (const k of CHIPS) meshes[`pana-lens-${k}`] = withoutChips(unpack(meshes[`pana-lens-${k}`]));
   for (const [k, m] of Object.entries(meshes)) meshes[k] = pack(m);
   fs.writeFileSync(outMeshes, JSON.stringify({ source: 'From Panasonic STEP data, without lettering (see src/library/data/panasonic-geometry.json); PT-RQ50K and the cases without STEP data from the spec sheet drawings', meshes }));
   fs.writeFileSync(outFacts, JSON.stringify(facts, null, 1));

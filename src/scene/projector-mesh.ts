@@ -62,23 +62,50 @@ function lensFromShape(h: Hardware) {
   return lens;
 }
 
+// A number for each corner of a list of triangles, the same for corners within 0.01 mm (the finest meshes are stored in
+// steps of 0.02 mm). A hash table on whole numbers: with text as keys the big cases took seconds.
+export function cornerIds(p: ArrayLike<number>) {
+  const n = p.length / 3, size = 2 ** Math.ceil(Math.log2(n * 2 + 2)), first = new Int32Array(size).fill(-1), id = new Int32Array(n), q = Int32Array.from(p, (v) => Math.round(v * 1e5));
+  for (let c = 0; c < n; c++) {
+    const x = q[c * 3], y = q[c * 3 + 1], z = q[c * 3 + 2];
+    let h = (Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791)) >>> 0; h = (h ^ (h >>> 15)) & (size - 1);
+    for (;; h = (h + 1) & (size - 1)) {
+      const o = first[h]; if (o < 0) { first[h] = id[c] = c; break; }
+      if (q[o * 3] === x && q[o * 3 + 1] === y && q[o * 3 + 2] === z) { id[c] = o; break; }
+    }
+  }
+  return id;
+}
+
 // Smooth shading across faces closer than `angle`. Each face counts by its size (three's toCreasedNormals counts them all
 // alike), so a flat panel stays flat up to a narrow rounded edge instead of showing streaks.
+// Corners that end up alike become one point (an index), a third of the work for the graphics card.
 export function creasedNormals(geo: THREE.BufferGeometry, angle = Math.PI / 6) {
-  const g = geo.index ? geo.toNonIndexed() : geo, p = g.getAttribute('position').array, n = p.length / 9, least = Math.cos(angle);
-  const N = new Float32Array(n * 3), size = new Float32Array(n), out = new Float32Array(p.length), at = new Map<string, number[]>(), keys: string[] = [];
+  const g = geo.index ? geo.toNonIndexed() : geo, p = g.getAttribute('position').array, n = p.length / 9, least = Math.cos(angle), id = cornerIds(p);
+  const N = new Float32Array(n * 3), size = new Float32Array(n);
+  const pos = new Float32Array(p.length), out = new Float32Array(p.length), index = new Uint32Array(n * 3); let count = 0;
+  const head = new Int32Array(n * 3).fill(-1), next = new Int32Array(n * 3); // the corners that share a place, as a chain
+  const made = new Int32Array(n * 3).fill(-1), later = new Int32Array(n * 3); // the same for the points made of them
   for (let f = 0; f < n; f++) {
-    const i = f * 9, [ux, uy, uz, vx, vy, vz] = [p[i + 3] - p[i], p[i + 4] - p[i + 1], p[i + 5] - p[i + 2], p[i + 6] - p[i], p[i + 7] - p[i + 1], p[i + 8] - p[i + 2]];
-    const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.hypot(x, y, z) || 1;
+    const i = f * 9, ux = p[i + 3] - p[i], uy = p[i + 4] - p[i + 1], uz = p[i + 5] - p[i + 2], vx = p[i + 6] - p[i], vy = p[i + 7] - p[i + 1], vz = p[i + 8] - p[i + 2];
+    const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.sqrt(x * x + y * y + z * z) || 1;
     N[f * 3] = x / l; N[f * 3 + 1] = y / l; N[f * 3 + 2] = z / l; size[f] = l;
-    for (let c = 0; c < 3; c++) { const k = keys[f * 3 + c] = `${Math.round(p[i + c * 3] * 1e5)},${Math.round(p[i + c * 3 + 1] * 1e5)},${Math.round(p[i + c * 3 + 2] * 1e5)}`; const list = at.get(k); if (list) list.push(f); else at.set(k, [f]); }
+    for (let c = f * 3; c < f * 3 + 3; c++) { next[c] = head[id[c]]; head[id[c]] = c; }
   }
   for (let c = 0; c < n * 3; c++) {
     const f = Math.floor(c / 3) * 3; let x = 0, y = 0, z = 0;
-    for (const e of at.get(keys[c])!) if (N[f] * N[e * 3] + N[f + 1] * N[e * 3 + 1] + N[f + 2] * N[e * 3 + 2] > least) { x += N[e * 3] * size[e]; y += N[e * 3 + 1] * size[e]; z += N[e * 3 + 2] * size[e]; }
-    const l = Math.hypot(x, y, z) || 1; out[c * 3] = x / l; out[c * 3 + 1] = y / l; out[c * 3 + 2] = z / l;
+    for (let o = head[id[c]]; o >= 0; o = next[o]) {
+      const e = Math.floor(o / 3), j = e * 3;
+      if (N[f] * N[j] + N[f + 1] * N[j + 1] + N[f + 2] * N[j + 2] > least) { x += N[j] * size[e]; y += N[j + 1] * size[e]; z += N[j + 2] * size[e]; }
+    }
+    const l = Math.sqrt(x * x + y * y + z * z) || 1; x /= l; y /= l; z /= l;
+    let v = -1; // a point made before, here and facing the same way
+    for (let o = made[id[c]]; o >= 0 && v < 0; o = later[o]) if (Math.abs(out[o * 3] - x) + Math.abs(out[o * 3 + 1] - y) + Math.abs(out[o * 3 + 2] - z) < 1e-3) v = o;
+    if (v < 0) { v = count++; for (let k = 0; k < 3; k++) pos[v * 3 + k] = p[c * 3 + k]; out[v * 3] = x; out[v * 3 + 1] = y; out[v * 3 + 2] = z; later[v] = made[id[c]]; made[id[c]] = v; }
+    index[c] = v;
   }
-  return g.setAttribute('normal', new THREE.BufferAttribute(out, 3));
+  return new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pos.slice(0, count * 3), 3))
+    .setAttribute('normal', new THREE.BufferAttribute(out.slice(0, count * 3), 3)).setIndex(new THREE.BufferAttribute(index, 1));
 }
 
 // In the projector's frame, centred on the case centre (the gizmo adds the `body` offset). Cached by shape.
