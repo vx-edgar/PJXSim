@@ -15,6 +15,7 @@
 - **Panasonic projectors in more detail:** every Panasonic body and lens is made again, with vents, buttons, sockets, screws and round lens glass. The four families that were plain boxes (RZ990, VW360, LB426 and TW381R) now have their real shape. See [True size and shape](13-adding-projectors.md#true-size-and-shape).
 - **Sony and Sharp NEC at their true size:** the VPL-GTZ380 and the NP-PV800UL now have their real body and lenses instead of a box, and their zoom and lens shift follow the makers' manuals. In a saved project, pick the lens again to get the new one. See [True size and shape](13-adding-projectors.md#true-size-and-shape).
 - **Modern on Windows, closer to Classic:** every button is back where Classic has it, with its name under it: the file buttons on the left, **Anchor** to **Duplicate** in the middle, and the views and maps over the stage. The panels, Settings and Home have the soft sheets and cards of Windows 11. See [Window style](28-settings.md#window-style).
+- **Dots above the maximum:** in Brightness, Pixel size and Pixel density, whatever is above the maximum of the scale is dotted, in the 3D view, the reports and the share preview. The legend shows how much of the surface that is. See [The legend](18-analysis.md#the-legend).
 - **Your own projectors, up to date at once:** a projector you delete, save or import in the library now leaves or enters the list right away. Before, it stayed as it was until you closed and opened the row. See [Make your own](17-own-projectors.md).
 
 ## 30 December 2026
