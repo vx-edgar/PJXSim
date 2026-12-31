@@ -24,7 +24,7 @@
 
 ## The projector library
 
-**What it is for:** real projectors and lenses, with the zoom, shift and size from the maker's own sheets. Panasonic comes first: all 93 projectors of its lineup and 721 projector and lens pairs, under Panasonic's own series names. Barco has 67, its whole current lineup from the G50 to the QDX with the earlier UDX models, and 787 pairs. Then Epson: 42 projectors with interchangeable or built-in lenses, from the EB-L690 to the 30,000 lm EB-L30000U, and 579 pairs. Then Christie: 28 projectors, from the Captiva to the Eclipse G3, and 245 pairs. **Digital Projection** has 23 projectors, from the E-Vision 5000 UST to the TITAN Laser 47000 and the INSIGHT 8K.
+**What it is for:** real projectors and lenses, with the zoom, shift and size from the maker's own sheets. Panasonic comes first: all 93 projectors of its lineup and 721 projector and lens pairs, under Panasonic's own series names. Barco has 67, its whole current lineup from the G50 to the QDX with the earlier UDX models, and 787 pairs. Then Epson: 42 projectors with interchangeable or built-in lenses, from the EB-L690 to the 30,000 lm EB-L30000U, and 579 pairs. Then Christie: 28 projectors, from the Captiva to the Eclipse G3, and 245 pairs. **Digital Projection** has 23 projectors, from the E-Vision 5000 UST to the TITAN Laser 47000 and the INSIGHT 8K. **Sony** has the VPL-GTZ380 with its two lenses, and **Sharp NEC** the NP-PV800UL with its ten.
 
 **How to use it**
 
@@ -42,7 +42,7 @@ Already placed one? Select it and type in **Model** in the inspector to swap it.
 
 ## Download a brand
 
-**What it is for:** a small app. Only Panasonic's 3D shapes come with it; Barco, Christie, Epson and Digital Projection are downloads of 2 to 5 MB each, for those who use them.
+**What it is for:** a small app. Only Panasonic's 3D shapes come with it; Barco, Christie, Epson, Digital Projection, Sony and Sharp NEC are downloads of 1 to 5 MB each, for those who use them.
 
 **How to use it**
 
@@ -61,12 +61,12 @@ Already placed one? Select it and type in **Model** in the inspector to swap it.
 
 **What it is for:** knowing if the projector fits, and which shadows it casts.
 
-Panasonic, Digital Projection and most Barco bodies and lenses are drawn from the makers' own 3D files, made lighter so the scene stays quick; the Digital Projection models without one are modelled from its drawings. Epson publishes no 3D files, so its bodies and lenses are modelled from the drawings in its spec sheets. Christie's are our own models too, built from its dimensioned drawings, or from published sizes and photos where it shows none. The Barco F70 and F80 are modelled from its drawings, and the UDM, F400 and FL40 from their size and photos. None of them carries a logo.
+Panasonic, Digital Projection and most Barco bodies and lenses are drawn from the makers' own 3D files, made lighter so the scene stays quick; the Digital Projection models without one are modelled from its drawings. Epson publishes no 3D files, so its bodies and lenses are modelled from the drawings in its spec sheets. Christie's are our own models too, built from its dimensioned drawings, or from published sizes and photos where it shows none. The Barco F70 and F80 are modelled from its drawings, and the UDM, F400 and FL40 from their size and photos. The Sony and the Sharp NEC are modelled from the drawings in the makers' catalogue and manuals. None of them carries a logo.
 
 ![Panasonic projectors side by side, each at its true size](img/13-lineup.jpg)
 
 - **Periscope lenses** (ET-D3LEW200, ET-D3LEW201, ET-D3LEU100, ET-D3LEU101, ET-D3QW200, ET-C1U090) are listed four times, once for each way the head can turn the beam: up, down, left or right, seen from behind.
-- **Mirror lenses** (ET-D75LE95, ET-C1U200, ET-DLE035, ELPLX01, ELPLX02, ELPLX03) throw the beam back over the body, so the projector faces away from the screen.
+- **Mirror lenses** (ET-D75LE95, ET-C1U200, ET-DLE035, ELPLX01, ELPLX02, ELPLX03, NP44ML) throw the beam back over the body, so the projector faces away from the screen.
 
 ![Epson projectors, modelled from the drawings in Epson's sheets](img/13-epson.jpg)
 
@@ -75,6 +75,10 @@ Panasonic, Digital Projection and most Barco bodies and lenses are drawn from th
 ![Barco projectors side by side, each at its true size](img/13-barco.jpg)
 
 ![Digital Projection projectors side by side, each at its true size](img/13-digital-projection.jpg)
+
+![Sony VPL-GTZ380 and Sharp NEC NP-PV800UL with some of their lenses](img/13-sony-nec.jpg)
+
+- **Sony and Sharp NEC:** the throw ratio in the list counts from where the beam starts, inside the lens, so it is a little higher than the one the maker prints for the lens front (NP13ZL: 1.49 to 2.97 here, 1.46 to 2.95 on its sheet). The distance to the screen comes out as in the maker's tables. The NP11FL and the NP44ML have no lens shift. With the image fully up or down, the other NEC lenses only shift 10 % sideways; PJxSim allows a little more near the top corners.
 
 - **Panasonic:** the cases show their vents, buttons, sockets and screws. PT-RQ50K, the RZ990, VW360, LB426 and TW381R families and three lenses are modelled from the drawings in the sheets. The sheets do not draw every side, so the back of the RZ990 family and one side of the other three families are plain.
 - **Barco:** the G, GC and ILD lenses have their real shape. The lenses of the F series are modelled from Barco's drawings. Most TLD+ lenses, of the UDM, UDX and QDX, are modelled from photos, at the printed distance. The EN68 mirror lens and the ILD 0.35 are not in yet, since Barco shows no drawing of them.

@@ -201,6 +201,8 @@ export default {
     s = await empty({ width: 1600, height: 860 }); await get(s, 'barco'); await s.run(sideBySide, ['qdx-4k45', 'udx-u45lc', 'udm-4k30', 'i90-4k26', 'i65-4k16', 'g100-w25', 'f80-4k12', 'f400-4k', 'f70-4k8', 'fl40-4k-mkii'].map((id) => 'barco-' + id));
     await s.run(({ commit }) => commit((d) => { const back = d.projectors[5].position[0] - d.projectors[0].position[0]; d.projectors.forEach((p, i) => { p.bodyColor = '#8d949e'; if (i > 4) { p.position[0] -= back - 0.15; p.position[2] += 1.7; } }); }));
     await s.run(({ vp }) => vp.sync.whenDrawn()); await s.cam([3.5, 2.6, 2.1], [2.15, -0.75, 0]); await s.wait(1500); await s.shot('13-barco', { clip: VIEW });
+    s = await empty({ width: 1600, height: 860 }); await get(s, 'sony'); await get(s, 'sharp-nec'); await s.run(sideBySide, ['sony-vpl-gtz380', 'sony-vpl-gtz380 vpll-z8008', 'sharp-nec-np-pv800ul', 'sharp-nec-np-pv800ul np50zl', 'sharp-nec-np-pv800ul np44ml-01lk']);
+    await s.run(({ commit, vp }) => { commit((d) => { for (const p of d.projectors) p.bodyColor = '#8d949e'; }); return vp.sync.whenDrawn(); }); await s.cam([2.9, 3.1, 1.9], [2, -0.35, 0.1]); await s.wait(1500); await s.shot('13-sony-nec', { clip: VIEW });
   },
   '14': async () => {
     let s = await flat({ width: 1600, height: 900 }); await s.select('PJ 1'); const p = (n) => s.section(n);
@@ -211,6 +213,7 @@ export default {
     await s.sections('Aim / Rotation'); const lock = p('Aim / Rotation').getByRole('checkbox', { name: 'Lock aim' }); await lock.check(); await s.shot('14-aim', { clip: p('Aim / Rotation'), pad: 8 }); await lock.uncheck();
     s = await town({ width: 1600, height: 1100 }, null); await s.run(longLens); await s.select('PJ 1'); await s.sections('Lens'); await s.section('Lens').getByText('Focus on the image centre').scrollIntoViewIfNeeded(); await s.wait(); await s.shot('14-focus', { clip: s.page.getByRole('group', { name: 'Focus', exact: true }), pad: 10 });
     s = await flat(); await s.select('PJ 1'); await s.cam([5, -13, 4], [-1, -3, 1.8]); await s.shot('14-labels', { clip: VIEW });
+    await s.shot('14-ring', { clip: s.page.locator('.lens-ring'), pad: 14 });
     await s.run(({ commit }) => commit((d) => { d.projectors = [d.projectors[0]]; const q = d.projectors[0]; q.shiftV = 40; q.position[1] = 0.8; })); await s.wait(900); await s.shot('14-shift', { clip: VIEW });
     s = await empty({ width: 1600, height: 900 }); await s.run(({ A, commit, pjx }) => { // a portable far from a big wall: past its maker's 300 in
       A.addSurface('wall'); commit((d) => { const w = d.surfaces[0]; w.params = { ...w.params, width: 14, height: 9 }; w.position = [0, 4.5, 0]; });

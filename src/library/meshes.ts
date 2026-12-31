@@ -9,7 +9,7 @@ import library from 'virtual:library-files';
 
 // n: [vertices, indices] of a mesh squeezed by tools/library/mesh-pack.mjs; without it p and i are plain int16 and uint16 (i32: uint32)
 export interface Packed { q: number; p: string; i: string; i32?: boolean; n?: [number, number] }
-const FILES: Record<string, string> = { pana: 'panasonic', barco: 'barco', christie: 'christie', epson: 'epson', digital: 'digital-projection' }; // the first word of a mesh key -> its file
+const FILES: Record<string, string> = { pana: 'panasonic', barco: 'barco', christie: 'christie', epson: 'epson', digital: 'digital-projection', sony: 'sony', sharp: 'sharp-nec' }; // the first word of a mesh key -> its file
 const packed = new Map<string, Packed>();
 const built = new Map<string, THREE.BufferGeometry>();
 

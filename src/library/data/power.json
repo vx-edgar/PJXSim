@@ -145,5 +145,7 @@
  "epson-eb-l790se": {"w": 450, "db": 36, "volts": "100–240 V"},
  "epson-eb-l790su": {"w": 450, "db": 36, "volts": "100–240 V"},
  "epson-eb-l690su": {"w": 399, "db": 34, "volts": "100–240 V"},
- "epson-eb-l690se": {"w": 415, "db": 36, "volts": "100–240 V"}
+ "epson-eb-l690se": {"w": 415, "db": 36, "volts": "100–240 V"},
+ "sony-vpl-gtz380": {"w": 1800, "db": 39, "volts": "200–240 V"},
+ "sharp-nec-np-pv800ul": {"w": 490, "db": 42, "volts": "100–240 V"}
 }
