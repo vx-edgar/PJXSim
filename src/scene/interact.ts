@@ -567,14 +567,16 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const second = !!hold;
     letGo();
     if (e.pointerType === 'mouse' || !e.isPrimary || second || measuring() || stroke) return;
-    hold = { x: e.clientX, y: e.clientY, timer: window.setTimeout(() => {
+    const open = () => {
       hold = null; seatClick = null; down = null; dropBox(); // holding in a seat view doesn't leave it, and is not a tap
       // end the touch for the camera and the handles, so a finger still sliding moves nothing behind the ring
       dom.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: e.pointerId, pointerType: e.pointerType, button: 0, clientX: e.clientX, clientY: e.clientY }));
       typeBox.value = null; // holding on a handle is not a click on it
       eatClick();
       openRing(e);
-    }, 500) };
+    };
+    // two frames later: while a heavy scene draws, a move already made can still be waiting behind this timer
+    const mine: typeof hold = hold = { x: e.clientX, y: e.clientY, timer: window.setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => { if (hold === mine) open(); })), 500) };
   });
   dom.addEventListener('pointermove', (e) => { if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 10) letGo(); });
   for (const type of ['pointerup', 'pointercancel'] as const) dom.addEventListener(type, letGo);
