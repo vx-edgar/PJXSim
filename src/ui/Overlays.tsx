@@ -2,7 +2,9 @@ import { viewers } from '../model/people';
 import { ClearanceButton } from './Clearance';
 import { fmtLen, fmtLens, lengthUnit, lenFactor, lenLabel, lenDigits, parseLen } from '../core/length';
 import { DuplicateButtons } from './Inspector';
-import { useEffect } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
+import { InsertItems } from './AddPanel';
 // Things that float over the 3D view: hover readout, right-click menu, toasts, tool bar.
 import { app, listSide, openWarp, shut } from './app-parts';
 import { hintOf } from '../core/keys';
@@ -12,7 +14,7 @@ import { SelectFilter } from './SelectFilter';
 import { ActiveLayer } from './Outliner';
 import { useRows } from './rows';
 import { Menu } from './Menu';
-import { toast, toasts } from '../actions';
+import { copied, toast, toasts } from '../actions';
 import { componentName, findPosed, resolveScene } from '../model/scene';
 import { defaults, toggleBeamInfo } from '../store/defaults';
 import { soloed } from '../model/project';
@@ -27,7 +29,7 @@ import { dot, sub } from '../core/vec';
 import { blurOf, sharpnessAt } from '../model/focus';
 import { gainOf } from '../library/data/screens';
 import { shineOf } from '../library/data/shine';
-import type { SurfaceKind, Vec3 } from '../model/types';
+import type { Project, SurfaceKind, Vec3 } from '../model/types';
 
 export function Readout() {
   const h = hover.value;
@@ -96,13 +98,26 @@ export function SoloBanner() {
   return x ? <div class="comp-banner solo-banner" role="status"><span>Solo: only <b>{x.name}</b> is shining</span><button class="btn small" onClick={() => { solo.value = null; }}>Turn off solo</button></div> : null;
 }
 
+export const anyLocked = (p: Project) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.measurements, ...p.nodes, ...p.effectors, ...p.instances].some((x) => x.locked);
+
+// Insert where the mouse is. It grows as its lists open, and stays inside the window.
+function InsertHere({ at, children }: { at: { x: number; y: number }; children: ComponentChildren }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current!, place = () => { el.style.left = `${Math.max(8, Math.min(at.x, innerWidth - el.offsetWidth - 8))}px`; el.style.top = `${Math.max(8, Math.min(at.y, innerHeight - el.offsetHeight - 8))}px`; };
+    place(); const see = new ResizeObserver(place); see.observe(el); return () => see.disconnect();
+  }, [at]);
+  return <div class="menu-list context insert" role="group" aria-label="Insert" ref={ref} onPointerDown={(e) => e.stopPropagation()}>{children}</div>;
+}
+
 export function ContextMenu() {
   const m = contextMenu.value;
   useEffect(() => {
     if (!m) return;
     const off = () => { contextMenu.value = null; };
-    window.addEventListener('pointerdown', off);
-    return () => window.removeEventListener('pointerdown', off);
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') off(); }; // also while typing in the search of Insert
+    window.addEventListener('pointerdown', off); window.addEventListener('keydown', esc);
+    return () => { window.removeEventListener('pointerdown', off); window.removeEventListener('keydown', esc); };
   }, [m]);
   if (!m) return null;
   const { actions, store, refreshHandles } = app;
@@ -117,6 +132,8 @@ export function ContextMenu() {
   const item = (label: string, fn: () => void, hint?: string, disabled = false) => (
     <button class="menu-item" role="menuitem" disabled={disabled} onClick={() => { close(); fn(); refreshHandles(); }}>{label}{hint && <kbd>{hint}</kbd>}</button>
   );
+  if (m.insert) { const p = store.project.value; return <InsertHere at={m}><InsertItems close={close} /><hr />
+    {copied.value && item('Paste', actions.paste, hintOf('paste'))}{item('Lock all', () => actions.setLocked(true, []))}{anyLocked(p) && item('Unlock all', () => actions.setLocked(false, []))}</InsertHere>; }
   const addHere = (kind: SurfaceKind) => { actions.addSurface(kind); if (m.point) store.commit('Move', (d) => { const s = d.surfaces.at(-1)!; s.position = [m.point![0], 0, m.point![2]]; }, { merge: 'place' }); };
   return (
     <div class="menu-list context" role="menu" style={{ left: `${m.x}px`, top: `${m.y}px` }} ref={(el) => { if (!el) return; el.style.top = `${Math.max(8, Math.min(m.y, innerHeight - el.offsetHeight - 8))}px`; el.style.left = `${Math.max(8, Math.min(m.x, innerWidth - el.offsetWidth - 8))}px`; }} onPointerDown={(e) => e.stopPropagation()}>
