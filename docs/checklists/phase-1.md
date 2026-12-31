@@ -967,6 +967,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 ## Barco projectors (30 December)
 
 - [ ] In the library choose **Barco**: 67 projectors in series, from G50 to QDX.
+- [ ] Add a **QDX-W45** with the **TLD+ 7.5-11.2**: at 7:1 and an image 3 m wide, the throw distance reads 21.58 m (7 × 3 m plus the 0.58 m of Barco's calculator).
 - [ ] Search **UDX**: 7 projectors, the 4K40 FLEX, W40 FLEX and U40 among them, each with the real case and its TLD+ lens.
 - [ ] Add an **I600-4K15** and try its lenses: each has its own shape, and with **ILD 0.37 UST 90°** the beam leaves on the right, seen from behind.
 - [ ] Add a **QDX-4K45**: the lens sits left of the middle, seen from behind, and no maker's logo is on the case.

@@ -20,6 +20,7 @@
 - **Groups inside groups work like SketchUp:** while a group is open, what you add or paste goes into it, the rest of the scene steps back, and the bar at the top shows the way back out. **Enter** or a right-click opens a group. Components can hold copies of other components. See [Groups inside groups](21-groups-and-anchors.md#groups-inside-groups).
 - **Shift sliders back in the Modern look:** on the Mac and the iPad, **Shift horizontal** and **Shift vertical** have their sliders again, with the range, the value and the round arrow that puts them back to 0, as on Windows and in Classic. **Throw ratio** shows its value beside its slider again. See [Zoom and lens shift](14-projector-settings.md#zoom-and-lens-shift).
 - **Stronger handle colours:** the Move, Rotate and Scale handles are a deeper red, green and blue, and the one you hold turns bright. See [Move, Rotate and Scale](06-moving.md).
+- **Barco TLD+ throws match Barco's calculator:** seven zooms, from the TLD+ 0.8-1.16 to the 7.5-11.2, now include the 0.11 to 0.58 m that Barco adds to every distance. In a saved project, pick the lens again to get it. See [The projector library](13-adding-projectors.md#the-projector-library).
 
 ## 30 December 2026
 

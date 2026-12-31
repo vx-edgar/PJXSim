@@ -269,9 +269,8 @@ def lens(l, fam, body_id):
     un, notes = [], [f"Order number {l['no']}."]
     mesh, out, ex = shape_of(l, fam, body_id, un)
     fit = {'protrusion': r(out / 1000), 'nodal': 0}
-    if l['const'] is not None and l['const'] < 0: fit['nodal'] = -l['const']
+    if l['const']: fit['nodal'] = -l['const']; un.append("Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.")
     else: un.append('Beam start not published: taken at the lens front.')
-    if l['const'] and l['const'] > 0: notes.append(f"Barco's calculator adds {l['const']} m to every distance of this lens (focus travel); the app does not.")
     if ex:
         m, s = g['mount'], g['size']; back = l['id'] == 'g-036'
         fit.update(turnYaw=180 if back else -90 if ex[0] > 0 else 90, exit=[r((m['x'] + ex[0]) / 1000), r((m['y'] - s[1] / 2 + ex[1]) / 1000), r((-s[2] / 2 - out + ex[2]) / 1000)])
