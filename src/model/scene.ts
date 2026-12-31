@@ -244,7 +244,8 @@ export function originalOf(p: Project, copy: string): string | undefined {
 }
 
 // Copies made so far, by the effector or component copy that makes them: each is worked out once, and one still being made counts as empty (nothing repeats itself).
-type Made = Map<string, Element[]>;
+// count: the item behind each copy (key: its id, name: its name) and its place in the row (0 = the first), for the names.
+type Made = Map<string, Element[]> & { count?: Map<string, { key: string; name: string; n: number }> };
 // All elements among `inside`: the real ones, and the copies that the effectors and component copies there make.
 function elementsIn(p: Project, inside: Set<string>, made: Made): Element[] {
   const on = (x: Effector | Instance) => inside.has(x.id) && x.visible && viewLayerOn(p, x) && ancestors(p, x).every((n) => !inside.has(n.id) || (n.visible && viewLayerOn(p, n)));
@@ -262,17 +263,35 @@ export function effectorCopies(p: Project, e: Effector, made: Made = new Map()):
   const inside = new Set([...e.sourceIds, ...[e.id, ...e.sourceIds].flatMap((id) => descendants(p, id).map((d) => d.id))]);
   inside.delete(e.id);
   const sources = elementsIn(p, inside, made);
+  const count = made.count ??= new Map(), place = (s: Element) => count.get(s.id) ?? { key: s.id, name: s.name, n: 0 };
+  const sizes = new Map<string, number>(); // how many of each item the effectors inside already make
+  for (const s of sources) { const c = place(s); sizes.set(c.key, Math.max(sizes.get(c.key) ?? 0, c.n + 1)); }
+  const at = (s: Element, j: number) => { const c = place(s); return { ...c, n: j * sizes.get(c.key)! + c.n }; }, slot = sourceSlot(e);
   effectorTransforms(e).forEach(({ m, mirror }, k) => {
     for (const s of sources) {
       const y = mirror ? mirrorPose(s, new Vector3(...e.position), e.axis, new Matrix4().makeRotationFromEuler(new Euler(...(e.rotation ?? [0, 0, 0]), 'XYZ'))) : structuredClone(s);
       if (!mirror) carry(y, m);
       y.id = copyId(e.id, k + 1, s.id);
-      y.name = `${s.name} · ${e.name} ${k + 1}`;
+      count.set(y.id, at(s, k < slot ? k : k + 1));
       out.push(y);
     }
   });
+  for (const s of sources) count.set(s.id, at(s, slot));
   made.set(e.id, out);
+  nameCopies(p, out, made);
   return out;
+}
+// One count for all copies of an item, however many effectors are in each other (Edgar): PJ 2, PJ 2.2, PJ 2.3… along the inner
+// row first. The item keeps its own name, and a name that is taken is passed over.
+function nameCopies(p: Project, copies: Element[], made: Made) {
+  const all = copies.flatMap((x) => { const c = made.count?.get(x.id); return c && c.key !== x.id ? [{ x, ...c }] : []; }).sort((a, b) => a.n - b.n);
+  if (!all.length) return;
+  const taken = new Set([...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras].map((x) => x.name)), next = new Map<string, number>();
+  for (const { x, key, name, n } of all) {
+    let i = Math.max(n + 1, next.get(key) ?? 0);
+    while (taken.has(`${name}.${i}`)) i++;
+    x.name = `${name}.${i}`; next.set(key, i + 1);
+  }
 }
 
 // ---- display layers (the Layers tab); no viewLayerId = the Default layer, always shown and unlocked ----
@@ -303,6 +322,7 @@ export function resolveScene(p: Project): ResolvedScene {
   const nodeOn = (x: { parentId?: string; viewLayerId?: string }) => viewLayerOn(p, x) && ancestors(p, x).every((n) => n.visible && viewLayerOn(p, n));
   const made: Made = new Map();
   const copies = [...p.effectors.filter((e) => e.visible && nodeOn(e)).flatMap((e) => effectorCopies(p, e, made)), ...p.instances.filter((i) => i.visible && nodeOn(i)).flatMap((i) => instanceCopies(p, i, made))];
+  nameCopies(p, copies, made); // again, now that every effector is counted
   const surfaces = cutDoors([...p.surfaces, ...copies.filter(isSurface)].map((s) => {
     const visible = s.visible && nodeOn(s);
     return visible === s.visible ? s : { ...s, visible };
