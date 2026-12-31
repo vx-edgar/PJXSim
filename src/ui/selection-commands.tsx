@@ -8,7 +8,7 @@ import { solo } from '../core/view-prefs';
 import { looking } from '../drive/config';
 import { viewers } from '../model/people';
 import { soloed } from '../model/project';
-import { componentOf } from '../model/scene';
+import { componentOf, copiesOf } from '../model/scene';
 import type { ViewKind } from '../scene/viewport';
 import { IconAimLock, IconAnchor, IconCircleArray, IconComponent, IconCopy, IconEye, IconGroup, IconInstance, IconLayers, IconLayoutFour, IconMirror, IconPencil, IconPicture, IconRepeat, IconSpark, IconTrash } from './icons';
 
@@ -32,7 +32,7 @@ export function selectionCommands(): { own: Command[]; copies: Command[] } {
     } else if (p.cameras.some((x) => x.id === id)) own.push(seeFrom('Through lens', 'View from camera', { lens: id }, at(id)));
     else if (viewer) own.push(seeFrom('View from here', `View from this ${'eyeHeight' in viewer ? 'seat' : 'person'}`, { seat: id }, at(id)));
     else if (!edit) return { own, copies: [] };
-    else if (componentOf(p, id)) own.push({ key: 'another', name: 'Place a copy', help: 'Place a copy', icon: IconInstance, run: () => actions.addInstance() }, { key: 'unique', name: 'Make unique', help: 'Make unique', icon: IconPencil, run: () => actions.makeUnique() }, { key: 'explode', name: 'Explode', help: 'Explode', icon: IconLayoutFour, run: () => actions.explode() });
+    else if (componentOf(p, id)) own.push(...[{ key: 'another', name: 'Place a copy', help: 'Place a copy', icon: IconInstance, run: () => actions.addInstance() }, { key: 'unique', name: 'Make unique', help: 'Make unique', icon: IconPencil, run: () => actions.makeUnique() }, { key: 'explode', name: 'Explode', help: 'Explode', icon: IconLayoutFour, run: () => actions.explode() }].filter((c) => c.key !== 'unique' || copiesOf(p, componentOf(p, id)!.id).length > 1)); // the only copy is unique already
     else if (node) own.push(byKey('ungroup', 'Ungroup', IconLayoutFour), byKey('component', 'Organise › Component', IconComponent));
     else if (p.effectors.some((x) => x.id === id)) own.push({ key: 'bake', name: 'Bake', help: 'Bake into a group', icon: IconLayers, run: () => actions.bake(id) });
     else if (p.surfaces.some((x) => x.id === id && x.plan)) own.push({ key: 'picture', name: 'Edit picture', help: 'Edit picture…', icon: IconPicture, run: () => actions.planPicture(id) });
