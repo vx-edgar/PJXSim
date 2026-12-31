@@ -880,7 +880,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] On a Mac: **Settings**, **Home**, **Undo**, **Report** and **Share** are buttons with their names in the tool bar; **⌘ ,** opens Settings.
 - [ ] Right-click an empty part of the stage: Insert opens at the mouse, and closes once something was added. On an item the round buttons open as before.
 - [ ] Close the app and open it again: the choice is kept.
-- [ ] On the web, on a computer and on the iPad: no **Window style** in Settings, always Classic, also after you picked **Modern** in the desktop app.
+- [ ] On the web on a computer: no **Window style** in Settings, always Classic, also after you picked **Modern** in the desktop app.
 
 ## Map colours: Ember (30 December)
 
@@ -979,3 +979,12 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Give the DWU1100-GS the **0.36:1** mirror lens: the beam goes back over the case.
 - [ ] Add a Griffyn 4K50-RGB, an M 4K25-RGB, an Eclipse G3 and a Sapphire: the shape is right.
 - [ ] Look for a logo on any of them: there is none.
+
+## Modern on the iPad (31 December)
+
+- [ ] iPad: it still opens in Classic. **Settings**, **Look**, **Window style**, pick **Modern**: the 3D view fills the screen.
+- [ ] Select a projector and slide the lens ring: Zoom, Shift H, Shift V, Pan and Tilt follow your thumb. **Undo** takes the whole slide back.
+- [ ] Tap **Assets**, beside Scene and Layers, and add a projector or a surface from it.
+- [ ] Turn the iPad upright: the tools stand down the left edge, the list and the inspector share one column.
+- [ ] Tap the line under the project's name: save, report, share preview, options, zones and Settings are there.
+- [ ] Measure something, open the report and try a split view: no bar lies on another.

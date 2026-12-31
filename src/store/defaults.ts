@@ -8,12 +8,12 @@ import { cleanKeys, ownKeys, type OwnKeys } from '../core/keys';
 import { ROOT_PX } from '../core/root-px';
 import type { LookId, RampId } from '../analysis/looks';
 
-export interface Defaults { snap: Settings['snap']; units: LengthUnit; unitsRev: number; beams: boolean; ruler: boolean; beamInfo: boolean; proxy: boolean; quickBodies: boolean; simplify: boolean; moveSpeed: number; measureColor: string; accent: string; uiSize: UiSize; windowStyle: 'classic' | 'modern'; look: LookId; backdrop: number; ramp: RampId; fastView: boolean; renderer: 'webgl' | 'webgpu'; autosave: number; keys: OwnKeys;
-  sections: Record<string, { order?: string[]; shut?: string[] }>; } // autosave: minutes between saves to the project's file, 0 = off; keys: shortcuts the person changed (core/keys.ts); windowStyle: modern = the Mac or Windows 11 look, in the desktop app only (ui/Modern.tsx); sections: inspector layout per kind of item (ui/sections.ts)
+export interface Defaults { snap: Settings['snap']; units: LengthUnit; unitsRev: number; beams: boolean; ruler: boolean; beamInfo: boolean; proxy: boolean; quickBodies: boolean; simplify: boolean; moveSpeed: number; measureColor: string; accent: string; uiSize: UiSize; windowStyle: 'classic' | 'modern'; padStyle: 'classic' | 'modern'; look: LookId; backdrop: number; ramp: RampId; fastView: boolean; renderer: 'webgl' | 'webgpu'; autosave: number; keys: OwnKeys;
+  sections: Record<string, { order?: string[]; shut?: string[] }>; } // autosave: minutes between saves to the project's file, 0 = off; keys: shortcuts the person changed (core/keys.ts); windowStyle: modern = the Mac or Windows 11 look, in the desktop app only (ui/Modern.tsx); padStyle: the same choice on a tablet, apart so that a desktop's Modern leaves the iPad as it is (ui/Pad.tsx); sections: inspector layout per kind of item (ui/sections.ts)
 const KEY = 'pjx:defaults';
 export const SPEEDS = [0.1, 2] as const; // slowest and fastest orbit and pan (Edgar)
 export const ACCENT = '#ff4040'; // as --accent in ui/style.css
-export const factory = (): Defaults => ({ snap: emptyProject().settings.snap, units: 'mm', unitsRev: 1, beams: false, ruler: false, beamInfo: true, proxy: false, quickBodies: false, simplify: true, moveSpeed: 1, measureColor: '#c6ff00', accent: ACCENT, uiSize: 'tight', windowStyle: 'classic', look: 'aurora', backdrop: 10, ramp: 'rainbow', fastView: false, renderer: 'webgl', autosave: 0, keys: {}, sections: {} });
+export const factory = (): Defaults => ({ snap: emptyProject().settings.snap, units: 'mm', unitsRev: 1, beams: false, ruler: false, beamInfo: true, proxy: false, quickBodies: false, simplify: true, moveSpeed: 1, measureColor: '#c6ff00', accent: ACCENT, uiSize: 'tight', windowStyle: 'classic', padStyle: 'classic', look: 'aurora', backdrop: 10, ramp: 'rainbow', fastView: false, renderer: 'webgl', autosave: 0, keys: {}, sections: {} });
 
 function load(): Defaults {
   try { const d = JSON.parse(localStorage.getItem(KEY) ?? 'null');
