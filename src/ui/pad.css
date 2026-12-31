@@ -1,0 +1,52 @@
+/* Modern on an iPad (ui/Pad.tsx), on top of the Mac look in modern.css. Every rule starts at .modern.ipad */
+.modern.ipad { --glass: rgba(44, 44, 44, .82); --h-tool: 44px; --r-tool: 22px; --r-bar: 28px; --h-item: 46px; --r-c: 12px; --r-menu: 20px; --pad-menu: 8px; --r-card: 20px; --r-field: 10px;
+  grid-template: "left centre right" 1fr / var(--left) 1fr var(--right); font-size: 15px; --left: calc(var(--lw) + 20px); --right: calc(var(--rw) + 20px); }
+.modern.ipad.left-shut { --left: 0px; } .modern.ipad.right-shut { --right: 0px; }
+.modern.ipad aside { margin: 12px 0; border-radius: 26px; } .modern.ipad aside.left { margin-left: 12px; } .modern.ipad aside.right { margin-right: 12px; }
+.modern.ipad .centre { padding-top: 72px; } .modern.ipad.wide .viewport { inset: -72px calc(-1 * var(--right)) 0 calc(-1 * var(--left)); }
+/* the bar on top */
+.modern.ipad .mtools { height: 72px; gap: 10px; padding: 0 12px; } .modern.ipad .mtools .cap, .modern.ipad .history { height: 50px; padding: 0 3px; border-radius: 25px; gap: 0; }
+.modern.ipad .mtools .cap .btn, .modern.ipad .history .btn { min-width: 44px; justify-content: center; padding: 0 10px; color: var(--text); } .modern.ipad .cap .btn svg { width: 20px; height: 20px; } .modern.ipad .cap .btn svg:last-child:not(:first-child) { width: 12px; height: 12px; }
+.modern.ipad .msegs button { padding: 0 15px; font-size: 15px; } .modern.ipad .panel-btn { font-size: 20px; }
+.modern.ipad .mtitle .project-name { max-width: 230px; min-width: 60px; font-size: 17px; height: 24px; padding: 0 6px; border: 0; background: none; } .modern.ipad .mtitle .menu > .btn { height: 22px; min-width: 0; padding: 0 6px; font-size: 13px; }
+.modern.ipad .mtools > .cap :is(.btn[aria-pressed=true]) { background: var(--soft); }
+.modern.ipad .menu-list { min-width: 290px; max-height: calc(100vh - 100px); border-radius: var(--r-menu); padding: var(--pad-menu); } .modern.ipad .menu-item { height: var(--h-item); padding: 0 14px; font-size: 16px; border-radius: 12px; border: 0 !important; } .modern.ipad .menu-list h5 { padding: 12px 14px 4px; font-size: 13px; }
+.modern.ipad .menu-list.insert { width: 350px; }
+.modern.ipad .sw { width: 50px; height: 28px; border-radius: 14px; } .modern.ipad .sw::after { width: 28px; height: 24px; border-radius: 12px; top: 2px; left: 2px; } .modern.ipad [aria-checked=true] > .sw::after { transform: translateX(18px); }
+/* the foot: undo under the left thumb, the lens ring over the tool dock */
+.modern.ipad .toolbar { bottom: 16px; padding: 4px; --sp: 0px; } .modern.ipad .toolbar.toolbar :is(.seg > button, .menu > button) { min-width: 46px; height: 46px; border-radius: 23px; font-size: 15px; }
+.modern.ipad .pad-foot { grid-area: centre; align-self: end; position: relative; z-index: 6; height: 0; } .modern.ipad .history { position: absolute; left: 16px; bottom: 18px; display: flex; align-items: center; } .modern.ipad .history .btn { height: 44px; border: 0; background: none; }
+.modern.ipad .lens-ring { position: absolute; left: 50%; bottom: 82px; translate: -50% 0; width: min(500px, calc(100% - 24px)); padding: 5px 5px 0; border-radius: 28px; overflow: hidden; }
+.modern.ipad :is(.history, .lens-ring)::after { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none; background: var(--glass); -webkit-backdrop-filter: blur(30px) saturate(.35); backdrop-filter: blur(30px) saturate(.35); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), inset 0 1px 0 rgba(255, 255, 255, .08), 0 6px 24px rgba(0, 0, 0, .28); }
+.modern.ipad :is(.history, .lens-ring) { z-index: 0; }
+.ring-tabs { display: grid; grid-template-columns: repeat(5, 1fr); } .ring-tabs button { display: grid; justify-items: center; gap: 1px; height: 48px; align-content: center; padding: 0; border: 0; border-radius: 23px; background: none; color: var(--muted); font-size: 12px; } .ring-tabs b { font-size: 16px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; } .ring-tabs [aria-selected=true] { background: var(--soft); color: var(--text); } .ring-tabs :disabled { opacity: .4; }
+.ring { position: relative; height: 58px; margin-top: 2px; touch-action: none; cursor: ew-resize; user-select: none; -webkit-user-select: none; mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
+.ring:focus-visible { outline: 2px solid var(--on); outline-offset: -4px; border-radius: 20px; }
+.ring i { position: absolute; left: calc(50% - 1px); bottom: 12px; width: 2px; height: 12px; border-radius: 1px; background: #8a8a8a; } .ring .five { height: 17px; background: #b5b5b5; } .ring .ten { height: 22px; background: #fff; } .ring span { position: absolute; bottom: 25px; left: 50%; translate: -50% 0; font: 500 11.5px/1 system-ui; font-variant-numeric: tabular-nums; color: #c4c4c4; }
+.ring::after { content: ''; position: absolute; left: calc(50% - 1.5px); bottom: 5px; width: 3px; height: 34px; border-radius: 2px; background: var(--on); }
+/* the panels */
+.modern.ipad .tabs { margin: 12px 12px 10px; border-radius: 22px; padding: 3px; } .modern.ipad .tabs button { height: 38px; min-height: 38px; border-radius: 19px; } .modern.ipad .find-row .filter { border-radius: 20px; padding-inline: 14px; } .modern.ipad .find-row { margin: 0 12px 8px; }
+.modern.ipad .tree .row { border-radius: 14px; } .modern.ipad .tree-head { font-size: 13px; padding: 14px 10px 4px; }
+.modern.ipad .inspector > h3 { padding: 16px 18px 6px; font-size: 18px; } .modern.ipad .inspector [data-section] > summary { height: 46px; font-size: 15px; } .modern.ipad .section-value { font-size: 14px; } .modern.ipad .inspector [data-section][open] { border-radius: 20px; padding: 0 14px 12px; } .modern.ipad .inspector [data-section][open] > summary { margin: 0 -10px; }
+.modern.ipad .inspector [data-section] > summary > .grip { display: none; } .modern.ipad .inspector .f > :is(input, select).field { height: 40px; }
+.modern.ipad .left-foot { padding: 8px 14px 10px; }
+/* upright: one column on the right, the list over the inspector */
+.modern.ipad.upright { --pw: clamp(260px, var(--rw), 100vw - 420px); grid-template: "top top" 72px "stage left" clamp(150px, var(--lh), 70vh) "stage grip" 22px "stage right" minmax(0, 1fr) / 1fr calc(var(--pw) + 12px); }
+.modern.ipad.upright.side-shut { grid-template-columns: 1fr 0; }
+.modern.ipad.upright .mtools { grid-area: top; align-self: stretch; } .modern.ipad.upright .viewport-wrap { grid-area: stage; } .modern.ipad.upright.wide .viewport { inset: -72px calc(-1 * (var(--pw) + 12px)) 0 0; } .modern.ipad.upright.side-shut .viewport { right: 0 !important; }
+.modern.ipad.upright .centre-foot { grid-area: stage; align-self: end; position: relative; } .modern.ipad.upright .pad-foot { grid-area: stage; }
+.modern.ipad.upright aside.left { margin: 0 12px 0 0; border: 0; } .modern.ipad.upright aside.right { margin: 0 12px 12px 0; } .modern.ipad.upright .splitter.list { background: none; border: 0; }
+.modern.ipad:not(.left-shut.right-shut) .legend.legend { top: 6px; bottom: auto; left: 12px; right: auto; }
+.modern.ipad .mtitle { grid-template-columns: minmax(0, auto) auto; justify-content: start; } .modern.ipad .mtitle .project-name { width: 100%; min-width: 0; } .modern.ipad .mtitle .unsaved-dot { align-self: center; }
+.modern.ipad .mode-pick .btn.on { background: none; }
+/* upright: the tools stand down the left edge, undo and redo under them */
+.modern.ipad.upright .toolbar { left: 12px; bottom: calc(50vh - 60px); transform: translateY(50%); flex-flow: column nowrap; width: 54px; row-gap: 11px; } .modern.ipad.upright .toolbar .seg { flex-direction: column; } .modern.ipad.upright .toolbar .seg::before { left: 9px !important; right: 9px; top: -6px !important; bottom: auto !important; width: auto !important; height: 1px !important; }
+.modern.ipad.upright .toolbar [aria-label=Snapping] .btn { font-size: 0; } .modern.ipad.upright .toolbar [aria-label=Snapping] .btn > svg:last-child { display: none; }
+.modern.ipad.upright .history { left: 12px; } .modern.ipad.upright .lens-ring { bottom: 18px; left: calc(50% + 62px); width: min(500px, calc(100% - 148px)); }
+.modern.ipad.upright:not(.side-shut) aside.left { border-radius: 26px 26px 0 0; } .modern.ipad.upright aside.right { border-radius: 0 0 26px 26px; } .modern.ipad.upright .splitter.list { margin-right: 12px; z-index: 5; background: var(--glass); backdrop-filter: blur(30px) saturate(.35); }
+.modern.ipad.upright .legend.legend { left: 12px; }
+.modern.ipad .toolbar .field { height: 46px; border: 0; border-radius: 23px; background: none; font-size: 15px; }
+.modern.ipad .sw { margin-left: auto !important; }
+.modern.ipad .tight .files { display: none; } /* both are in the project's own menu */
+.modern.ipad .inspector .readonly { font-size: 14px; } .modern.ipad .insert .field { border: 0; border-radius: 14px; background: var(--soft); }
+@container page (max-width: 1250px) { .modern.ipad:not(.upright) .toolbar > .pick { display: none; } }
