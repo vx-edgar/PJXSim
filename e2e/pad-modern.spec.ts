@@ -42,6 +42,12 @@ test('the lens ring zooms, stops where the lens stops, is one undo step, and lea
   await page.getByRole('button', { name: 'Undo', exact: true }).tap(); expect((await first(page)).shiftV).toBeCloseTo(was.shiftV, 5);
   await page.getByRole('tab', { name: 'Zoom' }).tap(); for (let i = 0; i < 12 && (await first(page)).throwRatio < was.max; i++) await slide(page, 230);
   expect((await first(page)).throwRatio).toBeCloseTo(was.max, 5);
+  // two taps put a value back, two quick slides or one tap don't
+  const shiftV = page.getByRole('tab', { name: 'Shift V' }); await shiftV.tap(); await slide(page, 90); const moved = (await first(page)).shiftV; expect(moved).not.toBe(0);
+  await page.waitForTimeout(450); await shiftV.tap(); expect((await first(page)).shiftV).toBe(moved);
+  await page.locator('.ring').evaluate((el) => { for (let i = 0; i < 2; i++) for (const [type, x] of [['pointerdown', 500], ['pointermove', 460], ['pointerup', 460]] as const) el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'touch', clientX: x, clientY: 500 })); });
+  expect((await first(page)).shiftV).not.toBe(0);
+  await page.waitForTimeout(450); await shiftV.tap(); await shiftV.tap(); await expect.poll(async () => (await first(page)).shiftV).toBe(0);
   await page.evaluate(() => (window as any).__pjx.app.store.commit('Lock', (d: any) => { d.projectors[0].aimLock = [0, 1, 0]; }));
   await expect(page.getByRole('tab', { name: 'Pan' })).toBeDisabled();
 });
@@ -106,6 +112,7 @@ for (const [w, h] of [[1690, 1230], [1376, 1032], [1194, 834], [1032, 1376], [82
   ] as any[]) {
     await put(note, live); await expect.poll(bad, note.text).toEqual([]);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${w}-${note.turn.label}${live ? '-live' : ''}.png` });
+    if (live) expect((await page.locator('.live-note').boundingBox())!.width).toBeGreaterThan(55); // it says Live, not only a dot
     await page.getByRole('button', { name: note.turn.label, exact: true }).tap({ trial: true });
     await modern(page); await expect.poll(bad, `${note.text}, inspector open`).toEqual([]); // a projector selected
     if (process.env.SHOTS && !live) await page.screenshot({ path: `${process.env.SHOTS}/${w}-${note.turn.label}-sel.png` });
