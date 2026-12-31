@@ -175,7 +175,7 @@ test.describe('the file', () => {
       return [...g.getImageData((x - r.left) / r.width * im.width, (y - r.top) / r.height * im.height, 1, 1).data.slice(0, 3)]; }, [x, y]);
     // the colour step of the scale this value belongs to
     const step = (v: number) => page.locator('.legend .bands li').evaluateAll((all, v) => { for (const li of all) { const t = li.querySelector('.range')!.textContent!.replace(/,/g, ''), n = t.match(/[\d.]+/g)!.map(Number);
-      if (t.startsWith('≥') ? v >= n[0] : t.startsWith('<') ? v < n[0] : v >= n[0] && v < n[1]) return getComputedStyle(li).getPropertyValue('--c').match(/\d+/g)!.map(Number); } return []; }, v);
+      if (t.startsWith('>') ? v > n[0] : t.startsWith('≥') ? v >= n[0] : t.startsWith('<') ? v < n[0] : v >= n[0] && v < n[1]) return getComputedStyle(li).getPropertyValue('--c').match(/\d+/g)!.map(Number); } return []; }, v);
     const near = (a: number[], b: number[]) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
 
     await btn(page, 'Lux').click();

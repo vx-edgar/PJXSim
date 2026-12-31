@@ -893,8 +893,9 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     const brightest = still || seen ? 0 : brightestLux(only ? list : litProjectors(p0), (id) => reachCache.get(id)?.lit ?? null, p0.settings.efficiency);
     const drawn = p.settings.mode === 'pixels' && p.settings.pixelUnit === 'sharp' ? focusedOn(list) : list;
     (nodeAnalysis?.u.stripes ?? (material as THREE.ShaderMaterial).uniforms.uStripes).value = Number(striped());
-    if (nodeAnalysis) kit.node!.updateNodeAnalysis(nodeAnalysis, p, drawn, shadowTex, eye, { texture: patterns.texture, layers }, brightest, globes.list);
-    else updateAnalysisUniforms(material as THREE.ShaderMaterial, p, drawn, shadowTex, eye, { texture: patterns.texture, layers }, brightest, globes.list);
+    const dotsApart = Math.max(4, Math.round(modeOverride ? renderer.domElement.width / 240 : 6 * renderer.getPixelRatio())); // the same on every screen; in a picture by its width, as it is shown small
+    if (nodeAnalysis) kit.node!.updateNodeAnalysis(nodeAnalysis, p, drawn, shadowTex, eye, { texture: patterns.texture, layers }, brightest, globes.list, dotsApart);
+    else updateAnalysisUniforms(material as THREE.ShaderMaterial, p, drawn, shadowTex, eye, { texture: patterns.texture, layers }, brightest, globes.list, dotsApart);
   }
 
   store.subscribe(syncAll);
