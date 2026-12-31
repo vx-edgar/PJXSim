@@ -84,14 +84,12 @@ test('without models the file is JSON as before, and older files with models as 
   expect(await bytes(back.assets.a.data)).toEqual(RAW); expect(back.assets.pic.data).toBe('AAAA');
 });
 
-test('colour scales of an older file: a typed one stays with its unit, one that fitted itself becomes the set maximum', () => {
-  const open = (settings: object) => parseProject(JSON.stringify({ ...emptyProject(), settings: { ...emptyProject().settings, ...settings } })).settings.ranges;
-  expect(open({ ranges: { pixels: [0, 4], brightness: [525.5, 528] } })).toEqual({ pixels: [0, 10], density: [0, 500], brightness: [0, 500], contrast: [0, 16] });
-  expect(open({ autoRange: false, ranges: { pixels: [0, 6], brightness: [0, 1000] } }).brightness).toEqual([0, 1000]);
-  expect(open({ autoRange: false, ranges: { pixels: [0, 6], brightness: [0, 1500] } }).brightness).toEqual([0, 500]); // the old default, never typed
-  expect(open({ autoRange: false, brightnessUnit: 'nits', ranges: { pixels: [0, 6], brightness: [0, 300] } })).toMatchObject({ brightness: [0, 300 * Math.PI] });
-  expect(open({ autoRange: false, ranges: { pixels: [0, 4], brightness: [0, 900] } })).toMatchObject({ pixels: [0, 4], density: [0, 500] });
-  expect(open({ autoRange: false, pixelUnit: 'px/m', ranges: { pixels: [0, 300], brightness: [0, 900] } })).toMatchObject({ pixels: [0, 10], density: [0, 300] });
+test('colour scales: a project from before scaleRev starts on the set maximums once, also in its zones; a scale typed since then stays', () => {
+  const { scaleRev, ranges, ...old } = emptyProject().settings, was = { pixels: [0, 35], brightness: [525.5, 1200] };
+  const open = (settings: object) => parseProject(JSON.stringify({ ...emptyProject(), settings, zones: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B', data: { settings } }] }));
+  for (const s of [{ ...old, autoRange: false, ranges: was }, { ...old, ranges: { ...was, density: [0, 300], contrast: [0, 50] } }]) { // 1.8.2, 1.8.3
+    const p = open(s); for (const x of [p.settings, p.zones![1].data!.settings]) { expect(x).toMatchObject({ ranges, scaleRev }); expect(x).not.toHaveProperty('autoRange'); }
+  }
   const now = { pixels: [0, 6], density: [0, 1000], brightness: [0, 900], contrast: [0, 50] };
-  expect(open({ ranges: now })).toEqual(now);
+  expect(open({ ...old, ranges: now, scaleRev }).settings.ranges).toEqual(now);
 });

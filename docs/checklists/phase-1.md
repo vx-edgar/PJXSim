@@ -182,6 +182,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 ### Round 8
 - [ ] Brightness on an imported model: the legend's bars match the colours you see, and the scale stays at 0 to 500 lux until you type another maximum.
 - [ ] Pixels, Size and Density: the scale stays at 0 to 10 mm and 0 to 500 px/m until you type another maximum; each keeps its own when you switch.
+- [ ] Open a project from before 1.8.4: Brightness runs from 0 to 500 lux in Rainbow colours. Type 1000 and pick Ember, close and open it: both stay.
 - [ ] Type a maximum ("to") below the highest value: everything above it is dotted in Brightness, Pixel size and Pixel density, and the legend has a dotted row with its share. Contrast has none.
 - [ ] Drag a move arrow or a rotate ring: the distance or angle shows by the cursor.
 - [ ] After a drag, type a number and Enter: it moves or turns exactly that far, in the direction you dragged (a positive number). Click an arrow or ring without dragging: a box opens there to type into; a negative number goes the other way.
