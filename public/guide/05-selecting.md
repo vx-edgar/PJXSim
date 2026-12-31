@@ -14,6 +14,21 @@ Pick what you want to work on, in the view or in the list.
 
 A click on a member of a **group** picks the whole group, and a **double-click** goes [inside it](21-groups-and-anchors.md#edit-inside-a-group); a member of an **anchor** can be picked on its own. Locked items can only be picked in the Scene list.
 
+## See what a click will pick
+
+**What it is for:** being sure you are on the right item before you click, above all inside a group or a model with many parts.
+
+**How to use it**
+
+1. Choose the **Select** tool (**V**).
+2. Move the mouse over the stage, without clicking. What a click would pick gets a **white border**: a single item, or a whole group or model.
+3. A **dashed** border means the item is locked: a click does not pick it. Right-click it to unlock.
+4. Double-click a group or model to go [inside it](21-groups-and-anchors.md#edit-inside-a-group). Now each part gets the border on its own, and is a little lighter too.
+
+An item you already selected keeps its usual colours. The iPad has no mouse pointer, so there is no border with a finger.
+
+![The part under the mouse inside an open model, with a white border](img/05-hover.jpg)
+
 ## Select several on an iPad
 
 **What it is for:** picking different things together with your finger, such as a structure and its projectors, to move, group, copy or delete them in one go.

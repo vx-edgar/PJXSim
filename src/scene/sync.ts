@@ -40,7 +40,8 @@ import { createPeople } from './people';
 import { atShiftEdge } from '../model/shift';
 import { isBig, quickRays } from './parts';
 import { BLUE, outlineOver } from './select-outline';
-import { joinParts, keepParts } from './join-parts';
+import { createHoverOutline, type MaskPart } from './hover-outline';
+import { joinParts, keepParts, type PartRange } from './join-parts';
 
 // Ray casts against big models go through a bounding-volume tree: milliseconds instead of a pass over every triangle.
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
@@ -721,6 +722,35 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     return lensFrustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(lensCam.projectionMatrix, lensCam.matrixWorldInverse)).intersectsBox(box);
   }
 
+  // An item and all it holds, live copies too: their ids and what stands for them in the scene.
+  function holds(id: string) {
+    const own = [id, ...descendants(store.project.value, id).map((d) => d.id)];
+    const objs = [...own.map(objectFor), ...[...surfaces.keys(), ...gizmos.keys(), ...cams.keys()].filter((k) => own.some((o) => k.startsWith(`${o}~`))).map(objectFor)]
+      .filter((o): o is THREE.Object3D => !!o && !(o instanceof THREE.AxesHelper && own.length > 1));
+    return { own, objs };
+  }
+  // What a click would pick, lit up under the cursor (interact.ts). part: only this part of a joined model. The beta renderer draws a plain box.
+  const hoverLine = nodeAnalysis ? null : createHoverOutline(HELPER_LAYER), hoverBox = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry()), new THREE.LineDashedMaterial({ color: 0xffffff }));
+  hoverBox.layers.set(HELPER_LAYER); hoverBox.visible = false; hoverBox.raycast = () => {}; scene.add(hoverLine?.quad ?? hoverBox);
+  let hovering: HoverTarget | null = null;
+  function showHover(h: HoverTarget | null) {
+    hovering = h;
+    const objs = h ? holds(h.id).objs.filter((o) => o.visible) : [];
+    if (hoverLine) {
+      const parts: MaskPart[] = [];
+      for (const o of objs) o.traverse((c) => {
+        const m = c as THREE.Mesh, names = h!.part ? m.geometry?.userData.parts as PartRange[] | undefined : undefined;
+        if (!m.isMesh) return;
+        if (!h!.part) parts.push({ mesh: m }); else { const ranges = names?.filter((x) => x.name === h!.part); if (ranges?.length) parts.push({ mesh: m, ranges }); }
+      });
+      hoverLine.show(parts, !!h?.locked, !!h?.inside && store.project.value.settings.mode === 'coverage'); // no fill over the colours of a map
+    } else {
+      const box = new THREE.Box3(); objs.forEach((o) => box.expandByObject(o)); hoverBox.visible = !box.isEmpty();
+      if (hoverBox.visible) { box.expandByScalar(0.03); box.getCenter(hoverBox.position); box.getSize(hoverBox.scale); const m = hoverBox.material; m.dashSize = 0.06; m.gapSize = h!.locked ? 0.04 : 0; hoverBox.computeLineDistances(); }
+    }
+    onRedraw?.();
+  }
+
   function updateSelection(fromSync = false) {
     if (!fromSync) syncProjectors(store.project.value); // outlines and highlighted gizmos follow the selection
     for (const o of selectionBoxes.children) if (o instanceof THREE.Box3Helper) o.dispose(); // the tints are kept
@@ -736,9 +766,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     for (const id of store.selection.value) {
       if (measures.has(id)) continue; // a selected dimension draws thicker instead of boxed
       // a group, anchor, effector or instance shows one box round everything it holds (its live copies too)
-      const own = [id, ...descendants(p, id).map((d) => d.id)];
-      const objs = [...own.map(objectFor), ...[...surfaces.keys(), ...gizmos.keys(), ...cams.keys()].filter((k) => own.some((o) => k.startsWith(`${o}~`))).map(objectFor)]
-        .filter((o): o is THREE.Object3D => !!o && !(o instanceof THREE.AxesHelper && own.length > 1));
+      const { own, objs } = holds(id);
       const box = new THREE.Box3();
       objs.forEach((o) => box.expandByObject(o));
       if (box.isEmpty()) continue;
@@ -883,6 +911,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     outlineOf: (id: string) => outlines.get(id)?.segs ?? [], frameOf: (id: string) => frames.get(id) ?? null, centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material, modelsLoaded: () => modelsIn,
     steps: () => nodeAnalysis ? nodeAnalysis.u.steps.value : (material as THREE.ShaderMaterial).uniforms.uSteps.value, // what the shader draws with (tests)
     range: (): number[] => (nodeAnalysis ? nodeAnalysis.u.range.value : (material as THREE.ShaderMaterial).uniforms.uRange.value).toArray(),
+    showHover, hovering: () => hovering, // hovering: for tests
     showTint(on: boolean) { selectTint.visible = surfaceTint.visible = on; onRedraw?.(); },
     pickables: () => [...surfaceRoots(), ...[...gizmos.values(), ...cams.values()].map((g) => g.userData.body), ...seats.values(), ...[...measures.values()].map((e) => e.g)],
     idFor(o: THREE.Object3D | null): string | undefined {
@@ -923,4 +952,6 @@ export function toSample(hit: THREE.Intersection, dir: THREE.Vector3) {
   return { point: hit.point.toArray() as Vec3, normal: n.toArray() as Vec3, distance: hit.distance, surfaceId: o?.userData.pickId as string | undefined, gain: gainOn(hit.object) };
 }
 
+// What the cursor is over. inside: in an open group or one part of a model.
+export interface HoverTarget { id: string; part?: string; locked: boolean; inside: boolean }
 export type Sync = ReturnType<typeof createSync>;

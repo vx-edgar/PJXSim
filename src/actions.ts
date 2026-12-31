@@ -7,7 +7,7 @@ import { signal } from '@preact/signals';
 import type { Store } from './store/store';
 import type { Viewport } from './scene/viewport';
 import type { Asset, Effector, Instance, Project, Projector, SceneNode, Surface, SurfaceKind, Vec3, ViewLayer } from './model/types';
-import { ancestors, isNode, descendants, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, makeUnique, explodeCopy, componentOf, componentName, copiesOf, pivotWorld, sortedChildren, isLocked, untieEnd, anchorForNew, nestNew, isInside, onActiveLayer, withContents } from './model/scene';
+import { ancestors, groupAround, isNode, descendants, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, makeUnique, explodeCopy, componentOf, componentName, copiesOf, pivotWorld, sortedChildren, isLocked, untieEnd, anchorForNew, nestNew, isInside, onActiveLayer, withContents } from './model/scene';
 import { collectClip, pasteClip, holdersOf, itemsOf, type Clip } from './model/clipboard';
 import { everyStage, inOption, switchOption } from './model/options';
 import { switchZone } from './model/zones';
@@ -396,7 +396,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       const id = store.open.value;
       if (!id) return;
       const x = store.project.value.nodes.find((n) => n.id === id);
-      store.open.value = (x && ancestors(store.project.value, x).find((n) => isNode(n) && (n.component || n.type === 'group'))?.id) ?? null; // one level up, like SketchUp
+      store.open.value = groupAround(store.project.value, id); // one level up, like SketchUp
       if (x) select([id]);
     },
     // Make Unique: each selected copy becomes a component of its own; editing it no longer changes the others.

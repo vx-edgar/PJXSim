@@ -1024,3 +1024,11 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Download **Sony** and **Sharp NEC** at the end of the projector list, then add a Sony **VPL-GTZ380** and a Sharp NEC **NP-PV800UL**: each has its real case with its zoom lens on, and no logo.
 - [ ] Change the lens of the NP-PV800UL to **NP50ZL**, then to **NP44ML-01LK**: first a big round front lens, then the mirror head, with the beam going back over the case.
+
+## White border under the mouse (31 December)
+
+- [ ] Press **V** and move the mouse over a surface, a projector and a person: each gets a white border before you click.
+- [ ] Lock one: its border is dashed, and a click does not select it.
+- [ ] Point at a group: the border goes round the whole group. Double-click it: now only the part under the mouse has the border.
+- [ ] The same inside an imported model with many parts: click, and exactly the part with the border is selected.
+- [ ] Press **M**: no border.

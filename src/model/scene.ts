@@ -89,6 +89,8 @@ export const pickTarget = (p: Project, id: string, open?: string | null) => {
   const up = ancestors(p, findPosed(p, id) ?? {}), cut = open ? up.findIndex((n) => n.id === open) : -1;
   return (cut >= 0 ? up.slice(0, cut) : up).filter((n) => isNode(n) && (n.type === 'group' || n.component)).at(-1)?.id ?? id;
 };
+// The nearest group or component that holds an item: closing an open one goes there. null: none.
+export const groupAround = (p: Project, id: string) => ancestors(p, findPosed(p, id) ?? {}).find((n) => isNode(n) && (n.component || n.type === 'group'))?.id ?? null;
 // Is this item inside the component node `compId` (or the node itself)?
 export const isInside = (p: Project, id: string, compId: string) => id === compId || ancestors(p, findPosed(p, id) ?? {}).some((n) => n.id === compId);
 export const findPosed = (p: Project, id: string) => posedLists(p).flat().find((x) => x.id === id);

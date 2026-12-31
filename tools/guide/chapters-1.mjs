@@ -78,6 +78,7 @@ export default {
     await s.run(({ A, commit, P }) => { A.addSurface('truss-line'); commit((d) => { const t = d.surfaces.at(-1); d.projectors.forEach((p, i) => { p.position = [t.position[0] - 2 + i * 4, t.position[1] - 0.6, t.position[2]]; }); }); A.select([P().surfaces.at(-1).id]); }); await s.cam([5, -14, 6], [0, -2, 3]);
     await s.page.getByRole('button', { name: 'Select several' }).click(); await s.run(({ A, P }) => A.select([P().surfaces.at(-1).id, ...P().projectors.map((p) => p.id)])); await s.wait(5000);
     await s.shot('05-several', { marks: [[s.page.getByRole('button', { name: 'Select several' })]] });
+    await (await import('./chapters-2.mjs')).hoverShot();
   },
   '06': async () => {
     let s = await flat(bars);
