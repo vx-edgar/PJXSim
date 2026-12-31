@@ -51,8 +51,8 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Anchor point](06-moving.md#anchor-point) | Choosing the point an item turns and scales around, for example the hinge side of a wall |
 | [Snap](06-moving.md#snap) | Clean, round positions |
 | [Duplicate, copy and paste](06-moving.md#duplicate-copy-and-paste) | Making more of the same, also in another option or zone |
-| [Measure](07-measuring.md#measure) | Dimensions that stay on the stage and in the report, and follow the objects they measure |
-| [Tape and guides](07-measuring.md#tape-and-guides) | Marking a distance with a dotted line you can snap to, for example "the truss goes 2.5 m from this edge" |
+| [Measure](07-measuring.md#measure) | Dimensions that stay on the stage and in the report, and follow the objects they measure. On an iPad: press, slide, lift |
+| [Tape and guides](07-measuring.md#tape-and-guides) | Marking a distance with a dotted line you can snap to, for example "the truss goes 2.5 m from this edge". On an iPad with a number pad |
 
 ## Build the stage
 

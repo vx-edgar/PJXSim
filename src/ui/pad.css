@@ -48,11 +48,11 @@
 @container page (max-width: 900px) { .modern.ipad.upright.upright.upright .legend.legend { top: auto; bottom: 214px; left: 12px; } } /* a small iPad: no room beside the view cube */
 /* the ring makes room for what needs the foot: measuring, the report's pages and the split view's own buttons */
 .modern.ipad:is(.measuring, .reporting, .split) .lens-ring { display: none; }
-.modern.ipad.measuring .history { bottom: 160px; } .modern.ipad.measuring.upright .history { bottom: 200px; } .modern.ipad.reporting .history { bottom: 160px; } .modern.ipad.split .history { bottom: 3px; } .modern.ipad.split .toolbar { bottom: 1px; }
+.modern.ipad.measuring:not(.left-shut.right-shut) .history, .modern.ipad.measuring.upright .history { bottom: 144px; } .modern.ipad.reporting .history { bottom: 160px; } .modern.ipad.split .history { bottom: 3px; } .modern.ipad.split .toolbar { bottom: 1px; }
 .modern.ipad.split .legend.legend.legend.legend { top: auto; bottom: 58px; left: 12px; }
 .modern.ipad.split.upright .history { bottom: 52px; } .modern.ipad.split.upright .legend.legend.legend.legend { bottom: 112px; }
 @container page (max-width: 900px) { .modern.ipad.upright:not(.measuring, .split) .toolbar.toolbar { top: calc(100% - 150vh + 290px); bottom: calc(50vh - 290px); } }
-@container page (max-width: 900px) { .modern.ipad.upright.measuring .history { bottom: 270px; } .modern.ipad.upright.upright.upright.measuring .legend.legend { bottom: 334px; } }
+@container page (max-width: 900px) { .modern.ipad.upright.upright.upright.measuring .legend.legend { bottom: 208px; } }
 @container page (max-width: 900px) { .modern.ipad.upright.upright.upright.reporting .legend.legend { bottom: 224px; } }
 .modern.ipad .add-panel .tile { background: var(--soft); border-radius: 14px; } .modern.ipad .add-panel input { background: var(--soft); border-color: transparent; border-radius: 20px; padding-inline: 14px; } /* the Assets tab */
 /* what follows the selection: the ring and its buttons, over the tools */
@@ -71,3 +71,4 @@
 @media (prefers-reduced-motion: reduce) { .modern.ipad .pad-follow { animation: none; } .modern.ipad :is(.toolbar, .history, .pad-now, .mtools > *, .legend, .cube-rail, .report-strip, .media, .clearance-panel, aside, .splitter) { transition-duration: 0s; } }
 /* Scene, Layers, Assets: the open one has its name, the others are their icon */
 .modern.ipad .tabs.tabs button { flex: 0 0 58px; gap: 0; transition: flex-grow .24s cubic-bezier(.2, .8, .3, 1); } .modern.ipad .tabs.tabs button.on { flex-grow: 1; gap: 8px; } .modern.ipad .tabs.tabs button svg { display: block; width: 20px; height: 20px; } .modern.ipad .tabs button:not(.on) span { display: none; }
+.modern.ipad .toolbar.short button { gap: 8px; } .modern.ipad .number-pad { bottom: 84px; } .modern.ipad:is(.upright, :not(.left-shut.right-shut)) .number-pad { bottom: 144px; } .modern.ipad:is(.upright, :not(.left-shut.right-shut)) .number-pad.left { bottom: 208px; } /* clear of the short bar, two rows on a narrow stage */

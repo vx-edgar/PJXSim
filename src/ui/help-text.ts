@@ -136,8 +136,11 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Select several': { tip: 'Tap items one by one to select them together', desc: 'While it is on, each tap in the 3D view or the Scene list adds an item, such as a structure and then its projectors. Tap one again to let it go. A tap beside everything keeps what you picked. Press the button again to finish: the items stay selected and the Move handles appear between them.' },
   'Select all of this type': { tip: 'Select every item of the chosen type', desc: 'Selects every item of the type in the dropdown beside it again, after you selected something else. Hidden and locked items are left out.' },
   'Select only': { tip: 'Click to select, no handles', key: '@select', desc: 'Clicks select without showing move handles, so nothing moves by accident.' },
-  Measure: { tip: 'Measure a distance', key: '@measure', desc: 'Click two points. Snaps to projector lenses and bodies first, then corners, edges and image edges. The measurement stays in the scene and in the report.' },
-  Tape: { tip: 'Pull a tape and leave a dotted guide', key: '@tape', desc: 'Click a start, then click the end or type the length and press Enter. From an edge it leaves an endless dotted line beside that edge; from a point, a dotted line to where the tape ends. Measure and Tape snap to guides.' },
+  Measure: { tip: 'Measure a distance', key: '@measure', desc: 'Click two points. On an iPad: press on the start, slide to the end and lift; drag a round grip to correct an end; press Measure again to turn the view with one finger. Snaps to projector lenses and bodies first, then corners, edges and image edges. The measurement stays in the scene and in the report.' },
+  Tape: { tip: 'Pull a tape and leave a dotted guide', key: '@tape', desc: 'Click a start, then click the end or type the length and press Enter. On an iPad: press, slide away, lift, and type the length on the number pad. From an edge it leaves an endless dotted line beside that edge; from a point, a dotted line to where the tape ends. Measure and Tape snap to guides.' },
+  'measure.snap': { name: 'Snap to', tip: 'What Measure and Guide catch', desc: 'Corners, object edges and image edges, each on or off. Projectors, image centres and guides are always caught.' },
+  'pad.key': { name: 'Number pad', tip: 'Type the length of the guide' }, 'pad.back': { name: 'Delete the last digit', tip: 'Take the last digit away' }, 'pad.close': { name: 'Close the number pad', tip: 'Keep the length as it is' },
+  'pad.set': { name: 'Set length', tip: 'Move the guide to this distance', desc: 'The guide goes to exactly the typed distance from where you started, the way you pulled it. The number is in the unit chosen in Settings.' },
   'Handle axes': { tip: 'World or object handles', desc: 'World: the handles follow the world X / Y / Z. Object: they follow the selected item\'s own directions.' },
   World: { tip: 'Handles follow world X / Y / Z', key: '@axes' }, Object: { tip: 'Handles follow the object\'s own axes', key: '@axes' },
   'snap.menu': { name: 'Snap', tip: 'Snap on or off, its distance and angle', key: '@snap', desc: 'Moves step by the snap distance and turns by the snap angle, scales by 5 %. The button shows the distance, or that snap is off.' },
@@ -145,7 +148,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Snap distance': { tip: 'Move step when snapping' },
   'Snap angle in degrees': { name: 'Snap angle', tip: 'Turn step when snapping, in degrees' },
   Corners: { tip: 'Measure snaps to corners and bounding boxes', desc: 'Snaps to mesh corners and to the corners, edge middles and side middles of each model\'s and surface\'s bounding box.' }, 'Object edges': { tip: 'Measure snaps to edges' }, 'Image edges': { tip: 'Measure snaps to projected image edges' },
-  Free: { tip: 'Second point anywhere' },
+  Free: { tip: 'Second point anywhere' }, 'axis.x': { name: 'X', tip: 'Straight along X from the first point' }, 'axis.y': { name: 'Y', tip: 'Straight along Y from the first point' }, 'axis.z': { name: 'Z', tip: 'Straight up or down from the first point' },
   'Second point direction': { tip: 'Lock the measure to an axis', desc: 'The line stays straight along X, Y or Z. The mouse can leave it: touch a corner, edge, lens or face anywhere and the end stops level with it.' },
 
   // ---------- scene list and layers

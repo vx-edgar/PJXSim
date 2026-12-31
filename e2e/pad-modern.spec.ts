@@ -82,7 +82,7 @@ for (const [w, h] of [[1376, 1032], [1194, 834], [1032, 1376], [820, 1180], [744
   for (const mode of ['pixels', 'brightness']) { await page.evaluate((m) => (window as any).__pjx.app.store.commit('Map', (d: any) => { d.settings.mode = m; }), mode); await expect.poll(hits, mode).toEqual([]); }
   await page.evaluate(() => (window as any).__pjx.app.store.commit('Map', (d: any) => { d.settings.mode = 'coverage'; }));
   await page.locator('.toolbar').getByRole('radio', { name: 'Measure', exact: true }).tap(); await expect.poll(hits, 'measuring').toEqual([]);
-  await page.locator('.toolbar').getByRole('radio', { name: 'Move', exact: true }).tap();
+  await page.locator('.toolbar').getByRole('radio', { name: 'Measure', exact: true }).tap(); // pressed again: off
   await page.evaluate(() => { (window as any).__pjx.RUN.report(); }); await expect(page.locator('.report-strip')).toBeVisible(); await expect.poll(hits, 'report').toEqual([]);
   await page.getByRole('button', { name: 'Close the report' }).tap();
   await page.evaluate(() => { (window as any).__pjx.app.vp.layout.value = 'two'; }); await expect.poll(hits, 'split view').toEqual([]);

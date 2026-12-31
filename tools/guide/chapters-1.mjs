@@ -120,5 +120,15 @@ export default {
     await s.shot('07-tape', { clip: VIEW, mouse: null }); await s.page.keyboard.press('Enter'); await s.wait();
     await click([5, 0, 0]); await click([7, -1.5, 0]); await s.page.keyboard.press('Escape'); await s.page.keyboard.press('Escape'); await s.page.keyboard.press('v'); await s.wait();
     await s.shot('07-guides', { clip: ['aside.left', VIEW] });
+    // on an iPad, with real touches
+    await s.page.close(); s = await town({ width: 1376, height: 1032, touch: true, init: `localStorage.setItem('pjx:defaults', '{"padStyle":"modern"}')` }); await s.run(({ A }) => A.select([])); await s.pan(-3.2, -0.4);
+    await s.page.locator('.mtools').getByRole('button', { name: 'Left panel', exact: true }).tap();
+    const cdp = await s.page.context().newCDPSession(s.page), touch = (type, ...p) => cdp.send('Input.dispatchTouchEvent', { type: `touch${type}`, touchPoints: p.map(([x, y], id) => ({ x, y, id })) });
+    const slide = async (from, to) => { await touch('Start', from); for (let i = 1; i <= 8; i++) await touch('Move', from.map((v, k) => v + ((to[k] - v) * i) / 8)); };
+    const pick = async (n) => { await s.page.locator('.toolbar').getByRole('radio', { name: n, exact: true }).tap(); await s.wait(400); await s.page.evaluate(() => document.querySelectorAll('.toast').forEach((t) => t.remove())); };
+    await pick('Measure'); await slide(await s.at([-5.2, 0, 3.4]), await s.at([5.2, 0, 3.4])); await s.shot('07-ipad-measure', { mouse: null }); await touch('End');
+    await pick('Tape'); await slide(await s.at([-3.4, 0, 0.02]), await s.at([-3.4, 0, 2.2])); await touch('End'); await s.wait(300);
+    for (const k of '2500') await s.page.locator('.number-pad').getByRole('button', { name: k, exact: true }).tap();
+    await s.shot('07-ipad-guide', { mouse: null });
   },
 };

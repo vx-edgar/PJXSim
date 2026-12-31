@@ -545,6 +545,14 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     return renderer.domElement.toDataURL('image/png');
   }
 
+  // The view as it is on screen now, for the magnifier under a finger (ui/MeasureTouch.tsx).
+  function picture(): HTMLCanvasElement {
+    if (isNodeRenderer(renderer)) { onlyActive = false; render(); } // WebGPU does not keep what it drew
+    const c = document.createElement('canvas'), d = renderer.domElement; c.width = d.width; c.height = d.height;
+    c.getContext('2d')!.drawImage(d, 0, 0);
+    return c;
+  }
+
   // Small JPEG of the current view for the Recent list.
   function thumbnail(): string {
     fullQuality(); onlyActive = false; render();
@@ -556,7 +564,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }
 
   return {
-    scene, renderer, sync, view, setView, leaveSeat: () => setView(P.beforeSeat), turnSeat, showGrid, scaleRef, keepReach, invalidate, rest, currentView, orbitView, applyView, snapshot, warpShot, frame, frameAll, pad, layout, setLayout, activePane, paneViews, setPaneView, paneLooks, setPaneLook, paneRects: rects, screenshot, thumbnail, orbit, eye,
+    scene, renderer, sync, view, setView, leaveSeat: () => setView(P.beforeSeat), turnSeat, showGrid, scaleRef, keepReach, invalidate, rest, currentView, orbitView, applyView, snapshot, warpShot, frame, frameAll, pad, layout, setLayout, activePane, paneViews, setPaneView, paneLooks, setPaneLook, paneRects: rects, screenshot, thumbnail, picture, orbit, eye,
     get camera() { return camera; },
     get shotCamera() { return shotCamera; },
     halfTan,
