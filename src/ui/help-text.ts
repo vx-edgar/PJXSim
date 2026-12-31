@@ -186,6 +186,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   Components: { tip: 'Components in this project, with how many copies each has' },
   'Search projectors': { tip: 'Search by brand, model or lumens' },
   Brand: { tip: 'Filter by brand' },
+  'library.brand': { name: 'Download a brand', tip: 'Get the 3D shapes of this brand', desc: 'Only Panasonic comes with the app, so it stays small. This gets another brand once, needs internet, and keeps it on this device for use offline. Until then its projectors in a project are boxes of their true size, with the same light, throw and figures.' },
   'library.series': { name: 'Series', tip: 'Click to fold or unfold this series', desc: 'The maker\'s own series name and product group, as on its lineup page. The number is how many models of the series are in the list. Series start folded; a search opens those with a match.' },
   'library.model': { name: 'Projector model', tip: 'Add with its first lens', desc: 'Adds this projector in front of the view with its default lens. Click a lens below to add it with that lens.' },
   'library.lens': { name: 'Lens', tip: 'Add the projector with this lens', desc: 'The numbers are the throw ratio range: distance ÷ image width.' },

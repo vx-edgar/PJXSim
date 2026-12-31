@@ -30,7 +30,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 
 ## Projectors and library
 - Search the library for "RZ" and filter by Panasonic. Expect only matching Panasonic models.
-- Pick **Digital Projection** in the library. Expect 23 projectors under their series, each with its real body and lenses and no logos.
+- Pick **Digital Projection** in the library and download it. Expect 23 projectors under their series, each with its real body and lenses and no logos.
 - Click a model in the library. Expect a projector added in front of the view, with its first lens.
 - Open "Lenses" under a model and click a lens. Expect a projector with that lens.
 - Change a projector's lens in the inspector to one with a different zoom range. Expect the zoom kept inside the new lens, with an amber note if it had to change.
@@ -981,6 +981,14 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Give the DWU1100-GS the **0.36:1** mirror lens: the beam goes back over the case.
 - [ ] Add a Griffyn 4K50-RGB, an M 4K25-RGB, an Eclipse G3 and a Sapphire: the shape is right.
 - [ ] Look for a logo on any of them: there is none.
+
+## Projector brands as downloads (31 December)
+
+- [ ] **Add › Projectors**: Panasonic is listed; Barco, Christie, Epson and Digital Projection are one line each with their size.
+- [ ] Open a project with Barco projectors on a device without Barco: it opens, they are boxes of their true size, and a message offers **Download**.
+- [ ] Press **Download**: a bar runs at the bottom left and the boxes become the real projectors. Lux and throw don't change.
+- [ ] Close PJxSim, switch the internet off and open it again: the real projectors are still there.
+- [ ] Desktop: the Mac and Windows installers are smaller than those of 1.8.0 (104 and 51 MB).
 
 ## Modern on the iPad (31 December)
 

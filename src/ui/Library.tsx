@@ -5,6 +5,8 @@ import { useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { app, overlay } from './app-parts';
 import { searchModels, brands, saveCustomModel, deleteCustomModel, exportCustomModels, importCustomModels } from '../library/library';
+import { missingFor } from '../library/brands';
+import { BrandLine, missingBrands } from './Brands';
 import { parseSpecCsv } from '../library/csv';
 import type { ProjectorModel, LensSpec } from '../library/types';
 import { pickFiles, download, toast } from '../actions';
@@ -84,16 +86,17 @@ const throwText = (l: LensSpec) => (l.throwMin === l.throwMax ? `${l.throwMin}` 
 
 function ProjectorList({ q = '', mine }: { q?: string; mine?: boolean }) {
   const [brand, setBrand] = useState('');
-  const list = searchModels(q, { brand: brand || undefined }).filter((m) => !mine || m.custom);
+  const found = searchModels(q, { brand: brand || undefined }).filter((m) => !mine || m.custom), list = found.filter((m) => !missingFor(m)), more = missingBrands(found);
   return <>
     {!mine && <select class="field" aria-label="Brand" value={brand} onChange={(e) => setBrand(e.currentTarget.value)}>
       <option value="">All brands</option>{brands().map((b) => <option key={b}>{b}</option>)}</select>}
     <ul class="models">
-      {list.length === 0 && <li class="empty">{mine ? 'Add your own projectors here, or import a spec sheet as CSV.' : 'No projector matches that search.'}</li>}
+      {found.length === 0 && <li class="empty">{mine ? 'Add your own projectors here, or import a spec sheet as CSV.' : 'No projector matches that search.'}</li>}
       {bySeries(list).map(({ key, series, group, items }) => series
         ? <li key={key} class="series"><details open={!!q.trim()}><summary data-help="library.series"><b>{series}</b> <span class="muted small">{group} · {items.length}</span></summary>
           <ul class="models">{items.map(modelRow)}</ul></details></li>
         : items.map(modelRow))}
+      {more.map((b) => <li key={b.file}><BrandLine b={b} found={!!q.trim()} /></li>)}
     </ul></>;
 }
 

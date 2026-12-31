@@ -14,6 +14,8 @@ import { openSpread } from './SpreadPicker';
 import { Num, Slider, Group, Sub, SectionKind } from './fields';
 import { SECTIONS, isOpen, kindOf, setAllOpen, type Kind } from './sections';
 import { IconTrash, IconFrame, IconChevron } from './icons';
+import { BoxNote, BrandLine, missingBrands } from './Brands';
+import { missingFor } from '../library/brands';
 import { allModels, findModel, suggestLenses, imageLimits } from '../library/library';
 import type { ProjectorModel } from '../library/types';
 import { basis, changeModel, clampToLens, startThrow } from '../model/projector';
@@ -508,6 +510,7 @@ function ProjectorFields({ p }: { p: Projector }) {
         setWarn(clamped.length ? `The new lens can't keep the old ${clamped.map((c) => CLAMP_TEXT[c]).join(', ')}: set to its nearest limit.` : null);
         edit<Projector>(p.id, 'Change model', (x) => Object.assign(x, projector, { id: x.id }));
       }} />
+      <BoxNote mesh={p.hardware?.body.mesh} />
       <label class="f"><span>Lens</span>
         <select class="field" disabled={!custom && !!model?.lenses.find((l) => l.id === p.ref.lensId)?.builtIn} value={custom ? 'custom' : p.ref.lensId ?? ''} onChange={(e) => {
           if (e.currentTarget.value === 'custom') { setWarn(null); return edit<Projector>(p.id, 'Custom lens', (x) => Object.assign(x, { lensName: 'Custom lens', ref: { ...x.ref, lensId: 'custom' }, limits: CUSTOM_LIMITS })); }
@@ -1060,7 +1063,7 @@ const modelMatch = (m: { brand: string; model: string; lumens?: number }, q: str
 // Model: one box. Typing filters a list under it at once (any part of the name, e.g. "cmz"); click or Enter picks.
 export function ModelPicker({ value, currentId, onPick }: { value: string; currentId?: string; onPick: (m: ProjectorModel) => void }) {
   const [q, setQ] = useState<string | null>(null), [hi, setHi] = useState(0); // q null = closed, showing the model in use
-  const list = q === null ? [] : allModels().filter((m) => modelMatch(m, q)).slice(0, 200);
+  const found = q === null ? [] : allModels().filter((m) => modelMatch(m, q)), list = found.filter((m) => !missingFor(m)).slice(0, 200), more = missingBrands(found);
   const pick = (m?: ProjectorModel) => { if (m && m.id !== currentId) onPick(m); setQ(null); };
   return <label class="f model-picker" data-help="projector.findModel"><span>Model</span>
     <div class="combo">
@@ -1076,7 +1079,8 @@ export function ModelPicker({ value, currentId, onPick }: { value: string; curre
       {q !== null && <ul class="combo-list" role="listbox">
         {list.length ? list.map((m, i) => <li key={m.id} role="option" aria-selected={i === hi} class={`${i === hi ? 'hi' : ''}${m.id === currentId ? ' cur' : ''}`}
           onMouseDown={(e) => { e.preventDefault(); pick(m); (document.activeElement as HTMLElement)?.blur(); }} onMouseEnter={() => setHi(i)}>
-          {m.brand} {m.model}<span class="muted small">{m.lumens.toLocaleString()} lm</span></li>) : <li class="muted">No model matches</li>}
+          {m.brand} {m.model}<span class="muted small">{m.lumens.toLocaleString()} lm</span></li>) : !more.length && <li class="muted">No model matches</li>}
+        {more.map((b) => <li key={b.file} class="more" onMouseDown={(e) => e.preventDefault()}><BrandLine b={b} found={!!q} /></li>)}
       </ul>}
     </div></label>;
 }
