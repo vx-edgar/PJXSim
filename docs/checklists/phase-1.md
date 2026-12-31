@@ -1017,6 +1017,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Select one projector: the lens ring stands at the foot of the 3D view, in Classic and in Modern, on the Mac and on the PC.
 - [ ] Click **Zoom** and scroll over the ring: up is more. **Ctrl** is fine, **Shift** is coarse. The same with Shift H, Shift V, Pan and Tilt.
 - [ ] Press the lock on the ring: it fades and nothing moves the projector. Press it again: it works again. The same on the iPad.
+- [ ] Right-click a value on the ring, or tap it twice on the iPad: Shift, Pan and Tilt go to 0, Zoom to 1.5:1 or the nearest the lens can do. Two quick slides don't reset.
 - [ ] **Undo** takes one whole turn of the wheel back.
 - [ ] On the Mac, try it with a mouse and with the trackpad: the steps feel right.
 - [ ] Open Brightness and Pixels: the legend and the ring don't lie on each other.
