@@ -221,16 +221,18 @@ function withoutStrips({ P, I }) {
   return I.filter((_, i) => !strip(root(I[i - (i % 3)])));
 }
 
-// Leaves out the small loose chips at the mount end (the last `deep` mm) of a stored, unpacked mesh: bits of the case's own
+// Leaves out the small loose chips at the mount end (the last `deep` mm) of a stored, unpacked mesh, and what sticks out over
+// its flange there: bits of the case's own
 // connector block that come along where the maker's file has lens and case in one piece.
-export function withoutChips(m, deep = 75, few = 60) {
+export function withoutChips(m, deep = 75, few = 60, flange = 78.5) {
   const bytes = (s) => new Uint8Array(Buffer.from(s, 'base64')).buffer, p = new Int16Array(bytes(m.p)), i = new (m.i32 ? Uint32Array : Uint16Array)(bytes(m.i));
   const same = new Map(), v = Array.from({ length: p.length / 3 }, (_, k) => { const s = p.slice(k * 3, k * 3 + 3).join(); if (!same.has(s)) same.set(s, k); return same.get(s); });
   const up = v.map((_, k) => k), root = (k) => { while (up[k] !== k) k = up[k] = up[up[k]]; return k; }, n = new Map(), front = new Map();
   for (let t = 0; t < i.length; t += 3) { up[root(v[i[t]])] = root(v[i[t + 1]]); up[root(v[i[t + 2]])] = root(v[i[t + 1]]); }
   let end = -1e9; for (const k of i) end = Math.max(end, p[k * 3 + 2]);
   i.forEach((k, t) => { const r = root(v[k]); if (t % 3 === 0) n.set(r, (n.get(r) ?? 0) + 1); front.set(r, Math.min(front.get(r) ?? 1e9, p[k * 3 + 2])); });
-  const keep = i.filter((_, t) => { const r = root(v[i[t - t % 3]]); return n.get(r) >= few || front.get(r) < end - deep / 1000 / m.q; });
+  const from = end - deep / 1000 / m.q, out = (k) => p[k * 3 + 2] > from && Math.hypot(p[k * 3], p[k * 3 + 1]) * m.q * 1000 > flange;
+  const keep = i.filter((_, t) => { const a = t - t % 3, r = root(v[i[a]]); return (n.get(r) >= few || front.get(r) < from) && !(out(i[a]) || out(i[a + 1]) || out(i[a + 2])); });
   return { ...m, i: Buffer.from(keep.buffer).toString('base64') };
 }
 
