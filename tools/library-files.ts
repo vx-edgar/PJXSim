@@ -7,6 +7,8 @@ import { execSync } from 'node:child_process';
 import { readFileSync, readdirSync, rmSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+// @ts-expect-error a plain script, without types
+import { unpack } from './library/mesh-pack.mjs';
 
 const DIR = fileURLToPath(new URL('../public/library/', import.meta.url)), END = '-meshes.json', SHIPPED = 'panasonic', NAME = 'virtual:library-files', SIZES = 'virtual:library-sizes'; // the sizes are a part of their own: many, and not needed for the first picture
 const desktop = !!process.env.TAURI_ENV_PLATFORM;
@@ -18,7 +20,7 @@ function facts() {
     const raw = readFileSync(DIR + f), brand = f.slice(0, -END.length);
     if (brand !== SHIPPED) files[brand] = { hash: createHash('sha256').update(raw).digest('hex').slice(0, 12), bytes: raw.length, gz: gzipSync(raw).length };
     for (const [key, m] of Object.entries<{ q: number; p: string }>(JSON.parse(raw.toString()).meshes)) {
-      const b = Buffer.from(m.p, 'base64'), box = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+      const b = Buffer.from(unpack(m).p, 'base64'), box = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
       for (let i = 0; i < b.length / 2; i++) { const v = b.readInt16LE(i * 2), a = i % 3; box[a] = Math.min(box[a], v); box[a + 3] = Math.max(box[a + 3], v); }
       sizes[key] = box.map((v) => +(v * m.q).toFixed(4));
     }

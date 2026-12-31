@@ -1,3 +1,6 @@
+import { addMeshes, meshGeometry } from '../src/library/meshes';
+// @ts-expect-error a build script, without types
+import { pack, unpack } from '../tools/library/mesh-pack.mjs';
 import 'fake-indexeddb/auto';
 import { test, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -122,8 +125,9 @@ test('Panasonic library: each lens sits where the sheet says (3D protrusion with
 test.each(['panasonic', 'barco'])('%s bodies have no holes you can see into (not counting the lens opening, which the lens fills)', async (brand) => {
   const fs = await import('fs');
   const meshes: Record<string, { p: string; i: string; i32?: boolean; q: number }> = JSON.parse(fs.readFileSync(`public/library/${brand}-meshes.json`, 'utf8')).meshes;
-  for (const [key, m] of Object.entries(meshes)) {
+  for (const [key, stored] of Object.entries(meshes)) {
     if (key.includes('-lens-')) continue;
+    const m = unpack(stored);
     const b = Buffer.from(m.i, 'base64'), ab = b.buffer.slice(b.byteOffset, b.byteOffset + b.length);
     const pb = Buffer.from(m.p, 'base64'), q = new Int16Array(pb.buffer.slice(pb.byteOffset, pb.byteOffset + pb.length));
     const patches = holePatches(Float32Array.from(q, (v) => v * m.q * 1000), m.i32 ? new Uint32Array(ab) : new Uint16Array(ab)).slice(0, 5); // 6th: the front
@@ -218,3 +222,15 @@ test('Epson: every lens fits its case and has its shape, cases are closed, mirro
     for (const mm2 of holePatches(points(k), meshes[k].i32 ? new Uint32Array(ab) : new Uint16Array(ab))) expect(mm2, k).toBeLessThan(200);
   }
 }, 30_000);
+
+test('a squeezed library mesh comes out as it went in: same points, same triangles, same way round', async () => {
+  const p = Int16Array.from([0, 0, 0, 100, 0, 0, 0, 100, 0, 0, 0, 100, -7, 32000, -32000]), i = Uint16Array.from([0, 1, 2, 0, 3, 1, 4, 2, 3]);
+  const text = (a: ArrayBufferView) => Buffer.from(a.buffer).toString('base64'), plain = { q: 0.001, p: text(p), i: text(i) }, small = pack(plain);
+  expect(small.n).toEqual([5, 9]);
+  await addMeshes({ 'pana-plain': plain, 'pana-small': small });
+  const tris = (k: string) => { const a = [...meshGeometry(k)!.getAttribute('position').array], out: string[] = []; for (let t = 0; t < a.length; t += 9) { const v = [0, 3, 6].map((o) => a.slice(t + o, t + o + 3).join()), s = v.indexOf([...v].sort()[0]); out.push([...v.slice(s), ...v.slice(0, s)].join(' ')); } return out.sort(); };
+  expect(tris('pana-small')).toEqual(tris('pana-plain'));
+  const { meshes } = JSON.parse(readFileSync('public/library/panasonic-meshes.json', 'utf8')); // and the real ones all open
+  await addMeshes(meshes);
+  for (const k of Object.keys(meshes)) expect(meshGeometry(k)!.getAttribute('position').count, k).toBe(meshes[k].n[1]);
+});

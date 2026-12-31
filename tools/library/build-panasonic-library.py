@@ -173,15 +173,17 @@ for b in BODIES:
     if g:
         gw, gh, gd = [v / 1000 for v in g['size']]
         body = {'width': gw, 'height': gh, 'depth': gd, 'feet': g['feet'] / 1000, 'mountX': g['mount']['x'] / 1000, 'mountY': g['mount']['y'] / 1000, 'mesh': g['mesh']}
-        geometry = "3D shape simplified from Panasonic's STEP CAD file"; geo_src = g['zip']
+        geometry = "3D shape modelled from the sheet's drawing, depths from Panasonic's STEP CAD file" if sid == 'rq50k' else "3D shape simplified from Panasonic's STEP CAD file"; geo_src = g['zip']
     else:
         hh = (b['dims'].get('h') or b['dims'].get('hWithFeet') or 200) / 1000
         box = b.get('box') or {}  # lens axis read from the sheet's drawing, when it is off centre
         body = {'width': W / 1000, 'height': hh, 'depth': 0.538 if re.match(r'PT-RZ[6-9]90', b['model']) else Dd / 1000,  # the case without the supplied lens (sheet: L model depth)
-                'mountX': box.get('mountX', 0), 'mountY': box.get('mountY', hh / 2), 'frontCuts': [0.01] * 4, 'sideCuts': [0.01] * 4, 'topCuts': [0.01] * 4}
-        body.update({k: box[k] for k in ('front', 'side') if box.get(k)})  # outlines traced from the drawing win over the box
+                'mountX': box.get('mountX', 0), 'mountY': box.get('mountY', hh / 2)}
         if b['dims'].get('h') and b['dims'].get('hWithFeet'): body['feet'] = round((b['dims']['hWithFeet'] - b['dims']['h']) / 1000, 4)
-        geometry = 'No 3D data published: ' + ('outlines from the sheet\'s drawing' if box.get('front') else 'a box of the sheet\'s case size'); geo_src = None
+        rz = re.match(r'PT-RZ[6-9]90', b['model'])
+        if rz: body['mountY'] = 0.1155  # lens axis above the feet, printed on the drawing
+        body['mesh'] = 'pana-rz990' if rz else 'pana-' + box['mesh']  # our own solids: tools/library/panasonic/drawn.py
+        geometry = "No 3D data published: modelled from the sheet's drawing" + (' (the back is not drawn; the terminals are put on the side opposite the filter, not verified)' if rz else ' (one side is not drawn)'); geo_src = None
     lenses = []
     for bl in b['lenses']:
         name = bl['lens']
@@ -224,7 +226,7 @@ for b in BODIES:
                 elif bl.get('l1') is not None: v['fit'] = {'protrusion': bl['l1'], 'nodal': r3(nodal)}
                 if not g and bl.get('l1') is not None:  # box body: its lens modelled from the drawing (drawn-lenses.mjs)
                     v['shape'] = {'barrel': [], 'mesh': f"pana-lens-{b['box']['mesh']}"}
-                    v['info'].setdefault('notes', []).append('No 3D file: the body is a box of the sheet\'s size and the lens is modelled from the drawing in the spec file.')
+                    v['info'].setdefault('notes', []).append('No 3D file: the body and the lens are modelled from the drawing in the spec file.')
                 v['id'] = slug(name); lenses.append(v); continue
             if d: v['name'] = f'{name} · beam {d}'
             if d and plan: src, meas, roll = {'mesh': DRAWN[name]}, None, (ANGLE[d] - ANGLE[plan['dir']] + 180) % 360 - 180
