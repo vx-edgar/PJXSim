@@ -7,7 +7,6 @@ import { get, set, del } from 'idb-keyval';
 import { app, overlay } from './app-parts';
 import { toast, toasts } from '../actions';
 import type { Toast } from '../core/platform';
-import { defaults } from '../store/defaults';
 import { driveAsk, turnAsk } from '../drive/config';
 import { filePaths, stored } from '../core/platform';
 import { StartScreen, runPick, runRename, type HomePick, type HomeRename } from './StartScreen';
@@ -167,7 +166,6 @@ export async function bootHomeWindow(el: HTMLElement) {
   const [{ emitTo, listen }, { getCurrentWindow }] = await Promise.all([import('@tauri-apps/api/event'), import('@tauri-apps/api/window')]);
   const send = async (p: HomePick) => { await emitTo('main', 'home:pick', p); await getCurrentWindow().close(); };
   document.body.classList.add('home-window');
-  if (defaults.value.windowStyle === 'modern' && !/Mac/.test(navigator.platform)) { await import('./win-home.css'); document.body.classList.add('win-home'); } // Settings › Window style
   render(<HomeWindow send={send} />, el);
   addEventListener('resize', () => localStorage.setItem(SIZE, JSON.stringify({ w: innerWidth / uiScale.value, h: innerHeight / uiScale.value })));
   let seen = -1;

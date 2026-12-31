@@ -7,6 +7,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | Feature | What it is for |
 |---|---|
 | [Home](03-home-and-projects.md#home) | Picking up a project, starting a new one, or opening Settings first |
+| [Home in the Modern look](03-home-and-projects.md#home-in-the-modern-look) | Your latest project large at the top, the others below it |
 | [Start from a preset](03-home-and-projects.md#start-from-a-preset) | A finished first layout in seconds, with projectors placed and blended for you |
 | [Save and open](03-home-and-projects.md#save-and-open) | Keeping a copy, or moving a project to another computer |
 | [Three ways to save](03-home-and-projects.md#three-ways-to-save) | Choosing whether you go on in the same file, move to a new one, or only put a copy aside |
@@ -170,6 +171,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Spread](23-live-copies.md#spread) | Choosing where the original ends up in the row |
 | [Symmetry](23-live-copies.md#symmetry) | A mirrored left and right side |
 | [Find the original](23-live-copies.md#find-the-original) | Changing the item that all copies follow, without looking for it in the list |
+| [Names of the copies](23-live-copies.md#names-of-the-copies) | Telling every copy apart, on the wall and in the reports |
 | [Display layers](24-layers-and-options.md#display-layers) | Showing only the rigging, freezing the venue, or sending everything you add to one layer |
 | [Design options](24-layers-and-options.md#design-options) | Comparing plan A and plan B in one project, for example four projectors against six |
 | [Zones](24-layers-and-options.md#zones) | Planning the entrance, the main stage and the lounge in one project, each in its own scene |

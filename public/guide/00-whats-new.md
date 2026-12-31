@@ -2,6 +2,8 @@
 
 ## 31 December 2026
 
+- **A new Home in Modern:** the picture of your latest project fills the top of the window, with your other projects below it, on the Mac, on Windows and on the iPad. **…** on a project renames, duplicates or removes it. See [Home in the Modern look](03-home-and-projects.md#home-in-the-modern-look).
+- **Map is always in sight:** in the Modern look the project map has its own button, before the project's name on a Mac and at the top left on the iPad. See [Project map](24-layers-and-options.md#project-map).
 - **Measure and set guides with a finger or the Pencil:** on the iPad, press on the start, slide to the end and lift. A magnifier shows the point under your finger, round grips correct the ends, and a number pad sets the exact distance of a guide. See [Measure](07-measuring.md#measure) and [Tape and guides](07-measuring.md#tape-and-guides).
 - **A clearer lens list:** **Lens** in the inspector now lists the shortest throw first and draws the zoom range of each lens on one scale, with a dashed line at your throw ratio. The library and the preset window use the same order. See [Model and lens](14-projector-settings.md#model-and-lens).
 - **A smaller app, brands on demand:** only Panasonic comes with PJxSim. Barco, Christie, Epson, Digital Projection, Sony and Sharp NEC are downloads of 1 to 5 MB in the library, kept on your device. Until then their projectors are boxes of their true size. If you had them before this update, download each brand you use once. See [Download a brand](13-adding-projectors.md#download-a-brand).
@@ -48,6 +50,7 @@
 - **Keys for Boxy and Simplify:** **Ctrl + B** (**⌘ B** on a Mac) switches Boxy, and **Alt + S** (**⌥ S**) switches Simplify. A key you set yourself stays as it is. See [Keyboard shortcuts](29-shortcuts.md).
 - **Drag a number past the edge of the screen on a Mac:** in the Mac app and in Safari the pointer now stays put while you drag a number, as it already did in Chrome and on Windows. See [Exact values in the inspector](06-moving.md#exact-values-in-the-inspector).
 - **Dimension size in Settings:** set the text size in pixels for all your dimensions under **Settings › Look › Dimensions**, beside their colour. A dimension with a size of its own keeps it. See [Settings](28-settings.md).
+- **Short names for copies:** copies made by an array count on from their original: **PJ 2**, **PJ 2.2**, **PJ 2.3**. An array inside an array goes on with the same count, so names no longer run into each other on the wall. See [Names of the copies](23-live-copies.md#names-of-the-copies).
 - **Beam values stay with their beam:** the sizes, throw ratio, distance and lux of the selected projector now go along when you drag it beside a flat wall. Before, they could stay where the beam was. See [Distance and labels](14-projector-settings.md#distance-and-labels).
 
 ## 30 December 2026

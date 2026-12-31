@@ -6,6 +6,7 @@ import { lengthUnit, type LengthUnit } from '../core/length';
 import { accent, showBeams, beamInfo, measureColor, measureSize, coverageLook, backdrop, gridCell, gridSize, mapRamp, fastView, proxyBodies, quickBodies, simplify, moveSpeed, uiScale, SIZES, type UiSize } from '../core/view-prefs';
 import { cleanKeys, ownKeys, type OwnKeys } from '../core/keys';
 import { ROOT_PX } from '../core/root-px';
+import { isDesktop } from '../core/platform';
 import type { LookId, RampId } from '../analysis/looks';
 
 export interface Defaults { snap: Settings['snap']; units: LengthUnit; unitsRev: number; beams: boolean; ruler: boolean; beamInfo: boolean; proxy: boolean; quickBodies: boolean; simplify: boolean; moveSpeed: number; measureColor: string; measureSize: number; accent: string; uiSize: UiSize; windowStyle: 'classic' | 'modern'; padStyle: 'classic' | 'modern'; look: LookId; backdrop: number; gridCell: number; gridSize: number; ramp: RampId; rampRev: number; fastView: boolean; renderer: 'webgl' | 'webgpu'; autosave: number; keys: OwnKeys;
@@ -24,6 +25,11 @@ function load(): Defaults {
     return d ? { ...factory(), ...d, snap: { ...factory().snap, ...d.snap }, keys: cleanKeys(d.keys) } : factory(); } catch { return factory(); }
 }
 export const defaults = signal<Defaults>(load());
+// Settings › Window style: which Modern look this device shows, or none. The web on a computer is always Classic.
+export function modernLook(): '' | 'mac' | 'win' | 'ipad' {
+  if (document.documentElement.classList.contains('touch')) return defaults.value.padStyle === 'modern' ? 'ipad' : '';
+  return isDesktop && defaults.value.windowStyle === 'modern' ? (/Mac/.test(navigator.platform) ? 'mac' : 'win') : '';
+}
 effect(() => { localStorage.setItem(KEY, JSON.stringify(defaults.value)); lengthUnit.value = defaults.value.units; showBeams.value = defaults.value.beams; beamInfo.value = defaults.value.beamInfo; measureColor.value = defaults.value.measureColor; measureSize.value = defaults.value.measureSize; coverageLook.value = defaults.value.look; backdrop.value = defaults.value.backdrop; gridCell.value = defaults.value.gridCell; gridSize.value = defaults.value.gridSize; mapRamp.value = defaults.value.ramp; fastView.value = defaults.value.fastView; proxyBodies.value = defaults.value.proxy; quickBodies.value = defaults.value.quickBodies; simplify.value = defaults.value.simplify; moveSpeed.value = defaults.value.moveSpeed; ownKeys.value = defaults.value.keys; accent.value = defaults.value.accent; document.documentElement.style.setProperty('--accent', defaults.value.accent);
   uiScale.value = SIZES[defaults.value.uiSize]?.[1] ?? 1; document.documentElement.style.fontSize = `${ROOT_PX * uiScale.value}px`; });
 // Chrome keeps the font size a container query first saw: a new container makes "@container page" (ui/style.css) count with this one.

@@ -11,7 +11,7 @@ import './ui/style.css';
 import { createStore } from './store/store';
 import { emptyProject } from './model/project';
 import { createViewport, createRenderer } from './scene/viewport';
-import { defaults } from './store/defaults';
+import { defaults, modernLook } from './store/defaults';
 import { appleTouch } from './core/platform';
 import { createActions, toast, isDesktop } from './actions';
 import { createInteraction } from './scene/interact';
@@ -51,7 +51,7 @@ async function boot() {
   try { renderer = await createRenderer(defaults.value.renderer); }
   catch (e) { toast(`WebGPU could not start (${(e as Error).message}): using the classic renderer`, 12000); renderer = await createRenderer('webgl'); }
   const vp = createViewport(host, store, (msg) => toast(msg, 8000), renderer);
-  const autosave = startAutosave(store, () => vp.thumbnail(), (msg) => toast(msg, 12000));
+  const autosave = startAutosave(store, () => vp.thumbnail(), (msg) => toast(msg, 12000), () => modernLook() ? vp.widePicture() : '');
   const actions = createActions(store, vp, autosave.flush);
   const interaction = createInteraction(store, vp, actions);
   setApp({ store, vp, actions, refreshHandles: interaction.refresh, turn: interaction.turn, endTurn: interaction.endTurn, flushAutosave: autosave.flush });

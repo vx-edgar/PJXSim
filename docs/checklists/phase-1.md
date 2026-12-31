@@ -115,6 +115,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Add → Blank anchor. Drag a surface row onto it in the scene list, or use "Child of" in the inspector. Expect it listed under the anchor; moving or turning the anchor carries it.
 - Select two items → ⌘G. Expect a group; a click in the view on either item selects the group. ⇧⌘G ungroups.
 - Select a projector → Circular array. Expect 6 copies round a centre; change Count / Angle and the source. Expect the copies to follow. Bake into a group. Expect real copies in a group.
+- Put a line array inside another line array, with Show projector ID ticked on the projector. Expect one count over all copies (PJ 2, PJ 2.2, PJ 2.3…), short on the wall and in the readout.
 - Select a projector → Line array. Expect Position and Rotation like an anchor: moving it carries the source and the row, turning it turns the row (also with T / R handles). Try Symmetry the same way as Circular array.
 - Select a projector → Image. Expect a floating panel with a thumbnail per pattern; pick UV colour grid: the panel closes and stays closed when you select another projector. Open it again, pick Radar and change its Colour.
 - With Scan grid, Diagonal scan or Radar showing in Coverage, keep the mouse still. Expect the pattern to run smoothly by itself; the same as a surface's own test pattern.
@@ -1122,3 +1123,15 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 ## Dimension size in Settings (31 December)
 
 - [ ] **Settings › Look › Dimensions**: set **Text size** to 20. Every dimension without a size of its own gets bigger at once, and stays so after a restart.
+
+## Home in the Modern look (31 December)
+
+- [ ] On the iPad, press **Home**: the picture of your latest project fills the top of the screen, and the others are below it. Turn the iPad: everything still fits.
+- [ ] The first time the big picture is a little soft; change something in that project, press **Home** again: it is sharp and as wide as the screen.
+- [ ] Press **…** on a project: **Rename**, **Duplicate** and **Remove from list** do what they say. Under **Shared folder** the last one is **Delete**, only on your own projects.
+- [ ] Desktop app, **Window style** on Modern: the same on the Mac and on the Windows PC. On Classic, Home is as it was.
+
+## Map button in the Modern look (31 December)
+
+- [ ] On the Mac: **Map** is in the tool bar, before the project's name. Press it: the project map opens.
+- [ ] On the iPad: the map icon is at the top left, beside the Home arrow, on its side and upright.

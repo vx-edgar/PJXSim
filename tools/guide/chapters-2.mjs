@@ -343,6 +343,11 @@ export default {
     s = await empty(); await s.run(({ A }) => { A.addSurface('column'); A.addProjector(); }); const n = await names(s); await place(s, [[n.surfaces[0], [0, 0, 0], { params: { radius: 1.6, height: 4 } }], [n.projectors[0], [0, -7, 1.8], { throwRatio: 1.6 }, 0]]);
     await s.run(({ A, P, commit }) => { A.select([P().projectors[0].id]); A.addEffector('circle'); commit((d) => { const q = d.effectors[0]; q.position = [0, 0, 0]; q.count = 6; q.angleDeg = 360; }); }); await s.wait(900); await s.sections('Effector'); if (await s.view('Beams').getAttribute('aria-pressed') !== 'true') await s.view('Beams').click(); await s.cam([4, -17, 12], [0, 0, 1.2]); await s.shot('23-circle', { clip: ['.centre', RIGHT] });
     s = await flat(); await s.run(({ commit }) => commit((d) => { d.projectors = [d.projectors[0]]; })); await s.select('PJ 1'); await s.tool('Symmetry').click(); await s.wait(); await s.shot('23-symmetry', { clip: DIALOG });
+    s = await flat(); await s.run(({ A, P, commit }) => {
+      commit((d) => { d.projectors = [d.projectors[0]]; Object.assign(d.surfaces[0].params, { width: 24, height: 10 }); d.surfaces[0].position = [0, 0, 0]; Object.assign(d.projectors[0], { name: 'PJ 2', position: [-8.6, 8.2, 9.2], rotation: [0, 0, 0], throwRatio: 1.5, shiftH: 0, shiftV: 0, pattern: 'grid', patternOptions: { showId: true } }); });
+      A.select([P().projectors[0].id]); A.addEffector('line'); commit((d) => Object.assign(d.effectors[0], { count: 4, step: [5.7, 0, 0] }));
+      A.select([P().effectors[0].id]); A.addEffector('line'); commit((d) => Object.assign(d.effectors[1], { count: 3, step: [0, -3.2, 0] })); A.select([]);
+    }); await s.cam([-17, -12, 6], [-1, 0, 4.6]); await s.wait(1200); await s.shot('23-names', { clip: '.centre' });
   },
   '24': async () => {
     let s = await town(); await s.run(({ A, commit, P }) => { A.addViewLayer(); A.addViewLayer(); commit((d) => { d.viewLayers[0].name = 'Audience'; d.viewLayers[1].name = 'Projectors'; d.viewLayers[1].locked = true; d.activeViewLayerId = d.viewLayers[0].id; }); const p = P(); A.setViewLayerOf(p.surfaces.filter((x) => x.kind === 'person').map((x) => x.id), p.viewLayers[0].id); A.setViewLayerOf(p.projectors.map((x) => x.id), p.viewLayers[1].id); }); await s.page.getByRole('tab', { name: 'Layers' }).click(); await s.wait();

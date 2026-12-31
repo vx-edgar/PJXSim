@@ -6,7 +6,7 @@ import { Menu } from './Menu';
 import { OptionItems, OptionName } from './LayerMenu';
 import { ZoneItems, ZoneName } from './ZoneMenu';
 import { AppNotes, Export3D, ProjectName, ProjectNotes, SaveIcon, UnsavedDot } from './TopBar';
-import { IconComponent, IconCube, IconEye, IconRedo, IconUndo } from './icons';
+import { IconComponent, IconCube, IconEye, IconMap, IconRedo, IconUndo } from './icons';
 import { IconShare } from './section-icons';
 import { LensRing } from './LensRing';
 import { selectionCommands } from './selection-commands';
@@ -64,7 +64,7 @@ export function PadTools() {
   useEffect(() => { if (one()) setShut('left', true); }, [right]); useEffect(() => { if (one()) setShut('right', true); }, [left]);
   return <>
     <div class="mtools" ref={bar} role="toolbar" aria-label="Tools">
-      <div class="cap"><Do id="home" help="File › Home" icon={<svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5" /></svg>} />{!up && <Panel side="left" />}</div>
+      <div class="cap"><Do id="home" help="File › Home" icon={<svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5" /></svg>} />{!up && <Panel side="left" />}<Do id="map" name="Map" help="map.open" icon={<IconMap />} /></div>
       <PadTitle /><ProjectNotes /><AppNotes /><div class="grow" />
       <div class="cap maps"><Modes /></div><div class="grow" />
       <div class="cap"><Pop name={viewName()} help="modern.view" icon={<IconCube />} cls="views">{(close) => <ViewItems close={close} />}</Pop>
