@@ -83,14 +83,16 @@ export const ancestors = (p: Project, x: { parentId?: string }) => {
   for (let id = x.parentId; id;) { const n = folderOf(p, id); if (!n || out.includes(n)) break; out.push(n); id = n.parentId; }
   return out;
 };
+// Can it be gone into: a group, or any copy of a component.
+export const canOpen = (p: Project, id: string) => !!componentOf(p, id) || p.nodes.some((n) => n.id === id && n.type === 'group');
 // What a click on this element should select: its outermost group, else itself.
 // A component picks as one, like a group. Inside the component being edited (`open`), clicks pick its parts instead.
 export const pickTarget = (p: Project, id: string, open?: string | null) => {
   const up = ancestors(p, findPosed(p, id) ?? {}), cut = open ? up.findIndex((n) => n.id === open) : -1;
   return (cut >= 0 ? up.slice(0, cut) : up).filter((n) => isNode(n) && (n.type === 'group' || n.component)).at(-1)?.id ?? id;
 };
-// The nearest group or component that holds an item: closing an open one goes there. null: none.
-export const groupAround = (p: Project, id: string) => ancestors(p, findPosed(p, id) ?? {}).find((n) => isNode(n) && (n.component || n.type === 'group'))?.id ?? null;
+// The group or component an item stands in, however many anchors are between: the level that is open when it can be clicked.
+export const groupAround = (p: Project, x?: { parentId?: string }): string | null => ancestors(p, x ?? {}).find((n) => isNode(n) && (n.type === 'group' || n.component))?.id ?? null;
 // Is this item inside the component node `compId` (or the node itself)?
 export const isInside = (p: Project, id: string, compId: string) => id === compId || ancestors(p, findPosed(p, id) ?? {}).some((n) => n.id === compId);
 export const findPosed = (p: Project, id: string) => posedLists(p).flat().find((x) => x.id === id);
@@ -229,16 +231,25 @@ function mirrorPose<T extends Element>(x: T, c: Vector3, axis: 'x' | 'y' | 'z', 
 export const copyId = (genId: string, i: number, srcId: string) => `${genId}~${i}~${srcId}`;
 export const effectorOfCopy = (id: string) => (id.includes('~') ? id.split('~')[0] : null);
 
-export function effectorCopies(p: Project, e: Effector, busy = new Set<string>()): Element[] {
+// Copies made so far, by the effector or component copy that makes them: each is worked out once, and one still being made counts as empty (nothing repeats itself).
+type Made = Map<string, Element[]>;
+// All elements among `inside`: the real ones, and the copies that the effectors and component copies there make.
+function elementsIn(p: Project, inside: Set<string>, made: Made): Element[] {
+  const on = (x: Effector | Instance) => inside.has(x.id) && x.visible && viewLayerOn(p, x) && ancestors(p, x).every((n) => !inside.has(n.id) || (n.visible && viewLayerOn(p, n)));
+  return [...[...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras].filter((x) => inside.has(x.id)),
+    ...p.effectors.filter(on).flatMap((x) => effectorCopies(p, x, made)), ...p.instances.filter(on).flatMap((x) => instanceCopies(p, x, made))];
+}
+
+export function effectorCopies(p: Project, e: Effector, made: Made = new Map()): Element[] {
   // everything in the effector's folder, plus its listed sources and whatever anchors / groups among them hold;
   // an effector inside it counts as one object with its own copies (a line array under a circular array, and so on)
-  if (busy.has(e.id)) return []; // an effector can't repeat itself
-  busy.add(e.id);
-  const inside = new Set([e.id, ...e.sourceIds, ...[e.id, ...e.sourceIds].flatMap((id) => descendants(p, id).map((d) => d.id))]);
-  const inner = p.effectors.filter((x) => x.id !== e.id && x.visible && inside.has(x.id)).flatMap((x) => effectorCopies(p, x, busy));
-  busy.delete(e.id);
-  const sources = [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...inner].filter((x) => inside.has(x.id) || inner.includes(x));
+  const known = made.get(e.id);
+  if (known) return known;
   const out: Element[] = [];
+  made.set(e.id, []);
+  const inside = new Set([...e.sourceIds, ...[e.id, ...e.sourceIds].flatMap((id) => descendants(p, id).map((d) => d.id))]);
+  inside.delete(e.id);
+  const sources = elementsIn(p, inside, made);
   effectorTransforms(e).forEach(({ m, mirror }, k) => {
     for (const s of sources) {
       const y = mirror ? mirrorPose(s, new Vector3(...e.position), e.axis, new Matrix4().makeRotationFromEuler(new Euler(...(e.rotation ?? [0, 0, 0]), 'XYZ'))) : structuredClone(s);
@@ -248,6 +259,7 @@ export function effectorCopies(p: Project, e: Effector, busy = new Set<string>()
       out.push(y);
     }
   });
+  made.set(e.id, out);
   return out;
 }
 
@@ -276,8 +288,8 @@ export function resolveScene(p: Project): ResolvedScene {
   const hit = cache.get(p);
   if (hit) return hit;
   const nodeOn = (x: { parentId?: string; viewLayerId?: string }) => viewLayerOn(p, x) && ancestors(p, x).every((n) => n.visible && viewLayerOn(p, n));
-  const effCopies = p.effectors.filter((e) => e.visible && nodeOn(e)).flatMap((e) => effectorCopies(p, e));
-  const copies = [...effCopies, ...p.instances.filter((i) => i.visible && nodeOn(i)).flatMap((i) => instanceCopies(p, i, effCopies))];
+  const made: Made = new Map();
+  const copies = [...p.effectors.filter((e) => e.visible && nodeOn(e)).flatMap((e) => effectorCopies(p, e, made)), ...p.instances.filter((i) => i.visible && nodeOn(i)).flatMap((i) => instanceCopies(p, i, made))];
   const surfaces = cutDoors([...p.surfaces, ...copies.filter(isSurface)].map((s) => {
     const visible = s.visible && nodeOn(s);
     return visible === s.visible ? s : { ...s, visible };
@@ -320,43 +332,94 @@ export function placeScaled(y: Element, m: Matrix4, delta?: Matrix4) {
     if (y.body) y.body = [-y.body[0], y.body[1], y.body[2]];
   }
 }
+// Puts a component copy where a matrix says, its scale and flip included. Mutates x.
+function setCopyMatrix(x: SceneNode | Instance, m: Matrix4) {
+  const s = new Vector3();
+  m.decompose(new Vector3(), new Quaternion(), s);
+  setPose(x, m);
+  const k = s.toArray().map((v) => Math.round(v * 1e9) / 1e9) as Vec3;
+  if (k.every((v) => v === 1)) delete x.scale; else x.scale = k;
+}
 // Carries everything inside a node by a matrix that may scale. Mutates the draft.
 function carryScaled(p: Project, id: string, delta: Matrix4) {
   for (const d of descendants(p, id)) {
+    if (isInstance(d) || (isNode(d) && d.component)) { setCopyMatrix(d, delta.clone().multiply(copyMatrix(d))); continue; } // a component in a component
     const m = delta.clone().multiply(matrixOf(d));
     if (isSurface(d) || isProjector(d) || 'eyeHeight' in d) placeScaled(d as Element, m, delta);
-    else setPose(d, m); // shortcut: nested effectors and instances move and turn but keep their own step / scale
+    else setPose(d, m); // shortcut: nested effectors move and turn but keep their own step
   }
 }
+// The components these items are, hold or are copies of, at any depth.
+function componentsIn(p: Project, ids: string[], got = new Set<string>()): Set<string> {
+  for (const id of withContents(p, ids)) {
+    const c = componentOf(p, id)?.id;
+    if (c && !got.has(c)) { got.add(c); componentsIn(p, [c], got); }
+  }
+  return got;
+}
+// Would these items, put in this folder, put a component inside itself? Then it would hold itself without end.
+export function nestsInItself(p: Project, ids: string[], parentId?: string | null): boolean {
+  const folder = parentId ? folderOf(p, parentId) : undefined;
+  if (!folder) return false;
+  const all = componentsIn(p, ids);
+  return [folder, ...ancestors(p, folder)].some((n) => all.has(n.id));
+}
 
-// The component's members (its effector copies too), each carried from the component's copy to this instance.
-export function instanceCopies(p: Project, inst: Instance, effCopies: Element[] = []): Element[] {
+// The component's members (what effectors and other components in it make too), each carried from the component's copy to this instance.
+export function instanceCopies(p: Project, inst: Instance, made: Made = new Map()): Element[] {
   const comp = p.nodes.find((n) => n.id === inst.componentId && n.component);
   if (!comp) return [];
+  // The members are the same for every copy; a component met again inside itself adds nothing.
+  let members = made.get(comp.id);
+  if (!members) {
+    made.set(comp.id, []);
+    const inside = new Set(descendants(p, comp.id).map((d) => d.id));
+    members = elementsIn(p, inside, made).filter((x) => (x as { visible?: boolean }).visible !== false && ancestors(p, x).every((n) => !inside.has(n.id) || (n.visible && viewLayerOn(p, n))));
+    made.set(comp.id, members);
+  }
   const delta = copyMatrix(inst).multiply(copyMatrix(comp).invert());
-  const inside = (x: Element) => ancestors(p, x).includes(comp);
-  return [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...effCopies].filter((x) => inside(x) && !(isSurface(x) && !x.visible) && !(isProjector(x) && x.visible === false))
-    .map((x) => {
-      const y = structuredClone(x);
-      placeScaled(y, delta.clone().multiply(matrixOf(x)), delta);
-      y.id = copyId(inst.id, 0, x.id); y.name = `${x.name} · ${inst.name}`;
-      delete y.parentId;
-      return y;
-    });
+  return members.map((x) => {
+    const y = structuredClone(x);
+    placeScaled(y, delta.clone().multiply(matrixOf(x)), delta);
+    y.id = copyId(inst.id, 0, x.id); y.name = `${x.name} · ${inst.name}`;
+    delete y.parentId;
+    return y;
+  });
 }
 
-// Detach: the instance becomes a plain group of real elements where it stood.
+// Detach: the instance becomes a plain group of real elements where it stood. Groups inside it stay groups, components stay linked copies.
 export function detachInstance(p: Project, id: string, newId: (prefix: string) => string): string | null {
-  const inst = p.instances.find((x) => x.id === id);
+  const inst = p.instances.find((x) => x.id === id), comp = inst && p.nodes.find((n) => n.id === inst.componentId && n.component);
   if (!inst) return null;
   const group: SceneNode = { id: newId('grp'), name: inst.name, type: 'group', position: [...inst.position], rotation: [...inst.rotation], visible: true, parentId: inst.parentId, pivot: inst.pivot };
-  p.nodes.push(group);
-  const effCopies = p.effectors.flatMap((e) => effectorCopies(p, e));
-  for (const c of instanceCopies(p, inst, effCopies)) {
-    const y = { ...c, id: newId('inst'), parentId: group.id };
-    if (isProjector(y)) p.projectors.push(y); else if (isSurface(y)) p.surfaces.push(y); else if (isCamera(y)) p.cameras.push(y); else p.seats.push(y as Seat);
+  const nodes = [group], instances: Instance[] = [], elements: Element[] = [];
+  if (comp) {
+    const delta = copyMatrix(inst).multiply(copyMatrix(comp).invert());
+    const put = <T extends Element>(x: T, parentId: string) => {
+      const y = { ...structuredClone(x), id: newId('inst'), parentId, name: `${x.name} · ${inst.name}` };
+      placeScaled(y, delta.clone().multiply(matrixOf(x)), delta);
+      elements.push(y);
+      return y.id;
+    };
+    const fill = (from: string, to: string) => {
+      for (const x of children(p, from)) {
+        if (isMeasurement(x)) continue;
+        if (isInstance(x) || (isNode(x) && x.component)) {
+          const y: Instance = { id: newId('ins'), name: x.name, componentId: isInstance(x) ? x.componentId : x.id, position: x.position, rotation: x.rotation, visible: x.visible, parentId: to, ...(x.pivot && { pivot: x.pivot }), ...(x.locked && { locked: true }), ...(x.viewLayerId && { viewLayerId: x.viewLayerId }) };
+          setCopyMatrix(y, delta.clone().multiply(copyMatrix(x)));
+          instances.push(y);
+        } else if (isNode(x)) {
+          const y = { ...structuredClone(x), id: newId('grp'), parentId: to };
+          setPose(y, delta.clone().multiply(matrixOf(x)));
+          nodes.push(y); fill(x.id, y.id);
+        } else if (isEffector(x)) { fill(x.id, to); if (x.visible) for (const c of effectorCopies(p, x)) put(c, to); } // an array becomes the items it shows
+        else fill(x.id, put(x, to)); // a structure can hold what hangs from it
+      }
+    };
+    fill(comp.id, group.id);
   }
-  p.instances = p.instances.filter((x) => x !== inst);
+  p.nodes.push(...nodes); p.instances = [...p.instances.filter((x) => x !== inst), ...instances];
+  for (const y of elements) if (isProjector(y)) p.projectors.push(y); else if (isSurface(y)) p.surfaces.push(y); else if (isCamera(y)) p.cameras.push(y); else p.seats.push(y as Seat);
   return group.id;
 }
 

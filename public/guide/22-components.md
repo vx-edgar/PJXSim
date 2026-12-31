@@ -34,7 +34,9 @@ All copies are equal: there is no master copy, and deleting one leaves the other
 
 - **Scale this copy** and **Flip X / Y / Z** change only that copy. Projectors inside keep their size and are aimed mirrored, never flipped. **Reset scale** brings it back.
 - **Make unique** makes it a component of its own; the others no longer change with it.
-- **Explode** turns it into loose items where it stood.
+- **Explode** turns it into loose items where it stood. Groups and components inside it stay whole.
+
+A component can hold copies of other components, and they change everywhere too. It can't go inside itself.
 
 ## Find and swap copies
 

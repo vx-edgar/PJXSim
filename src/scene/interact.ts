@@ -20,7 +20,7 @@ import { newId } from '../core/ids';
 import { rotToUp } from '../core/axes';
 import { collectClip, pasteClip, holdersOf, release } from '../model/clipboard';
 import { isStructure } from '../model/structures';
-import { moveNode, moveItems, pickTarget, isInside, groupAround, componentOf, isLocked, findPosed, canScale, scaleSurface, setPivotWorld, pivotWorld, originForPivot, matrixOf, onActiveLayer } from '../model/scene';
+import { moveNode, moveItems, pickTarget, isInside, canOpen, groupAround, isLocked, findPosed, canScale, scaleSurface, setPivotWorld, pivotWorld, originForPivot, matrixOf, onActiveLayer } from '../model/scene';
 
 export type Tool = 'select' | 'move' | 'rotate' | 'scale' | 'pivot' | 'measure' | 'tape'; // pivot: move the anchor point, not the element
 import type { Posed } from '../model/scene';
@@ -107,7 +107,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   function targetAt(e: { clientX: number; clientY: number }): HoverTarget | null {
     const p = store.project.value, under = idsUnder(e), parts = pickFilter.value === 'part';
     let open = store.open.value, id = pickFrom(under, false, open);
-    while (open && id && !parts && !selectMany.value && !isInside(p, id, open)) id = pickFrom(under, false, open = groupAround(p, open));
+    while (open && id && !parts && !selectMany.value && !isInside(p, id, open)) id = pickFrom(under, false, open = groupAround(p, findPosed(p, open)));
     const locked = !id;
     if (!id) { id = pickFrom(under, true, open); if (id && !isLocked(p, id)) id = under[0]; } // locked by itself in a group that isn't
     if (!id) return null;
@@ -172,7 +172,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     typeBox.value = null;
     if (altDown && tool.value !== 'pivot' && tool.value !== 'scale' && store.selection.value.length) {
       const clip = collectClip(store.project.value, store.selection.value);
-      const holders = holdersOf(store.project.value, clip), dragged = [...store.selection.value];
+      const holders = holdersOf(store.project.value, clip, store.open.value), dragged = [...store.selection.value];
       let left: string[] = [];
       store.commit('Duplicate', (d) => { left = pasteClip(d, clip, [0, 0, 0], holders.length ? 'inside' : undefined); });
       if (holders.length) altAsk = { holders, dragged, standIn: Object.fromEntries(dragged.map((id, i) => [id, left[i]])) };
@@ -497,7 +497,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   dom.addEventListener('dblclick', (e) => {
     if (measuring() || e.altKey || selectMany.value || pickFilter.value === 'part') return;
     const id = pickId(e), p = store.project.value;
-    if (id && id !== store.open.value && (componentOf(p, id) || p.nodes.some((n) => n.id === id && n.type === 'group'))) { actions.openComponent(id); reHandles(); }
+    if (id && id !== store.open.value && canOpen(p, id)) { actions.openComponent(id); reHandles(); }
   });
   dom.addEventListener('contextmenu', (e) => e.preventDefault());
   dom.addEventListener('pointerup', (e) => {
@@ -817,6 +817,11 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (f) void actions.planPicture(floor.id, f); else actions.paste();
   });
   // The other keys can be changed: core/keys.ts, ui/run-keys.ts.
+  window.addEventListener('keydown', (e) => { // Enter goes into the selected group or component, like SketchUp; a button in focus keeps its own Enter
+    const [id, more] = store.selection.value, at = document.activeElement;
+    if (e.key !== 'Enter' || e.repeat || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || !id || more || (at && at !== document.body) || measuring() || document.querySelector('.overlay') || !canOpen(store.project.value, id)) return;
+    actions.openComponent(id); reHandles();
+  });
   window.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || e.metaKey || e.ctrlKey || typing()) return;
     selectMany.value = false;

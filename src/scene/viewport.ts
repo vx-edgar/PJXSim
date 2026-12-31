@@ -372,7 +372,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
       if (moving && running && pacer.gap < 30) pacer.frame(now - lastDraw);
       if (plays && played && player.gap < 30) player.frame(now - lastDraw);
       quick = moving && quickBodies.value;
-      sync.setLight(moving); render(); sync.setLight(false);
+      sync.setLight(moving); sync.fade.show(true); render(); sync.fade.show(false); sync.setLight(false);
       dirty = onlyActive = false; lastDraw = now; sharp = !moving; running = moving; played = plays;
     } else running = played = false;
   });

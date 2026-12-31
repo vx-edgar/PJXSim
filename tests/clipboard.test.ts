@@ -1,8 +1,9 @@
 import { test, expect } from 'vitest';
+import type { Vec3 } from '../src/model/types';
 import { createSurface, emptyProject } from '../src/model/project';
 import { createProjector } from '../src/model/projector';
 import { resolveScene } from '../src/model/scene';
-import { collectClip, holdersOf, pasteClip, release } from '../src/model/clipboard';
+import { collectClip, holdersOf, pasteClip, pasteInto, release } from '../src/model/clipboard';
 
 function scene() {
   const p = emptyProject();
@@ -60,4 +61,25 @@ test('a component cut with all its copies comes back whole', () => {
   const clip = collectClip(p, ['c', 'i'], true);
   pasteClip(to, clip, [0, 0, 0]); pasteClip(to, clip, [0, 0, 1]);
   expect(resolveScene({ ...to }).surfaces).toHaveLength(4);
+});
+
+test('paste goes where the person works: into the open group, or out of a closed one', () => {
+  const p = emptyProject(), n = (id: string, type: 'group' | 'anchor', parentId?: string) => ({ id, name: id, type, position: [0, 0, 0] as Vec3, rotation: [0, 0, 0] as Vec3, visible: true, parentId });
+  p.nodes.push(n('g', 'group'), n('a', 'anchor', 'g'), n('free', 'anchor'));
+  p.surfaces.push(createSurface('box', { id: 'in', parentId: 'a' }), createSurface('box', { id: 'out', parentId: 'free' }));
+  const inside = collectClip(p, ['in']), outside = collectClip(p, ['out']);
+  expect(pasteInto(p, inside, 'g')).toBeNull(); // the same level: it stays on its anchor
+  expect(pasteInto(p, inside, null)).toEqual({ parentId: undefined });
+  expect(pasteInto(p, outside, 'g')).toEqual({ parentId: 'g' });
+  expect(pasteInto(p, outside, null)).toBeNull();
+});
+
+test('copying a component copies the ones inside it once', () => {
+  const p = emptyProject(), n = (id: string, parentId?: string) => ({ id, name: id, type: 'group' as const, component: true, position: [0, 0, 0] as Vec3, rotation: [0, 0, 0] as Vec3, visible: true, parentId });
+  p.nodes.push(n('booth'), n('lamp', 'booth')); p.surfaces.push(createSurface('box', { id: 's', parentId: 'lamp' }));
+  const clip = collectClip(p, ['booth']);
+  expect(clip.instances.map((i) => i.componentId)).toEqual(['booth']);
+  const empty = emptyProject(); pasteClip(empty, clip, [0, 0, 0]);
+  expect(resolveScene(empty).surfaces).toHaveLength(1);
+  expect(empty.nodes).toHaveLength(2);
 });

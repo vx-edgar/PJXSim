@@ -7,8 +7,8 @@ import { signal } from '@preact/signals';
 import type { Store } from './store/store';
 import type { Viewport } from './scene/viewport';
 import type { Asset, Effector, Instance, Project, Projector, SceneNode, Surface, SurfaceKind, Vec3, ViewLayer } from './model/types';
-import { ancestors, groupAround, isNode, descendants, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, makeUnique, explodeCopy, componentOf, componentName, copiesOf, pivotWorld, sortedChildren, isLocked, untieEnd, anchorForNew, nestNew, isInside, onActiveLayer, withContents } from './model/scene';
-import { collectClip, pasteClip, holdersOf, itemsOf, type Clip } from './model/clipboard';
+import { ancestors, canOpen, children, descendants, groupAround, nestsInItself, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, makeUnique, explodeCopy, componentOf, componentName, copiesOf, pivotWorld, sortedChildren, isLocked, untieEnd, anchorForNew, nestNew, onActiveLayer, withContents } from './model/scene';
+import { collectClip, pasteClip, pasteInto, putIn, holdersOf, itemsOf, type Clip } from './model/clipboard';
 import { everyStage, inOption, switchOption } from './model/options';
 import { switchZone } from './model/zones';
 import type { ProjectorModel } from './library/types';
@@ -35,7 +35,7 @@ import { buildPreset, PRESET_DIMS, PRESET_NAMES, presetAnchor, type PresetKind }
 const allItems = (p: Project) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.measurements, ...p.nodes, ...p.effectors, ...p.instances];
 
 // What was copied or cut, from which design option (their ids are unique over all zones).
-export const copied = signal<{ clip: Clip; cut: boolean; from: string } | null>(null);
+export const copied = signal<{ clip: Clip; cut: boolean; from: string; quiet?: boolean } | null>(null);
 // Takes the place of a picture copied earlier elsewhere, so ⌘V on a floor pastes whatever was copied last.
 const newestCopy = () => { navigator.clipboard?.writeText('PJxSim').catch(() => {}); };
 
@@ -103,18 +103,20 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     return { at: [t.x + toCam.x, Math.max(t.y, 1) + 0.6, t.z + toCam.z], target: [t.x, t.y, t.z] };
   }
 
-  // The id of the anchor that is selected on its own: new items go inside it, with the anchor as their origin.
-  const newHome = () => anchorForNew(store.project.value, sel())?.id;
+  // The id of the anchor that is selected on its own, or else of the open group: new items go inside it, with it as their origin.
+  const newHome = () => anchorForNew(store.project.value, sel())?.id ?? store.open.value ?? undefined;
+  const IN_ITSELF = "A component can't go inside itself";
 
   let lastDuplicate: Vec3 = [1, 0, 0];
   // Adds the copy and selects it; asks first where it goes when its projectors sit inside something.
-  function place(label: string, clip: Clip, offset: Vec3, quiet = false) {
+  function place(label: string, clip: Clip, offset: Vec3, quiet = false, into: { parentId?: string } | null = null) {
     const add = (where?: 'inside' | 'outside') => {
-      let fresh: string[] = [];
-      commit(label, (d) => { fresh = pasteClip(d, clip, offset, where); });
+      let fresh: string[] = [], ok = true;
+      commit(label, (d) => { fresh = pasteClip(d, clip, offset, into ? 'outside' : where); if (into) ok = putIn(d, fresh, into.parentId); });
       select(fresh);
+      if (!ok) { store.open.value = null; toast(`${IN_ITSELF}: pasted in the scene`); }
     };
-    const holders = quiet ? [] : holdersOf(store.project.value, clip);
+    const holders = quiet || into ? [] : holdersOf(store.project.value, clip, store.open.value);
     if (holders.length) duplicateAsk.value = { holders, pick: add, cancel: true }; else add();
   }
   // Keeps the selection for Paste; false when there is nothing in it that can be copied.
@@ -137,6 +139,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     commit(label || (ids.size === 1 ? 'Delete' : `Delete ${ids.size} items`), (d) => {
       // every copy of a component is equal: deleting the copy that holds it hands its role to a copy that stays
       if (withGroupContents) for (const c of d.nodes.filter((n) => n.component && ids.has(n.id))) {
+        if (!ids.has(c.id)) continue; // it stays inside a component that was just handed over
         const other = d.instances.find((i) => i.componentId === c.id && !ids.has(i.id));
         if (!other) continue;
         makeMaster(d, other.id);
@@ -241,9 +244,10 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       const c = copied.value, p = store.project.value;
       if (!c) return toast('Nothing copied yet');
       // in another option or zone it lands on the same spot, unless the original stands there too; a second paste moves aside
-      const away = c.from !== p.activeLayerId, there = away && !itemsOf(c.clip).some((x) => findPosed(p, x.id)), empty = away && !allItems(p).length;
-      place('Paste', c.clip, there ? [0, 0, 0] : [0.5, 0, 0.5], c.cut);
-      copied.value = { ...c, from: p.activeLayerId };
+      // so does what was just cut, which is how it goes into a group or out of it (SketchUp's Paste in place)
+      const away = c.from !== p.activeLayerId, there = (away || c.cut) && !itemsOf(c.clip).some((x) => findPosed(p, x.id)), empty = away && !allItems(p).length;
+      place('Paste', c.clip, there ? [0, 0, 0] : [0.5, 0, 0.5], c.cut || c.quiet, pasteInto(p, c.clip, store.open.value));
+      copied.value = { ...c, cut: false, quiet: c.cut || c.quiet, from: p.activeLayerId };
       if (empty) void vp.sync.whenLoaded().then(() => vp.frame(sel())); // the view of an empty stage may look elsewhere
     },
     // On / off: a switched-off projector gives no light; a switched-off surface, node or effector disappears.
@@ -303,6 +307,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     setParent(ids: string[], parentId: string | undefined) {
       const p = store.project.value;
       if (parentId && ids.some((id) => id === parentId || descendants(p, id).some((x) => x.id === parentId))) return toast("A node can't go inside itself");
+      if (nestsInItself(p, ids, parentId)) return toast(IN_ITSELF);
       commit(parentId ? 'Attach' : 'Detach', (d) => {
         for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.cameras, ...d.nodes, ...d.effectors, ...d.instances, ...d.measurements]) if (ids.includes(x.id)) x.parentId = parentId;
       });
@@ -313,6 +318,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       if (!target || ids.includes(targetId)) return;
       const parentId = where === 'into' ? targetId : target.parentId;
       if (parentId && ids.some((id) => id === parentId || descendants(p, id).some((x) => x.id === parentId))) return toast("A folder can't go inside itself");
+      if (nestsInItself(p, ids, parentId)) return toast(IN_ITSELF);
       const rest = sortedChildren(p, parentId).filter((x) => !ids.includes(x.id)).map((x) => x.id);
       const at = where === 'into' ? rest.length : rest.indexOf(targetId) + (where === 'after' ? 1 : 0);
       const seq = [...rest.slice(0, at), ...ids, ...rest.slice(at)];
@@ -326,13 +332,13 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     },
     // A new anchor or group. With take = false it starts empty, at the view's centre (a blank anchor).
     addNode(type: SceneNode['type'], take = true) {
-      const p = store.project.value, ids = take ? sel().filter((id) => findPosed(p, id)) : [];
+      const p = store.project.value, chosen = sel(), ids = take ? chosen.filter((id) => { const x = findPosed(p, id); return x && !ancestors(p, x).some((n) => chosen.includes(n.id)); }) : []; // what is in a chosen group stays in it
       const items = ids.map((id) => findPosed(p, id)!);
       const at = items.map((x) => pivotWorld(x));
-      const c: Vec3 = items.length ? [0, 1, 2].map((k) => at.reduce((a, x) => a + x[k], 0) / at.length) as Vec3 : [0, 0, 0];
+      const c: Vec3 = items.length ? [0, 1, 2].map((k) => at.reduce((a, x) => a + x[k], 0) / at.length) as Vec3 : store.open.value ? pivotWorld(findPosed(p, store.open.value)!) : [0, 0, 0];
       const parents = new Set(items.map((x) => x.parentId));
       const n: SceneNode = { id: newId(type === 'group' ? 'grp' : 'anc'), name: `${type === 'group' ? 'Group' : 'Anchor'} ${p.nodes.filter((x) => x.type === type).length + 1}`,
-        type, position: c, rotation: [0, 0, 0], visible: true, parentId: parents.size === 1 ? [...parents][0] : undefined };
+        type, position: c, rotation: [0, 0, 0], visible: true, parentId: parents.size === 1 ? [...parents][0] : store.open.value ?? undefined };
       if (type === 'group' && !items.length) return toast('Select the elements to group first');
       commit(type === 'group' ? 'Group' : 'Add anchor', (d) => {
         d.nodes.push(items.length ? n : onActiveLayer(d, n)); // around items that exist it stays on Default, so they keep to their own layers
@@ -378,7 +384,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       const from = copiesOf(p, c.id).find((x) => x.id === id) ?? c;
       const inst: Instance = { id: newId('ins'), name: `${componentName(c)} ${copiesOf(p, c.id).length + 1}`, componentId: c.id, position: [from.position[0] + 2, from.position[1], from.position[2]],
         rotation: [...from.rotation], visible: true, pivot: from.pivot, ...(from.scale && { scale: [...from.scale] as Vec3 }), ...(from.parentId && { parentId: from.parentId }) };
-      const home = newHome(), nest = !!home && !isInside(p, home, c.id); // never inside itself
+      const home = newHome(), nest = !!home && !nestsInItself(p, [c.id], home) && !(home === store.open.value && from.parentId === home); // a copy beside one that is already in the open group stands beside it
       if (nest) Object.assign(inst, { position: [0, 0, 0], rotation: [0, 0, 0] });
       commit('Place a copy', (d) => { d.instances.push(onActiveLayer(d, inst)); if (nest) nestNew(d, home, inst.id); });
       select([inst.id]);
@@ -386,7 +392,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     // Edit in place (double-click a copy): its parts become clickable and every copy changes with them. Behind the scenes
     // the copy becomes the one that holds the real parts, so they are edited right where the person sees them. A plain group opens the same way.
     openComponent(copyId = sel()[0]) {
-      const p = store.project.value, c = copyId ? componentOf(p, copyId) ?? p.nodes.find((n) => n.id === copyId && n.type === 'group') : undefined;
+      const p = store.project.value, c = copyId && canOpen(p, copyId) ? componentOf(p, copyId) ?? p.nodes.find((n) => n.id === copyId) : undefined;
       if (!c) return;
       if (copyId !== c.id) commit('Edit component', (d) => makeMaster(d, copyId));
       store.open.value = c.id;
@@ -395,8 +401,9 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     closeComponent() {
       const id = store.open.value;
       if (!id) return;
-      const x = store.project.value.nodes.find((n) => n.id === id);
-      store.open.value = groupAround(store.project.value, id); // one level up, like SketchUp
+      const p = store.project.value, x = p.nodes.find((n) => n.id === id);
+      store.open.value = groupAround(p, x); // one level up, like SketchUp
+      if (x && !x.component && !children(p, id).length) return deleteIds([id], true, 'Remove empty group'); // like SketchUp: nothing is left to click
       if (x) select([id]);
     },
     // Make Unique: each selected copy becomes a component of its own; editing it no longer changes the others.
@@ -420,6 +427,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     replaceWith(compId: string, ids = sel()) {
       const p = store.project.value, which = ids.filter((id) => { const c = componentOf(p, id); return c && c.id !== compId; });
       if (!which.length) return toast('Select copies of another component to replace');
+      if (which.some((id) => nestsInItself(p, [compId], findPosed(p, id)!.parentId))) return toast(IN_ITSELF);
       let fresh: string[] = [];
       commit(which.length === 1 ? 'Replace copy' : `Replace ${which.length} copies`, (d) => {
         fresh = which.map((id) => {
