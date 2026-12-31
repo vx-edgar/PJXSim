@@ -12,6 +12,7 @@ async function stage(page: Page) {
     app.store.commit('structures', (d: any) => { for (const [id, kind, params, position] of kinds) d.surfaces.push({ id, name: id, kind, visible: true, position, rotation: [0, 0, 0], params, ...(id === 'S' ? { levels: [2, 4] } : {}) }); });
     app.actions.select(['S']); app.vp.frame();
   }, KINDS);
+  await page.evaluate(() => (window as any).__pjx.app.vp.sync.whenDrawn()); // a projector's 3D shape that arrives late is not in the first picture
   await page.waitForTimeout(1200);
 }
 const shot = (page: Page) => page.locator('.viewport canvas').first().screenshot();

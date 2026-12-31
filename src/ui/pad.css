@@ -71,8 +71,8 @@
 /* nothing selected: no tools that need something, and upright the list has the whole column */
 .modern.ipad.idle .toolbar [aria-label=Tool] button:nth-child(-n+4), .modern.ipad.idle .toolbar [aria-label=Snapping] { display: none; }
 .modern.ipad.upright.idle { grid-template-rows: 72px 1fr 0 0; } .modern.ipad.upright.idle :is(aside.right, .splitter.list) { display: none; } .modern.ipad.upright.idle:not(.side-shut) aside.left { margin-bottom: 12px; border-radius: 26px; }
-/* a finger on the stage: the tools step back until it lifts */
-.modern.ipad :is(.toolbar, .history, .pad-now, .mtools > .cap, .legend, .cube-rail) { transition: opacity .2s; } .modern.ipad.held :is(.toolbar, .history, .pad-now, .mtools > .cap, .legend, .cube-rail) { opacity: .12; transition-delay: .18s; }
-@media (prefers-reduced-motion: reduce) { .modern.ipad .pad-follow { animation: none; } .modern.ipad :is(.toolbar, .history, .pad-now, .mtools > .cap, .legend, .cube-rail) { transition-duration: 0s; } }
+/* a finger on the stage: the tools and the panels step back until it lifts; with a handle in hand (.grip) the panels stay, for their figures */
+.modern.ipad :is(.toolbar, .history, .pad-now, .mtools > *, .legend, .cube-rail, .report-strip, .media, .clearance-panel, aside, .splitter) { transition: opacity .2s; } .modern.ipad.held :is(.toolbar, .history, .pad-now, .mtools > *, .legend, .cube-rail, .report-strip, .media, .clearance-panel, aside, .splitter) { opacity: .12; transition-delay: .18s; } .modern.ipad.held.grip :is(aside, .splitter) { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .modern.ipad .pad-follow { animation: none; } .modern.ipad :is(.toolbar, .history, .pad-now, .mtools > *, .legend, .cube-rail, .report-strip, .media, .clearance-panel, aside, .splitter) { transition-duration: 0s; } }
 /* Scene, Layers, Assets: the open one has its name, the others are their icon */
 .modern.ipad .tabs.tabs button { flex: 0 0 58px; gap: 0; transition: flex-grow .24s cubic-bezier(.2, .8, .3, 1); } .modern.ipad .tabs.tabs button.on { flex-grow: 1; gap: 8px; } .modern.ipad .tabs.tabs button svg { display: block; width: 20px; height: 20px; } .modern.ipad .tabs button:not(.on) span { display: none; }
