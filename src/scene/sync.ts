@@ -21,16 +21,16 @@ import { unitScale, upAxisRotation } from '../importers/helper';
 import { createProjectorGizmo, updateProjectorGizmo, paintGizmo, createSeatGizmo, updateSeatGizmo, createCameraGizmo, updateCameraGizmo, createMeasureGizmo } from './gizmos';
 import { createShadowMaps, MOVING_SIZE, placeCamera, SURFACE_LAYER, HELPER_LAYER, LIGHT_LAYER, PANE_LAYER, panes } from '../analysis/shadowmaps';
 import { createGlobeTextures, globeAxes, globeIndex, isGlobe } from '../analysis/globe-patterns';
-import { asPane, createAnalysisMaterial, gainOn, tintOver, updateAnalysisUniforms, useGain, withContent, withGlobe, withPlan, withSkin, backUniforms } from '../analysis/shader';
+import { asPane, createAnalysisMaterial, gainOn, tintOver, updateAnalysisUniforms, asMetal, mirrorUniforms, useGain, withContent, withGlobe, withPlan, withSkin, backUniforms } from '../analysis/shader';
 import { isNodeRenderer, kit, type AnyRenderer } from '../analysis/gpu';
 import { createPatternTextures, drawSurfacePattern, MOVING } from '../analysis/patterns';
 import { rayDirection, cornersAt, atSizeLimit, imageSizeAt, makerLimits } from '../model/frustum';
 import { basis } from '../model/projector';
 import { brightestLux } from '../model/photometry';
 import { gainOf } from '../library/data/screens';
-import { halfOf, shineOf } from '../library/data/shine';
+import { halfOf, mirrorOf, shineOf } from '../library/data/shine';
 import { isFrosted } from '../library/data/materials';
-import { createFrost } from './frost';
+import { createFrost, type Metal } from './frost';
 import { createFade } from './fade';
 import { add, dot, scale, sub } from '../core/vec';
 import { folded } from '../model/fold';
@@ -132,7 +132,8 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   const people = createPeople((t) => nodeAnalysis ? nodeAnalysis.withSkin(t) : withSkin(material as THREE.ShaderMaterial, t), () => onRedraw?.());
   // each drawing picks the detail of every person for its own camera; the shadow and figure maps (overrideMaterial) take the light one
-  const frost = createFrost(renderer, nodeAnalysis?.back ?? backUniforms);
+  const metals = new Map<string, Metal>(); // by surface
+  const frost = createFrost(renderer, nodeAnalysis?.back ?? backUniforms, metals);
   scene.onBeforeRender = (r, _s, camera) => {
     if (!scene.overrideMaterial) frost(scene, camera);
     for (const b of selectionBoxes.children) b.visible = 'tintOf' in b.userData ? (!lights.has(b.userData.tintOf) || !!b.userData.light === lightOn) : !b.userData.of || b.userData.of !== camera.userData.eyesOf; // no box round your own eyes
@@ -184,6 +185,17 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     let m = contentMaterials.get(k);
     if (!m) { m = nodeAnalysis ? nodeAnalysis.asPane(of) : asPane(of as THREE.ShaderMaterial); m.userData.glass = true; contentMaterials.set(k, m); xray(m); }
     return m;
+  }
+  // Any of them on metal: one for each surface, as each has its own picture of what it mirrors.
+  function metalMaterial(of: THREE.Material, s: Surface) {
+    const k = `metal:${s.id}:${of.uuid}`, metal = metals.get(s.id)!;
+    let m = contentMaterials.get(k);
+    if (!m) { m = nodeAnalysis ? nodeAnalysis.asMetal(of, metal.u) : asMetal(of as THREE.ShaderMaterial, metal.u); contentMaterials.set(k, m); xray(m); }
+    return m;
+  }
+  function dropMetal(id: string) {
+    metals.get(id)?.target?.dispose(); metals.delete(id);
+    for (const k of contentMaterials.keys()) if (k.slice(0, k.lastIndexOf(':')) === `metal:${id}`) dropMaterial(k);
   }
   function ndiTexture(name: string) {
     const f = ndiFeed(name), t = new THREE.CanvasTexture(f.canvas);
@@ -306,6 +318,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       m.material = hasPlan(s) ? planMaterial(s!, size) : s?.noLight ? darkMaterial() : s && isGlobe(s) ? globeMaterial(s, size) : contentKey(s) ? contentMaterial(s!, size) : s?.rear ? rearMaterial() : material;
       m.onBeforeRender = useGain as typeof m.onBeforeRender;
       m.layers.set(SURFACE_LAYER);
+      if (isMetal(s)) m.material = metalMaterial(m.material as THREE.Material, s!);
       if (seeThrough(s)) { m.material = paneMaterial(m.material as THREE.Material); panes.add(m); m.layers.enable(PANE_LAYER); }
     });
   }
@@ -339,13 +352,16 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   const seeThrough = (s?: Surface) => (s && takesLight(s) ? s.through ?? 0 : 0); // set to take no light: it blocks it all
 
+  const isMetal = (s?: Surface) => !!s && !isStructure(s.kind) && s.kind !== 'person' && takesLight(s) && !seeThrough(s) && !hasPlan(s) && mirrorOf(s) > 0;
+
   function syncSurface(project: Project, s: Surface) {
     const key = (s.kind === 'model' ? `${s.model!.assetId}:${s.model!.part ?? ''}:${s.model!.without ?? ''}:${s.model!.units}:${s.model!.upAxis}` : `${s.kind}:${s.person ?? ''}:${JSON.stringify(s.params)}:${s.levels ?? ''}:${s.holes ?? ''}`)
-      + `|${!!s.noLight}|${!!seeThrough(s)}|${!!s.rear}|${hasPlan(s) ? s.plan : ''}|${contentKey(s)}|${contentKey(s) || isGlobe(s) ? s.flip ?? '' : ''}`; // new content (or a mirror of it) rebuilds the surface with its material
+      + `|${!!s.noLight}|${!!seeThrough(s)}|${isMetal(s)}|${!!s.rear}|${hasPlan(s) ? s.plan : ''}|${contentKey(s)}|${contentKey(s) || isGlobe(s) ? s.flip ?? '' : ''}`; // new content (or a mirror of it) rebuilds the surface with its material
     let e = surfaces.get(s.id);
     if (!e || e.key !== key) {
-      if (e) dispose(e.root);
+      if (e) { dispose(e.root); dropMetal(s.id); }
       const root = new THREE.Group();
+      if (isMetal(s)) metals.set(s.id, { root, light: () => lights.get(root)?.mesh, u: nodeAnalysis?.mirror() ?? mirrorUniforms(), target: null });
       root.userData.pickId = effectorOfCopy(s.id) ?? s.id; // a click on a live copy picks its effector
       scene.add(root);
       e = { root, key };
@@ -401,7 +417,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     e.root.scale.set(k[0] * fl[0], k[1] * fl[1], k[2] * fl[2]);
     e.root.visible = s.visible;
     e.root.userData.gain = gainOf(s); e.root.userData.shine = shineOf(s); e.root.userData.frost = seeThrough(s) && isFrosted(s) ? Math.tan(Math.min(60, halfOf(s) || 60) * Math.PI / 180) : 0;
-    e.root.userData.through = seeThrough(s); e.root.userData.rear = s.rear;
+    e.root.userData.metal = isMetal(s) ? mirrorOf(s) : 0; e.root.userData.spread = Math.tan(Math.min(60, halfOf(s)) * Math.PI / 180); e.root.userData.through = seeThrough(s); e.root.userData.rear = s.rear;
   }
 
   // A surface that takes no light, a screen's case and border: plain dark, whatever shines on it.
@@ -646,7 +662,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     wantNdi(new Set([...r.surfaces.map((s) => s.visible && s.video), ...litProjectors(p).map((x) => x.pattern === 'video' && x.patternOptions?.video)].flatMap((v) => v && v.ndi ? [v.name] : [])));
     // surfaces (effector copies included; visible already folds in layers and switched-off nodes)
     const ids = new Set(r.surfaces.map((s) => s.id));
-    for (const [id, e] of surfaces) if (!ids.has(id)) { dispose(e.root); surfaces.delete(id); }
+    for (const [id, e] of surfaces) if (!ids.has(id)) { dispose(e.root); dropMetal(id); surfaces.delete(id); }
     // where changed surfaces were and are: only the lenses that see one of these places need a new shadow map
     const surfKeys = new Map(r.surfaces.map((s) => [s.id, JSON.stringify(s)])), touched: THREE.Box3[] = [];
     const sameSurfaces = surfKeys.size === lastSurfaces.size && r.surfaces.every((s) => lastSurfaces.has(s.id));
@@ -909,7 +925,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     wire = on;
     for (const m of [material, darkMat, ...contentMaterials.values()]) if (m) xray(m);
     if (structMat) { structMat.wireframe = on; structMat.needsUpdate = true; }
-    if (!nodeAnalysis) (material as THREE.ShaderMaterial).uniforms.uOpacity.value = on && !inside ? XRAY : 1; // shared by the content materials
+    if (nodeAnalysis) nodeAnalysis.xrayed.value = on && !inside ? 1 : 0; else (material as THREE.ShaderMaterial).uniforms.uOpacity.value = on && !inside ? XRAY : 1; // shared by the content materials
     for (const e of surfaces.values()) xrayEdges(e.root);
     for (const root of lights.keys()) lightEdges(root);
   }
