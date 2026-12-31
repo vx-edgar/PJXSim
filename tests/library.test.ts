@@ -239,5 +239,5 @@ test('Sony and Sharp NEC: true size, every lens has its shape and stands out as 
   expect(wide.throwMin * 200 * 0.0224668 - wide.fit!.nodal!).toBeCloseTo(3.64, 1);
 });
 test('every projector in the library outside the Panasonic range has a 3D body', () => {
-  for (const m of allModels().filter((x) => !x.custom && x.brand !== 'Panasonic' && x.model !== 'UDX-4K40 FLEX')) expect(m.body?.mesh, m.model).toBeTruthy(); // the UDX-4K40 comes with PR 239
+  for (const m of allModels().filter((x) => !x.custom && x.brand !== 'Panasonic')) expect(m.body?.mesh, m.model).toBeTruthy();
 });

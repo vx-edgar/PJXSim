@@ -43,7 +43,7 @@ Two things stay on each device: the **Claude connector**, since its key belongs 
 
 **What it is for:** working in a window arranged like the other apps of your computer or iPad. In the desktop app and on an iPad.
 
-**How to use it:** open **Look › Window style** and pick **Classic** (how PJxSim comes) or **Modern**. The window changes at once, and back again just as easily. Your projects, Home, reports and share previews are the same in both.
+**How to use it:** open **Look › Window style** and pick **Classic** (how PJxSim comes on a computer) or **Modern** (how it comes on an iPad). The window changes at once, and back again just as easily. Your projects, Home, reports and share previews are the same in both.
 
 Modern has the look of the device you are on:
 
@@ -84,15 +84,18 @@ The web version on a computer is always Classic and does not have this setting. 
 
 ## Modern on an iPad
 
-**What it is for:** the whole screen for your stage, with the tools close to your thumbs.
+**What it is for:** the whole screen for your stage, with the tools close to your thumbs. The iPad starts with it.
 
-**How to use it:** open **Settings › Look › Window style** and pick **Modern**.
+**How to use it:** just open PJxSim on the iPad. For the old layout, which the pictures in the other chapters show, open **Settings › Look › Window style** and pick **Classic**.
 
 ![Modern on an iPad](img/28-window-ipad.jpg)
 
 - **The arrow** at the top left goes to Home. The button beside it shows or hides the Scene list, and the one at the top right the inspector. On an 11-inch iPad on its side, one of the two is open at a time.
 - **The line under the project's name** opens everything about the project: save, open, report, share preview, 3D export, options, zones, the project map, the user guide and Settings.
-- **At the top:** the analysis map, the view, **Show** (the eye) and **Arrange**.
+- **At the top:** the analysis map, the view, **Show** (the eye), **Arrange**.
+- **Scene, Layers, Assets:** the open tab shows its name, the others their icon.
+- **The screen follows what you select.** With nothing selected, the inspector and the move tools step aside. A selection brings them back, with its own buttons over the tools: **Through lens**, **Solo** and **Lock aim** for a projector, **View from here** for a person or a seat, **Group**, **Anchor** and **Component** for several items, and **Line**, **Circle**, **Symmetry**, **Duplicate** and **Delete** for whatever can be copied. Close the inspector by hand and it stays closed until you open it again.
+- **While a finger is on the stage,** the bars fade; they return when you lift it.
 - **Assets**, the tab beside Scene and Layers, adds things: models, projectors, surfaces, structures, seats and the library. In Classic this tab is called Add.
 - **At the bottom:** Undo and Redo at the left, the tools and Snap in the middle. Held upright, the tools stand down the left edge.
 - **The lens ring** shows when one projector is selected. Tap **Zoom**, **Shift H**, **Shift V**, **Pan** or **Tilt**, then slide the ring. It ends where the lens ends. One slide is one step for Undo. Pan and Tilt are off while the aim is locked, and the ring makes room while you measure, work on the report or split the view.

@@ -6,15 +6,14 @@ import { glassOf, useGlass } from '../model/focus';
 import { useImageLimits } from '../model/frustum';
 import { chipPart, limitsFor } from '../model/output';
 import type { Projector } from '../model/types';
-import other from './data/other.json';
 
-let BUILT_IN = other as ProjectorModel[];
+let BUILT_IN: ProjectorModel[] = [];
 // Each brand's data is its own chunk, loaded once at start-up before the UI shows (its 3D shapes come later: meshes.ts).
 // In the order the Library lists them; a brand with no file yet is left out.
 const BRANDS = ['panasonic', 'barco', 'christie', 'epson', 'digital-projection', 'sony', 'sharp-nec'];
 const DATA = import.meta.glob<ProjectorModel[]>(['./data/panasonic.json', './data/barco.json', './data/christie.json', './data/epson.json', './data/digital-projection.json', './data/sony.json', './data/sharp-nec.json'], { import: 'default' });
 export async function loadLibrary() {
-  BUILT_IN = [...(await Promise.all(BRANDS.map((b) => DATA[`./data/${b}.json`]?.() ?? []))).flat(), ...other as ProjectorModel[]];
+  BUILT_IN = (await Promise.all(BRANDS.map((b) => DATA[`./data/${b}.json`]?.() ?? []))).flat();
 }
 const KEY = 'customModels';
 let custom: ProjectorModel[] = [];
