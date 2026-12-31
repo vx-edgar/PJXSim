@@ -55,6 +55,8 @@
 - **Collapse all:** a button with two arrows beside the Scene list's filter closes every group, array and structure at once, or opens them all. The inspector's button has the same icon and folds its sections. See [The Scene list](05-selecting.md#the-scene-list).
 - **No more jumps when you move something on the iPad:** a floor plan, or anything else, now stays under your finger or the Pencil when you drag its handles. See [Move](06-moving.md#move).
 - **Settings is always in sight on the iPad:** in the Modern look the wrench beside **Arrange** opens it. See [Modern on an iPad](28-settings.md#modern-on-an-ipad).
+- **Switch device without asking:** open a shared project on your iPad while your Mac still has it, and the Mac saves and releases it by itself. A bar shows how far it is, and then you edit. See [Switch to another device](34-shared-folder.md#switch-to-another-device).
+- **A project left open is released:** after 30 minutes without use, PJxSim saves a shared project and lets the others edit. See [Not used for 30 minutes](34-shared-folder.md#not-used-for-30-minutes).
 
 ## 30 December 2026
 

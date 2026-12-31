@@ -88,9 +88,31 @@ To use a deleted project again, download its file from **Archive** in Google Dri
 
 - **Open to look** shows everything and changes nothing: see [Looking only](#looking-only).
 - **Open a copy** makes your own copy beside it.
-- **Edit here** appears when it is open on another device of yours.
+
+When it is open on another device of your own, nothing is asked: see [Switch to another device](#switch-to-another-device).
 
 ![Someone has it open](img/34-open.jpg)
+
+### Switch to another device
+
+**What it is for:** starting on the Mac and going on with the iPad, or the other way round.
+
+**How to use it:** open the project on the new device, signed in with the same Google account. If you already have it open there to look, press **Edit here** beside its name.
+
+- The old device saves and releases the project by itself. A bar on the new one shows how far it is, and then you edit there. The old device now only looks.
+- It takes from ten seconds up to about a minute when PJxSim is behind other windows, plus the time of the upload.
+- The old device may be asleep, offline or unable to save. After a little over a minute PJxSim tells you so, and you choose: **Try again**, **Open to look**, **Open a copy**, or **Edit here** from the last save. What was not saved stays on the old device, and PJxSim asks there which one to keep.
+- An iPad stops PJxSim while you use another app, so it saves the shared project when you leave it.
+
+![The new device waits while the old one saves and releases](img/34-switch.jpg)
+
+### Not used for 30 minutes
+
+**What it is for:** a project left open on a desk does not keep the others out.
+
+**How to use it:** nothing to do. After 30 minutes without mouse, touch or keys in PJxSim, it saves the shared project and releases it. The note beside its name says so, and anyone can press **Edit**, you too.
+
+- It needs internet and your Google sign-in. Without them your changes stay on the device, and the project is free after about five minutes.
 
 ### Looking only
 
