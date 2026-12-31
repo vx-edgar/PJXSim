@@ -37,3 +37,21 @@ test('a person: shadow, detail by distance, view from their eyes', async ({ page
     return [...document.querySelectorAll('.inspector :is(button,select,input,label.f,label.check), .library :is(button,summary)')].filter((e) => e.getClientRects().length && !helpFor(e)?.known).map((e) => { const n = controlName(e); return `${n.group} › ${n.name}`; }); })).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test('a selected seat does not tint the view from its own eyes, with or without the mouse on it', async ({ page }) => {
+  await page.goto('/?debug');
+  await page.getByRole('button', { name: 'From a preset' }).click();
+  await page.getByRole('button', { name: 'Create project' }).click();
+  await page.waitForFunction(() => !!(window as any).__pjx);
+  await page.evaluate(async () => { const { app } = (window as any).__pjx; if (!app.store.project.value.seats.length) app.actions.addSeat(); app.actions.select([]); await app.vp.sync.whenDrawn(); app.vp.setView({ seat: app.store.project.value.seats[0].id }); });
+  await page.mouse.move(400, 1); await page.waitForTimeout(800);
+  // the average colour of the whole stage
+  const colour = () => page.evaluate(async () => { const { app } = (window as any).__pjx; app.vp.invalidate(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const d = document.createElement('canvas'); d.width = d.height = 32; const x = d.getContext('2d')!; x.drawImage(app.vp.renderer.domElement, 0, 0, 32, 32); const p = x.getImageData(0, 0, 32, 32).data, s = [0, 0, 0]; p.forEach((v, i) => { if (i % 4 < 3) s[i % 4] += v / 1024; }); return s; });
+  const plain = await colour(), off = (c: number[]) => Math.max(...c.map((v, i) => Math.abs(v - plain[i])));
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.seats[0].id]); }); await page.waitForTimeout(400);
+  if (process.env.HOVER_SHOTS) await page.screenshot({ path: `${process.env.HOVER_SHOTS}/seat-view.png` });
+  expect(off(await colour())).toBeLessThan(2);
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([]); app.vp.sync.showHover({ id: app.store.project.value.seats[0].id, locked: false, inside: true }); });
+  expect(off(await colour())).toBeLessThan(2);
+});
