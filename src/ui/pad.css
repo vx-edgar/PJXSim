@@ -59,3 +59,4 @@
 @container page (max-width: 900px) { .modern.ipad.upright:not(.measuring, .split) .toolbar.toolbar { bottom: calc(100vh - 290px); } }
 @container page (max-width: 900px) { .modern.ipad.upright.measuring .history { bottom: 270px; } .modern.ipad.upright.upright.upright.measuring .legend.legend { bottom: 334px; } }
 @container page (max-width: 900px) { .modern.ipad.upright.upright.upright.reporting .legend.legend { bottom: 224px; } }
+.modern.ipad .add-panel .tile { background: var(--soft); border-radius: 14px; } .modern.ipad .add-panel input { background: var(--soft); border-color: transparent; border-radius: 20px; padding-inline: 14px; } /* the Assets tab */

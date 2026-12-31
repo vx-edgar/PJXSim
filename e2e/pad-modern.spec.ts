@@ -21,12 +21,16 @@ test('Modern on a tablet: Classic until chosen there, every control has help, th
   await modern(page); await expect(page.locator('.lens-ring')).toBeVisible(); expect(await missing(page)).toEqual([]);
   expect((await page.locator('.viewport canvas').boundingBox())!.width).toBe(1376); // the stage fills the screen
   const tools = page.getByRole('toolbar', { name: 'Tools' });
-  for (const name of ['Project', 'Analysis', '3D', 'Show', 'Arrange', 'Insert']) {
+  for (const name of ['Project', 'Analysis', '3D', 'Show', 'Arrange']) {
     const b = tools.getByRole('button', { name, exact: true }); await b.tap(); await expect(b).toHaveAttribute('aria-expanded', 'true');
     expect(await missing(page), name).toEqual([]);
     const list = (await page.locator('.mtools .menu-list').boundingBox())!; expect(list.y + list.height, name).toBeLessThanOrEqual(1032); expect(list.x + list.width, name).toBeLessThanOrEqual(1376);
     await page.keyboard.press('Escape');
   }
+  await page.getByRole('tab', { name: 'Assets' }).tap(); expect(await missing(page)).toEqual([]);
+  const things = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces.length), was = await things();
+  await page.locator('.tiles').getByRole('button', { name: 'Surface', exact: true }).tap(); await page.getByRole('group', { name: 'Surface', exact: true }).getByRole('button').first().tap();
+  expect(await things()).toBe(was + 1);
   await tools.getByRole('button', { name: 'Project', exact: true }).tap(); await page.getByRole('menuitem', { name: 'Settings' }).tap();
   await settingsRow(page, 'Window style'); await page.getByRole('radio', { name: 'Classic' }).tap();
   await expect(page.locator('.modern')).toHaveCount(0);

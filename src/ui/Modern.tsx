@@ -173,7 +173,7 @@ const valueOf = (id: string) => {
 };
 
 export function Modern() {
-  useEffect(() => { if (leftTab.value === 'add') leftTab.value = 'scene'; sectionValue.value = valueOf; return () => { sectionValue.value = null; }; }, []); // new things are under Insert
+  useEffect(() => { if (!pad() && leftTab.value === 'add') leftTab.value = 'scene'; sectionValue.value = valueOf; return () => { sectionValue.value = null; }; }, []); // new things are under Insert, on the iPad in the Assets tab
   if (pad()) return <PadTools />;
   return <>
     <header class="mtop">{!mac() && <AppLogo />}<MenuBar />{!mac() && <Title />}<div class="notes"><ProjectNotes /><AppNotes /></div></header>
