@@ -1042,3 +1042,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Select a wall and press **M**, **R**, then **E**: the handles are a deep red, green and blue, not pastel. Drag one: it turns bright and the others fade.
 - [ ] The same on the iPad with the solid handles.
+
+## Dimensions keep their size (31 December)
+
+- [ ] Measure a wall with **T**, then zoom far out and close in: the text and arrows stay the same size. The same in Top and Front, and on the iPad.
