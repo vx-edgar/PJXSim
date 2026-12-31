@@ -39,6 +39,7 @@ export const IconMirror = I('M8 1.5v13M6 4 2 12h4zM10 4l4 8h-4z');
 export const IconReport = I('M4 1.5h5.5L12.5 4.5V14.5h-8.5zM9 1.5v3.5h3.5M6.5 8.5h4M6.5 11h4');
 export const IconClientFile = I('M1.5 3h13v10h-13zM1.5 5.8h13M6.5 7.6l3.5 1.9-3.5 1.9z');
 export const IconExport = I('M8 10V1.5M5 4.5l3-3 3 3M3 7.5v6.5h10V7.5');
+export const IconDownload = I('M8 1.5V10M5 7l3 3 3-3M3 11v3h10v-3');
 export const IconSave = I('M2.5 2.5h9l2 2v9h-11zM5 2.5v3.5h5V2.5M5 13.5v-4h6v4');
 export const IconSaveAs = I('M7 13.5H2.5v-11h9l2 2V7M5 2.5v3.5h5V2.5M8.5 14l.6-2.3 4-4 1.7 1.7-4 4z');
 export const IconOpen = I('M2 4h4.5l1 1.5H14V13H2zM2 7.5h12');

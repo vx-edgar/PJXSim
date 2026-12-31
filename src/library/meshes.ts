@@ -1,9 +1,11 @@
 // Simplified projector bodies and lenses, made from manufacturers' public 3D CAD by tools/library/ (our own
 // low-poly meshes, about 8,000 triangles a body). Each brand is one file, public/library/<brand>-meshes.json, read the
-// first time one of its shapes is asked for: a plain case stands in until then, and `meshesIn` says when to draw again.
+// first time one of its shapes is asked for: a box of its true size stands in until then, and `meshesIn` says when to draw again.
+// Only Panasonic comes with the app; the others are downloads, kept on the device by brands.ts.
 // Body meshes: case centre at the origin, lens towards -Z. Lens meshes: origin on the axis at the lens front.
 import * as THREE from 'three';
 import { signal } from '@preact/signals';
+import library from 'virtual:library-files';
 
 export interface Packed { q: number; p: string; i: string; i32?: boolean }
 const FILES: Record<string, string> = { pana: 'panasonic', barco: 'barco', christie: 'christie', epson: 'epson', digital: 'digital-projection', sony: 'sony', sharp: 'sharp-nec' }; // the first word of a mesh key -> its file
@@ -21,15 +23,25 @@ export async function packedMeshes(keys: Set<string>) {
 }
 
 export const meshesIn = signal(0); // how many brands' files have been read
+// Brands whose shapes this device has: until one is downloaded, its projectors stay boxes and nothing is asked for.
+export const onDevice = signal<ReadonlySet<string>>(new Set(['panasonic']));
+export const brandOf = (key?: string) => { const f = key && FILES[key.split('-')[0]]; return f && library.files[f] ? f : undefined; }; // the download this shape is in; none when it comes with the app
+export type Meshes = Record<string, Packed>;
+let read = async (f: string): Promise<Meshes> => {
+  const r = await fetch(`${import.meta.env.BASE_URL}library/${f}-meshes.json`);
+  return r.ok ? (await r.json()).meshes : {};
+};
+export const readWith = (fn: (f: string, shipped: typeof read) => Promise<Meshes>) => { const shipped = read; read = (f) => fn(f, shipped); };
+let sizes: Record<string, number[]> = {};
+export const loadSizes = async () => { sizes = (await import('virtual:library-sizes')).default; }; // once, before anything is drawn
+export const sizeOf = (key: string): number[] | undefined => sizes[key];
+
 const files = new Map<string, Promise<void>>(), reading = new Set<string>();
 function ask(key: string) {
   const f = FILES[key.split('-')[0]];
-  if (!f || packed.has(key)) return;
+  if (!f || packed.has(key) || !onDevice.peek().has(f)) return;
   if (!files.has(f)) { reading.add(f); files.set(f, (async () => {
-    try {
-      const r = await fetch(`${import.meta.env.BASE_URL}library/${f}-meshes.json`);
-      if (r.ok) addMeshes((await r.json()).meshes);
-    } catch (e) { console.warn('library meshes', f, e); } // the plain case shapes still work
+    try { addMeshes(await read(f)); } catch (e) { console.warn('library meshes', f, e); } // the boxes still work
     reading.delete(f); meshesIn.value++;
   })()); }
   return files.get(f);

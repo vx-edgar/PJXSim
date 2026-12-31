@@ -1,6 +1,7 @@
 // Built-in projector library (public spec sheets, Panasonic first) plus the user's own models in IndexedDB.
 import { get, set } from 'idb-keyval';
 import { insideShift } from '../model/shift';
+import { missingFor } from './brands';
 import type { LensSpec, ProjectorModel } from './types';
 import { glassOf, useGlass } from '../model/focus';
 import { useImageLimits } from '../model/frustum';
@@ -19,6 +20,7 @@ const KEY = 'customModels';
 let custom: ProjectorModel[] = [];
 
 export const allModels = (): ProjectorModel[] => [...BUILT_IN, ...custom];
+export const onDeviceModels = () => allModels().filter((m) => !missingFor(m)); // what the lists offer: a brand that is not downloaded has one line instead
 
 export function searchModels(q: string, f: { brand?: string; minLumens?: number; minResX?: number } = {}) {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -63,7 +65,7 @@ export async function importCustomModels(json: string): Promise<number> {
 }
 
 // Library lenses that can do this throw ratio and shift: the same projector first, then the same brand, then others.
-export function suggestLenses(p: { throwRatio: number; shiftH: number; shiftV: number; brand: string; resX?: number; resY?: number; ref: { modelId: string | null } }, models = allModels(), max = 6) {
+export function suggestLenses(p: { throwRatio: number; shiftH: number; shiftV: number; brand: string; resX?: number; resY?: number; ref: { modelId: string | null } }, models = onDeviceModels(), max = 6) {
   const fits = (m: ProjectorModel, lens: LensSpec) => {
     const l = p.resX && p.resY && m.id === p.ref.modelId ? limitsFor(lens, chipPart({ resX: p.resX, resY: p.resY }, m)) : lens;
     return p.throwRatio >= l.throwMin - 1e-9 && p.throwRatio <= l.throwMax + 1e-9 && insideShift(l, p.shiftH, p.shiftV);
