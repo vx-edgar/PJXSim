@@ -12,6 +12,7 @@ import { app, deg, rad, fmt, ndiPick, openWarp, overlay, symmetryTarget } from '
 import { looking } from '../drive/config';
 import { openSpread } from './SpreadPicker';
 import { Num, Slider, Group, Sub, SectionKind } from './fields';
+import { LensSelect } from './LensSelect';
 import { SECTIONS, isOpen, kindOf, setAllOpen, type Kind } from './sections';
 import { IconTrash, IconFrame, IconChevron } from './icons';
 import { BoxNote, BrandLine, missingBrands } from './Brands';
@@ -21,7 +22,7 @@ import type { ProjectorModel } from '../library/types';
 import { basis, changeModel, clampToLens, startThrow } from '../model/projector';
 import { dot, sub } from '../core/vec';
 import { rayDirection, imageSizeAt, imageOutside } from '../model/frustum';
-import { outputName, outputOf, outputsOf, sameShape, setOutput, shapeName, shapesOf, type Output } from '../model/output';
+import { chipPart, outputName, outputOf, outputsOf, sameShape, setOutput, shapeName, shapesOf, type Output } from '../model/output';
 import { atLength, formatDistance } from '../scene/measure-math';
 import { patternOptions, COLOURED, DEFAULT_PATTERN, SURFACE_PATTERN_COLOUR } from '../analysis/patterns';
 import { PatternButton } from './PatternPanel';
@@ -511,17 +512,17 @@ function ProjectorFields({ p }: { p: Projector }) {
         edit<Projector>(p.id, 'Change model', (x) => Object.assign(x, projector, { id: x.id }));
       }} />
       <BoxNote mesh={p.hardware?.body.mesh} />
-      <label class="f"><span>Lens</span>
-        <select class="field" disabled={!custom && !!model?.lenses.find((l) => l.id === p.ref.lensId)?.builtIn} value={custom ? 'custom' : p.ref.lensId ?? ''} onChange={(e) => {
-          if (e.currentTarget.value === 'custom') { setWarn(null); return edit<Projector>(p.id, 'Custom lens', (x) => Object.assign(x, { lensName: 'Custom lens', ref: { ...x.ref, lensId: 'custom' }, limits: CUSTOM_LIMITS })); }
+      <LensSelect model={model} value={custom ? 'custom' : p.ref.lensId ?? ''} disabled={!custom && !!model?.lenses.find((l) => l.id === p.ref.lensId)?.builtIn}
+        now={p.throwRatio * (model ? chipPart(p, model).w : 1)} onPick={(id) => {
+          if (id === 'custom') { setWarn(null); return edit<Projector>(p.id, 'Custom lens', (x) => Object.assign(x, { lensName: 'Custom lens', ref: { ...x.ref, lensId: 'custom' }, limits: CUSTOM_LIMITS })); }
           if (!model) return;
-          const { projector, clamped } = changeModel(p, model, e.currentTarget.value);
+          const { projector, clamped } = changeModel(p, model, id);
           setWarn(clamped.length ? `The new lens can't keep the old ${clamped.map((c) => CLAMP_TEXT[c]).join(', ')}: set to its nearest limit.` : null);
           edit<Projector>(p.id, 'Change lens', (x) => Object.assign(x, projector, { id: x.id }));
-        }}>{model?.lenses.map((l) => <option key={l.id} value={l.id}>{l.name} ({l.throwMin === l.throwMax ? l.throwMin : `${l.throwMin}–${l.throwMax}`}:1)</option>)}
-          {!model && !custom && <option value="">{p.lensName}</option>}
-          {model && !custom && p.ref.lensId && !model.lenses.some((l) => l.id === p.ref.lensId) && <option value={p.ref.lensId}>{p.lensName} (old, pick it again)</option>}
-          <option value="custom">Custom lens (no limits)</option></select></label>
+        }}>
+        {!model && !custom && <option value="">{p.lensName}</option>}
+        {model && !custom && p.ref.lensId && !model.lenses.some((l) => l.id === p.ref.lensId) && <option value={p.ref.lensId}>{p.lensName} (old, pick it again)</option>}
+      </LensSelect>
       {model && <OutputFields list={[p]} model={model} set={(label, r, o) => edit<Projector>(p.id, label, (x) => Object.assign(x, setOutput(p, model, r ?? sameShape(p, o!)), { id: x.id }))} />}
       {warn && <p class="warn" role="status">{warn}</p>}
       <StackFields ids={[p.id]} image={img} />

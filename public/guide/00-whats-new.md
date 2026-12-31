@@ -2,6 +2,7 @@
 
 ## 31 December 2026
 
+- **A clearer lens list:** **Lens** in the inspector now lists the shortest throw first and draws the zoom range of each lens on one scale, with a dashed line at your throw ratio. The library and the preset window use the same order. See [Model and lens](14-projector-settings.md#model-and-lens).
 - **A smaller app, brands on demand:** only Panasonic comes with PJxSim. Barco, Christie, Epson, Digital Projection, Sony and Sharp NEC are downloads of 1 to 5 MB in the library, kept on your device. Until then their projectors are boxes of their true size. If you had them before this update, download each brand you use once. See [Download a brand](13-adding-projectors.md#download-a-brand).
 - **Modern on the iPad:** the iPad now opens with a new look. The 3D view fills the screen, and the tools follow what you select: a projector brings a **lens ring** for zoom, shift, pan and tilt. For the old layout pick **Classic** under **Settings › Look › Window style**. See [Modern on an iPad](28-settings.md#modern-on-an-ipad).
 - **Nothing hidden in the Modern look on a Mac:** **Settings**, **Home**, **Open**, **Undo**, **Redo**, **Report** and **Share** are buttons with their names in one tool bar, and the views, **Grid**, **Beams**, **Blend** and the other switches are back over the stage. See [Window style](28-settings.md#window-style).

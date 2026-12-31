@@ -188,7 +188,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   Brand: { tip: 'Filter by brand' },
   'library.brand': { name: 'Download a brand', tip: 'Get the 3D shapes of this brand', desc: 'Only Panasonic comes with the app, so it stays small. This gets another brand once, needs internet, and keeps it on this device for use offline. Until then its projectors in a project are boxes of their true size, with the same light, throw and figures.' },
   'library.series': { name: 'Series', tip: 'Click to fold or unfold this series', desc: 'The maker\'s own series name and product group, as on its lineup page. The number is how many models of the series are in the list. Series start folded; a search opens those with a match.' },
-  'library.model': { name: 'Projector model', tip: 'Add with its first lens', desc: 'Adds this projector in front of the view with its default lens. Click a lens below to add it with that lens.' },
+  'library.model': { name: 'Projector model', tip: 'Add with its standard lens', desc: 'Adds this projector in front of the view with its default lens. Click a lens below to add it with that lens.' },
   'library.lens': { name: 'Lens', tip: 'Add the projector with this lens', desc: 'The numbers are the throw ratio range: distance ÷ image width.' },
   Cameras: { tip: 'What the calibration cameras see', key: '@cameras', desc: 'Colours each surface by the camera that sees it, striped where two or more do, red stripes where something hides it.' },
   'library.camera': { name: 'Calibration camera', tip: 'Add this camera at 0, 0, 0, or in the selected anchor', desc: 'Adds the kit with VIOSO\'s published field of view and pixels. Move it into place, then hold Alt and click a surface to aim it. Hang it from a truss with Child of.' },
@@ -252,7 +252,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
 
   // ---------- inspector: projector
   'Projector › Model': { tip: 'Projector model from the library', desc: 'Sets lumens, resolution and the available lenses. If the old zoom or shift doesn\'t fit the new lens, it moves to the nearest limit.' },
-  'Projector › Lens': { tip: 'Lens, with its throw range', desc: '"Custom lens" removes the limits so you can plan what a lens would need; the library then lists lenses that can do it.' },
+  'Projector › Lens': { tip: 'Lens, with its throw range', desc: 'The list runs from the shortest throw to the longest, each bar the zoom range of a lens; a dot is a lens without zoom. The dashed line is the throw ratio now: a bar it crosses can keep your image. "Custom lens" removes the limits so you can plan what a lens would need; the library then lists lenses that can do it.' },
   'Projector › Resolution': { tip: 'What the projector sends out: native, or with pixel shifting', desc: 'The output resolutions on the maker\'s sheet. With pixel shifting on (Panasonic: Quad Pixel Drive) a WUXGA chip shows 4K. It changes the pixel size, never the image size. Projectors with one resolution show it here.' },
   'Projector › Aspect ratio': { tip: 'Shape of the image: 16:10, 16:9 or 4:3', desc: 'Another shape than the chip\'s own uses only part of the chip: the image gets lower or narrower at the same zoom, with less light, and the lens\'s throw range changes with it, as in the maker\'s sheet.' },
   'Throw ratio': { tip: 'Distance ÷ image width', desc: 'Zoom. A lower number gives a wider image at the same distance. Limited to the lens range.' },
