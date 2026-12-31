@@ -95,6 +95,7 @@ export const IconList = I('M2.5 4h1M6 4h7.5M2.5 8h1M6 8h7.5M2.5 12h1M6 12h7.5');
 export const IconLayoutOne = I('M2 3h12v10H2z');
 export const IconLayoutTwo = I('M2 3h12v10H2zM8 3v10');
 export const IconLayoutStack = I('M2 3h12v10H2zM2 8h12');
+export const IconEnter = I('M6 2.5H2v11h12V9M7.5 8.5 14 2M9.5 2H14v4.5'); // into the group
 export const IconLayoutFour = I('M2 3h12v10H2zM8 3v10M2 8h12');
 
 /** The app icon (src-tauri/icons/icon.svg) without its rounded square. */

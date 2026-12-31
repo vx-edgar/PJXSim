@@ -1,7 +1,7 @@
 // Copy / cut / paste / duplicate payloads. Pure data, unit-tested.
 import { assetsOf } from './picture';
 import type { CalCamera, Effector, Instance, Project, Projector, SceneNode, Seat, Surface, Vec3 } from './types';
-import { descendants, folderOf, makeMaster } from './scene';
+import { ancestors, descendants, folderOf, groupAround, makeMaster, nestsInItself } from './scene';
 import { newId } from '../core/ids';
 
 // What copy / cut / duplicate carry: elements, nodes with everything under them, effectors whose sources come along.
@@ -20,6 +20,7 @@ export function collectClip(p: Project, ids: string[], cut = false): Clip {
   const linked = p.nodes.filter((n) => n.component && take.has(n.id) && (!cut || p.instances.some((i) => i.componentId === n.id && !take.has(i.id))));
   const copies: Instance[] = [];
   for (const n of linked) {
+    if (ancestors(p, n).some((a) => linked.includes(a as SceneNode))) continue; // a component inside one of them comes with it
     for (const x of [n, ...descendants(p, n.id)]) take.delete(x.id);
     copies.push({ id: n.id, name: n.name, componentId: n.id, position: [...n.position], rotation: [...n.rotation], visible: n.visible, pivot: n.pivot,
       ...(n.scale && { scale: [...n.scale] as Vec3 }), ...(n.parentId && { parentId: n.parentId }) }); // id only names it in the clip; paste gives a new one
@@ -40,15 +41,27 @@ export function collectClip(p: Project, ids: string[], cut = false): Clip {
 
 export const itemsOf = (c: Clip) => [...c.surfaces, ...c.projectors, ...c.seats, ...c.cameras, ...c.nodes, ...c.effectors, ...c.instances];
 // What the clip's projectors sit in and would leave or stay in when copied: anchors, groups, structures and arrays outside the clip.
-export function holdersOf(p: Project, clip: Clip): string[] {
+export function holdersOf(p: Project, clip: Clip, open: string | null = null): string[] { // open: the group being worked in, where a copy simply stays
   if (!clip.projectors.length) return [];
   const inClip = new Set(itemsOf(clip).map((x) => x.id)), names = new Set<string>();
   for (const x of itemsOf(clip)) {
     if (x.parentId && inClip.has(x.parentId)) continue;
     const f = folderOf(p, x.parentId);
-    for (const h of [...(f ? [f] : []), ...p.effectors.filter((e) => !inClip.has(e.id) && e.sourceIds.includes(x.id))]) names.add(h.name);
+    for (const h of [...(f && f.id !== open ? [f] : []), ...p.effectors.filter((e) => !inClip.has(e.id) && e.sourceIds.includes(x.id))]) names.add(h.name);
   }
   return [...names];
+}
+// Paste goes where the person works, like SketchUp: into the open group, or out to the scene when nothing is open. An anchor on that same
+// level keeps its items. Null: the clip stays with what holds the originals.
+export function pasteInto(p: Project, clip: Clip, open: string | null): { parentId?: string } | null {
+  const inClip = new Set(itemsOf(clip).map((x) => x.id)), tops = itemsOf(clip).filter((x) => !x.parentId || !inClip.has(x.parentId));
+  return tops.every((x) => (x.parentId && folderOf(p, x.parentId) ? groupAround(p, x) : null) === open) ? null : { parentId: open ?? undefined };
+}
+// Puts items in a folder, or takes them out of all; false when a component would end up inside itself, and then they go to the scene. Mutates the draft.
+export function putIn(d: Project, ids: string[], parentId?: string): boolean {
+  const ok = !nestsInItself(d, ids, parentId);
+  for (const x of itemsOf(d as Clip)) if (ids.includes(x.id)) { if (parentId && ok) x.parentId = parentId; else delete x.parentId; }
+  return ok;
 }
 // Takes these items out of whatever holds them. `standIn` (old id → new id) takes their place as an array's source.
 export function release(d: Project, ids: string[], standIn: Record<string, string> = {}) {
