@@ -64,7 +64,13 @@ test('the screen follows the selection: its own buttons, the inspector and the t
   const n = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces.length), was = await n(); await can('Duplicate').tap(); expect(await n()).toBe(was + 1); await can('Delete').tap(); expect(await n()).toBe(was);
   await expect(inspector).toBeHidden(); // nothing left selected
   await pick('surfaces'); await page.getByRole('button', { name: 'Inspector', exact: true }).tap(); await pick('none'); await pick('surfaces'); await expect(inspector).toBeHidden(); // closed by hand: stays closed
-  await page.mouse.move(700, 500); await page.mouse.down(); await expect(page.locator('.app.held')).toHaveCount(1); await page.mouse.up(); await expect(page.locator('.app.held')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Inspector', exact: true }).tap(); await expect(inspector).toBeVisible();
+  const seen = (what: string) => page.locator(what).evaluate((e) => +getComputedStyle(e).opacity), panels = ['aside.left', 'aside.right', '.mtitle', '.toolbar'];
+  await page.mouse.move(620, 170); await page.mouse.down(); await page.mouse.move(660, 190, { steps: 4 }); // clear of the wall and its handles
+  for (const what of panels) await expect.poll(() => seen(what), what).toBeCloseTo(0.12, 2);
+  await page.evaluate(() => { (window as any).__pjx.handles.dispatchEvent({ type: 'dragging-changed', value: true }); }); await expect.poll(() => seen('aside.right')).toBe(1); // a handle in hand: its figures stay
+  await page.evaluate(() => { (window as any).__pjx.handles.dispatchEvent({ type: 'dragging-changed', value: false }); });
+  await page.mouse.up(); for (const what of panels) await expect.poll(() => seen(what), what).toBe(1);
   await page.getByRole('tab', { name: 'Layers' }).tap(); await expect(page.locator('.tabs span:visible')).toHaveText(['Layers']);
 });
 

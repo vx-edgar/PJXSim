@@ -75,3 +75,7 @@ export function suggestLenses(p: { throwRatio: number; shiftH: number; shiftV: n
     .sort((a, b) => rank(a.model) - rank(b.model) || (a.lens.throwMax - a.lens.throwMin) - (b.lens.throwMax - b.lens.throwMin))
     .slice(0, max);
 }
+
+// Lenses in the order every list shows them: shortest throw first. The model's own order stays, its first lens is the one a new projector gets.
+export const byThrow = (lenses: LensSpec[]) => [...lenses].sort((a, b) => a.throwMin - b.throwMin || a.throwMax - b.throwMax);
+export const throwText = (l: LensSpec) => (l.throwMin === l.throwMax ? `${l.throwMin}` : `${l.throwMin}–${l.throwMax}`);

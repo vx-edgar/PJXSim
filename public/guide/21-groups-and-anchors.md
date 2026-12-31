@@ -27,14 +27,25 @@ Drag a row onto the group in the Scene list to add it, or choose the group under
 
 **How to use it**
 
-1. **Double-click** the group or model in the view, or select it and press **Edit group** in the inspector. A blue box shows that it is open.
+1. **Double-click** the group or model in the view, or select it and press **Enter** or **Edit group** (in the inspector, or on a right-click). A blue box shows that it is open, and in Coverage the rest of the scene steps back. Double-clicking the group in the Scene list opens it too.
 2. Click an item or model part to select it. **Shift-click** adds more. Change them in the inspector, or move them.
-3. For a group inside the group, double-click again.
-4. Press **Esc**, click outside, or press **Close group** to go back out, one group at a time.
+3. For a group inside the group, double-click again. The bar at the top shows where you are, for example **Booth › Bar**.
+4. Press **Esc**, click outside, or press **Close group** to go back out, one group at a time. Or click a name in the bar to go straight back to that group.
 
 ![One part selected inside an open model](img/21-inside.jpg)
 
-**All** at the bottom of the left panel selects everything in the open group.
+**All** at the bottom of the left panel selects everything in the open group. A group you empty is removed when you leave it.
+
+## Groups inside groups
+
+**What it is for:** building big things from small ones, such as shelves in a booth in a hall, as in SketchUp.
+
+**How to use it**
+
+1. Select groups and items together and press **Group**: the groups stay whole inside the new one. Inside an open group, a new group stays in it.
+2. While a group is open, everything you **add**, **import** or **paste** goes into it. A new item starts at the group's own centre.
+3. To move an item into a group: **Cut** it, open the group, **Paste**. To take it out: cut it, close the group, paste. It stays on the same spot. Dragging its row in the Scene list does the same.
+4. **Ungroup** takes only the outer group apart. The groups inside stay.
 
 ## Anchor
 

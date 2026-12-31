@@ -75,8 +75,8 @@ test('Modern on a Mac: chosen in Settings, everything works from its menus, and 
   await pill.getByRole('button', { name: 'Solo' }).click(); await expect(pill.getByRole('button', { name: 'Solo' })).toHaveAttribute('aria-pressed', 'true'); await pill.getByRole('button', { name: 'Solo' }).click();
   await pill.getByRole('button', { name: 'Line' }).click(); await expect(page.getByRole('dialog', { name: 'Array spread' })).toBeVisible(); await page.getByRole('button', { name: 'Cancel' }).click();
   await act(page, 'a.actions.select([p.projectors[0].id, p.surfaces[0].id])'); await expect(names).toHaveText(['Group', 'Anchor', 'Component', ...COPY]);
-  await pill.getByRole('button', { name: 'Group' }).click(); await expect(names).toHaveText(['Ungroup', 'Component', ...COPY]);
-  await pill.getByRole('button', { name: 'Component' }).click(); await expect(names).toHaveText(['Place a copy', 'Explode', ...COPY]); expect(await missing(page)).toEqual([]);
+  await pill.getByRole('button', { name: 'Group' }).click(); await expect(names).toHaveText(['Edit group', 'Ungroup', 'Component', ...COPY]);
+  await pill.getByRole('button', { name: 'Component' }).click(); await expect(names).toHaveText(['Edit component', 'Place a copy', 'Explode', ...COPY]); expect(await missing(page)).toEqual([]);
   await pill.getByRole('button', { name: 'Place a copy' }).click(); await expect(names.filter({ hasText: 'Make unique' })).toBeVisible();
   await act(page, "a.store.undo(); a.store.undo(); a.store.undo(); a.actions.select([a.store.project.value.projectors[0].id]); a.actions.addEffector('line', 'x', 'start')"); await expect(names).toHaveText(['Bake', ...COPY]); expect(await missing(page)).toEqual([]);
   await act(page, 'a.store.undo()');

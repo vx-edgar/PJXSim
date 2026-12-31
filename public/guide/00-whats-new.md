@@ -2,6 +2,7 @@
 
 ## 31 December 2026
 
+- **A clearer lens list:** **Lens** in the inspector now lists the shortest throw first and draws the zoom range of each lens on one scale, with a dashed line at your throw ratio. The library and the preset window use the same order. See [Model and lens](14-projector-settings.md#model-and-lens).
 - **A smaller app, brands on demand:** only Panasonic comes with PJxSim. Barco, Christie, Epson, Digital Projection, Sony and Sharp NEC are downloads of 1 to 5 MB in the library, kept on your device. Until then their projectors are boxes of their true size. If you had them before this update, download each brand you use once. See [Download a brand](13-adding-projectors.md#download-a-brand).
 - **Modern on the iPad:** the iPad now opens with a new look. The 3D view fills the screen, and the tools follow what you select: a projector brings a **lens ring** for zoom, shift, pan and tilt. For the old layout pick **Classic** under **Settings › Look › Window style**. See [Modern on an iPad](28-settings.md#modern-on-an-ipad).
 - **Nothing hidden in the Modern look on a Mac:** **Settings**, **Home**, **Open**, **Undo**, **Redo**, **Report** and **Share** are buttons with their names in one tool bar, and the views, **Grid**, **Beams**, **Blend** and the other switches are back over the stage. See [Window style](28-settings.md#window-style).
@@ -17,8 +18,10 @@
 - **Modern on Windows, closer to Classic:** every button is back where Classic has it, with its name under it: the file buttons on the left, **Anchor** to **Duplicate** in the middle, and the views and maps over the stage. The panels, Settings and Home have the soft sheets and cards of Windows 11. See [Window style](28-settings.md#window-style).
 - **Dots above the maximum:** in Brightness, Pixel size and Pixel density, whatever is above the maximum of the scale is dotted, in the 3D view, the reports and the share preview. The legend shows how much of the surface that is. See [The legend](18-analysis.md#the-legend).
 - **Your own projectors, up to date at once:** a projector you delete, save or import in the library now leaves or enters the list right away. Before, it stayed as it was until you closed and opened the row. See [Make your own](17-own-projectors.md).
+- **Groups inside groups work like SketchUp:** while a group is open, what you add or paste goes into it, the rest of the scene steps back, and the bar at the top shows the way back out. **Enter** or a right-click opens a group. Components can hold copies of other components. See [Groups inside groups](21-groups-and-anchors.md#groups-inside-groups).
 - **Shift sliders back in the Modern look:** on the Mac and the iPad, **Shift horizontal** and **Shift vertical** have their sliders again, with the range, the value and the round arrow that puts them back to 0, as on Windows and in Classic. **Throw ratio** shows its value beside its slider again. See [Zoom and lens shift](14-projector-settings.md#zoom-and-lens-shift).
 - **Reset on the lens ring:** right-click a value, or tap it twice on the iPad, and it goes back to its default. See [The lens ring](14-projector-settings.md#the-lens-ring).
+- **The panels fade too on the iPad:** in Modern, while you orbit or pan, the Scene list and the inspector now fade with the bars, and return when you lift your finger. See [Modern on an iPad](28-settings.md#modern-on-an-ipad).
 - **Stronger handle colours:** the Move, Rotate and Scale handles are a deeper red, green and blue, and the one you hold turns bright. See [Move, Rotate and Scale](06-moving.md).
 
 ## 30 December 2026

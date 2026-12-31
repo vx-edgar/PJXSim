@@ -17,7 +17,7 @@ import { IconPaste, IconLock, IconUnlock, IconAimLock, IconAimUnlock, IconPlus, 
 import { IconFilter } from './section-icons';
 import { formatDistance } from '../scene/measure-math';
 import { clearance } from './Clearance';
-import { sortedChildren, withContents, isCamera, isNode, isEffector, viewLayerOn, activeViewLayer, type Posed } from '../model/scene';
+import { canOpen, sortedChildren, withContents, isCamera, isNode, isEffector, viewLayerOn, activeViewLayer, type Posed } from '../model/scene';
 import { isStructure } from '../model/structures';
 import { headOf, KINDS, onlyMeasures, type Kind } from '../model/pick';
 import { stored } from '../core/platform';
@@ -203,11 +203,12 @@ function SceneList() {
         {rows.map(({ x, depth }) => {
           const on = inSel.has(x.id), folder = isFolder(x), open = filtering || !closed.has(x.id);
           const dz = drop?.id === x.id ? drop.where : null, head = depth ? undefined : heads.get(x.id);
+          const inside = store.open.value === x.id; // the group being worked in
           const warn = clearance.value?.issues.some((i) => i.id === x.id);
-          return once(x, [depth, on, open, dz, head?.name, head?.items.length, warn], () => (<Fragment key={x.id}>
+          return once(x, [depth, on, open, dz, head?.name, head?.items.length, warn, inside], () => (<Fragment key={x.id}>
             {head?.name && <li role="none" class="tree-head"><span>{head.name}</span><span>{head.items.length}</span></li>}
             <li role="treeitem" aria-selected={on} aria-expanded={folder ? open : undefined}
-              class={`row ${on ? 'on' : ''} ${isOff(x) || !viewLayerOn(p, x as { viewLayerId?: string }) ? 'off' : ''} ${dz ? `drop-${dz}` : ''}`} style={{ paddingLeft: rem(4 + depth * 14) }} draggable
+              class={`row ${on ? 'on' : ''} ${isOff(x) || !viewLayerOn(p, x as { viewLayerId?: string }) ? 'off' : ''} ${dz ? `drop-${dz}` : ''} ${inside ? 'inside' : ''}`} style={{ paddingLeft: rem(4 + depth * 14) }} draggable
               onPointerDown={(e) => press(e, x)} onContextMenu={(e) => { e.preventDefault(); menu(e, x); }}
               onDragStart={(e) => { e.dataTransfer!.setData(DRAG, JSON.stringify(dragIds(x.id))); e.dataTransfer!.effectAllowed = 'move'; }}
               onDragOver={(e) => { if (!e.dataTransfer?.types.includes(DRAG)) return; e.preventDefault(); e.stopPropagation(); const w = zone(e, x); if (dz !== w) setDrop({ id: x.id, where: w }); }}
@@ -215,7 +216,7 @@ function SceneList() {
               onDrop={(e) => { e.preventDefault(); e.stopPropagation(); const w = zone(e, x); setDrop(null); actions.moveInList(JSON.parse(e.dataTransfer!.getData(DRAG)), x.id, w); }}>
               {folder ? <button class="btn icon ghost twisty" data-help="scene.folder" aria-label={open ? `Close ${nameOf(x)}` : `Open ${nameOf(x)}`} onClick={() => toggleOpen(x.id)}><IconChevron size={14} /></button> : <span class="twisty" />}
               {layerDot(x, p)}
-              <button class="row-main" data-help="scene.row" aria-pressed={on} onClick={(e) => now.current.click(e, x.id)} onDblClick={() => { if (!selectMany.value) actions.frameSelection(); }}>
+              <button class="row-main" data-help="scene.row" aria-pressed={on} onClick={(e) => now.current.click(e, x.id)} onDblClick={() => { if (selectMany.value) return; actions.frameSelection(); if (canOpen(app.store.project.value, x.id)) { actions.openComponent(x.id); refreshHandles(); } }}>
                 {icon(x, p)}<span class="row-name">{nameOf(x)}</span>
                 {warn && <span class="warn-inline" data-help="clearance.mark" title="Too close to something: see the clearance check">⚠</span>}
               </button>
