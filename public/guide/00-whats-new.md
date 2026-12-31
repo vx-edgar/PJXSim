@@ -2,7 +2,7 @@
 
 ## 31 December 2026
 
-- **A smaller app, brands on demand:** only Panasonic comes with PJxSim. Barco, Christie, Epson and Digital Projection are downloads of 2 to 5 MB in the library, kept on your device. Until then their projectors are boxes of their true size. If you had them before this update, download each brand you use once. See [Download a brand](13-adding-projectors.md#download-a-brand).
+- **A smaller app, brands on demand:** only Panasonic comes with PJxSim. Barco, Christie, Epson, Digital Projection, Sony and Sharp NEC are downloads of 1 to 5 MB in the library, kept on your device. Until then their projectors are boxes of their true size. If you had them before this update, download each brand you use once. See [Download a brand](13-adding-projectors.md#download-a-brand).
 - **Modern on the iPad:** the iPad now opens with a new look. The 3D view fills the screen, and the tools follow what you select: a projector brings a **lens ring** for zoom, shift, pan and tilt. For the old layout pick **Classic** under **Settings › Look › Window style**. See [Modern on an iPad](28-settings.md#modern-on-an-ipad).
 - **Nothing hidden in the Modern look on a Mac:** **Settings**, **Home**, **Open**, **Undo**, **Redo**, **Report** and **Share** are buttons with their names in one tool bar, and the views, **Grid**, **Beams**, **Blend** and the other switches are back over the stage. See [Window style](28-settings.md#window-style).
 - **Assets on a Mac:** in Modern, everything you add is in the **Assets** tab beside **Scene** and **Layers**, as on the iPad.
@@ -10,7 +10,11 @@
 - **Right-click an empty part of the stage to insert:** new items and the library open at the mouse, with **Paste** and **Lock all** below. See [Insert with a right-click](05-selecting.md#insert-with-a-right-click).
 - **Settings has a shortcut:** Ctrl/⌘ comma. See [Keyboard shortcuts](29-shortcuts.md).
 - **Barco UDX, true to size:** the UDX-4K40 FLEX now has its real case and TLD+ lenses, and the W40 FLEX, U40, 4K32, W32 and U32 are new in the library. In a saved project, pick the model again. See [The projector library](13-adding-projectors.md#the-projector-library).
+- **Lists open at their buttons again in the Modern look:** **Snap** on the iPad and in the desktop app, and the lists of the view bar on a Mac opened far away or outside the screen. See [Snap](06-moving.md#snap).
+- **The lens ring on a computer:** select one projector and its ring stands at the foot of the 3D view, on Mac, Windows and the web. Click **Zoom**, **Shift H**, **Shift V**, **Pan** or **Tilt** and scroll; Ctrl is fine, Shift is coarse. Its **lock**, also on the iPad, locks the projector and unlocks it again. See [The lens ring](14-projector-settings.md#the-lens-ring).
 - **Panasonic projectors in more detail:** every Panasonic body and lens is made again, with vents, buttons, sockets, screws and round lens glass. The four families that were plain boxes (RZ990, VW360, LB426 and TW381R) now have their real shape. See [True size and shape](13-adding-projectors.md#true-size-and-shape).
+- **Sony and Sharp NEC at their true size:** the VPL-GTZ380 and the NP-PV800UL now have their real body and lenses instead of a box, and their zoom and lens shift follow the makers' manuals. In a saved project, pick the lens again to get the new one. See [True size and shape](13-adding-projectors.md#true-size-and-shape).
+- **Modern on Windows, closer to Classic:** every button is back where Classic has it, with its name under it: the file buttons on the left, **Anchor** to **Duplicate** in the middle, and the views and maps over the stage. The panels, Settings and Home have the soft sheets and cards of Windows 11. See [Window style](28-settings.md#window-style).
 
 ## 30 December 2026
 

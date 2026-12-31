@@ -167,7 +167,7 @@ export async function bootHomeWindow(el: HTMLElement) {
   const [{ emitTo, listen }, { getCurrentWindow }] = await Promise.all([import('@tauri-apps/api/event'), import('@tauri-apps/api/window')]);
   const send = async (p: HomePick) => { await emitTo('main', 'home:pick', p); await getCurrentWindow().close(); };
   document.body.classList.add('home-window');
-  if (defaults.value.windowStyle === 'modern' && !/Mac/.test(navigator.platform)) { await import('./modern.css'); document.body.classList.add('win-home'); } // Settings › Window style
+  if (defaults.value.windowStyle === 'modern' && !/Mac/.test(navigator.platform)) { await import('./win-home.css'); document.body.classList.add('win-home'); } // Settings › Window style
   render(<HomeWindow send={send} />, el);
   addEventListener('resize', () => localStorage.setItem(SIZE, JSON.stringify({ w: innerWidth / uiScale.value, h: innerHeight / uiScale.value })));
   let seen = -1;

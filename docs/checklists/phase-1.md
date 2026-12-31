@@ -875,7 +875,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 ## Window style: Classic and Modern (30 December)
 
 - [ ] Desktop app: **Settings**, **Look**, **Window style**, pick **Modern**: the window changes at once. Pick **Classic**: it is back as before.
-- [ ] On the Windows PC: menus at the top, the command bar, **Home** to **Settings** on the left. Add a projector from **Insert**.
+- [ ] On the Windows PC: everything stands where Classic has it, with a name under each button of the top bar, **Anchor** to **Duplicate** in the middle. Add a projector from **Add**.
+- [ ] On the Windows PC: nothing selected, **Group** to **Duplicate** are grey; select a projector, **Through lens**, **Solo** and **Lock aim** come after them.
+- [ ] On the Windows PC: the grey handles on the edges of the panels hide and show them. Settings is a window over the stage. Home has the same look.
 - [ ] On a Mac: the stage goes on under the panels; the two panel buttons hide and show them.
 - [ ] On a Mac: **Settings**, **Home**, **Undo**, **Report** and **Share** are buttons with their names in the tool bar; **⌘ ,** opens Settings.
 - [ ] On a Mac: select a projector, a person, two items, a group, a component and an array in turn: the bar under the views changes with each, goes when nothing is selected, and steps aside while you drag a handle.
@@ -1008,3 +1010,17 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Turn the iPad upright: the tools stand down the left edge, the list and the inspector share one column.
 - [ ] Tap the line under the project's name: save, report, share preview, options, zones and Settings are there.
 - [ ] Measure something, open the report and try a split view: no bar lies on another.
+
+## Lens ring on Mac and PC (31 December)
+
+- [ ] Select one projector: the lens ring stands at the foot of the 3D view, in Classic and in Modern, on the Mac and on the PC.
+- [ ] Click **Zoom** and scroll over the ring: up is more. **Ctrl** is fine, **Shift** is coarse. The same with Shift H, Shift V, Pan and Tilt.
+- [ ] Press the lock on the ring: it fades and nothing moves the projector. Press it again: it works again. The same on the iPad.
+- [ ] **Undo** takes one whole turn of the wheel back.
+- [ ] On the Mac, try it with a mouse and with the trackpad: the steps feel right.
+- [ ] Open Brightness and Pixels: the legend and the ring don't lie on each other.
+
+## Sony and Sharp NEC projectors (31 December)
+
+- [ ] Download **Sony** and **Sharp NEC** at the end of the projector list, then add a Sony **VPL-GTZ380** and a Sharp NEC **NP-PV800UL**: each has its real case with its zoom lens on, and no logo.
+- [ ] Change the lens of the NP-PV800UL to **NP50ZL**, then to **NP44ML-01LK**: first a big round front lens, then the mirror head, with the beam going back over the case.

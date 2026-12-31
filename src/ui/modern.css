@@ -3,7 +3,7 @@
 .modern { --hair: rgba(255, 255, 255, .09); --soft: rgba(255, 255, 255, .08); --muted: #a6a6a6; --off: #c4c4c4; font-size: 13px; }
 .modern > .overlay .home-frame { --muted: #8f8f8f; --off: #a0a2a8; font: 12.5px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; } /* Home keeps its look */
 .modern .small { font-size: 12px; }
-.modern .grab { display: none; } .modern .splitter:not(:hover, :active) { background: none; border: 0; }
+.modern:not(.win) .grab { display: none; } .modern .splitter:not(:hover, :active) { background: none; border: 0; }
 
 /* ---------- shared: menus */
 .modern .menubar { display: flex; } .modern .mb { position: relative; }
@@ -38,7 +38,7 @@
 .modern .mtitle .menu span { overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
 
 /* ---------- shared: the stage and the tools floating on it */
-.modern .toolbar { position: absolute; z-index: 4; left: 50%; bottom: 12px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); justify-content: center; border: 0; padding: 4px; column-gap: 11px; background: none; font-size: inherit; border-radius: var(--r-bar); }
+.modern .toolbar { position: absolute; z-index: 4; inset: auto 0 12px; margin: auto; /* never centre a bar with a transform: the lists it opens are position: fixed and would count from the bar */ width: max-content; max-width: calc(100% - 24px); justify-content: center; border: 0; padding: 4px; column-gap: 11px; background: none; font-size: inherit; border-radius: var(--r-bar); } .modern .toolbar:has(.menu-list) { z-index: 8; } /* its open list over the lens ring and the buttons of the selection */
 .modern .toolbar.toolbar :is(.seg > button, .menu > button) { min-width: 34px; height: 32px; justify-content: center; padding: 0 9px; border-radius: var(--r-tool); font-size: inherit; } .modern .toolbar .hint.idle { display: none; } .modern .toolbar .hint { display: block; padding-right: 8px; }
 .modern .toolbar > .seg::before { left: -6px; top: 7px; bottom: 7px; }
 .modern.ipad .toolbar .seg[aria-label=Light] { display: none; } /* Blend, Shadows and Clearance: under Show */
@@ -104,7 +104,7 @@
 .modern.mac .mtitle { flex: 0 1 auto; display: grid; grid-template-columns: auto auto; justify-items: start; line-height: 1.15; } .modern.mac .mtitle .unsaved-dot { grid-row: 1; grid-column: 2; margin-left: 4px; } .modern.mac .mtitle .project-name { grid-row: 1; grid-column: 1; max-width: 190px; font-size: 14px; font-weight: 700; padding: 0 5px; height: 20px; } .modern.mac .mtitle > :is(.menu, .layer-rename) { grid-row: 2; grid-column: 1 / 3; } .modern.mac:not(.ipad) .mtools .mtitle .menu > .btn { flex-direction: row; min-width: 0; height: 18px; padding: 0 5px; font-size: 11.5px; } .modern.mac:not(.ipad) .mtools .mtitle .btn > svg { position: static; width: 10px; height: 10px; }
 /* the view bar: what is shown and from where, over the stage. The five maps are in the tool bar. */
 .modern.mac .centre { padding-top: 54px; } .modern.mac .viewport-wrap { margin-bottom: 0; } .modern .viewbar :is(.modes, .mode-list) { display: none; }
-.modern.mac .viewbar { position: absolute; z-index: 6; top: 8px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 16px); flex-wrap: nowrap; padding: 4px; column-gap: 11px; border: 0; border-radius: var(--r-bar); background: none; } .modern.mac .viewbar .seg { flex-wrap: nowrap; } .modern.mac .viewbar :is(.seg > button, .menu > button) { height: 30px; border-radius: var(--r-tool); } .modern.mac .viewbar > .seg::before { left: -6px; }
+.modern.mac .viewbar { position: absolute; z-index: 6; inset: 8px 0 auto; margin: auto; width: max-content; max-width: calc(100% - 16px); flex-wrap: nowrap; padding: 4px; column-gap: 11px; border: 0; border-radius: var(--r-bar); background: none; } .modern.mac .viewbar .seg { flex-wrap: nowrap; } .modern.mac .viewbar :is(.seg > button, .menu > button) { height: 30px; border-radius: var(--r-tool); } .modern.mac .viewbar > .seg::before { left: -6px; }
 .modern.mac.wide .viewport { inset: -54px calc(-1 * var(--right)) 0 calc(-1 * var(--left)); }
 .modern.mac.wide .viewcube { top: 4px; } .modern.mac:not(.ipad) .viewcube { top: 44px; } /* always clear of the second pill, so it does not jump with the selection */
 /* what the selection can do: a second pill under the view bar, there only with a selection. What else stands there moves down. */
@@ -139,11 +139,11 @@
 .modern.win svg[viewBox="0 0 16 16"] { stroke-width: 1.15; }
 .modern.win .topbar { padding: 0 8px 0 16px; border: 0; background: none; } .modern.win .topbar .project-name { font-weight: 600; } .modern.win .topbar .btn { height: 32px; border-radius: 4px; }
 /* the command bar: a picture with its name under it, grey while there is nothing to work on */
-.modern.win .mtools { grid-area: tools; gap: 2px; padding: 0 8px 6px; overflow: visible; } .modern.win .mtools > .line { flex: none; width: 1px; height: 32px; margin: 0 6px; background: var(--hair); }
+.modern.win .mtools { grid-area: tools; display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; padding: 0 8px 6px; overflow: visible; } .modern.win .mtools > div { display: flex; align-items: center; gap: 2px; } .modern.win .mtools > :last-child { justify-content: flex-end; } .modern.win .mtools .line { flex: none; width: 1px; height: 32px; margin: 0 6px; background: var(--hair); }
 .modern.win .mtools .btn { position: relative; flex-direction: column; justify-content: center; gap: 6px; height: 50px; min-width: 60px; padding: 0 6px; border-radius: 4px; font-size: 12px; line-height: 1; } .modern.win .mtools .btn > :is(svg:first-child, .saving) { width: 18px; height: 18px; } .modern.win .mtools .btn:disabled { opacity: .36; }
-.modern.win .mtools > .menu > .btn > svg:last-child { position: absolute; right: 7px; top: 14px; width: 9px; height: 9px; } .modern.win .mtools .drawer .menu-item > svg:first-child { width: 16px; height: 16px; }
+.modern.win .mtools > div > .menu > .btn > svg:last-child { position: absolute; right: 7px; top: 14px; width: 9px; height: 9px; } .modern.win .mtools .drawer .menu-item > svg:first-child { width: 16px; height: 16px; }
 .modern.win .with-sel { display: flex; gap: 2px; animation: with-sel .16s ease-out; } @keyframes with-sel { from { opacity: 0; transform: translateX(-8px); } } .modern.win .mtools .btn.on { color: var(--on); background: var(--on-fill); }
-@container page (max-width: 1380px) { .modern.win .mtools .btn { min-width: 0; padding: 0 7px; font-size: 11.5px; } .modern.win .mtools > .line { margin: 0 3px; } }
+@container page (max-width: 1380px) { .modern.win .mtools .btn { min-width: 0; padding: 0 7px; font-size: 11.5px; } .modern.win .mtools .line { margin: 0 3px; } }
 /* the stage: view bar, picture and tools on one sheet */
 .modern.win .centre { border-radius: 8px; background: var(--sheet); box-shadow: 0 0 0 1px var(--edge); }
 .modern.win .viewbar { background: none; border-bottom: 1px solid var(--edge); padding: 6px 8px; font-size: 13px; } .modern.win .viewbar .seg::before { background: #555; }
@@ -151,6 +151,7 @@
 .modern.win .viewbar .modes { display: inline-flex; gap: 0; padding: 2px; border-radius: 6px; background: #1f1f1f; box-shadow: inset 0 0 0 1px #383838; } .modern.win .viewbar .modes > button { height: 26px; } .modern.win .viewbar .modes > button.on { background: #3a3a3a; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 1px 2px rgba(0, 0, 0, .4); }
 @container (max-width: 1000px) { .modern.win .viewbar .modes { display: none; } .modern.win .viewbar .mode-list { display: flex; } }
 .modern.win .toolbar { position: static; transform: none; width: auto; max-width: none; justify-content: flex-start; padding: 6px 8px; column-gap: 15px; background: none; border-top: 1px solid var(--edge); border-radius: 0; } .modern.win .toolbar.toolbar :is(.seg > button, .menu > button) { height: 32px; } .modern.win .toolbar > .seg::before { left: -8px; } .modern.win .toolbar .hint.idle { display: block; } @container (max-width: 1560px) { .modern.win .toolbar .hint.idle { display: none; } }
+@container (max-width: 560px) { .modern.win .toolbar { padding-inline: 4px; column-gap: 9px; } .modern.win .toolbar > .seg::before { left: -5px; } .modern.win .toolbar.toolbar :is(.seg > button, .menu > button) { padding-inline: 5px; } } /* one row still at 1100 */
 .modern.win .toolbar [aria-label=Tool] > button.on::after { content: attr(aria-label); } /* the tool in hand says its name */
 .modern.win .centre .viewport-wrap { --foot: 12px; } .modern.win .viewport-wrap > .import-check { bottom: calc(12px + var(--strip)); } .modern.win .viewport-wrap:has(> .pane) ~ .centre-foot { height: auto; } .modern.win .toasts:not(.works) { bottom: 64px; }
 .modern.win .splitter.left { left: -8px; } .modern.win .splitter.right { right: -8px; }
@@ -191,10 +192,4 @@
 .modern.win .set-tabs { flex-direction: column; justify-content: flex-start; gap: 4px; padding: 4px 8px; } .modern.win .set-tabs button { position: relative; height: 36px; gap: 14px; padding: 0 14px; border-radius: 4px; color: var(--text); font-size: 13.5px; font-weight: 400; } .modern.win .set-tabs button[aria-selected=true] { background: rgba(255, 255, 255, .075); color: var(--text); } .modern.win .set-tabs button[aria-selected=true]::before { content: ''; position: absolute; left: 0; top: 10px; width: 3px; height: 16px; border-radius: 2px; background: var(--on); } .modern.win .set-tabs button:hover { background: rgba(255, 255, 255, .05); }
 .modern.win .settings .set-page { height: 100%; padding: 4px 24px 24px 12px; overflow-y: auto; } .modern.win .settings .set-page > :not(.saved-with, .key-find, .key-hits) { margin-bottom: 4px; padding-inline: 16px; border: 1px solid #181818; border-radius: 4px; background: var(--card); } .modern.win .settings .set-page > .set-row, .modern.win .settings .set-top { min-height: 50px; }
 @container page (max-width: 900px) { .modern.win .dialog.settings { grid-template-columns: 150px minmax(0, 1fr); } }
-/* Home, a window of its own (class on its body, ui/home-window.tsx): its places on the ground, the projects on a sheet */
-.win-home { font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; --panel: #1f1f1f; --ground: #1f1f1f; --line: #3a3a3a; --edge: #191919; } .win-home .home { background: #1f1f1f; } .win-home .home-side { border: 0; width: 260px; }
-.win-home .home-main { margin-top: 10px; padding: 20px 24px; border-radius: 8px 0 0; background: #282828; box-shadow: 0 0 0 1px var(--edge); }
-.win-home .home-side h4 { font-size: 12px; } .win-home :is(.side-item, .home-help .btn) { position: relative; border-radius: 4px; } .win-home .side-item[aria-selected=true] { background: rgba(255, 255, 255, .075); color: var(--text); } .win-home .side-item[aria-selected=true]::before { content: ''; position: absolute; left: 0; top: 50%; width: 3px; height: 16px; margin-top: -8px; border-radius: 2px; background: var(--on); }
-.win-home .continue { border-radius: 8px; border-color: var(--edge); } .win-home .home-head h3 { font-size: 18px; font-weight: 600; } .win-home .home-search { border: 1px solid #3b3b3b; border-bottom-color: #8a8a8a; border-radius: 4px; background: #333; font-size: 13px; } .win-home .home-filters .field { border-radius: 4px; background: #333; }
-.win-home .recent-open { border-radius: 6px; } .win-home .btn { border-radius: 4px; }
 @media (prefers-reduced-transparency: reduce) { .modern.mac { --glass: #2b2b2b; } }

@@ -48,7 +48,7 @@ Two things stay on each device: the **Claude connector**, since its key belongs 
 Modern has the look of the device you are on:
 
 - **On a Mac:** a row of menus, a tool bar with a name under every button (**Settings** at its right end), and the views and switches such as **Grid** and **Beams** over the stage. The panels float over a stage as wide as the window.
-- **On Windows:** menus beside the project's name, a command bar under them, and **Home**, **Scene**, **Layers**, **Guide** and **Settings** on the left.
+- **On Windows:** everything stands where Classic has it, dressed as Windows 11: a name under every button of the top bar, soft sheets for the panels and the stage, and the sections of the inspector as cards.
 
 - **On an iPad:** the 3D view fills the screen, and the panels and tools float on it. See [Modern on an iPad](#modern-on-an-ipad).
 
@@ -56,15 +56,17 @@ Modern has the look of the device you are on:
 
 ![Modern on Windows](img/28-window-windows.jpg)
 
-On a computer, everything from Classic is there, in these places:
+**On Windows** the top bar has the file buttons on the left, **Report**, **Share** and **Guide** on the right, and what you do with a selection in the middle: **Anchor**, **Group**, **Component**, **Line**, **Circle**, **Symmetry** and **Duplicate**. They are grey while they have nothing to work on. What only the selected item can do, such as **Through lens**, **Solo** and **Lock aim** for a projector, stands after them. Settings opens as a window over the stage, with its places on the left.
 
-| In Classic | In Modern |
+**On a Mac** everything from Classic is there, in these places:
+
+| In Classic | In Modern on a Mac |
 |---|---|
-| **Add** tab | Mac: the **Assets** tab beside **Scene** and **Layers**. Windows: **Insert**. Both: the **Insert** menu |
-| Grid, Ruler, Beams, X-ray, Boxy, Simplify, Blend, Shadows, Clearance | Mac: the bars over the stage, as in Classic. Windows: **Show** (the eye) |
-| Views, lens and seat views, saved views, split view | Mac: the bar over the stage. Windows: the button with the name of the view. Both: the **View** menu |
-| Anchor, Group, Component | Mac: the bar of the selection, and the menu **Arrange**. Windows: **Arrange** |
-| Line, Circle, Symmetry | Mac: the same bar, while the selection can be copied. Windows: **Arrange** |
+| **Add** tab | The **Assets** tab beside **Scene** and **Layers**, and the **Insert** menu |
+| Grid, Ruler, Beams, X-ray, Boxy, Simplify, Blend, Shadows, Clearance | The bars over the stage, as in Classic |
+| Views, lens and seat views, saved views, split view | The bar over the stage, and the **View** menu |
+| Anchor, Group, Component | The bar of the selection, and the **Arrange** menu |
+| Line, Circle, Symmetry | The same bar, while the selection can be copied |
 | Layers, options, zones and the project map | The arrow by the project's name; display layers stay beside **Scene** |
 | Undo, Redo | The tool bar |
 | Cut, Copy, Paste | The **Edit** menu, and their keys |
@@ -78,7 +80,7 @@ On a computer, everything from Classic is there, in these places:
 
 The bar goes when nothing is selected, and steps aside while you drag a handle.
 
-A closed section of the inspector shows what it is set to, such as the throw ratio or the position. The buttons for the left and right panel hide them. With a menu open, the arrow keys go through it.
+A closed section of the inspector shows what it is set to, such as the throw ratio or the position. To hide a panel, press its button in the tool bar on a Mac, or the grey handle on its edge on Windows, as in Classic. With a menu of the Mac's menu row open, the arrow keys go through it.
 
 The web version on a computer is always Classic and does not have this setting. The iPad keeps its own choice: Modern in the desktop app leaves it as it is.
 
@@ -98,7 +100,7 @@ The web version on a computer is always Classic and does not have this setting. 
 - **While a finger is on the stage,** the bars fade; they return when you lift it.
 - **Assets**, the tab beside Scene and Layers, adds things: models, projectors, surfaces, structures, seats and the library. In Classic this tab is called Add.
 - **At the bottom:** Undo and Redo at the left, the tools and Snap in the middle. Held upright, the tools stand down the left edge.
-- **The lens ring** shows when one projector is selected. Tap **Zoom**, **Shift H**, **Shift V**, **Pan** or **Tilt**, then slide the ring. It ends where the lens ends. One slide is one step for Undo. Pan and Tilt are off while the aim is locked, and the ring makes room while you measure, work on the report or split the view.
+- **The lens ring** shows when one projector is selected. Tap **Zoom**, **Shift H**, **Shift V**, **Pan** or **Tilt**, then slide the ring. It ends where the lens ends. One slide is one step for Undo. Pan and Tilt are off while the aim is locked. The **lock** at its right locks the projector and fades the ring; tap it again to unlock. The ring makes room while you measure, work on the report or split the view.
 
 ## Units and view
 

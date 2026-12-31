@@ -66,7 +66,6 @@ export const ShowItems = ({ close }: Close) => { const d = defaults.value, one =
 export const ArrangeItems = ({ close }: Close) => <><List group="Organise" ids={['anchor', 'group', 'ungroup', 'component']} close={close} /><h5>Copies</h5><List group="Copies" ids={['line', 'circle', 'symmetry']} close={close} /></>;
 const AnalysisItems = ({ close }: Close) => <>{MODES.map(([k, n]) => <button key={k} class="menu-item" role="menuitemradio" aria-checked={shown(app.store.project.value.settings.mode) === k} data-help={n} onClick={() => { close(); setMode(k); }}>{n}{hintOf(k) && <kbd>{hintOf(k)}</kbd>}</button>)}</>;
 
-const pad = () => document.documentElement.classList.contains('touch'), mac = () => pad() || /Mac/.test(navigator.platform);
 const MENUS: [string, (p: Close) => ComponentChildren][] = [
   ['File', ({ close }) => <><List group="File" ids={['home', 'open', 'versions', '-', 'save', 'saveAs', 'saveCopy', '-', 'report', 'share']} close={close} /><Export3D close={close} /></>],
   ['Edit', ({ close }) => <List group="Edit" ids={['undo', 'redo', '-', 'cut', 'copy', 'paste', 'duplicate', 'delete', '-', 'enabled']} close={close} />],
@@ -140,17 +139,17 @@ function Tools() {
     <div class="grow" /><Modes /><div class="grow" /><Do id="report" help="File › Report" icon={<IconReport />} word /><Do id="share" name="Share" help="File › Share preview" icon={<IconShare />} word /><Do id="settings" help="File › Settings" icon={<IconWrench />} word /><Panel side="right" /></div>;
 }
 
-// Windows: the strip of Classic, in its order. What works on a selection is grey without one; what only this selection can do stands after it, so nothing moves.
+// Windows: the strip of Classic, in its order. What works on a selection is grey without one; what only this selection can do stands after it. These stand in the middle, as in Classic (Edgar, 2026-12-31: "Center as before").
 function CommandBar() {
   const { own, copies } = selectionCommands(), fixed = ['group', 'anchor', 'component'], more = own.filter((c) => !fixed.includes(c.key)), none = !app.store.selection.value.length;
   const C = ({ id, help, icon: I, idle }: { id: string; help: string; icon: Command['icon']; idle?: boolean }) => <button class="btn" data-help={help} aria-label={keyName(id)} disabled={off(id) || idle} onClick={() => void RUN[id]()}><I /><span class="word">{keyName(id)}</span></button>;
   return <div class="mtools" role="toolbar" aria-label="Tools">
-    <Menu help="file.menu" name="File" cls="drawer" label={<><IconMenu /><span class="word">File</span></>}>{(close) => <FileMenu close={close} />}</Menu>
-    <Do id="home" help="File › Home" icon={<IconHome />} word /><Do id="open" help="File › Open" icon={<IconOpen />} word /><Do id="save" help="File › Save" icon={<SaveIcon />} word /><Do id="settings" help="File › Settings" icon={<IconWrench />} word /><i class="line" />
-    <C id="anchor" help="Organise › Anchor" icon={IconAnchor} /><C id="group" help="Organise › Group" icon={IconGroup} idle={none} /><C id="component" help="Organise › Component" icon={IconComponent} idle={none} /><i class="line" />
+    <div><Menu help="file.menu" name="File" cls="drawer" label={<><IconMenu /><span class="word">File</span></>}>{(close) => <FileMenu close={close} />}</Menu>
+    <Do id="home" help="File › Home" icon={<IconHome />} word /><Do id="open" help="File › Open" icon={<IconOpen />} word /><Do id="save" help="File › Save" icon={<SaveIcon />} word /><Do id="settings" help="File › Settings" icon={<IconWrench />} word /></div>
+    <div><C id="anchor" help="Organise › Anchor" icon={IconAnchor} /><C id="group" help="Organise › Group" icon={IconGroup} idle={none} /><C id="component" help="Organise › Component" icon={IconComponent} idle={none} /><i class="line" />
     <C id="line" help="Copies › Line" icon={IconRepeat} idle={!copies.length} /><C id="circle" help="Copies › Circle" icon={IconCircleArray} idle={!copies.length} /><C id="symmetry" help="Copies › Symmetry" icon={IconMirror} idle={!copies.length} /><C id="duplicate" help="Duplicate" icon={IconCopy} idle={!copies.length} />
-    {!!more.length && <><i class="line" /><div class="with-sel" key={app.store.selection.value.join()} role="group" aria-label="Selection">{more.map((c) => <button key={c.key} class={`btn${c.on ? ' on' : ''}`} data-help={c.help} aria-label={c.name} aria-pressed={c.on} onClick={() => { void c.run(); app.refreshHandles(); }}><c.icon /><span class="word">{c.name}</span></button>)}</div></>}
-    <div class="grow" /><Do id="report" help="File › Report" icon={<IconReport />} word /><Do id="share" name="Share" help="File › Share preview" icon={<IconShare />} word /><Do id="guide" name="Guide" help="File › Guide" icon={<IconBook />} word /></div>;
+    {!!more.length && <><i class="line" /><div class="with-sel" key={app.store.selection.value.join()} role="group" aria-label="Selection">{more.map((c) => <button key={c.key} class={`btn${c.on ? ' on' : ''}`} data-help={c.help} aria-label={c.name} aria-pressed={c.on} onClick={() => { void c.run(); app.refreshHandles(); }}><c.icon /><span class="word">{c.name}</span></button>)}</div></>}</div>
+    <div><Do id="report" help="File › Report" icon={<IconReport />} word /><Do id="share" name="Share" help="File › Share preview" icon={<IconShare />} word /><Do id="guide" name="Guide" help="File › Guide" icon={<IconBook />} word /></div></div>;
 }
 
 // A Mac: under the view bar, what the selection can do. It comes and goes with the selection, and steps aside while a handle is held (Edgar: "make the UI reactive").
@@ -175,7 +174,7 @@ const valueOf = (id: string) => {
 
 export function Modern() {
   useEffect(() => { sectionValue.value = valueOf; return () => { sectionValue.value = null; }; }, []);
-  if (pad()) return <PadTools />;
-  if (!mac()) return <><TopBar /><CommandBar /></>;
+  if (document.documentElement.classList.contains('touch')) return <PadTools />;
+  if (!/Mac/.test(navigator.platform)) return <><TopBar /><CommandBar /></>;
   return <><header class="mtop"><MenuBar /><div class="notes"><ProjectNotes /><AppNotes /></div></header><Tools /><Follow /></>;
 }
