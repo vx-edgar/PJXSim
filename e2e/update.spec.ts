@@ -48,7 +48,7 @@ const rename = (page: Page, name: string) => page.evaluate((n) => (window as any
 
 test('a new pre-release shows a button that saves edits made during the download, installs and restarts', async ({ page }) => {
   await fakeDesktop(page); await page.goto('/');
-  const button = page.locator('.topbar').getByRole('button', { name: 'Update to 2.1.999 (pre-release)' });
+  const button = page.locator('.topbar').getByRole('button', { name: 'Update to 2.1.999 Beta (pre-release)' });
   await expect(button).toBeVisible();
   if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/title-bar.png` });
   await button.click();
@@ -75,7 +75,7 @@ test('a new pre-release shows a button that saves edits made during the download
 
 test('work that cannot be saved stops the update', async ({ page }) => {
   await fakeDesktop(page, false); await page.goto('/');
-  await page.locator('.topbar').getByRole('button', { name: 'Update to 2.1.999', exact: true }).click();
+  await page.locator('.topbar').getByRole('button', { name: 'Update to 2.1.999 Beta', exact: true }).click();
   await expect(page.locator('.topbar')).toContainText('Downloading');
   await page.evaluate(() => { IDBObjectStore.prototype.put = () => { throw new Error('disk full'); }; });
   await rename(page, 'Not kept');
@@ -86,7 +86,7 @@ test('work that cannot be saved stops the update', async ({ page }) => {
 
 test('Home updates after the main window has saved, and not when it could not', async ({ page }) => {
   await fakeDesktop(page); await page.goto('/#home');
-  const button = page.locator('.home').getByRole('button', { name: 'Update to 2.1.999 (pre-release)' });
+  const button = page.locator('.home').getByRole('button', { name: 'Update to 2.1.999 Beta (pre-release)' });
   await expect(button).toBeVisible();
   if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/home.png` });
   await page.evaluate(() => { (window as any).mainSaves = false; });
@@ -110,7 +110,7 @@ test('no update information: a plain message, and the button can be pressed agai
 test('in the browser: Check for updates stays in Settings; a newer page reloads with the work kept, not while offline or when it cannot be kept', async ({ page, context }) => {
   await freshPreset(page); await openSettings(page, 'Version');
   const card = page.locator('.set-page .group-block', { has: page.locator('h4', { hasText: 'Version' }) }), button = card.getByRole('button', { name: 'Check for updates' });
-  await expect(card).toContainText(/Version \d+\.\d+\.\d+ \(web, /);
+  await expect(card).toContainText(/Version \d+\.\d+\.\d+ Beta \(web, /);
   await page.evaluate(() => { (window as any).same = true; });
   const name = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.projectors[0]?.name);
   const same = () => page.evaluate(() => !!(window as any).same);

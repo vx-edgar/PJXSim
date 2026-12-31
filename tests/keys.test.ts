@@ -25,7 +25,7 @@ describe('shortcuts', () => {
   });
   it('refuses what the browser, the system or the app keeps', () => {
     for (const k of ['mod+t', 'mod+w', 'mod+shift+n', 'mod+q', 'mod+r', 'f5', 'mod+1', 'mod+plus', 'mod+shift+plus', 'w', 'shift+d', 'enter', 'tab', 'alt+tab', 'arrowup', 'mod+shift+i', 'f12', 'alt+f4', 'audiovolumeup']) expect(checkKey('grid', k, {}), k).toHaveProperty('kept');
-    for (const k of ['1', 'shift+7', '?', 'mod+k', 'alt+m', 'f2', 'mod+shift+l', '.']) expect(checkKey('grid', k, {}), k).toBe('free');
+    for (const k of ['1', 'shift+7', '?', 'mod+k', 'alt+m', 'alt+w', 'f2', 'mod+shift+l', '.']) expect(checkKey('grid', k, {}), k).toBe('free');
   });
   it('a taken key moves: the other button is left without it, also after the first gets another', () => {
     expect(checkKey('move', 'r', {})).toEqual({ used: 'rotate' });

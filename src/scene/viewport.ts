@@ -1,6 +1,7 @@
 // Renderer, cameras and views (perspective, top / front / side, through a lens, from a seat), render loop.
 import { lengthUnit } from '../core/length';
-import { held, moveSpeed, showBeams, measureColor, coverageLook, backdrop, mapRamp, fastView, quickBodies, structureWire, proxyBodies, splitView, uiScale, type PaneLook } from '../core/view-prefs';
+import { floorGrid } from '../model/floor-grid';
+import { held, moveSpeed, showBeams, measureColor, coverageLook, backdrop, gridCell, gridSize, mapRamp, fastView, quickBodies, structureWire, proxyBodies, splitView, uiScale, type PaneLook } from '../core/view-prefs';
 import { defaults } from '../store/defaults';
 import * as THREE from 'three';
 import { anyVideoPlaying } from '../core/video';
@@ -58,14 +59,24 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   const scene = new THREE.Scene();
   const background = scene.background = new THREE.Color();
 
-  const grid = new THREE.GridHelper(60, 60);
+  const grid = new THREE.GridHelper();
   grid.position.y = -0.004;
   grid.layers.set(HELPER_LAYER);
+  // Looking straight at the front, back, left or right without perspective, the floor is only a line: the grid stands upright there, behind everything.
+  // Set for each drawing, so split panes, reports and share previews are right too; the next one starts from the floor again.
+  grid.frustumCulled = false;
+  grid.onBeforeRender = (_r, _s, cam) => {
+    const e = cam.matrixWorld.elements, front = Math.abs(e[10]) > 1 - 1e-6; // e[8..10]: from the scene to the camera
+    if (!(cam as THREE.OrthographicCamera).isOrthographicCamera || !front && Math.abs(e[8]) < 1 - 1e-6) return;
+    const back = (cam as THREE.OrthographicCamera).far * 0.9;
+    if (front) grid.matrixWorld.makeRotationX(Math.PI / 2).setPosition(0, 0, e[14] - e[10] * back);
+    else grid.matrixWorld.makeRotationZ(Math.PI / 2).setPosition(e[12] - e[8] * back, 0, 0);
+  };
   scene.add(grid);
   effect(() => {
-    const l = Math.round(255 * backdrop.value / 100), grey = (v: number) => new THREE.Color(`rgb(${v}, ${v}, ${v})`), way = l < 128 ? 1 : -1; // lines lighter than a dark background, darker than a light one
+    const l = Math.round(255 * backdrop.value / 100), grey = (v: number) => new THREE.Color(`rgb(${v}, ${v}, ${v})`), way = l < 128 ? 1 : -1, g = floorGrid(gridCell.value, gridSize.value); // lines lighter than a dark background, darker than a light one
     background.copy(grey(l));
-    grid.geometry.dispose(); grid.geometry = new THREE.GridHelper(60, 60, grey(l + way * 34), grey(l + way * 13)).geometry;
+    grid.geometry.dispose(); grid.geometry = new THREE.GridHelper(g.size, g.squares, grey(l + way * 34), grey(l + way * 13)).geometry;
   });
 
   // Each pane has its own cameras and view. One pane is active: everything below, the mouse and the bars work on it.
@@ -141,6 +152,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   // onlyActive: nothing changed but the active pane's camera, so the other panes keep the picture they have
   let dirty = true, onlyActive = false, drawing = false, lastChange = 0;
   const invalidate = () => { if (drawing) return; dirty = true; onlyActive = false; lastChange = performance.now(); };
+  const touchUp = () => { if (!drawing) { dirty = true; onlyActive = false; } }; // one more picture as sharp as the last: nothing moved, so no light copies and no lower resolution
   const viewMoved = () => { if (drawing) return; if (!dirty) onlyActive = true; dirty = true; lastChange = performance.now(); };
   const sync = createSync(store, scene, renderer, onError);
   const scaleRefs = createScaleReference(scene, store, (ids) => {
@@ -333,7 +345,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   let playUntil = 0, playing = false, played = false; // played: the last frame was one of these too
   let lastDraw = 0, sharp = false, wasMoving = false, running = false; // running: the last frame was a moving one too
   store.subscribe(invalidate);
-  effect(() => { void store.selection.value; void view.value; void showGrid.value; void scaleRef.value; void lengthUnit.value; void showBeams.value; void measureColor.value; void coverageLook.value; void mapRamp.value; void backdrop.value; void paneLooks.value; invalidate(); });
+  effect(() => { void store.selection.value; void view.value; void showGrid.value; void scaleRef.value; void lengthUnit.value; void showBeams.value; void measureColor.value; void coverageLook.value; void mapRamp.value; void backdrop.value; void gridCell.value; void gridSize.value; void paneLooks.value; invalidate(); });
   orbit.addEventListener('change', viewMoved);
   sync.onRedraw(invalidate);
   for (const ev of ['pointerdown', 'pointerup', 'wheel'] as const) pad.addEventListener(ev, invalidate, { passive: true });
@@ -479,7 +491,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   // inside: an X-ray picture, for light that this view would hide: surfaces as lines, with the light on them seen from any side.
   function snapshot(s: Omit<SavedView, 'id' | 'name'> | { lens: string; mode: SavedView['mode'] }, w = 1400, h = 900, unit?: ShotUnit, type: 'image/jpeg' | 'image/png' = 'image/jpeg', inside = false, stripes = true): string {
     const before = { view: view.value, cv: currentView(), look: currentLook() };
-    sync.setModeOverride(s.mode, unit, stripes);
+    sync.setModeOverride(s.mode, unit, stripes); sync.showDimensions(true);
     fullQuality();
     if ('lens' in s) setView({ lens: s.lens }); else applyView(s);
     camera.userData.ui = 1; camera.userData.free = undefined; // Settings › Interface size is for the screen; resize() below puts it back
@@ -501,7 +513,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     }
     shotCamera = camera.clone();
     const url = renderer.domElement.toDataURL(type, 0.9);
-    sync.setModeOverride(null);
+    sync.setModeOverride(null); sync.showDimensions();
     if (before.cv) applyView(before.cv); else setView(before.view);
     applyLook(before.look); // a lens view has no preset to bring it back
     resize();
@@ -545,6 +557,14 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     return renderer.domElement.toDataURL('image/png');
   }
 
+  // The view as it is on screen now, for the magnifier under a finger (ui/MeasureTouch.tsx).
+  function picture(): HTMLCanvasElement {
+    if (isNodeRenderer(renderer)) { onlyActive = false; render(); } // WebGPU does not keep what it drew
+    const c = document.createElement('canvas'), d = renderer.domElement; c.width = d.width; c.height = d.height;
+    c.getContext('2d')!.drawImage(d, 0, 0);
+    return c;
+  }
+
   // Small JPEG of the current view for the Recent list.
   function thumbnail(): string {
     fullQuality(); onlyActive = false; render();
@@ -556,7 +576,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }
 
   return {
-    scene, renderer, sync, view, setView, leaveSeat: () => setView(P.beforeSeat), turnSeat, showGrid, scaleRef, keepReach, invalidate, rest, currentView, orbitView, applyView, snapshot, warpShot, frame, frameAll, pad, layout, setLayout, activePane, paneViews, setPaneView, paneLooks, setPaneLook, paneRects: rects, screenshot, thumbnail, orbit, eye,
+    scene, renderer, sync, view, setView, leaveSeat: () => setView(P.beforeSeat), turnSeat, showGrid, scaleRef, keepReach, invalidate, touchUp, rest, currentView, orbitView, applyView, snapshot, warpShot, frame, frameAll, pad, layout, setLayout, activePane, paneViews, setPaneView, paneLooks, setPaneLook, paneRects: rects, screenshot, thumbnail, picture, orbit, eye,
     get camera() { return camera; },
     get shotCamera() { return shotCamera; },
     halfTan,

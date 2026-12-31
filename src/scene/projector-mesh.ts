@@ -2,11 +2,10 @@
 // The case is what lies inside all three of its outlines (front, side, top), so chamfers and slopes on any view show.
 // Geometry is centred on the case centre and turned into the projector's frame; the gizmo places it with `body`.
 import * as THREE from 'three';
-import { Brush, Evaluator, INTERSECTION } from 'three-bvh-csg';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Hardware, Outline } from '../model/types';
 import { bodyOutlines, bodyToBeam, lensFront, NO_FIT } from '../model/hardware';
-import { meshesIn, meshGeometry, sizeOf } from '../library/meshes';
+import { meshesIn, meshGeometry, readOnce, sizeOf } from '../library/meshes';
 
 const shape = (o: Outline) => new THREE.Shape(o.map(([x, y]) => new THREE.Vector2(x, y)));
 // An outline pushed straight through `len`, centred on its own plane: local x, y = outline, z = through.
@@ -21,7 +20,20 @@ function standIn(key: string, round = false) {
   return g.scale(s[3] - s[0], s[4] - s[1], s[5] - s[2]).translate((s[0] + s[3]) / 2, (s[1] + s[4]) / 2, (s[2] + s[5]) / 2).toNonIndexed();
 }
 
+let csg: typeof import('three-bvh-csg') | undefined; // cuts a case from its outlines: only your own projectors need it, so it is read with the first one
+
 const cache = new Map<string, { body: THREE.BufferGeometry; lens: THREE.BufferGeometry | null }>();
+
+// The part of the case inside all three outlines.
+function cutCase({ body: b }: Hardware, { Brush, Evaluator, INTERSECTION }: NonNullable<typeof csg>) {
+  const o = bodyOutlines(b), m = 0.01;
+  const front = prism(o.front, b.depth + m); // x right, y up, through z
+  const side = prism(o.side, b.width + m).rotateY(-Math.PI / 2); // outline x -> +z (towards the back), through x
+  const top = prism(o.top, b.height + m).rotateX(Math.PI / 2); // outline y -> +z, through y
+  const ev = new Evaluator(); ev.attributes = ['position', 'normal'];
+  const strip = (g: THREE.BufferGeometry) => { g.deleteAttribute('uv'); return new Brush(g); };
+  return ev.evaluate(ev.evaluate(strip(front), strip(side), INTERSECTION), strip(top), INTERSECTION).geometry;
+}
 
 // Body frame geometry: case (with feet) and lens. See model/hardware.ts for the frames.
 function buildInBodyFrame(h: Hardware) {
@@ -29,15 +41,8 @@ function buildInBodyFrame(h: Hardware) {
   const lensCad = h.lens?.mesh ? meshGeometry(h.lens.mesh) ?? standIn(h.lens.mesh, true) : null;
   const lens = lensCad ? lensCad.clone().rotateZ(((h.lens!.meshRoll ?? 0) * Math.PI) / 180).translate(...lensFront(b, h.fit ?? NO_FIT)) : lensFromShape(h);
   if (cad) return { body: cad.clone(), lens };
-  const o = bodyOutlines(b), m = 0.01;
-  const front = prism(o.front, b.depth + m); // x right, y up, through z
-  const side = prism(o.side, b.width + m).rotateY(-Math.PI / 2); // outline x -> +z (towards the back), through x
-  const top = prism(o.top, b.height + m).rotateX(Math.PI / 2); // outline y -> +z, through y
-  const ev = new Evaluator(); ev.attributes = ['position', 'normal'];
-  const strip = (g: THREE.BufferGeometry) => { g.deleteAttribute('uv'); return new Brush(g); };
-  let cased = ev.evaluate(strip(front), strip(side), INTERSECTION);
-  cased = ev.evaluate(cased, strip(top), INTERSECTION);
-  const parts: THREE.BufferGeometry[] = [cased.geometry];
+  if (!csg) void readOnce('csg', async () => { csg = await import('three-bvh-csg'); });
+  const parts: THREE.BufferGeometry[] = [csg ? cutCase(h, csg) : new THREE.BoxGeometry(b.width, b.height, b.depth).deleteAttribute('uv')];
   if (b.feet && b.feet > 0) { // four feet, inset from the corners
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       const r = Math.min(b.width, b.depth) * 0.06;
@@ -119,7 +124,7 @@ export function creasedNormals(geo: THREE.BufferGeometry, angle = Math.PI / 6) {
 
 // In the projector's frame, centred on the case centre (the gizmo adds the `body` offset). Cached by shape.
 export function hardwareGeometry(h: Hardware) {
-  const waiting = (h.body.mesh && !meshGeometry(h.body.mesh)) || (h.lens?.mesh && !meshGeometry(h.lens.mesh));
+  const waiting = (h.body.mesh ? !meshGeometry(h.body.mesh) : !csg) || (h.lens?.mesh && !meshGeometry(h.lens.mesh));
   const key = (waiting ? meshesIn.peek() : '') + JSON.stringify(h); // a shape that isn't here yet: build again once more are read
   let g = cache.get(key);
   if (g) return g;

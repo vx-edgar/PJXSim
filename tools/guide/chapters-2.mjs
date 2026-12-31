@@ -94,6 +94,14 @@ async function shopFront(s) {
   await s.run(({ commit, A }, t) => { commit((d) => { d.surfaces = []; }); return A.importFiles([new File([t], 'shop-front.obj')]); }, out.join('\n')); await s.wait(1200);
   await s.page.getByRole('button', { name: 'Confirm size' }).click();
 }
+// Chapter 05: the part under the mouse inside an open model.
+export async function hoverShot(name = '05-hover', state = 'clicked') {
+  const s = await flat({ width: 1900, height: 860 }, { place: false }); await shopFront(s); await s.cam([4, -13, 5], [0, 0, 3.2]);
+  await s.run(({ A, P, commit }, state) => { A.select([]); if (state !== 'whole' && state !== 'locked') A.openComponent(P().nodes[0].id); if (state === 'locked') commit((d) => { d.nodes[0].locked = true; }); }, state);
+  await s.page.keyboard.press('v'); await s.wait(1500);
+  const q = await s.page.evaluate(() => { const { app } = window.__pjx, v = app.vp.scene.position.clone().set(1.2, 1.9, 0.2).project(app.vp.camera), r = app.vp.pad.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; });
+  await s.page.mouse.move(q.x, q.y); await s.wait(800); if (state === 'clicked') { await s.page.mouse.click(q.x, q.y); await s.wait(400); const r = await s.page.evaluate(() => { const { app } = window.__pjx, v = app.vp.scene.position.clone().set(-1.2, 1.9, 0.2).project(app.vp.camera), r = app.vp.pad.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; }); await s.page.mouse.move(r.x, r.y); await s.wait(600); } await s.shot(name, { clip: '.centre', mouse: null }); await s.page.close();
+}
 async function partsShot(inside) {
   const s = await flat({ width: 1900, height: 860 }, { place: false }); await shopFront(s);
   if (!inside) await s.page.getByLabel('What clicks select').selectOption('part'); await s.cam([4, -13, 5], [0, 0, 3.2]); await s.wait(2000);
@@ -424,6 +432,7 @@ export default {
   '27': async () => { const s = await town(); await (await s.file('Export 3D')).click(); await s.wait(); await s.shot('27-export', { clip: [s.tool('File'), '.menu-list'], pad: 10 }); },
   '28': async () => {
     const s = await town({ width: 1600, height: 1300 }); await s.tool('Settings').click(); await s.wait(); await s.shot('28-settings', { clip: DIALOG });
+    await s.page.getByRole('tab', { name: 'View', exact: true }).click(); await s.page.locator('#set-top-grid').click(); await s.wait(); await s.shot('28-floor-grid', { clip: DIALOG });
     await s.page.getByRole('tab', { name: 'Working' }).click(); await s.page.locator('#set-top-inspector').click(); await s.wait(); await s.shot('28-inspector', { clip: DIALOG });
     await s.page.getByRole('tab', { name: 'Shortcuts' }).click(); await s.page.locator('.set-top').first().click(); await s.page.getByRole('button', { name: /^Move: / }).click(); await s.page.keyboard.press('r'); await s.wait(); await s.shot('28-shortcuts', { clip: DIALOG });
     await s.page.getByRole('tab', { name: 'About' }).click(); await s.page.locator('#set-top-licenses').click(); await s.page.getByText('three-mesh-bvh').click(); await s.wait(); await s.shot('28-licenses', { clip: DIALOG });

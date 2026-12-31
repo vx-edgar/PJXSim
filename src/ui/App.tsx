@@ -27,7 +27,7 @@ import { ClearancePanel, startClearance } from './Clearance';
 import { HeldValue, Stepper } from './Stepper';
 import { RotateSliders } from './RotateSliders';
 import { SeatStick } from './SeatStick';
-import { Readout, ContextMenu, Toasts, ToolBar, TransformTag, TypeBox, ComponentBanner, SoloBanner } from './Overlays';
+import { Readout, ContextMenu, Toasts, ToolBar, Marquee, TransformTag, TypeBox, ComponentBanner, SoloBanner } from './Overlays';
 import { StartScreen } from './StartScreen';
 
 // A window loaded the first time it opens (it keeps the app's first download small).
@@ -112,7 +112,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       <main class="centre">
         {!upright.value && <Splitter side="left" />}<Splitter side="right" />
         {!(own && pad) && <ViewBar />}
-        <div class={`viewport-wrap${defaults.value.ruler ? ' ruled' : ''}`}><div class="viewport" data-help="viewport" ref={slot} />{defaults.value.ruler && <Lazy key="ruler" name="the ruler" load={() => import('./Ruler').then((m) => m.Ruler)} />}<LensFrame /><Panes /><ViewCube tablet={document.documentElement.classList.contains('touch') && <Lazy key="cube" name="the view controls" load={() => import('./CubeTablet').then((m) => m.TabletControls)} />} /><SeatStick />{!pad && vp.layout.value === 'one' && !measuring() && !reportOpen.value && <Lazy key="ring" name="the lens ring" load={() => import('./LensRing').then((m) => m.LensRing)} />}<Legend /><EmptyStage /><ComponentBanner /><SoloBanner /><ClearancePanel /><MediaBar />{importCheck.value && <Lazy key="import-check" name="the size check" load={() => import('./ImportCheck').then((m) => m.ImportCheck)} />}</div>{aimPop.value && <Lazy key="aim" name="the aim point" load={() => import('./AimPop').then((m) => m.AimPop)} />}<PatternPanel />
+        <div class={`viewport-wrap${defaults.value.ruler ? ' ruled' : ''}`}><div class="viewport" data-help="viewport" ref={slot} />{defaults.value.ruler && <Lazy key="ruler" name="the ruler" load={() => import('./Ruler').then((m) => m.Ruler)} />}<LensFrame /><Panes /><ViewCube tablet={document.documentElement.classList.contains('touch') && <Lazy key="cube" name="the view controls" load={() => import('./CubeTablet').then((m) => m.TabletControls)} />} /><SeatStick />{pad && <Lazy key="by-hand" name="measuring by finger" load={() => import('./MeasureTouch').then((m) => m.MeasureTouch)} />}{!pad && vp.layout.value === 'one' && !measuring() && !reportOpen.value && <Lazy key="ring" name="the lens ring" load={() => import('./LensRing').then((m) => m.LensRing)} />}<Legend /><EmptyStage /><ComponentBanner /><SoloBanner /><ClearancePanel /><MediaBar />{importCheck.value && <Lazy key="import-check" name="the size check" load={() => import('./ImportCheck').then((m) => m.ImportCheck)} />}</div>{aimPop.value && <Lazy key="aim" name="the aim point" load={() => import('./AimPop').then((m) => m.AimPop)} />}<PatternPanel />
         <div class="centre-foot">{reportOpen.value && <Lazy key="strip" name="Report" load={() => import('./ReportStrip').then((m) => m.ReportStrip)} />}<ToolBar /></div>
       </main>
       <aside class={`right${reportOpen.value ? ' for-report' : ''}`}>{/* the report takes the place of the inspector while it is open */}
@@ -123,7 +123,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
         <InfoPanel />
       </aside>
       <Readout />
-      <TransformTag />
+      <Marquee /><TransformTag />
       <TypeBox />
       <Stepper />
       <HeldValue />

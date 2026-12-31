@@ -9,7 +9,7 @@ import { PadTools } from './Pad';
 import './pad.css';
 import { looking } from '../drive/config';
 import { defaults } from '../store/defaults';
-import { shadowsOn, structureWire, uiScale } from '../core/view-prefs';
+import { dimensionsOn, shadowsOn, structureWire, uiScale } from '../core/view-prefs';
 import { hintOf, keyName } from '../core/keys';
 import { fmtLens } from '../core/length';
 import { rotToUp, toUp } from '../core/axes';
@@ -57,7 +57,7 @@ export const ViewItems = ({ close }: Close) => { const v = app.vp.view.value; re
 export const ShowItems = ({ close }: Close) => { const d = defaults.value, one = app.vp.layout.value === 'one', set = app.store.project.value.settings; // split view: Beams, X-ray and Boxy are under each view
   const S = ({ id, on }: { id: string; on: boolean }) => <It id={id} on={on} close={close} />;
   return <>
-    <S id="grid" on={app.vp.showGrid.value} /><S id="ruler" on={d.ruler} />{one && <><S id="beams" on={d.beams} /><S id="xray" on={structureWire.value} /><S id="boxy" on={d.proxy} /></>}<S id="simplify" on={d.simplify} />
+    <S id="grid" on={app.vp.showGrid.value} /><S id="ruler" on={d.ruler} /><S id="dimensions" on={dimensionsOn.value} />{one && <><S id="beams" on={d.beams} /><S id="xray" on={structureWire.value} /><S id="boxy" on={d.proxy} /></>}<S id="simplify" on={d.simplify} />
     <hr />
     <It id="blend" help="Simulate blend" on={!!set.blend} close={close} /><S id="shadows" on={shadowsOn.value} /><It id="clearance" help="Clearance check" on={clearanceOn.value} close={close} />
     <hr />

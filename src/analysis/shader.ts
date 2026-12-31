@@ -190,7 +190,11 @@ vec3 paintLook(vec3 n, int count, bool over, float edge, float frame, vec2 uv, f
 }
 
 #if defined(PANE) || defined(METAL)
-float backDepth(vec2 at) { float d = textureLod(uBackDepth, at, 0.0).r; vec4 v = uBackInv * vec4(at * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); return d < 1.0 ? -v.z / v.w : 1e9; } // 1: nothing there
+// Does the picture show something at this place, no further away than far? Written out (no whole matrix, no division), as each point of a surface asks some 200 times.
+bool backHit(vec2 at, float far) {
+  float d = textureLod(uBackDepth, at, 0.0).r; vec4 p = vec4(at * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); // 1: nothing there
+  return d < 1.0 && -dot(vec4(uBackInv[0].z, uBackInv[1].z, uBackInv[2].z, uBackInv[3].z), p) <= far * dot(vec4(uBackInv[0].w, uBackInv[1].w, uBackInv[2].w, uBackInv[3].w), p);
+}
 // Each point of the glass (metal: the same in a mirror) gathers light from a cone: what touches it stays clear, what is further back melts away. On glass two of the sixteen stand for the light that goes (nearly) straight on.
 #ifdef METAL
 #define STRAIGHT 0
@@ -208,21 +212,21 @@ vec3 behind(vec3 n) {
   here = dot(vWorld - uBackAt, fwd);
 #endif
   float turn = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-  vec3 sum = vec3(0.0);
+  vec3 sum = vec3(0.0); vec4 start = uBackView * vec4(vWorld, 1.0); // a ray is a straight line in the picture too
   for (int k = 0; k < 16; k++) {
     float u = (float(k) + 0.5) / 16.0, r = k < STRAIGHT ? min(uFrost, 0.02) : uFrost * sqrt(u / (1.0 - 0.85 * u)), b = float(k) * 2.3999632 + turn;
     vec3 ray = eye + r * (cos(b) * side + sin(b) * up);
-    float t = 0.04, ahead = dot(ray, fwd); vec4 q; vec2 at;
+    float t = 0.04, ahead = dot(ray, fwd); vec4 way = uBackView * vec4(ray, 0.0), q; vec2 at;
     for (int j = 0; j < 9; j++) { // steps that grow, until something is there
-      q = uBackView * vec4(vWorld + ray * t, 1.0); at = q.xy / q.w * 0.5 + 0.5;
-      if (backDepth(at) <= here + ahead * t) break;
+      q = start + way * t; at = q.xy / q.w * 0.5 + 0.5;
+      if (backHit(at, here + ahead * t)) break;
       t *= 2.1;
     }
 #ifdef METAL // on a round one the place in the picture depends on the distance: close in on it
     float from = t / 2.1;
     for (int j = 0; j < 4; j++) {
-      float m = 0.5 * (from + t); vec4 c = uBackView * vec4(vWorld + ray * m, 1.0); vec2 p = c.xy / c.w * 0.5 + 0.5;
-      if (backDepth(p) <= here + ahead * m) { t = m; q = c; at = p; } else from = m;
+      float m = 0.5 * (from + t); vec4 c = start + way * m; vec2 p = c.xy / c.w * 0.5 + 0.5;
+      if (backHit(p, here + ahead * m)) { t = m; q = c; at = p; } else from = m;
     }
     if (q.w <= 0.0) continue; // behind that camera
 #endif

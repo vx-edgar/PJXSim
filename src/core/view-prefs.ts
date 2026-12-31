@@ -20,10 +20,12 @@ export const solo = signal<string | null>(null); // id of the only projector tha
 export const GUIDE_COLOR = '#f2f2f2'; // tape guides with no colour of their own
 export const measureColor = signal('#c6ff00'); // dimensions with no colour of their own
 export const coverageLook = signal<LookId>('aurora'); // how Coverage paints the light (analysis/looks.ts)
+export const gridCell = signal(1), gridSize = signal(60); // floor grid: one square and the whole, in metres (model/floor-grid.ts)
 export const backdrop = signal(10); // the background of the 3D view, % from black to white; the grid follows (scene/viewport.ts)
 export const mapRamp = signal<RampId>('rainbow'); // the colours of Pixels and Brightness (RAMPS in analysis/looks.ts)
 export const structureWire = signal(false); // the X-ray button: truss, scaffold and projector bodies as lines, surfaces see-through with their edges; shadows stay
 export const shadowsOn = signal(false); // stripes where the light is blocked, in the 3D view; off: those places stay plain, never lit. Not saved: off again with every project opened (store.ts). Reports and exported pictures always have them
+export const dimensionsOn = signal(true); // dimensions in the 3D view, all at once; one hidden in the Scene list stays hidden either way. Not saved: on again with every project opened (store.ts). Guides stay. Reports, shares and exported pictures always have them
 export const proxyBodies = signal(false); // library projectors drawn as a plain box + lens of the same size: fast to move and orbit
 export type PaneLook = { beams: boolean; proxy: boolean; wire: boolean }; // split view: each view has its own (scene/viewport.ts), painted on just before it is drawn
 export const splitView = signal(false);
