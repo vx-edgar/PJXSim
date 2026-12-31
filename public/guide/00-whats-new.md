@@ -55,6 +55,7 @@
 - **Collapse all:** a button with two arrows beside the Scene list's filter closes every group, array and structure at once, or opens them all. The inspector's button has the same icon and folds its sections. See [The Scene list](05-selecting.md#the-scene-list).
 - **Locked means locked:** a locked item can't be moved, turned, scaled or edited any more, also not by typing a number. A click still finds it: its row lights up and comes into sight in the Scene list, and it has a border but no colour over it. **Unlock** is at the top of the inspector. See [Select in the view](05-selecting.md#select-in-the-view).
 - **The view cube follows the Pencil:** on the iPad, a tap with the Pencil on a face of the cube goes to that view again, like a tap with a finger.
+- **Settings is always in sight on the iPad:** in the Modern look the wrench beside **Arrange** opens it. See [Modern on an iPad](28-settings.md#modern-on-an-ipad).
 
 ## 30 December 2026
 
