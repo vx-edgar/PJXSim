@@ -3,7 +3,7 @@
 // Projector data lives in a float texture (one row per projector), so there's no fixed projector count.
 import * as THREE from 'three';
 import { rangeFor, coverageLook, mapRamp } from '../core/view-prefs';
-import { lookUniforms, rampBar, rampHex, STRIPE } from './looks';
+import { lookUniforms, rampBar, rampDots, rampHex, STRIPE } from './looks';
 import { globeClock, globeIndex } from './globe-patterns';
 import { patternOptions } from './patterns';
 import type { AnalysisMode, Project, Projector, Vec3 } from '../model/types';
@@ -27,6 +27,13 @@ export function rampCss(t: number) {
 // Colour of band i of n: the bands spread over the whole ramp (first = low end, last = high end), so neighbours stay apart.
 // The view blends smoothly through these same colours, each reached at its band's middle (see the shader).
 export const bandCss = (i: number, n: number) => rampCss(n > 1 ? i / (n - 1) : 0.5);
+// Above the scale's maximum: the top colour with dots, as CSS for the legend and the reports.
+export const overCss = () => `radial-gradient(circle, ${rampDots(mapRamp.value)} 0.8px, #0000 1.3px) 0 0 / 5px 5px, linear-gradient(${rampCss(1)}, ${rampCss(1)})`;
+// The same for the shaders: the dots' colour in linear light, and how many pixels apart they are. 0 = none: the contrast scale is fixed, nobody set its maximum.
+export function overDots(s: Pick<Project['settings'], 'mode' | 'brightnessUnit'>, apart: number, to: THREE.Vector4) {
+  tmp.set(rampDots(mapRamp.value));
+  return to.set(tmp.r, tmp.g, tmp.b, s.mode === 'brightness' && s.brightnessUnit === 'contrast' ? 0 : apart);
+}
 const glslStops = (name: string, l: number[][]) => `const vec3 ${name}[${l.length}] = vec3[](${l.map((c) => `vec3(${c.map((v) => v.toFixed(5)).join(', ')})`).join(', ')});`;
 export const PIXEL_UNIT: Record<Project['settings']['pixelUnit'], number> = { mm: 0, 'px/m': 1, stretch: 2, sharp: 3 };
 export const ROW = 10; // texels per projector
@@ -64,6 +71,7 @@ uniform int uMode;
 uniform int uPixelUnit;      // PIXEL_UNIT
 uniform int uBrightUnit;     // 0 lux, 1 nits, 2 contrast
 uniform vec2 uRange;
+uniform vec4 uDots;          // over what is above uRange (overDots): colour, pixels apart (0 = none)
 uniform float uEfficiency;
 uniform float uAmbient;      // lux already on the surfaces (Settings.ambient), only for the contrast and the washed-out picture
 uniform vec3 uShine;         // of the surface being drawn (useGain): scales nits and how bright Coverage looks, never lux or contrast. y > 0, from a seat only: x + y / (1 + (angle off the mirror direction × z)²), as seenGain in photometry.ts
@@ -392,6 +400,7 @@ void main() {
     float t = clamp((v - uRange.x) / max(uRange.y - uRange.x, 1e-6), 0.0, 1.0);
     if (uSteps > 1) t = clamp((t * float(uSteps) - 0.5) / float(uSteps - 1), 0.0, 1.0); // smooth, passing each band's colour at its middle
     col = ramp(t) * (0.75 + 0.25 * shade);
+    if (uDots.w > 0.0 && uHasSkin != 1 && v > uRange.y) /* not on people: they stand nearer the lens, and the figures leave them out */ col = mix(uDots.rgb, col, smoothstep(0.2 * uDots.w - 0.6, 0.2 * uDots.w + 0.6, length(fract(gl_FragCoord.xy / uDots.w) - 0.5) * uDots.w));
   } else if (shadowed) {
     col = base * 0.5;
   }
@@ -425,7 +434,7 @@ export function createAnalysisMaterial(shadow: THREE.Texture) {
     glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader, fragmentShader,
     uniforms: {
       uCount: { value: 0 }, uMode: { value: 0 }, uPixelUnit: { value: 0 }, uBrightUnit: { value: 0 },
-      uRange: { value: new THREE.Vector2(0, 1) }, uEfficiency: { value: 1 }, uAmbient: { value: 0 }, uShine: { value: new THREE.Vector3(1, 0, 0) }, uThrough: { value: 0 }, uHasPanes: { value: 0 }, uPanes: { value: null }, uBrightest: { value: 0 },
+      uRange: { value: new THREE.Vector2(0, 1) }, uDots: { value: new THREE.Vector4() }, uEfficiency: { value: 1 }, uAmbient: { value: 0 }, uShine: { value: new THREE.Vector3(1, 0, 0) }, uThrough: { value: 0 }, uHasPanes: { value: 0 }, uPanes: { value: null }, uBrightest: { value: 0 },
       uData: { value: data }, uShadow: { value: shadow }, uPatterns: { value: null },
       uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 }, uSteps: { value: 8 }, uBlend: { value: 0 },
       uRamp: { value: rampStops() }, uLook: { value: 0 }, uLookC: { value: lookUniforms('aurora').colours }, uLookK: { value: new THREE.Vector3() },
@@ -507,7 +516,7 @@ export const tintOver = (look: THREE.MeshBasicMaterial) => new THREE.ShaderMater
 const tmp = new THREE.Color();
 
 export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Project, projectors: Projector[], shadow: THREE.Texture, eye: Vec3 | null,
-  patterns?: { texture: THREE.Texture; layers: Map<string, number> }, brightest = 0, globes: THREE.Texture[] = []) {
+  patterns?: { texture: THREE.Texture; layers: Map<string, number> }, brightest = 0, globes: THREE.Texture[] = [], dotsApart = 6) {
   const u = mat.uniforms, s = project.settings;
   u.uCount.value = projectors.length;
   u.uMode.value = MODE_INDEX[s.mode];
@@ -515,6 +524,7 @@ export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Proje
   u.uBrightUnit.value = s.brightnessUnit === 'contrast' ? 2 : s.brightnessUnit === 'nits' ? 1 : 0;
   const range = rangeFor(s, s.mode === 'pixels' ? 'pixels' : 'brightness');
   u.uRange.value.set(range[0], range[1]);
+  overDots(s, dotsApart, u.uDots.value);
   u.uEfficiency.value = s.efficiency;
   u.uAmbient.value = s.ambient ?? 0;
   u.uBrightest.value = brightest;

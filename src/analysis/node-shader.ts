@@ -5,7 +5,7 @@ import {
   Fn, Loop, If, Continue, Break, cameraViewMatrix, screenCoordinate, sin, cos, Discard, uniform, texture, textureLoad, positionWorld, normalWorldGeometry, faceDirection, cameraPosition, cross, dFdx, dFdy,
   int, float, vec2, vec3, vec4, ivec2, select, mix, clamp, smoothstep, exp, exp2, log2, ceil, length, dot, normalize, abs, step, fract, pow, min, max, sqrt, atan, asin, acos, round, normalGeometry, varying, uv as meshUv,
 } from 'three/tsl';
-import { rampStops, SHARP_STOPS, PIXEL_UNIT, MODE_INDEX, ROW, REAR_BACK, PAPER, INK, gainFor, throughOn, frostOn, seeThrough, writeProjectorRows } from './shader';
+import { overDots, rampStops, SHARP_STOPS, PIXEL_UNIT, MODE_INDEX, ROW, REAR_BACK, PAPER, INK, gainFor, throughOn, frostOn, seeThrough, writeProjectorRows } from './shader';
 import type { Project, Projector, Vec3 } from '../model/types';
 import { rangeFor, coverageLook } from '../core/view-prefs';
 import { lookUniforms, STRIPE } from './looks';
@@ -20,7 +20,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture, webgpu: boolea
   data.needsUpdate = true;
   const u = {
     count: uniform(0, 'int'), mode: uniform(0, 'int'), pixelUnit: uniform(0, 'int'), brightUnit: uniform(0, 'int'),
-    range: uniform(new THREE.Vector2(0, 1)), efficiency: uniform(1), ambient: uniform(0), brightest: uniform(0), eye: uniform(new THREE.Vector3()), hasEye: uniform(0, 'int'),
+    range: uniform(new THREE.Vector2(0, 1)), dots: uniform(new THREE.Vector4()), efficiency: uniform(1), ambient: uniform(0), brightest: uniform(0), eye: uniform(new THREE.Vector3()), hasEye: uniform(0, 'int'),
     dim: uniform(1), steps: uniform(8, 'int'), blend: uniform(0, 'int'), rearOn: uniform(1, 'int'), stripes: uniform(1, 'int'), xray: uniform(0, 'int'), out: uniform(-1, 'int'), grid: uniform(0), hasPanes: uniform(0, 'int'),
     time: uniform(0), look: uniform(0, 'int'), lookK: uniform(new THREE.Vector3()),
   };
@@ -250,6 +250,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture, webgpu: boolea
       const t = clamp(v.sub(u.range.x).div(max(u.range.y.sub(u.range.x), 1e-6)), 0, 1).toVar();
       If(u.steps.greaterThan(1), () => { t.assign(clamp(t.mul(float(u.steps)).sub(0.5).div(float(u.steps.sub(1))), 0, 1)); });
       col.assign(ramp(t).mul(shade.mul(0.25).add(0.75)));
+      if (!skin) If(u.dots.w.greaterThan(0).and(v.greaterThan(u.range.y)), () => { const apart = max(u.dots.w, 1), r = apart.mul(0.2); col.assign(mix(u.dots.xyz, col, smoothstep(r.sub(0.6), r.add(0.6), length(fract(screenCoordinate.xy.div(apart)).sub(0.5)).mul(apart)))); }); // above the maximum (as shader.ts)
     }).ElseIf(shadowed.equal(1), () => { col.assign(base.mul(0.5)); });
     If(u.mode.equal(0).and(count.greaterThan(0)), () => { col.mulAssign(dimmed(sent)); });
     const glare = pane ? select(frost.greaterThan(0).and(u.mode.equal(0)).and(u.brightest.greaterThan(0)), exp(max(0, sent.div(max(u.brightest, 1e-6)).sub(1)).mul(-0.08)).oneMinus(), float(0)).toVar() : null; // the hot spot (as shader.ts)
@@ -278,7 +279,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture, webgpu: boolea
 export type NodeAnalysis = ReturnType<typeof createNodeAnalysisMaterial>;
 
 export function updateNodeAnalysis(a: NodeAnalysis, project: Project, projectors: Projector[], shadow: THREE.Texture, eye: Vec3 | null,
-  patterns?: { texture: THREE.Texture; layers: Map<string, number> }, brightest = 0, globes: THREE.Texture[] = []) {
+  patterns?: { texture: THREE.Texture; layers: Map<string, number> }, brightest = 0, globes: THREE.Texture[] = [], dotsApart = 6) {
   const { u } = a, s = project.settings;
   u.count.value = projectors.length;
   u.mode.value = MODE_INDEX[s.mode];
@@ -286,6 +287,7 @@ export function updateNodeAnalysis(a: NodeAnalysis, project: Project, projectors
   u.brightUnit.value = s.brightnessUnit === 'contrast' ? 2 : s.brightnessUnit === 'nits' ? 1 : 0;
   const range = rangeFor(s, s.mode === 'pixels' ? 'pixels' : 'brightness');
   u.range.value.set(range[0], range[1]);
+  overDots(s, dotsApart, u.dots.value);
   u.efficiency.value = s.efficiency;
   u.ambient.value = s.ambient ?? 0;
   u.brightest.value = brightest;

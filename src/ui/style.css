@@ -460,11 +460,11 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .legend.card .ambient { display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--line); padding-top: 9px; } .legend.card .ambient select { flex: 1; min-width: 0; } .legend.card .ambient label { white-space: nowrap; }
 /* `low` when the card would cover over a fifth of the 3D view: low and wide, the colours side by side as on a ruler, lowest first */
 .legend.scale.card.low { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; width: 500px; max-width: calc(100% - 24px); }
-.legend.card.low > :is(.scale-head, .seg, .bands, .ramp, .ticks, .histogram, .scale-range) { grid-column: 1 / 3; }
+.legend.card.low > :is(.scale-head, .seg, .bands, .ramp, .ticks, .key, .histogram, .scale-range) { grid-column: 1 / 3; }
 .legend.card.low > :is(.scale-head, .seg) { grid-row: 1; align-self: center; } .legend.scale.card.low > .seg { justify-self: end; align-self: center; margin-right: 34px; } .legend.card.low .scale-unit { display: none; } /* one row: the unit stands in its buttons */
 .legend.card.low .bands { flex-direction: row-reverse; gap: 2px; }
 .legend.card.low .bands li { flex: 1; flex-direction: column-reverse; height: 62px; padding: 0; border-radius: 0; background: linear-gradient(0deg, var(--c) 4px, transparent 4px), linear-gradient(0deg, var(--fill, var(--c)), transparent var(--share)) #26282b; background-size: 100% calc(100% - 20px); background-repeat: no-repeat; background-color: transparent; }
-.legend.card.low .bands .to { display: none; } .legend.card.low .bands .range { font-size: 12px; line-height: 18px; } .legend.card.low .bands .pct { font-size: 12px; line-height: 20px; }
+.legend.card.low .bands li.over { background: none; } .legend.card.low .bands li.over i { flex: 1; align-self: stretch; margin: 0 0 2px; border-radius: 0; } .legend.card.low .bands .to { display: none; } .legend.card.low .bands .range { font-size: 12px; line-height: 18px; } .legend.card.low .bands .pct { font-size: 12px; line-height: 20px; }
 .legend.card.low .ambient { border: 0; padding: 0; } .legend.card.low .scale-more .muted { margin: 0; }
 .scale-range .btn, .split-btn .menu > .btn { justify-content: center; } .scale-range label { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; } .ambient label { display: flex; align-items: center; gap: 6px; } .ambient .field.tiny { height: 26px; }
 .scale-more { display: flex; align-items: center; gap: 6px; padding: 2px 0; border: 0; background: none; font-variant-numeric: tabular-nums; cursor: pointer; } .scale-more .muted { margin-right: auto; } .scale-more.open svg { transform: rotate(180deg); }
@@ -473,6 +473,7 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .legend.scale .scale-range { display: flex; align-items: flex-end; /* the names stand above the fields in a narrow card */ justify-content: space-between; gap: 8px; color: var(--muted); }
 .legend.scale .bands { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
 .legend.scale .bands li { display: flex; align-items: center; justify-content: space-between; height: 24px; padding: 0 10px 0 16px; border-radius: 4px; font-size: 13px; font-variant-numeric: tabular-nums; background: linear-gradient(90deg, var(--c) 6px, transparent 6px), linear-gradient(90deg, var(--fill, var(--c)), transparent var(--share)) #26282b; text-shadow: 0 0 2px #000a, 0 1px 3px #000c; } /* the true colour of the map, fading out where its share ends */
+.legend .bands li.over i { flex: 0 0 44px; align-self: stretch; margin: 4px auto 4px 12px; border-radius: 3px; } .legend.scale .key.over { color: var(--text); font-size: 13px; font-variant-numeric: tabular-nums; } .legend.scale .key.over i { width: 40px; height: 14px; } .legend.scale .key.over b { margin-left: auto; }
 .legend .bands.ember li { --fill: color-mix(in srgb, var(--c) 45%, #26282b); } /* its light steps are too light behind white figures; the tip keeps the true colour */
 .legend.scale .bands .range { font-weight: 500; white-space: nowrap; } .legend.scale .bands .pct { font-weight: 650; }
 .seg.wrap { flex-wrap: wrap; } .seg.wrap > button { white-space: nowrap; }

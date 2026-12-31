@@ -125,14 +125,14 @@ test('stepped legend: bands with shares, Fit spreads the scene over the steps', 
   await page.getByRole('button', { name: 'Create project' }).click();
   await analysis(page, 'Brightness');
   const rows = page.locator('.legend .bands li');
-  await expect(rows).toHaveCount(8);
+  await expect(rows).toHaveCount(9); // 8 steps, and what is above them
   await page.locator('.legend').getByRole('button', { name: 'Scale' }).click();
   await expect(page.locator('.legend .bands .pct').first()).toContainText('%');
   await page.locator('.legend').getByRole('button', { name: 'Fit' }).click();
   const shares = async () => (await page.locator('.legend .bands .pct').allInnerTexts()).filter((t) => parseFloat(t) > 0).length;
   await expect.poll(shares).toBeGreaterThan(1);
   await page.locator('.legend').getByRole('combobox', { name: 'Colour steps' }).selectOption('5');
-  await expect(rows).toHaveCount(5);
+  await expect(rows).toHaveCount(6);
   expect((await page.locator('.legend .bands .pct').allInnerTexts()).reduce((a, t) => a + parseFloat(t), 0)).toBeGreaterThan(96); // the rows are the whole lit surface
   await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.vp.sync.steps())).toBe(5); // uniforms update on the next drawn frame
 });
@@ -370,4 +370,22 @@ test("the report's table: every surface has the figures it has by itself, and th
   expect(table.length).toBe(6); expect(table.some((s: any) => s.points > 0 && s.shadowPct > 0)).toBe(true); expect(table).toEqual(alone);
   expect(way[0]).toBe(0); expect(way[1]).toBeGreaterThan(10);
   if (!node) expect(reads).toBeLessThan((projectors as number) * 6 * 3); // 7 for each projector, and some for the panel; surface by surface it was 5 for each projector and surface
+});
+
+test('above the maximum of the scale: dots in the map, and a row of their own in the legend', async ({ page }) => {
+  await freshPreset(page);
+  await analysis(page, 'Brightness');
+  const legend = page.locator('.legend'), over = legend.locator('.over');
+  await legend.getByRole('button', { name: 'Scale' }).click();
+  const c = await viewportCentre(page), max = async (v: number) => { await page.getByLabel('Range high').fill(String(v)); await page.getByLabel('Range high').press('Enter'); await page.waitForTimeout(400); };
+  // the lightness of a patch of the lit wall: even without dots, white points among the colour with them
+  const spread = () => page.evaluate(async ([x, y]) => {
+    const cv = document.querySelector('.viewport canvas') as HTMLCanvasElement, r = cv.getBoundingClientRect(), img = new Image(); img.src = (window as any).__pjx.app.vp.screenshot(); await img.decode();
+    const s = Object.assign(document.createElement('canvas'), { width: 24, height: 24 }), g = s.getContext('2d')!; g.drawImage(img, ((x - r.left) / r.width) * cv.width, ((y - r.top) / r.height) * cv.height, 24, 24, 0, 0, 24, 24);
+    const d = g.getImageData(0, 0, 24, 24).data, green = Array.from({ length: 576 }, (_, i) => d[4 * i + 1]); return Math.max(...green) - Math.min(...green);
+  }, [c.x + 30, c.y + 30]);
+  await max(1e6); expect(await spread()).toBeLessThan(40); await expect(over).toContainText('0 %');
+  await max(1); await expect(over).toContainText('> 1'); await expect(over).toContainText('100 %'); expect(await spread()).toBeGreaterThan(120);
+  await legend.getByRole('radio', { name: 'contrast' }).click(); await expect(over).toHaveCount(0); // its scale is fixed
+  await analysis(page, 'Pixels'); await expect(over).toContainText('>'); // a smooth scale says it below
 });

@@ -16,7 +16,7 @@ import { esc, GUARD, PRINT, standardViews, pageViews, scaleHtml, legendRow, fitA
 import { gridHtml, gridPages, whole } from './layout';
 import { presentationCss } from './look';
 import { rangeFor } from '../core/view-prefs';
-import { bandCss } from '../analysis/shader';
+import { bandCss, overCss } from '../analysis/shader';
 import { PAGE_PARTS, STANDARD, STD_VIEWS, tableRows, textPages, type Piece } from './pages';
 import { resolveDesign, textOf, lines, stacks, planFrame, range, isDark, PRES_PAGES, type PresPage, type TextKey } from './design';
 import { isClassic, loadDefaultDesign } from './design-store';
@@ -198,7 +198,7 @@ ${rows.map((g) => { const x = g[0], y = f(x), at = prj.indexOf(x); return `<tr><
       const A = s.ambient ?? 0, c = con ? luxes : centreLux.filter(Number.isFinite), avg = fig && (con ? ratio(fig.lux.avg, A) : `${shine!.avg.toFixed(0)} ${bu}`);
       const S = con ? inContrast(p).settings : s, [lo, hi] = rangeFor(S, 'brightness'), steps = s.steps || 8, unit = con ? ':1' : ` ${bu}`, fmt = (v: number) => (hi - lo >= 20 ? Math.round(v).toLocaleString() : (+v.toFixed(1)).toString());
       const mid = c.length ? c.reduce((a, b) => a + b, 0) / c.length : NaN, at = con ? contrastRatio(mid, A) : mid; // Classic: the steps one above the other, with a mark at the image centres
-      const upright = classic ? `<div class="scale">${Array.from({ length: steps }, (_, k) => steps - 1 - k).map((k) => `<div class="band" style="background:${bandCss(k, steps)}"><span>${k === steps - 1 ? '≥ ' : ''}${fmt(lo + ((hi - lo) * k) / steps)}${unit}</span></div>`).join('')}${Number.isFinite(mid) ? `<div class="mark" style="bottom:${(Math.min(1, Math.max(0, (at - lo) / Math.max(hi - lo, 1e-9))) * 100).toFixed(1)}%"><span><b>${con ? ratio(mid, A) : `${range(c)} ${bu}`}</b> at image centres</span></div>` : ''}</div>` : '';
+      const upright = classic ? `<div class="scale">${con ? '' : `<div class="band" style="background:${overCss()}"><span>&gt; ${fmt(hi)}${unit}</span></div>`}${Array.from({ length: steps }, (_, k) => steps - 1 - k).map((k) => `<div class="band" style="background:${bandCss(k, steps)}"><span>${k === steps - 1 && con ? '≥ ' : ''}${fmt(lo + ((hi - lo) * k) / steps)}${unit}</span></div>`).join('')}${Number.isFinite(mid) ? `<div class="mark" style="bottom:${(Math.min(1, Math.max(0, (at - lo) / Math.max(hi - lo, 1e-9))) * (con ? 100 : (100 * steps) / (steps + 1))).toFixed(1)}%"><span><b>${con ? ratio(mid, A) : `${range(c)} ${bu}`}</b> at image centres</span></div>` : ''}</div>` : '';
       add(id, split(full(pic().src), `<div class="kpis2">${avg ? kpi(walls ? 'Average of the main faces, estimate' : 'Average, estimate', avg) : ''}${con ? (Number.isFinite(onTarget) ? kpi('On-target contrast (estimate)', `${ratio(onTarget, A)} · ${contrastWord(contrastRatio(onTarget, A))}`) : '') : kpi(`On-target ${nits ? 'luminance' : 'illuminance'} (estimate)`, `${range(c)} ${bu}`)}</div>`,
         `${upright || scaleHtml(con ? inContrast(p) : p, 'brightness', fig, undefined, all)}${con ? `<p class="note">In ${A} lx ambient: under 3:1 washed out, 5:1 readable, 10:1 strong. On target: at the image centres.${uncounted}</p>` : `<p class="note">On target: at the image centres. Same steps as the 3D view.${uncounted}</p>`}`));
     } else if (id === 'uniformity') {

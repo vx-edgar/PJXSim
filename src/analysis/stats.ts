@@ -66,6 +66,13 @@ export function bandShares(values: { v: number; area: number }[], lo: number, hi
   return out.map((a) => (100 * a) / total);
 }
 
+// The same with what is above hi on its own (`over`), as the map has dots there.
+export function stepShares(values: { v: number; area: number }[], lo: number, hi: number, steps: number) {
+  const shares = bandShares(values, lo, hi, steps), over = bandShares(values.map((x) => ({ v: x.v > hi ? 1 : 0, area: x.area })), 0, 1, 2)[1];
+  if (steps) shares[steps - 1] = Math.max(0, shares[steps - 1] - over);
+  return { shares, over };
+}
+
 type StatsArgs = [samples: Sample[], projectors: Projector[], occluded: (p: Projector, point: Vec3) => boolean, efficiency: number, blended?: boolean, shutOff?: (p: Projector, point: Vec3) => boolean, sharesOnly?: boolean]; // sharesOnly: lit, blend and shadow, without the pixels and the list of points
 export function surfaceStats(...args: StatsArgs): Omit<SurfaceStats, 'nits'> {
   for (const run = steps(...args); ;) { const r = run.next(); if (r.done) return r.value; }
