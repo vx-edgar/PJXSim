@@ -920,6 +920,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] A project without glass: no such page.
 - [ ] Stand people behind frosted glass at different distances: the further back, the more they blur.
 - [ ] Project on frosted glass from behind and walk past it (orbit): the image is brightest in line with the lens. Type 60 in **Half-gain angle**: the hot spot is much weaker.
+- [ ] Set a wall to **Metal**, glossy, and project on it: the image has a hot spot that moves as you orbit, and people in front show as a blurred mirror image. Matt aluminium: softer.
+- [ ] Switch that wall to **Brightness**: the mirror image is gone and the colours match the legend.
 
 ## Structures in the equipment list (30 December)
 
