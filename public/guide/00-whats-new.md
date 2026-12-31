@@ -3,6 +3,7 @@
 ## 31 December 2026
 
 - **Modern on the iPad:** pick **Modern** under **Settings › Look › Window style**. The 3D view fills the screen, the panels and tools float on it, and a selected projector gets a **lens ring** for zoom, shift, pan and tilt. **Classic** stays as it was. See [Modern on an iPad](28-settings.md#modern-on-an-ipad).
+- **Barco UDX, true to size:** the UDX-4K40 FLEX now has its real case and TLD+ lenses, and the W40 FLEX, U40, 4K32, W32 and U32 are new in the library. In a saved project, pick the model again. See [The projector library](13-adding-projectors.md#the-projector-library).
 
 ## 30 December 2026
 

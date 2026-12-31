@@ -28778,5 +28778,2269 @@
     "Case drawn from Barco's 3D file of the UDX-4K32: the UDX-U45LC has the same published size. The picture uses the 4:3 part of a WUXGA chip."
    ]
   }
+ },
+ {
+  "id": "barco-udx-4k40-flex",
+  "brand": "Barco",
+  "model": "UDX-4K40 FLEX",
+  "series": "UDX",
+  "group": "Large venue · 3-chip DLP",
+  "lumens": 40000,
+  "resX": 3840,
+  "resY": 2400,
+  "outputs": [
+   {
+    "name": "4K UHD on",
+    "resX": 3840,
+    "resY": 2400
+   },
+   {
+    "name": "native resolution",
+    "resX": 2560,
+    "resY": 1600
+   }
+  ],
+  "native": [
+   2560,
+   1600
+  ],
+  "chip": 0.9,
+  "lenses": [
+   {
+    "id": "tld-200",
+    "name": "TLD+ 2.0-2.8",
+    "throwMin": 2.02,
+    "throwMax": 2.73,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 11.9,
+    "shiftCutV": 16.8,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 5.1,
+     "l1": 0.16,
+     "notes": [
+      "Order number R9862020.",
+      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.16,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-200"
+    }
+   },
+   {
+    "id": "tld-065",
+    "name": "TLD+ 0.65-0.85",
+    "throwMin": 0.71,
+    "throwMax": 0.93,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -10,
+    "shiftHMax": 10,
+    "shiftCutH": 10,
+    "shiftCutV": 15.8,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 9.8,
+     "l1": 0.345,
+     "notes": [
+      "Order number R9862001."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.345,
+     "nodal": 0.14
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-065"
+    }
+   },
+   {
+    "id": "tld-080",
+    "name": "TLD+ 0.8-1.16",
+    "throwMin": 0.93,
+    "throwMax": 1.33,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 13.3,
+    "shiftCutV": 22.3,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 11,
+     "l1": 0.298,
+     "notes": [
+      "Order number R9801414.",
+      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.298,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-080"
+    }
+   },
+   {
+    "id": "tld-125",
+    "name": "TLD+ 1.25-1.6",
+    "throwMin": 1.25,
+    "throwMax": 1.6,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 15,
+    "shiftCutV": 37.3,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 5.75,
+     "l1": 0.228,
+     "notes": [
+      "Order number R9862005.",
+      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.228,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-125"
+    }
+   },
+   {
+    "id": "tld-150",
+    "name": "TLD+ 1.5-2.0",
+    "throwMin": 1.49,
+    "throwMax": 2.03,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 11.9,
+    "shiftCutV": 16.8,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 6,
+     "l1": 0.196,
+     "notes": [
+      "Order number R9862010.",
+      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.196,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-150"
+    }
+   },
+   {
+    "id": "tld-280",
+    "name": "TLD+ 2.8-4.5",
+    "throwMin": 2.74,
+    "throwMax": 4.43,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 11.9,
+    "shiftCutV": 16.8,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 5.15,
+     "l1": 0.146,
+     "notes": [
+      "Order number R9862030.",
+      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.146,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-280"
+    }
+   },
+   {
+    "id": "tld-450",
+    "name": "TLD+ 4.5-7.5",
+    "throwMin": 4.42,
+    "throwMax": 7.46,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 11.9,
+    "shiftCutV": 16.8,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 4.5,
+     "l1": 0.13,
+     "notes": [
+      "Order number R9862040.",
+      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.13,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-450"
+    }
+   },
+   {
+    "id": "tld-750",
+    "name": "TLD+ 7.5-11.2",
+    "throwMin": 7.41,
+    "throwMax": 11.03,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 11.9,
+    "shiftCutV": 16.8,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 5.5,
+     "l1": 0.191,
+     "notes": [
+      "Order number R9829997.",
+      "Barco's calculator adds 0.58 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.191,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-750"
+    }
+   },
+   {
+    "id": "tld-037",
+    "name": "TLD+ 0.37 UST 90°",
+    "throwMin": 0.41,
+    "throwMax": 0.41,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -20,
+    "shiftHMax": 20,
+    "fixed": true,
+    "info": {
+     "kind": "fixed",
+     "weightKg": 8.5,
+     "l1": 0.28,
+     "notes": [
+      "Order number R9801661.",
+      "Bent lens: the beam leaves to the right, seen from behind the projector, as in the 3D file."
+     ],
+     "unverified": [
+      "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Which way its uneven lens shift runs on the bent beam is not published.",
+      "Whether full shift both ways at once is possible is not published."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.28,
+     "nodal": 0.13,
+     "turnYaw": -90,
+     "exit": [
+      0.049,
+      0.017,
+      -0.631
+     ]
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-ild-037"
+    }
+   }
+  ],
+  "source": "https://assets.barco.com/m/668cf02f3a6c9d9b/original/UDX-4K40-FLEX-en-Spec-sheet.pdf",
+  "body": {
+   "width": 0.66,
+   "height": 0.35,
+   "depth": 0.83,
+   "feet": 0.033,
+   "mountX": -0.125,
+   "mountY": 0.192,
+   "mesh": "barco-udx"
+  },
+  "info": {
+   "weightKg": 92,
+   "size": "660 × 830 × 350 mm (W × L × H, without feet)",
+   "note": "3-chip DLP, laser phosphor; 40,000 ISO lumens (37,500 centre / 36,500 ANSI); contrast 2,200:1; noise 58 dB(A); power 3,750 max W",
+   "geometry": "3D shape simplified from Barco's STEP CAD file",
+   "geometrySource": "https://www.barco.com/en/support/docs/TDE13652",
+   "unverified": [
+    "Case drawn from Barco's 3D file of the UDX-4K32; all UDX have the same published size. Not in Barco's lens calculator: throw and shift of each lens are those of the UDM or UDX-U45LC with the same chip."
+   ]
+  }
+ },
+ {
+  "id": "barco-udx-w40-flex",
+  "brand": "Barco",
+  "model": "UDX-W40 FLEX",
+  "series": "UDX",
+  "group": "Large venue · 3-chip DLP",
+  "lumens": 43000,
+  "resX": 1920,
+  "resY": 1200,
+  "chip": 0.96,
+  "lenses": [
+   {
+    "id": "tld-200",
+    "name": "TLD+ 2.0-2.8",
+    "throwMin": 1.89,
+    "throwMax": 2.55,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 15,
+    "shiftCutV": 30.7,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 5.1,
+     "l1": 0.16,
+     "notes": [
+      "Order number R9862020.",
+      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.16,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-200"
+    }
+   },
+   {
+    "id": "tld-065",
+    "name": "TLD+ 0.65-0.85",
+    "throwMin": 0.67,
+    "throwMax": 0.88,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -10,
+    "shiftHMax": 10,
+    "shiftCutH": 10,
+    "shiftCutV": 28.5,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 9.8,
+     "l1": 0.345,
+     "notes": [
+      "Order number R9862001."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.345,
+     "nodal": 0.14
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-065"
+    }
+   },
+   {
+    "id": "tld-080",
+    "name": "TLD+ 0.8-1.16",
+    "throwMin": 0.86,
+    "throwMax": 1.25,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 15,
+    "shiftCutV": 37.2,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 11,
+     "l1": 0.298,
+     "notes": [
+      "Order number R9801414.",
+      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.298,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-080"
+    }
+   },
+   {
+    "id": "tld-125",
+    "name": "TLD+ 1.25-1.6",
+    "throwMin": 1.17,
+    "throwMax": 1.5,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 15,
+    "shiftCutV": 52.2,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 5.75,
+     "l1": 0.228,
+     "notes": [
+      "Order number R9862005.",
+      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.228,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-125"
+    }
+   },
+   {
+    "id": "tld-150",
+    "name": "TLD+ 1.5-2.0",
+    "throwMin": 1.39,
+    "throwMax": 1.89,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 15,
+    "shiftCutV": 30.7,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 6,
+     "l1": 0.196,
+     "notes": [
+      "Order number R9862010.",
+      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.196,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-150"
+    }
+   },
+   {
+    "id": "tld-280",
+    "name": "TLD+ 2.8-4.5",
+    "throwMin": 2.56,
+    "throwMax": 4.13,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 15,
+    "shiftCutV": 30.7,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 5.15,
+     "l1": 0.146,
+     "notes": [
+      "Order number R9862030.",
+      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.146,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-280"
+    }
+   },
+   {
+    "id": "tld-450",
+    "name": "TLD+ 4.5-7.5",
+    "throwMin": 4.12,
+    "throwMax": 6.97,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 15,
+    "shiftCutV": 30.7,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 4.5,
+     "l1": 0.13,
+     "notes": [
+      "Order number R9862040.",
+      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.13,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-450"
+    }
+   },
+   {
+    "id": "tld-750",
+    "name": "TLD+ 7.5-11.2",
+    "throwMin": 6.92,
+    "throwMax": 10.21,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 15,
+    "shiftCutV": 30.7,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 5.5,
+     "l1": 0.191,
+     "notes": [
+      "Order number R9829997.",
+      "Barco's calculator adds 0.58 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.191,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-750"
+    }
+   },
+   {
+    "id": "tld-037",
+    "name": "TLD+ 0.37 UST 90°",
+    "throwMin": 0.38,
+    "throwMax": 0.38,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -20,
+    "shiftHMax": 20,
+    "fixed": true,
+    "info": {
+     "kind": "fixed",
+     "weightKg": 8.5,
+     "l1": 0.28,
+     "notes": [
+      "Order number R9801661.",
+      "Bent lens: the beam leaves to the right, seen from behind the projector, as in the 3D file."
+     ],
+     "unverified": [
+      "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Which way its uneven lens shift runs on the bent beam is not published.",
+      "Whether full shift both ways at once is possible is not published."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.28,
+     "nodal": 0.13,
+     "turnYaw": -90,
+     "exit": [
+      0.049,
+      0.017,
+      -0.631
+     ]
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-ild-037"
+    }
+   }
+  ],
+  "source": "https://assets.barco.com/m/58ad5f096b4a886c/original/UDX-W40-FLEX-en-Spec-sheet.pdf",
+  "body": {
+   "width": 0.66,
+   "height": 0.35,
+   "depth": 0.83,
+   "feet": 0.033,
+   "mountX": -0.125,
+   "mountY": 0.192,
+   "mesh": "barco-udx"
+  },
+  "info": {
+   "weightKg": 92,
+   "size": "660 × 830 × 350 mm (W × L × H, without feet)",
+   "note": "3-chip DLP, laser phosphor; 43,000 ISO lumens (40,000 centre / 39,000 ANSI); contrast 2,200:1; noise 58 dB(A); power 3,750 max W",
+   "geometry": "3D shape simplified from Barco's STEP CAD file",
+   "geometrySource": "https://www.barco.com/en/support/docs/TDE13652",
+   "unverified": [
+    "Case drawn from Barco's 3D file of the UDX-4K32; all UDX have the same published size. Not in Barco's lens calculator: throw and shift of each lens are those of the UDM or UDX-U45LC with the same chip."
+   ]
+  }
+ },
+ {
+  "id": "barco-udx-u40",
+  "brand": "Barco",
+  "model": "UDX-U40",
+  "series": "UDX",
+  "group": "Large venue · 3-chip DLP",
+  "lumens": 40000,
+  "resX": 1600,
+  "resY": 1200,
+  "chip": 0.848,
+  "lenses": [
+   {
+    "id": "tld-150",
+    "name": "TLD+ 1.5-2.0",
+    "throwMin": 1.78,
+    "throwMax": 2.27,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 13.6,
+    "shiftCutV": 12.9,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 6,
+     "l1": 0.196,
+     "notes": [
+      "Order number R9862010.",
+      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.196,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-150"
+    }
+   },
+   {
+    "id": "tld-200",
+    "name": "TLD+ 2.0-2.8",
+    "throwMin": 2.26,
+    "throwMax": 3.06,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 13.6,
+    "shiftCutV": 12.9,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 5.1,
+     "l1": 0.16,
+     "notes": [
+      "Order number R9862020.",
+      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.16,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-200"
+    }
+   },
+   {
+    "id": "tld-065",
+    "name": "TLD+ 0.65-0.85",
+    "throwMin": 0.8,
+    "throwMax": 1.05,
+    "shiftVMin": -50,
+    "shiftVMax": 55,
+    "shiftHMin": -5,
+    "shiftHMax": 5,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 9.8,
+     "l1": 0.345,
+     "notes": [
+      "Order number R9862001."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Whether full shift both ways at once is possible is not published."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.345,
+     "nodal": 0.14
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-065"
+    }
+   },
+   {
+    "id": "tld-080",
+    "name": "TLD+ 0.8-1.16",
+    "throwMin": 1.04,
+    "throwMax": 1.49,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 13.2,
+    "shiftCutV": 14.8,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 11,
+     "l1": 0.298,
+     "notes": [
+      "Order number R9801414.",
+      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.298,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-080"
+    }
+   },
+   {
+    "id": "tld-125",
+    "name": "TLD+ 1.25-1.6",
+    "throwMin": 1.4,
+    "throwMax": 1.8,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 15,
+    "shiftCutV": 29.8,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 5.75,
+     "l1": 0.228,
+     "notes": [
+      "Order number R9862005.",
+      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.228,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-125"
+    }
+   },
+   {
+    "id": "tld-280",
+    "name": "TLD+ 2.8-4.5",
+    "throwMin": 3.07,
+    "throwMax": 4.96,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 13.6,
+    "shiftCutV": 12.9,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 5.15,
+     "l1": 0.146,
+     "notes": [
+      "Order number R9862030.",
+      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.146,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-280"
+    }
+   },
+   {
+    "id": "tld-450",
+    "name": "TLD+ 4.5-7.5",
+    "throwMin": 4.94,
+    "throwMax": 8.36,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 13.6,
+    "shiftCutV": 12.9,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 4.5,
+     "l1": 0.13,
+     "notes": [
+      "Order number R9862040.",
+      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.13,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-450"
+    }
+   },
+   {
+    "id": "tld-750",
+    "name": "TLD+ 7.5-11.2",
+    "throwMin": 8.32,
+    "throwMax": 12.35,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 13.6,
+    "shiftCutV": 12.9,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 5.5,
+     "l1": 0.191,
+     "notes": [
+      "Order number R9829997.",
+      "Barco's calculator adds 0.58 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.191,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-750"
+    }
+   },
+   {
+    "id": "tld-037",
+    "name": "TLD+ 0.37 UST 90°",
+    "throwMin": 0.46,
+    "throwMax": 0.46,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -5,
+    "shiftHMax": 10,
+    "fixed": true,
+    "info": {
+     "kind": "fixed",
+     "weightKg": 8.5,
+     "l1": 0.28,
+     "notes": [
+      "Order number R9801661.",
+      "Bent lens: the beam leaves to the right, seen from behind the projector, as in the 3D file."
+     ],
+     "unverified": [
+      "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Which way its uneven lens shift runs on the bent beam is not published.",
+      "Whether full shift both ways at once is possible is not published."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.28,
+     "nodal": 0.13,
+     "turnYaw": -90,
+     "exit": [
+      0.049,
+      0.017,
+      -0.631
+     ]
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-ild-037"
+    }
+   }
+  ],
+  "source": "https://assets.barco.com/m/6862403f18e8764d/original/UDX-U40-en-Spec-sheet.pdf",
+  "body": {
+   "width": 0.66,
+   "height": 0.35,
+   "depth": 0.83,
+   "feet": 0.033,
+   "mountX": -0.125,
+   "mountY": 0.192,
+   "mesh": "barco-udx"
+  },
+  "info": {
+   "weightKg": 92,
+   "size": "660 × 830 × 350 mm (W × L × H, without feet)",
+   "note": "3-chip DLP, laser phosphor; 40,000 ISO lumens (37,500 centre / 36,500 ANSI); contrast 2,200:1; noise 58 dB(A); power 3,750 max W",
+   "geometry": "3D shape simplified from Barco's STEP CAD file",
+   "geometrySource": "https://www.barco.com/en/support/docs/TDE13652",
+   "unverified": [
+    "Case drawn from Barco's 3D file of the UDX-4K32; all UDX have the same published size. Not in Barco's lens calculator: throw and shift of each lens are those of the UDM or UDX-U45LC with the same chip. The picture uses the 4:3 part of a WUXGA chip."
+   ]
+  }
+ },
+ {
+  "id": "barco-udx-4k32",
+  "brand": "Barco",
+  "model": "UDX-4K32",
+  "series": "UDX",
+  "group": "Large venue · 3-chip DLP",
+  "lumens": 33000,
+  "resX": 3840,
+  "resY": 2400,
+  "outputs": [
+   {
+    "name": "4K UHD on",
+    "resX": 3840,
+    "resY": 2400
+   },
+   {
+    "name": "native resolution",
+    "resX": 2560,
+    "resY": 1600
+   }
+  ],
+  "native": [
+   2560,
+   1600
+  ],
+  "chip": 0.9,
+  "lenses": [
+   {
+    "id": "tld-200",
+    "name": "TLD+ 2.0-2.8",
+    "throwMin": 2.02,
+    "throwMax": 2.73,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 11.9,
+    "shiftCutV": 16.8,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 5.1,
+     "l1": 0.16,
+     "notes": [
+      "Order number R9862020.",
+      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.16,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-200"
+    }
+   },
+   {
+    "id": "tld-065",
+    "name": "TLD+ 0.65-0.85",
+    "throwMin": 0.71,
+    "throwMax": 0.93,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -10,
+    "shiftHMax": 10,
+    "shiftCutH": 10,
+    "shiftCutV": 15.8,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 9.8,
+     "l1": 0.345,
+     "notes": [
+      "Order number R9862001."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.345,
+     "nodal": 0.14
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-065"
+    }
+   },
+   {
+    "id": "tld-080",
+    "name": "TLD+ 0.8-1.16",
+    "throwMin": 0.93,
+    "throwMax": 1.33,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 13.3,
+    "shiftCutV": 22.3,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 11,
+     "l1": 0.298,
+     "notes": [
+      "Order number R9801414.",
+      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.298,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-080"
+    }
+   },
+   {
+    "id": "tld-125",
+    "name": "TLD+ 1.25-1.6",
+    "throwMin": 1.25,
+    "throwMax": 1.6,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 15,
+    "shiftCutV": 37.3,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 5.75,
+     "l1": 0.228,
+     "notes": [
+      "Order number R9862005.",
+      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.228,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-125"
+    }
+   },
+   {
+    "id": "tld-150",
+    "name": "TLD+ 1.5-2.0",
+    "throwMin": 1.49,
+    "throwMax": 2.03,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 11.9,
+    "shiftCutV": 16.8,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 6,
+     "l1": 0.196,
+     "notes": [
+      "Order number R9862010.",
+      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.196,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-150"
+    }
+   },
+   {
+    "id": "tld-280",
+    "name": "TLD+ 2.8-4.5",
+    "throwMin": 2.74,
+    "throwMax": 4.43,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 11.9,
+    "shiftCutV": 16.8,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 5.15,
+     "l1": 0.146,
+     "notes": [
+      "Order number R9862030.",
+      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.146,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-280"
+    }
+   },
+   {
+    "id": "tld-450",
+    "name": "TLD+ 4.5-7.5",
+    "throwMin": 4.42,
+    "throwMax": 7.46,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 11.9,
+    "shiftCutV": 16.8,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 4.5,
+     "l1": 0.13,
+     "notes": [
+      "Order number R9862040.",
+      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.13,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-450"
+    }
+   },
+   {
+    "id": "tld-750",
+    "name": "TLD+ 7.5-11.2",
+    "throwMin": 7.41,
+    "throwMax": 11.03,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 11.9,
+    "shiftCutV": 16.8,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 5.5,
+     "l1": 0.191,
+     "notes": [
+      "Order number R9829997.",
+      "Barco's calculator adds 0.58 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.191,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-750"
+    }
+   },
+   {
+    "id": "tld-037",
+    "name": "TLD+ 0.37 UST 90°",
+    "throwMin": 0.41,
+    "throwMax": 0.41,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -20,
+    "shiftHMax": 20,
+    "fixed": true,
+    "info": {
+     "kind": "fixed",
+     "weightKg": 8.5,
+     "l1": 0.28,
+     "notes": [
+      "Order number R9801661.",
+      "Bent lens: the beam leaves to the right, seen from behind the projector, as in the 3D file."
+     ],
+     "unverified": [
+      "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Which way its uneven lens shift runs on the bent beam is not published.",
+      "Whether full shift both ways at once is possible is not published."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.28,
+     "nodal": 0.13,
+     "turnYaw": -90,
+     "exit": [
+      0.049,
+      0.017,
+      -0.631
+     ]
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-ild-037"
+    }
+   }
+  ],
+  "source": "https://assets.barco.com/m/68e96a3b1d09716e/original/UDX-4K32-en-Spec-sheet.pdf",
+  "body": {
+   "width": 0.66,
+   "height": 0.35,
+   "depth": 0.83,
+   "feet": 0.033,
+   "mountX": -0.125,
+   "mountY": 0.192,
+   "mesh": "barco-udx"
+  },
+  "info": {
+   "weightKg": 92,
+   "size": "660 × 830 × 350 mm (W × L × H, without feet)",
+   "note": "3-chip DLP, laser phosphor; 33,000 ISO lumens (31,000 centre / 30,000 ANSI); contrast 2,200:1; noise 52 dB(A); power 3,100 max W",
+   "geometry": "3D shape simplified from Barco's STEP CAD file",
+   "geometrySource": "https://www.barco.com/en/support/docs/TDE13652",
+   "unverified": [
+    "Case drawn from Barco's 3D file of the UDX-4K32; all UDX have the same published size. Not in Barco's lens calculator: throw and shift of each lens are those of the UDM or UDX-U45LC with the same chip."
+   ]
+  }
+ },
+ {
+  "id": "barco-udx-w32",
+  "brand": "Barco",
+  "model": "UDX-W32",
+  "series": "UDX",
+  "group": "Large venue · 3-chip DLP",
+  "lumens": 34000,
+  "resX": 1920,
+  "resY": 1200,
+  "chip": 0.96,
+  "lenses": [
+   {
+    "id": "tld-200",
+    "name": "TLD+ 2.0-2.8",
+    "throwMin": 1.89,
+    "throwMax": 2.55,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 15,
+    "shiftCutV": 30.7,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 5.1,
+     "l1": 0.16,
+     "notes": [
+      "Order number R9862020.",
+      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.16,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-200"
+    }
+   },
+   {
+    "id": "tld-065",
+    "name": "TLD+ 0.65-0.85",
+    "throwMin": 0.67,
+    "throwMax": 0.88,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -10,
+    "shiftHMax": 10,
+    "shiftCutH": 10,
+    "shiftCutV": 28.5,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 9.8,
+     "l1": 0.345,
+     "notes": [
+      "Order number R9862001."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.345,
+     "nodal": 0.14
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-065"
+    }
+   },
+   {
+    "id": "tld-080",
+    "name": "TLD+ 0.8-1.16",
+    "throwMin": 0.86,
+    "throwMax": 1.25,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 15,
+    "shiftCutV": 37.2,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 11,
+     "l1": 0.298,
+     "notes": [
+      "Order number R9801414.",
+      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.298,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-080"
+    }
+   },
+   {
+    "id": "tld-125",
+    "name": "TLD+ 1.25-1.6",
+    "throwMin": 1.17,
+    "throwMax": 1.5,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 15,
+    "shiftCutV": 52.2,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 5.75,
+     "l1": 0.228,
+     "notes": [
+      "Order number R9862005.",
+      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.228,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-125"
+    }
+   },
+   {
+    "id": "tld-150",
+    "name": "TLD+ 1.5-2.0",
+    "throwMin": 1.39,
+    "throwMax": 1.89,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 15,
+    "shiftCutV": 30.7,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 6,
+     "l1": 0.196,
+     "notes": [
+      "Order number R9862010.",
+      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.196,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-150"
+    }
+   },
+   {
+    "id": "tld-280",
+    "name": "TLD+ 2.8-4.5",
+    "throwMin": 2.56,
+    "throwMax": 4.13,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 15,
+    "shiftCutV": 30.7,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 5.15,
+     "l1": 0.146,
+     "notes": [
+      "Order number R9862030.",
+      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.146,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-280"
+    }
+   },
+   {
+    "id": "tld-450",
+    "name": "TLD+ 4.5-7.5",
+    "throwMin": 4.12,
+    "throwMax": 6.97,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 15,
+    "shiftCutV": 30.7,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 4.5,
+     "l1": 0.13,
+     "notes": [
+      "Order number R9862040.",
+      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.13,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-450"
+    }
+   },
+   {
+    "id": "tld-750",
+    "name": "TLD+ 7.5-11.2",
+    "throwMin": 6.92,
+    "throwMax": 10.21,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 15,
+    "shiftCutV": 30.7,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 5.5,
+     "l1": 0.191,
+     "notes": [
+      "Order number R9829997.",
+      "Barco's calculator adds 0.58 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.191,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-750"
+    }
+   },
+   {
+    "id": "tld-073",
+    "name": "TLD+ 0.73",
+    "throwMin": 0.67,
+    "throwMax": 0.67,
+    "shiftVMin": -15,
+    "shiftVMax": 17.5,
+    "shiftHMin": -10,
+    "shiftHMax": 10,
+    "shiftCutH": 10,
+    "shiftCutV": 17.5,
+    "fixed": true,
+    "info": {
+     "kind": "fixed",
+     "weightKg": 5.25,
+     "l1": 0.206,
+     "notes": [
+      "Order number R9862000."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.206,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-073"
+    }
+   },
+   {
+    "id": "tld-120",
+    "name": "TLD+ 1.2",
+    "throwMin": 1.14,
+    "throwMax": 1.14,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "fixed": true,
+    "info": {
+     "kind": "fixed",
+     "weightKg": 5.8,
+     "l1": 0.1767,
+     "notes": [
+      "Order number R9840775."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Whether full shift both ways at once is possible is not published."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.1767,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-120"
+    }
+   },
+   {
+    "id": "tld-037",
+    "name": "TLD+ 0.37 UST 90°",
+    "throwMin": 0.38,
+    "throwMax": 0.38,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -20,
+    "shiftHMax": 20,
+    "fixed": true,
+    "info": {
+     "kind": "fixed",
+     "weightKg": 8.5,
+     "l1": 0.28,
+     "notes": [
+      "Order number R9801661.",
+      "Bent lens: the beam leaves to the right, seen from behind the projector, as in the 3D file."
+     ],
+     "unverified": [
+      "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Which way its uneven lens shift runs on the bent beam is not published.",
+      "Whether full shift both ways at once is possible is not published."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.28,
+     "nodal": 0.13,
+     "turnYaw": -90,
+     "exit": [
+      0.049,
+      0.017,
+      -0.631
+     ]
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-ild-037"
+    }
+   }
+  ],
+  "source": "https://assets.barco.com/m/b4dff8a6139799a/original/UDX-W32-en-Spec-sheet.pdf",
+  "body": {
+   "width": 0.66,
+   "height": 0.35,
+   "depth": 0.83,
+   "feet": 0.033,
+   "mountX": -0.125,
+   "mountY": 0.192,
+   "mesh": "barco-udx"
+  },
+  "info": {
+   "weightKg": 92,
+   "size": "660 × 830 × 350 mm (W × L × H, without feet)",
+   "note": "3-chip DLP, laser phosphor; 34,000 ISO lumens (32,000 centre / 31,000 ANSI); contrast 2,200:1; noise 52 dB(A); power 3,100 max W",
+   "geometry": "3D shape simplified from Barco's STEP CAD file",
+   "geometrySource": "https://www.barco.com/en/support/docs/TDE13652",
+   "unverified": [
+    "Case drawn from Barco's 3D file of the UDX-4K32; all UDX have the same published size. Not in Barco's lens calculator: throw and shift of each lens are those of the UDM or UDX-U45LC with the same chip."
+   ]
+  }
+ },
+ {
+  "id": "barco-udx-u32",
+  "brand": "Barco",
+  "model": "UDX-U32",
+  "series": "UDX",
+  "group": "Large venue · 3-chip DLP",
+  "lumens": 32000,
+  "resX": 1600,
+  "resY": 1200,
+  "chip": 0.848,
+  "lenses": [
+   {
+    "id": "tld-150",
+    "name": "TLD+ 1.5-2.0",
+    "throwMin": 1.78,
+    "throwMax": 2.27,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 13.6,
+    "shiftCutV": 12.9,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 6,
+     "l1": 0.196,
+     "notes": [
+      "Order number R9862010.",
+      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.196,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-150"
+    }
+   },
+   {
+    "id": "tld-200",
+    "name": "TLD+ 2.0-2.8",
+    "throwMin": 2.26,
+    "throwMax": 3.06,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 13.6,
+    "shiftCutV": 12.9,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 5.1,
+     "l1": 0.16,
+     "notes": [
+      "Order number R9862020.",
+      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.16,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-200"
+    }
+   },
+   {
+    "id": "tld-065",
+    "name": "TLD+ 0.65-0.85",
+    "throwMin": 0.8,
+    "throwMax": 1.05,
+    "shiftVMin": -50,
+    "shiftVMax": 55,
+    "shiftHMin": -5,
+    "shiftHMax": 5,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 9.8,
+     "l1": 0.345,
+     "notes": [
+      "Order number R9862001."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Whether full shift both ways at once is possible is not published."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.345,
+     "nodal": 0.14
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-065"
+    }
+   },
+   {
+    "id": "tld-080",
+    "name": "TLD+ 0.8-1.16",
+    "throwMin": 1.04,
+    "throwMax": 1.49,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 13.2,
+    "shiftCutV": 14.8,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 11,
+     "l1": 0.298,
+     "notes": [
+      "Order number R9801414.",
+      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.298,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-080"
+    }
+   },
+   {
+    "id": "tld-125",
+    "name": "TLD+ 1.25-1.6",
+    "throwMin": 1.4,
+    "throwMax": 1.8,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 15,
+    "shiftCutV": 29.8,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 5.75,
+     "l1": 0.228,
+     "notes": [
+      "Order number R9862005.",
+      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.228,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-125"
+    }
+   },
+   {
+    "id": "tld-280",
+    "name": "TLD+ 2.8-4.5",
+    "throwMin": 3.07,
+    "throwMax": 4.96,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 13.6,
+    "shiftCutV": 12.9,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 5.15,
+     "l1": 0.146,
+     "notes": [
+      "Order number R9862030.",
+      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.146,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-280"
+    }
+   },
+   {
+    "id": "tld-450",
+    "name": "TLD+ 4.5-7.5",
+    "throwMin": 4.94,
+    "throwMax": 8.36,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 13.6,
+    "shiftCutV": 12.9,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 4.5,
+     "l1": 0.13,
+     "notes": [
+      "Order number R9862040.",
+      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.13,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-450"
+    }
+   },
+   {
+    "id": "tld-750",
+    "name": "TLD+ 7.5-11.2",
+    "throwMin": 8.32,
+    "throwMax": 12.35,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "shiftCutH": 13.6,
+    "shiftCutV": 12.9,
+    "info": {
+     "kind": "zoom",
+     "weightKg": 5.5,
+     "l1": 0.191,
+     "notes": [
+      "Order number R9829997.",
+      "Barco's calculator adds 0.58 m to every distance of this lens (focus travel); the app does not."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.191,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-750"
+    }
+   },
+   {
+    "id": "tld-073",
+    "name": "TLD+ 0.73",
+    "throwMin": 0.8,
+    "throwMax": 0.8,
+    "shiftVMin": -15,
+    "shiftVMax": 17.5,
+    "shiftHMin": -10,
+    "shiftHMax": 10,
+    "shiftCutH": 10,
+    "shiftCutV": 17.5,
+    "fixed": true,
+    "info": {
+     "kind": "fixed",
+     "weightKg": 5.25,
+     "l1": 0.206,
+     "notes": [
+      "Order number R9862000."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Shift both ways at once: worked out from the image circle in the lens calculator."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.206,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-073"
+    }
+   },
+   {
+    "id": "tld-120",
+    "name": "TLD+ 1.2",
+    "throwMin": 1.36,
+    "throwMax": 1.36,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "fixed": true,
+    "info": {
+     "kind": "fixed",
+     "weightKg": 5.8,
+     "l1": 0.1767,
+     "notes": [
+      "Order number R9840775."
+     ],
+     "unverified": [
+      "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start not published: taken at the lens front.",
+      "Whether full shift both ways at once is possible is not published."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.1767,
+     "nodal": 0
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-tld-120"
+    }
+   },
+   {
+    "id": "tld-037",
+    "name": "TLD+ 0.37 UST 90°",
+    "throwMin": 0.46,
+    "throwMax": 0.46,
+    "shiftVMin": -50,
+    "shiftVMax": 65,
+    "shiftHMin": -5,
+    "shiftHMax": 10,
+    "fixed": true,
+    "info": {
+     "kind": "fixed",
+     "weightKg": 8.5,
+     "l1": 0.28,
+     "notes": [
+      "Order number R9801661.",
+      "Bent lens: the beam leaves to the right, seen from behind the projector, as in the 3D file."
+     ],
+     "unverified": [
+      "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Which way its uneven lens shift runs on the bent beam is not published.",
+      "Whether full shift both ways at once is possible is not published."
+     ],
+     "source": "https://lenscalculator.barco.com/"
+    },
+    "fit": {
+     "protrusion": 0.28,
+     "nodal": 0.13,
+     "turnYaw": -90,
+     "exit": [
+      0.049,
+      0.017,
+      -0.631
+     ]
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "barco-lens-ild-037"
+    }
+   }
+  ],
+  "source": "https://assets.barco.com/m/399342e97071e54/original/UDX-U32-nl-Spec-sheet.pdf",
+  "body": {
+   "width": 0.66,
+   "height": 0.35,
+   "depth": 0.83,
+   "feet": 0.033,
+   "mountX": -0.125,
+   "mountY": 0.192,
+   "mesh": "barco-udx"
+  },
+  "info": {
+   "weightKg": 92,
+   "size": "660 × 830 × 350 mm (W × L × H, without feet)",
+   "note": "3-chip DLP, laser phosphor; 32,000 ISO lumens (30,000 centre / 29,000 ANSI); contrast 2,200:1; noise 52 dB(A)",
+   "geometry": "3D shape simplified from Barco's STEP CAD file",
+   "geometrySource": "https://www.barco.com/en/support/docs/TDE13652",
+   "unverified": [
+    "Case drawn from Barco's 3D file of the UDX-4K32; all UDX have the same published size. Not in Barco's lens calculator: throw and shift of each lens are those of the UDM or UDX-U45LC with the same chip. The picture uses the 4:3 part of a WUXGA chip."
+   ]
+  }
  }
 ]
