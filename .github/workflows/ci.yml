@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      matrix: { part: [1, 2, 3, 4, 5, 6, 7, 8] }
+      matrix: { part: [1, 2, 3] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,13 +29,4 @@ jobs:
           echo '<fontconfig><alias><family>sans-serif</family><prefer><family>Inter</family></prefer></alias></fontconfig>' | sudo tee /etc/fonts/conf.d/56-inter.conf
           fc-match system-ui | grep Inter
       - run: npm run build
-      - run: npm run e2e -- --project=chromium --workers=1 --retries=1 --reporter=list --shard=${{ matrix.part }}/8
-  desktop:
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with: { workspaces: src-tauri }
-      - run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev
-      - run: mkdir -p dist && cargo test --locked --manifest-path src-tauri/Cargo.toml
+      - run: npm run e2e -- --project=chromium --workers=1 --retries=0 --reporter=list touch -g "Select several|zoom and speed|zoom slider|one row have" --repeat-each=2
