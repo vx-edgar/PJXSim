@@ -403,6 +403,7 @@ export default {
     await s.page.getByRole('tab', { name: 'About' }).click(); await s.page.locator('#set-top-licenses').click(); await s.page.getByText('three-mesh-bvh').click(); await s.wait(); await s.shot('28-licenses', { clip: DIALOG });
     await s.page.close(); await (await town({ width: 1194, height: 790, touch: true })).shot('28-ipad');
     const u = await town({ width: 820, height: 1180, touch: true }); await u.select('PJ 1'); await u.shot('28-upright');
+    const m = await town({ width: 1376, height: 1032, touch: true, init: `localStorage.setItem('pjx:defaults', '{"padStyle":"modern"}')` }); await m.select('PJ 1'); await m.wait(1500); await m.shot('28-window-ipad');
     for (const [name, platform] of [['mac', 'MacIntel'], ['windows', 'Win32']]) {
       const w = await blank({ width: 1600, height: 900, init: `Object.defineProperty(navigator, 'platform', { get: () => '${platform}' }); localStorage.setItem('pjx:defaults', '{"windowStyle":"modern"}');
         window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} }; window.__TAURI_INTERNALS__ = { metadata: { currentWindow: { label: 'main' }, currentWebview: { label: 'main', windowLabel: 'main' } }, transformCallback: () => 1, unregisterCallback() {}, invoke: async (c) => (c === 'take_opened' || c.includes('|get_all_') ? [] : c.includes('is_visible') ? true : null) };` }); // the desktop app only, where Home is a window of its own

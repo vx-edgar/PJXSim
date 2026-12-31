@@ -9,6 +9,7 @@ import { AppNotes, Export3D, ProjectName, ProjectNotes, SaveIcon, UnsavedDot } f
 import { IconComponent, IconCube, IconEye, IconPlus, IconRedo, IconUndo } from './icons';
 import { IconShare } from './section-icons';
 import { clampToLens } from '../model/projector';
+import { isLocked, turnAboutPivot } from '../model/scene';
 import type { Projector } from '../model/types';
 
 // The document menu, behind the project's name as in every iPad app.
@@ -16,7 +17,7 @@ function PadTitle() {
   const p = app.store.project.value, [naming, setNaming] = useState<'option' | 'zone' | null>(null), zone = p.zones?.find((z) => z.id === p.activeZoneId), done = () => setNaming(null);
   return <div class="mtitle"><UnsavedDot /><ProjectName />
     {naming === 'option' ? <OptionName done={done} /> : naming === 'zone' ? <ZoneName done={done} /> :
-      <Menu help="modern.project" name="Project" cls="doc" label={<span>{zone && `${zone.name}, `}{p.layers.find((l) => l.id === p.activeLayerId)?.name}</span>}>{(close) => <>
+      <Menu help="modern.pad.project" name="Project" cls="doc" label={<span>{zone && `${zone.name}, `}{p.layers.find((l) => l.id === p.activeLayerId)?.name}</span>}>{(close) => <>
         <List group="File" ids={['save', 'saveAs', 'saveCopy', 'versions', 'open', '-', 'report', 'share']} close={close} /><Export3D close={close} />
         <h5>Design options</h5><OptionItems close={close} rename={() => setNaming('option')} />
         <h5>Zones</h5><ZoneItems close={close} rename={() => setNaming('zone')} />
@@ -39,10 +40,15 @@ export function LensRing() {
   if (!p) return null;
   const t = TURNS.find((x) => x.id === on)!, v = t.at(p), [min, max] = t.range(p), n = v / t.step, ticks = [];
   for (let i = Math.ceil(n - 34); i <= n + 34; i++) if (i * t.step >= min - 1e-6 && i * t.step <= max + 1e-6) ticks.push(i);
-  const put = (to: number) => app.store.commit(t.name, (d) => { const x = d.projectors.find((q) => q.id === p.id)!; Object.assign(x, clampToLens({ ...x, ...t.put(Math.max(min, Math.min(max, to))) }).projector, { id: x.id }); }, { merge: `ring:${t.id}:${p.id}` });
+  const aim = t.id === 'pan' || t.id === 'tilt', locked = isLocked(app.store.project.value, p.id) || aim && !!p.aimLock;
+  const put = (to: number) => { if (!locked) app.store.commit(t.name, (d) => {
+    const x = d.projectors.find((q) => q.id === p.id)!, y = structuredClone(x), turned = t.put(Math.max(min, Math.min(max, to)));
+    if (aim) turnAboutPivot(y, (z) => Object.assign(z, turned)); else Object.assign(y, turned); // about its anchor point, as in the inspector
+    Object.assign(x, clampToLens(y).projector);
+  }, { merge: `ring:${t.id}:${p.id}` }); };
   return <section class="lens-ring" aria-label="Lens ring">
-    <div class="ring-tabs" role="tablist">{TURNS.map((x) => <button key={x.id} role="tab" aria-selected={x.id === on} disabled={!!p.aimLock && (x.id === 'pan' || x.id === 'tilt')} onClick={() => setOn(x.id)}><b>{x.text(x.at(p))}</b>{x.name}</button>)}</div>
-    <div class="ring" role="slider" tabIndex={0} aria-label={t.name} aria-valuemin={min} aria-valuemax={max} aria-valuenow={v} aria-valuetext={t.text(v)}
+    <div class="ring-tabs" role="tablist">{TURNS.map((x) => <button key={x.id} role="tab" aria-label={x.name} data-help={`ring.${x.id}`} aria-selected={x.id === on} disabled={!!p.aimLock && (x.id === 'pan' || x.id === 'tilt')} onClick={() => setOn(x.id)}><b>{x.text(x.at(p))}</b>{x.name}</button>)}</div>
+    <div class="ring" role="slider" tabIndex={0} data-help={`ring.${t.id}`} aria-disabled={locked} aria-label={t.name} aria-valuemin={min} aria-valuemax={max} aria-valuenow={v} aria-valuetext={t.text(v)}
       onKeyDown={(e) => { const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (by) { e.preventDefault(); e.stopPropagation(); put(v + by * t.step); app.store.endMerge(); } }}
       onPointerDown={(e) => { held.current = { x: e.clientX, v }; e.currentTarget.setPointerCapture(e.pointerId); }}
       onPointerMove={(e) => { const h = held.current; if (h) put(h.v + (h.x - e.clientX) / GAP * t.step); }}

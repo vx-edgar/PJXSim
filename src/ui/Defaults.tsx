@@ -80,18 +80,18 @@ const set = (patch: Partial<typeof defaults.value>) => { defaults.value = { ...d
 
 const nameOf = <T,>(list: readonly (readonly [T, string])[], v: T) => list.find(([k]) => k === v)?.[1];
 
-const mac = /Mac/.test(navigator.platform), STYLES = [['classic', 'Classic'], ['modern', 'Modern']] as const;
+const pad = document.documentElement.classList.contains('touch'), mac = /Mac/.test(navigator.platform), STYLES = [['classic', 'Classic'], ['modern', 'Modern']] as const;
 registerHelp('settings.window.classic', { name: 'Window style: Classic', tip: 'The bars PJxSim came with (default)' });
-registerHelp('settings.window.modern', { name: 'Window style: Modern', tip: mac ? 'The look of a Mac app' : 'The look of a Windows 11 app', desc: 'The same tools and panels, arranged as in the apps of this computer. New things are under Insert. Your projects, reports and Home stay as they are.' });
+registerHelp('settings.window.modern', { name: 'Window style: Modern', tip: pad ? 'The look of an iPad app' : mac ? 'The look of a Mac app' : 'The look of a Windows 11 app', desc: 'The same tools and panels, arranged as in the other apps of this device. New things are under Insert. Your projects, reports and Home stay as they are.' });
 function Look() {
   const d = defaults.value, accent = ACCENTS.find(([, c]) => c === d.accent)?.[0], sizes = (Object.keys(SIZES) as UiSize[]).map((k) => [k, SIZES[k][0]] as const);
   return <>
     <Row id="size" name="Interface size" value={nameOf(sizes, d.uiSize)}>
       <Choose label="Interface size" list={sizes} on={d.uiSize} set={(uiSize) => set({ uiSize })} help="settings.size." />
       <Note>How big the text, buttons and panels are. Airy or Comfy for a 4K screen.</Note></Row>
-    {isDesktop && !document.documentElement.classList.contains('touch') && <Row id="window" name="Window style" value={nameOf(STYLES, d.windowStyle)}>
-      <Choose label="Window style" list={STYLES} on={d.windowStyle} set={(windowStyle) => set({ windowStyle })} help="settings.window." />
-      <Note>Modern follows {mac ? 'the Mac: menus, one tool bar and floating panels' : 'Windows 11: menus in the title bar, a command bar and a rail'}. Classic is the layout PJxSim came with. The web version always uses Classic.</Note></Row>}
+    {(isDesktop || pad) && <Row id="window" name="Window style" value={nameOf(STYLES, pad ? d.padStyle : d.windowStyle)}>
+      <Choose label="Window style" list={STYLES} on={pad ? d.padStyle : d.windowStyle} set={(v) => set(pad ? { padStyle: v } : { windowStyle: v })} help="settings.window." />
+      <Note>Modern follows {pad ? 'the iPad: the 3D view fills the screen, and the panels and tools float on it' : mac ? 'the Mac: menus, one tool bar and floating panels' : 'Windows 11: menus in the title bar, a command bar and a rail'}. Classic is the layout PJxSim came with.{!pad && ' The web version on a computer always uses Classic.'}</Note></Row>}
     <Row id="accent" name="Accent colour" value={accent ?? 'Your own'}>
       <div class="accents" role="radiogroup" aria-label="Accent colour">
         {ACCENTS.map(([n, c]) => <button key={n} role="radio" aria-label={n} aria-checked={d.accent === c} class={d.accent === c ? 'on' : ''} data-help={`settings.accent.${n}`} style={{ background: c }} onClick={() => set({ accent: c })} />)}

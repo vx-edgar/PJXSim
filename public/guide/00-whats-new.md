@@ -1,5 +1,9 @@
 # What's new
 
+## 31 December 2026
+
+- **Modern on the iPad:** pick **Modern** under **Settings › Look › Window style**. The 3D view fills the screen, the panels and tools float on it, and a selected projector gets a **lens ring** for zoom, shift, pan and tilt. **Classic** stays as it was. See [Modern on an iPad](28-settings.md#modern-on-an-ipad).
+
 ## 30 December 2026
 
 - **Fewer colours in the maps:** pick **Ember** under **Settings › Look › Map colours**, and Brightness, Pixel size and Pixel density run from dark red to cream in place of seven colours. The legend, histogram, reports and share previews follow. See [Map colours](18-analysis.md#map-colours).

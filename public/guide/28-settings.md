@@ -41,20 +41,22 @@ Two things stay on each device: the **Claude connector**, since its key belongs 
 
 ## Window style
 
-**What it is for:** working in a window arranged like the other apps of your computer. In the desktop app only.
+**What it is for:** working in a window arranged like the other apps of your computer or iPad. In the desktop app and on an iPad.
 
 **How to use it:** open **Look › Window style** and pick **Classic** (how PJxSim comes) or **Modern**. The window changes at once, and back again just as easily. Your projects, Home, reports and share previews are the same in both.
 
-Modern has the look of the computer you are on:
+Modern has the look of the device you are on:
 
 - **On a Mac:** a row of menus, one tool bar, and panels that float over a stage as wide as the window.
 - **On Windows:** menus beside the project's name, a command bar under them, and **Home**, **Scene**, **Layers**, **Guide** and **Settings** on the left.
+
+- **On an iPad:** the 3D view fills the screen, and the panels and tools float on it. See [Modern on an iPad](#modern-on-an-ipad).
 
 ![Modern on a Mac](img/28-window-mac.jpg)
 
 ![Modern on Windows](img/28-window-windows.jpg)
 
-Everything from Classic is there, in these places:
+On a computer, everything from Classic is there, in these places:
 
 | In Classic | In Modern |
 |---|---|
@@ -67,7 +69,21 @@ Everything from Classic is there, in these places:
 
 A closed section of the inspector shows what it is set to, such as the throw ratio or the position. The buttons for the left and right panel hide them. With a menu open, the arrow keys go through it.
 
-The web version, on a computer or a tablet, is always Classic and does not have this setting.
+The web version on a computer is always Classic and does not have this setting. The iPad keeps its own choice: Modern in the desktop app leaves it as it is.
+
+## Modern on an iPad
+
+**What it is for:** the whole screen for your stage, with the tools close to your thumbs.
+
+**How to use it:** open **Settings › Look › Window style** and pick **Modern**.
+
+![Modern on an iPad](img/28-window-ipad.jpg)
+
+- **The arrow** at the top left goes to Home. The button beside it shows or hides the Scene list, and the one at the top right the inspector. On an 11-inch iPad on its side, one of the two is open at a time.
+- **The line under the project's name** opens everything about the project: save, open, report, share preview, 3D export, options, zones, the project map, the user guide and Settings.
+- **At the top:** the analysis map, the view, **Show** (the eye), **Arrange** and **Insert** (the plus).
+- **At the bottom:** Undo and Redo at the left, the tools and Snap in the middle. Held upright, the tools stand down the left edge.
+- **The lens ring** shows when one projector is selected. Tap **Zoom**, **Shift H**, **Shift V**, **Pan** or **Tilt**, then slide the ring. It ends where the lens ends. One slide is one step for Undo. Pan and Tilt are off while the aim is locked, and the ring makes room while you measure, work on the report or split the view.
 
 ## Units and view
 
