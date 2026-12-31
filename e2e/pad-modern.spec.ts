@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { freshPreset, settingsRow, snapOpens } from './helpers';
+import { freshPreset, settingsRow, listsOpen } from './helpers';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 1376, height: 1032 }, storageState: { cookies: [], origins: [] } }); // nothing kept: what a new iPad gets
 const missing = (page: Page) => page.evaluate(() => {
@@ -72,7 +72,7 @@ for (const [w, h] of [[1376, 1032], [1194, 834], [1032, 1376], [820, 1180], [744
     return out;
   });
   await expect.poll(hits).toEqual([]);
-  await snapOpens(page); await modern(page);
+  await listsOpen(page); await modern(page);
   for (const mode of ['pixels', 'brightness']) { await page.evaluate((m) => (window as any).__pjx.app.store.commit('Map', (d: any) => { d.settings.mode = m; }), mode); await expect.poll(hits, mode).toEqual([]); }
   await page.evaluate(() => (window as any).__pjx.app.store.commit('Map', (d: any) => { d.settings.mode = 'coverage'; }));
   await page.locator('.toolbar').getByRole('radio', { name: 'Measure', exact: true }).tap(); await expect.poll(hits, 'measuring').toEqual([]);
