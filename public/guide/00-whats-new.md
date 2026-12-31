@@ -39,6 +39,7 @@
 - **Structures in the report's disclaimer:** the first page of both reports now says that a qualified structural engineer has to approve the loads and hanging points of trusses and scaffolds. See [Disclaimers](25-reports.md#disclaimers).
 - **Beta beside the version:** Home and Settings now show **Beta** after the version number, until the first major release.
 - **Selection in your accent colour:** what you click in the 3D view takes the accent colour you pick in Settings, and the border under the mouse takes the opposite colour on the colour wheel. See [See what a click will pick](05-selecting.md#see-what-a-click-will-pick).
+- **No more amber cast from a seat:** the view from a seat you had selected was tinted amber all over. It now shows its true colours.
 
 ## 30 December 2026
 
