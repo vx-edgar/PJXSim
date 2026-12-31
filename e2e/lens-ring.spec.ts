@@ -23,10 +23,19 @@ test('lens ring on a computer: the wheel turns the value picked on top, Ctrl fin
   await roll(100); expect((await first()).pan).toBe(locked);
   await ring.getByRole('tab', { name: 'Shift H' }).click(); await roll(-100); await expect.poll(async () => (await first()).h).toBeCloseTo(1, 6);
 
+  // a right-click puts a value back, also one that is not picked, as one step for Undo; a locked aim stays
+  await ring.getByRole('tab', { name: 'Shift H' }).click({ button: 'right' }); await expect.poll(async () => (await first()).h).toBe(0);
+  await act('a.store.undo()'); await expect.poll(async () => (await first()).h).toBeCloseTo(1, 6);
+  await ring.getByRole('tab', { name: 'Zoom' }).click({ button: 'right' }); await expect(ring.getByRole('tab', { name: 'Zoom' })).toHaveAttribute('aria-selected', 'true');
+  await expect.poll(() => page.evaluate(() => { const p = (window as any).__pjx.app.store.project.value.projectors[0]; return p.throwRatio - Math.min(p.limits.throwMax, Math.max(p.limits.throwMin, 1.5)); })).toBe(0);
+  await act("a.store.commit('Free', (d) => { delete d.projectors[0].aimLock; d.projectors[0].pan = 0.3; d.projectors[0].tilt = -0.0001; })"); await expect(ring.getByRole('tab', { name: 'Tilt' })).toHaveText('0.0°Tilt'); // no -0.0
+  await ring.getByRole('tab', { name: 'Pan' }).click(); await ring.getByRole('slider').click({ button: 'right' }); await expect.poll(async () => (await first()).pan).toBe(0);
+  await ring.getByRole('tab', { name: 'Shift H' }).click(); await roll(-100); await expect.poll(async () => (await first()).h).toBeCloseTo(2, 6);
+
   // its lock: the ring stays, faded, and unlocks also what a group or a layer holds
   const isLocked = () => page.evaluate(() => !!(window as any).__pjx.app.store.project.value.projectors[0].locked), h = (await first()).h;
   await ring.getByRole('button', { name: 'Lock projector' }).click(); expect(await isLocked()).toBe(true); await expect(ring).toHaveClass(/locked/);
-  await ring.getByRole('tab', { name: 'Shift H' }).hover(); await roll(-100); expect((await first()).h).toBe(h);
+  await ring.getByRole('tab', { name: 'Shift H' }).hover(); await roll(-100); await ring.getByRole('tab', { name: 'Shift H' }).click({ button: 'right' }); expect((await first()).h).toBe(h);
   await ring.getByRole('button', { name: 'Unlock projector' }).click(); expect(await isLocked()).toBe(false); await expect(ring).not.toHaveClass(/locked/);
   await act("a.actions.addViewLayer(); a.store.commit('On it', (d) => { const l = d.viewLayers.at(-1); l.locked = true; d.projectors[0].viewLayerId = l.id; })"); await expect(ring).toHaveClass(/locked/);
   await ring.getByRole('button', { name: 'Unlock projector' }).click(); await expect(ring).not.toHaveClass(/locked/); await ring.getByRole('tab', { name: 'Shift H' }).hover(); await roll(-100); await expect.poll(async () => (await first()).h).toBeCloseTo(h + 1, 6);

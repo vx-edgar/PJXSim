@@ -168,7 +168,24 @@ They are for clean, dry surfaces. We found no published figure for tarpaulin and
 
 These start with an angle: silver cinema screen 24°, matt aluminium 25°, galvanised steel 20°, glossy metal 6°, and fabrics whose maker gives a gain above 1 with a viewing angle. The three metals are our own estimate. A metal's **Gain** is its average over all directions, so its hot spot is brighter than that number.
 
-Only the view from a seat or a person counts the angle ([frosted glass](#glass) shows its hot spot in every 3D view of Coverage), and the seat pictures in the report. The other views, the shares in the legend, the tables, the CSV and share previews keep the gain from straight in front. The **contrast** does not count it.
+Only the view from a seat or a person counts the angle ([metal](#how-metal-reflects-the-light) and [frosted glass](#glass) show their hot spot in every 3D view of Coverage), and the seat pictures in the report. The other views, the shares in the legend, the tables, the CSV and share previews keep the gain from straight in front. The **contrast** does not count it.
+
+### How metal reflects the light
+
+**What it is for:** showing a client what a projection on metal really looks like, before it is on site.
+
+**How to use it**
+
+1. Select the surface, or [just some parts of a model](09-models.md#work-with-a-model-s-parts), and pick **Metal** under **Material**, then slide to the metal.
+2. Look at it in **Coverage** and walk round it.
+
+![A projection on glossy metal and on matt aluminium, with people and a lit wall mirrored in them](img/08-metal.jpg)
+
+- **The projection gets a hot spot** where the metal mirrors the lens to you. It moves as you walk past, and the rest of the image is dimmer.
+- **People, the floor and lit walls show in it as a blurred mirror image:** clear where they touch the metal, softer the further away they stand.
+- **Half-gain angle** sets how blurred: glossy metal 6°, galvanised steel 20°, matt aluminium 25°. A bigger angle gives a wider, weaker hot spot.
+
+The maps, such as **Brightness**, leave the mirror image out, so their colours match the legend. The light a metal throws on to other walls is not drawn. In one view the six biggest metal surfaces mirror what is around them; the others only show the hot spot. The angles are our own estimate: test a sample.
 
 ## Glass
 

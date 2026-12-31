@@ -63,6 +63,7 @@ If a new lens can't keep the old zoom or shift, the value moves to its nearest l
 
 ![The lens ring](img/14-ring.jpg)
 
+- **Back to the default:** right-click a value or the ring; on an iPad tap it twice. Shift, Pan and Tilt go to 0, Zoom to 1.5:1 or the nearest the lens can do. A locked projector stays as it is.
 - The ring ends where the lens ends. One turn of the wheel, or one drag, is one step for **Undo**.
 - Pan and Tilt are off while the aim is locked. 
 - **The lock** at the right locks the projector: the ring fades and nothing moves it. Press it again to unlock. If its group or layer holds the lock, that one is unlocked, and a message says so.

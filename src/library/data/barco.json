@@ -6760,20 +6760,19 @@
      "weightKg": 5.1,
      "l1": 0.16,
      "notes": [
-      "Order number R9862020.",
-      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862020."
      ],
      "unverified": [
       "184 mm out of the case: Barco's lens calculator says 160 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.184,
-     "nodal": 0
+     "nodal": -0.11
     },
     "shape": {
      "barrel": [],
@@ -6801,6 +6800,7 @@
      "unverified": [
       "369 mm out of the case: Barco's lens calculator says 345 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
@@ -6830,18 +6830,17 @@
      "weightKg": 11,
      "l1": 0.298,
      "notes": [
-      "Order number R9801414.",
-      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9801414."
      ],
      "unverified": [
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.322,
-     "nodal": 0
+     "nodal": -0.2
     },
     "shape": {
      "barrel": [],
@@ -6864,20 +6863,19 @@
      "weightKg": 5.75,
      "l1": 0.228,
      "notes": [
-      "Order number R9862005.",
-      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862005."
      ],
      "unverified": [
       "252 mm out of the case: Barco's lens calculator says 228 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.252,
-     "nodal": 0
+     "nodal": -0.18
     },
     "shape": {
      "barrel": [],
@@ -6900,20 +6898,19 @@
      "weightKg": 6,
      "l1": 0.196,
      "notes": [
-      "Order number R9862010.",
-      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862010."
      ],
      "unverified": [
       "220 mm out of the case: Barco's lens calculator says 196 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.22,
-     "nodal": 0
+     "nodal": -0.14
     },
     "shape": {
      "barrel": [],
@@ -6936,20 +6933,19 @@
      "weightKg": 5.15,
      "l1": 0.146,
      "notes": [
-      "Order number R9862030.",
-      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862030."
      ],
      "unverified": [
       "170 mm out of the case: Barco's lens calculator says 146 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.17,
-     "nodal": 0
+     "nodal": -0.38
     },
     "shape": {
      "barrel": [],
@@ -6972,20 +6968,19 @@
      "weightKg": 4.5,
      "l1": 0.13,
      "notes": [
-      "Order number R9862040.",
-      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862040."
      ],
      "unverified": [
       "154 mm out of the case: Barco's lens calculator says 130 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.154,
-     "nodal": 0
+     "nodal": -0.42
     },
     "shape": {
      "barrel": [],
@@ -7008,20 +7003,19 @@
      "weightKg": 5.5,
      "l1": 0.191,
      "notes": [
-      "Order number R9829997.",
-      "Barco's calculator adds 0.58 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9829997."
      ],
      "unverified": [
       "215 mm out of the case: Barco's lens calculator says 191 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.215,
-     "nodal": 0
+     "nodal": -0.58
     },
     "shape": {
      "barrel": [],
@@ -7049,6 +7043,7 @@
      "unverified": [
       "304 mm out of the case: Barco's lens calculator says 280 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Which way its uneven lens shift runs on the bent beam is not published.",
       "Whether full shift both ways at once is possible is not published."
      ],
@@ -7115,20 +7110,19 @@
      "weightKg": 5.1,
      "l1": 0.16,
      "notes": [
-      "Order number R9862020.",
-      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862020."
      ],
      "unverified": [
       "184 mm out of the case: Barco's lens calculator says 160 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.184,
-     "nodal": 0
+     "nodal": -0.11
     },
     "shape": {
      "barrel": [],
@@ -7156,6 +7150,7 @@
      "unverified": [
       "369 mm out of the case: Barco's lens calculator says 345 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
@@ -7185,18 +7180,17 @@
      "weightKg": 11,
      "l1": 0.298,
      "notes": [
-      "Order number R9801414.",
-      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9801414."
      ],
      "unverified": [
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.322,
-     "nodal": 0
+     "nodal": -0.2
     },
     "shape": {
      "barrel": [],
@@ -7219,20 +7213,19 @@
      "weightKg": 5.75,
      "l1": 0.228,
      "notes": [
-      "Order number R9862005.",
-      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862005."
      ],
      "unverified": [
       "252 mm out of the case: Barco's lens calculator says 228 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.252,
-     "nodal": 0
+     "nodal": -0.18
     },
     "shape": {
      "barrel": [],
@@ -7255,20 +7248,19 @@
      "weightKg": 6,
      "l1": 0.196,
      "notes": [
-      "Order number R9862010.",
-      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862010."
      ],
      "unverified": [
       "220 mm out of the case: Barco's lens calculator says 196 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.22,
-     "nodal": 0
+     "nodal": -0.14
     },
     "shape": {
      "barrel": [],
@@ -7291,20 +7283,19 @@
      "weightKg": 5.15,
      "l1": 0.146,
      "notes": [
-      "Order number R9862030.",
-      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862030."
      ],
      "unverified": [
       "170 mm out of the case: Barco's lens calculator says 146 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.17,
-     "nodal": 0
+     "nodal": -0.38
     },
     "shape": {
      "barrel": [],
@@ -7327,20 +7318,19 @@
      "weightKg": 4.5,
      "l1": 0.13,
      "notes": [
-      "Order number R9862040.",
-      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862040."
      ],
      "unverified": [
       "154 mm out of the case: Barco's lens calculator says 130 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.154,
-     "nodal": 0
+     "nodal": -0.42
     },
     "shape": {
      "barrel": [],
@@ -7363,20 +7353,19 @@
      "weightKg": 5.5,
      "l1": 0.191,
      "notes": [
-      "Order number R9829997.",
-      "Barco's calculator adds 0.58 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9829997."
      ],
      "unverified": [
       "215 mm out of the case: Barco's lens calculator says 191 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.215,
-     "nodal": 0
+     "nodal": -0.58
     },
     "shape": {
      "barrel": [],
@@ -7404,6 +7393,7 @@
      "unverified": [
       "304 mm out of the case: Barco's lens calculator says 280 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Which way its uneven lens shift runs on the bent beam is not published.",
       "Whether full shift both ways at once is possible is not published."
      ],
@@ -7486,20 +7476,19 @@
      "weightKg": 5.1,
      "l1": 0.16,
      "notes": [
-      "Order number R9862020.",
-      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862020."
      ],
      "unverified": [
       "184 mm out of the case: Barco's lens calculator says 160 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.184,
-     "nodal": 0
+     "nodal": -0.11
     },
     "shape": {
      "barrel": [],
@@ -7527,6 +7516,7 @@
      "unverified": [
       "369 mm out of the case: Barco's lens calculator says 345 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
@@ -7556,18 +7546,17 @@
      "weightKg": 11,
      "l1": 0.298,
      "notes": [
-      "Order number R9801414.",
-      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9801414."
      ],
      "unverified": [
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.322,
-     "nodal": 0
+     "nodal": -0.2
     },
     "shape": {
      "barrel": [],
@@ -7590,20 +7579,19 @@
      "weightKg": 5.75,
      "l1": 0.228,
      "notes": [
-      "Order number R9862005.",
-      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862005."
      ],
      "unverified": [
       "252 mm out of the case: Barco's lens calculator says 228 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.252,
-     "nodal": 0
+     "nodal": -0.18
     },
     "shape": {
      "barrel": [],
@@ -7626,20 +7614,19 @@
      "weightKg": 6,
      "l1": 0.196,
      "notes": [
-      "Order number R9862010.",
-      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862010."
      ],
      "unverified": [
       "220 mm out of the case: Barco's lens calculator says 196 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.22,
-     "nodal": 0
+     "nodal": -0.14
     },
     "shape": {
      "barrel": [],
@@ -7662,20 +7649,19 @@
      "weightKg": 5.15,
      "l1": 0.146,
      "notes": [
-      "Order number R9862030.",
-      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862030."
      ],
      "unverified": [
       "170 mm out of the case: Barco's lens calculator says 146 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.17,
-     "nodal": 0
+     "nodal": -0.38
     },
     "shape": {
      "barrel": [],
@@ -7698,20 +7684,19 @@
      "weightKg": 4.5,
      "l1": 0.13,
      "notes": [
-      "Order number R9862040.",
-      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862040."
      ],
      "unverified": [
       "154 mm out of the case: Barco's lens calculator says 130 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.154,
-     "nodal": 0
+     "nodal": -0.42
     },
     "shape": {
      "barrel": [],
@@ -7734,20 +7719,19 @@
      "weightKg": 5.5,
      "l1": 0.191,
      "notes": [
-      "Order number R9829997.",
-      "Barco's calculator adds 0.58 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9829997."
      ],
      "unverified": [
       "215 mm out of the case: Barco's lens calculator says 191 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.215,
-     "nodal": 0
+     "nodal": -0.58
     },
     "shape": {
      "barrel": [],
@@ -7775,6 +7759,7 @@
      "unverified": [
       "304 mm out of the case: Barco's lens calculator says 280 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Which way its uneven lens shift runs on the bent beam is not published.",
       "Whether full shift both ways at once is possible is not published."
      ],
@@ -7857,20 +7842,19 @@
      "weightKg": 5.1,
      "l1": 0.16,
      "notes": [
-      "Order number R9862020.",
-      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862020."
      ],
      "unverified": [
       "184 mm out of the case: Barco's lens calculator says 160 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.184,
-     "nodal": 0
+     "nodal": -0.11
     },
     "shape": {
      "barrel": [],
@@ -7898,6 +7882,7 @@
      "unverified": [
       "369 mm out of the case: Barco's lens calculator says 345 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
@@ -7927,18 +7912,17 @@
      "weightKg": 11,
      "l1": 0.298,
      "notes": [
-      "Order number R9801414.",
-      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9801414."
      ],
      "unverified": [
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.322,
-     "nodal": 0
+     "nodal": -0.2
     },
     "shape": {
      "barrel": [],
@@ -7961,20 +7945,19 @@
      "weightKg": 5.75,
      "l1": 0.228,
      "notes": [
-      "Order number R9862005.",
-      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862005."
      ],
      "unverified": [
       "252 mm out of the case: Barco's lens calculator says 228 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.252,
-     "nodal": 0
+     "nodal": -0.18
     },
     "shape": {
      "barrel": [],
@@ -7997,20 +7980,19 @@
      "weightKg": 6,
      "l1": 0.196,
      "notes": [
-      "Order number R9862010.",
-      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862010."
      ],
      "unverified": [
       "220 mm out of the case: Barco's lens calculator says 196 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.22,
-     "nodal": 0
+     "nodal": -0.14
     },
     "shape": {
      "barrel": [],
@@ -8033,20 +8015,19 @@
      "weightKg": 5.15,
      "l1": 0.146,
      "notes": [
-      "Order number R9862030.",
-      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862030."
      ],
      "unverified": [
       "170 mm out of the case: Barco's lens calculator says 146 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.17,
-     "nodal": 0
+     "nodal": -0.38
     },
     "shape": {
      "barrel": [],
@@ -8069,20 +8050,19 @@
      "weightKg": 4.5,
      "l1": 0.13,
      "notes": [
-      "Order number R9862040.",
-      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862040."
      ],
      "unverified": [
       "154 mm out of the case: Barco's lens calculator says 130 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.154,
-     "nodal": 0
+     "nodal": -0.42
     },
     "shape": {
      "barrel": [],
@@ -8105,20 +8085,19 @@
      "weightKg": 5.5,
      "l1": 0.191,
      "notes": [
-      "Order number R9829997.",
-      "Barco's calculator adds 0.58 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9829997."
      ],
      "unverified": [
       "215 mm out of the case: Barco's lens calculator says 191 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.215,
-     "nodal": 0
+     "nodal": -0.58
     },
     "shape": {
      "barrel": [],
@@ -8146,6 +8125,7 @@
      "unverified": [
       "304 mm out of the case: Barco's lens calculator says 280 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Which way its uneven lens shift runs on the bent beam is not published.",
       "Whether full shift both ways at once is possible is not published."
      ],
@@ -8212,20 +8192,19 @@
      "weightKg": 5.1,
      "l1": 0.16,
      "notes": [
-      "Order number R9862020.",
-      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862020."
      ],
      "unverified": [
       "184 mm out of the case: Barco's lens calculator says 160 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.184,
-     "nodal": 0
+     "nodal": -0.11
     },
     "shape": {
      "barrel": [],
@@ -8253,6 +8232,7 @@
      "unverified": [
       "369 mm out of the case: Barco's lens calculator says 345 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
@@ -8282,18 +8262,17 @@
      "weightKg": 11,
      "l1": 0.298,
      "notes": [
-      "Order number R9801414.",
-      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9801414."
      ],
      "unverified": [
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.322,
-     "nodal": 0
+     "nodal": -0.2
     },
     "shape": {
      "barrel": [],
@@ -8316,20 +8295,19 @@
      "weightKg": 5.75,
      "l1": 0.228,
      "notes": [
-      "Order number R9862005.",
-      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862005."
      ],
      "unverified": [
       "252 mm out of the case: Barco's lens calculator says 228 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.252,
-     "nodal": 0
+     "nodal": -0.18
     },
     "shape": {
      "barrel": [],
@@ -8352,20 +8330,19 @@
      "weightKg": 6,
      "l1": 0.196,
      "notes": [
-      "Order number R9862010.",
-      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862010."
      ],
      "unverified": [
       "220 mm out of the case: Barco's lens calculator says 196 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.22,
-     "nodal": 0
+     "nodal": -0.14
     },
     "shape": {
      "barrel": [],
@@ -8388,20 +8365,19 @@
      "weightKg": 5.15,
      "l1": 0.146,
      "notes": [
-      "Order number R9862030.",
-      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862030."
      ],
      "unverified": [
       "170 mm out of the case: Barco's lens calculator says 146 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.17,
-     "nodal": 0
+     "nodal": -0.38
     },
     "shape": {
      "barrel": [],
@@ -8424,20 +8400,19 @@
      "weightKg": 4.5,
      "l1": 0.13,
      "notes": [
-      "Order number R9862040.",
-      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862040."
      ],
      "unverified": [
       "154 mm out of the case: Barco's lens calculator says 130 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.154,
-     "nodal": 0
+     "nodal": -0.42
     },
     "shape": {
      "barrel": [],
@@ -8460,20 +8435,19 @@
      "weightKg": 5.5,
      "l1": 0.191,
      "notes": [
-      "Order number R9829997.",
-      "Barco's calculator adds 0.58 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9829997."
      ],
      "unverified": [
       "215 mm out of the case: Barco's lens calculator says 191 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.215,
-     "nodal": 0
+     "nodal": -0.58
     },
     "shape": {
      "barrel": [],
@@ -8501,6 +8475,7 @@
      "unverified": [
       "304 mm out of the case: Barco's lens calculator says 280 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Which way its uneven lens shift runs on the bent beam is not published.",
       "Whether full shift both ways at once is possible is not published."
      ],
@@ -8567,20 +8542,19 @@
      "weightKg": 5.1,
      "l1": 0.16,
      "notes": [
-      "Order number R9862020.",
-      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862020."
      ],
      "unverified": [
       "184 mm out of the case: Barco's lens calculator says 160 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.184,
-     "nodal": 0
+     "nodal": -0.11
     },
     "shape": {
      "barrel": [],
@@ -8608,6 +8582,7 @@
      "unverified": [
       "369 mm out of the case: Barco's lens calculator says 345 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
@@ -8637,18 +8612,17 @@
      "weightKg": 11,
      "l1": 0.298,
      "notes": [
-      "Order number R9801414.",
-      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9801414."
      ],
      "unverified": [
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.322,
-     "nodal": 0
+     "nodal": -0.2
     },
     "shape": {
      "barrel": [],
@@ -8671,20 +8645,19 @@
      "weightKg": 5.75,
      "l1": 0.228,
      "notes": [
-      "Order number R9862005.",
-      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862005."
      ],
      "unverified": [
       "252 mm out of the case: Barco's lens calculator says 228 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.252,
-     "nodal": 0
+     "nodal": -0.18
     },
     "shape": {
      "barrel": [],
@@ -8707,20 +8680,19 @@
      "weightKg": 6,
      "l1": 0.196,
      "notes": [
-      "Order number R9862010.",
-      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862010."
      ],
      "unverified": [
       "220 mm out of the case: Barco's lens calculator says 196 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.22,
-     "nodal": 0
+     "nodal": -0.14
     },
     "shape": {
      "barrel": [],
@@ -8743,20 +8715,19 @@
      "weightKg": 5.15,
      "l1": 0.146,
      "notes": [
-      "Order number R9862030.",
-      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862030."
      ],
      "unverified": [
       "170 mm out of the case: Barco's lens calculator says 146 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.17,
-     "nodal": 0
+     "nodal": -0.38
     },
     "shape": {
      "barrel": [],
@@ -8779,20 +8750,19 @@
      "weightKg": 4.5,
      "l1": 0.13,
      "notes": [
-      "Order number R9862040.",
-      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862040."
      ],
      "unverified": [
       "154 mm out of the case: Barco's lens calculator says 130 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.154,
-     "nodal": 0
+     "nodal": -0.42
     },
     "shape": {
      "barrel": [],
@@ -8815,20 +8785,19 @@
      "weightKg": 5.5,
      "l1": 0.191,
      "notes": [
-      "Order number R9829997.",
-      "Barco's calculator adds 0.58 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9829997."
      ],
      "unverified": [
       "215 mm out of the case: Barco's lens calculator says 191 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.215,
-     "nodal": 0
+     "nodal": -0.58
     },
     "shape": {
      "barrel": [],
@@ -8856,6 +8825,7 @@
      "unverified": [
       "304 mm out of the case: Barco's lens calculator says 280 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Which way its uneven lens shift runs on the bent beam is not published.",
       "Whether full shift both ways at once is possible is not published."
      ],
@@ -8922,20 +8892,19 @@
      "weightKg": 5.1,
      "l1": 0.16,
      "notes": [
-      "Order number R9862020.",
-      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862020."
      ],
      "unverified": [
       "184 mm out of the case: Barco's lens calculator says 160 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.184,
-     "nodal": 0
+     "nodal": -0.11
     },
     "shape": {
      "barrel": [],
@@ -8963,6 +8932,7 @@
      "unverified": [
       "369 mm out of the case: Barco's lens calculator says 345 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
@@ -8992,18 +8962,17 @@
      "weightKg": 11,
      "l1": 0.298,
      "notes": [
-      "Order number R9801414.",
-      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9801414."
      ],
      "unverified": [
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.322,
-     "nodal": 0
+     "nodal": -0.2
     },
     "shape": {
      "barrel": [],
@@ -9026,20 +8995,19 @@
      "weightKg": 5.75,
      "l1": 0.228,
      "notes": [
-      "Order number R9862005.",
-      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862005."
      ],
      "unverified": [
       "252 mm out of the case: Barco's lens calculator says 228 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.252,
-     "nodal": 0
+     "nodal": -0.18
     },
     "shape": {
      "barrel": [],
@@ -9062,20 +9030,19 @@
      "weightKg": 6,
      "l1": 0.196,
      "notes": [
-      "Order number R9862010.",
-      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862010."
      ],
      "unverified": [
       "220 mm out of the case: Barco's lens calculator says 196 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.22,
-     "nodal": 0
+     "nodal": -0.14
     },
     "shape": {
      "barrel": [],
@@ -9098,20 +9065,19 @@
      "weightKg": 5.15,
      "l1": 0.146,
      "notes": [
-      "Order number R9862030.",
-      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862030."
      ],
      "unverified": [
       "170 mm out of the case: Barco's lens calculator says 146 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.17,
-     "nodal": 0
+     "nodal": -0.38
     },
     "shape": {
      "barrel": [],
@@ -9134,20 +9100,19 @@
      "weightKg": 4.5,
      "l1": 0.13,
      "notes": [
-      "Order number R9862040.",
-      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862040."
      ],
      "unverified": [
       "154 mm out of the case: Barco's lens calculator says 130 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.154,
-     "nodal": 0
+     "nodal": -0.42
     },
     "shape": {
      "barrel": [],
@@ -9170,20 +9135,19 @@
      "weightKg": 5.5,
      "l1": 0.191,
      "notes": [
-      "Order number R9829997.",
-      "Barco's calculator adds 0.58 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9829997."
      ],
      "unverified": [
       "215 mm out of the case: Barco's lens calculator says 191 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.215,
-     "nodal": 0
+     "nodal": -0.58
     },
     "shape": {
      "barrel": [],
@@ -9211,6 +9175,7 @@
      "unverified": [
       "304 mm out of the case: Barco's lens calculator says 280 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Which way its uneven lens shift runs on the bent beam is not published.",
       "Whether full shift both ways at once is possible is not published."
      ],
@@ -9277,20 +9242,19 @@
      "weightKg": 5.1,
      "l1": 0.16,
      "notes": [
-      "Order number R9862020.",
-      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862020."
      ],
      "unverified": [
       "184 mm out of the case: Barco's lens calculator says 160 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.184,
-     "nodal": 0
+     "nodal": -0.11
     },
     "shape": {
      "barrel": [],
@@ -9318,6 +9282,7 @@
      "unverified": [
       "369 mm out of the case: Barco's lens calculator says 345 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
@@ -9347,18 +9312,17 @@
      "weightKg": 11,
      "l1": 0.298,
      "notes": [
-      "Order number R9801414.",
-      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9801414."
      ],
      "unverified": [
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.322,
-     "nodal": 0
+     "nodal": -0.2
     },
     "shape": {
      "barrel": [],
@@ -9381,20 +9345,19 @@
      "weightKg": 5.75,
      "l1": 0.228,
      "notes": [
-      "Order number R9862005.",
-      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862005."
      ],
      "unverified": [
       "252 mm out of the case: Barco's lens calculator says 228 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.252,
-     "nodal": 0
+     "nodal": -0.18
     },
     "shape": {
      "barrel": [],
@@ -9417,20 +9380,19 @@
      "weightKg": 6,
      "l1": 0.196,
      "notes": [
-      "Order number R9862010.",
-      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862010."
      ],
      "unverified": [
       "220 mm out of the case: Barco's lens calculator says 196 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.22,
-     "nodal": 0
+     "nodal": -0.14
     },
     "shape": {
      "barrel": [],
@@ -9453,20 +9415,19 @@
      "weightKg": 5.15,
      "l1": 0.146,
      "notes": [
-      "Order number R9862030.",
-      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862030."
      ],
      "unverified": [
       "170 mm out of the case: Barco's lens calculator says 146 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.17,
-     "nodal": 0
+     "nodal": -0.38
     },
     "shape": {
      "barrel": [],
@@ -9489,20 +9450,19 @@
      "weightKg": 4.5,
      "l1": 0.13,
      "notes": [
-      "Order number R9862040.",
-      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862040."
      ],
      "unverified": [
       "154 mm out of the case: Barco's lens calculator says 130 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.154,
-     "nodal": 0
+     "nodal": -0.42
     },
     "shape": {
      "barrel": [],
@@ -9530,6 +9490,7 @@
      "unverified": [
       "304 mm out of the case: Barco's lens calculator says 280 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Which way its uneven lens shift runs on the bent beam is not published.",
       "Whether full shift both ways at once is possible is not published."
      ],
@@ -9596,20 +9557,19 @@
      "weightKg": 5.1,
      "l1": 0.16,
      "notes": [
-      "Order number R9862020.",
-      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862020."
      ],
      "unverified": [
       "184 mm out of the case: Barco's lens calculator says 160 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.184,
-     "nodal": 0
+     "nodal": -0.11
     },
     "shape": {
      "barrel": [],
@@ -9637,6 +9597,7 @@
      "unverified": [
       "369 mm out of the case: Barco's lens calculator says 345 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
@@ -9666,18 +9627,17 @@
      "weightKg": 11,
      "l1": 0.298,
      "notes": [
-      "Order number R9801414.",
-      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9801414."
      ],
      "unverified": [
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.322,
-     "nodal": 0
+     "nodal": -0.2
     },
     "shape": {
      "barrel": [],
@@ -9700,20 +9660,19 @@
      "weightKg": 5.75,
      "l1": 0.228,
      "notes": [
-      "Order number R9862005.",
-      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862005."
      ],
      "unverified": [
       "252 mm out of the case: Barco's lens calculator says 228 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.252,
-     "nodal": 0
+     "nodal": -0.18
     },
     "shape": {
      "barrel": [],
@@ -9736,20 +9695,19 @@
      "weightKg": 6,
      "l1": 0.196,
      "notes": [
-      "Order number R9862010.",
-      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862010."
      ],
      "unverified": [
       "220 mm out of the case: Barco's lens calculator says 196 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.22,
-     "nodal": 0
+     "nodal": -0.14
     },
     "shape": {
      "barrel": [],
@@ -9772,20 +9730,19 @@
      "weightKg": 5.15,
      "l1": 0.146,
      "notes": [
-      "Order number R9862030.",
-      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862030."
      ],
      "unverified": [
       "170 mm out of the case: Barco's lens calculator says 146 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.17,
-     "nodal": 0
+     "nodal": -0.38
     },
     "shape": {
      "barrel": [],
@@ -9808,20 +9765,19 @@
      "weightKg": 4.5,
      "l1": 0.13,
      "notes": [
-      "Order number R9862040.",
-      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862040."
      ],
      "unverified": [
       "154 mm out of the case: Barco's lens calculator says 130 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.154,
-     "nodal": 0
+     "nodal": -0.42
     },
     "shape": {
      "barrel": [],
@@ -9849,6 +9805,7 @@
      "unverified": [
       "304 mm out of the case: Barco's lens calculator says 280 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Which way its uneven lens shift runs on the bent beam is not published.",
       "Whether full shift both ways at once is possible is not published."
      ],
@@ -9915,20 +9872,19 @@
      "weightKg": 5.1,
      "l1": 0.16,
      "notes": [
-      "Order number R9862020.",
-      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862020."
      ],
      "unverified": [
       "184 mm out of the case: Barco's lens calculator says 160 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.184,
-     "nodal": 0
+     "nodal": -0.11
     },
     "shape": {
      "barrel": [],
@@ -9956,6 +9912,7 @@
      "unverified": [
       "369 mm out of the case: Barco's lens calculator says 345 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
@@ -9985,18 +9942,17 @@
      "weightKg": 11,
      "l1": 0.298,
      "notes": [
-      "Order number R9801414.",
-      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9801414."
      ],
      "unverified": [
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.322,
-     "nodal": 0
+     "nodal": -0.2
     },
     "shape": {
      "barrel": [],
@@ -10019,20 +9975,19 @@
      "weightKg": 5.75,
      "l1": 0.228,
      "notes": [
-      "Order number R9862005.",
-      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862005."
      ],
      "unverified": [
       "252 mm out of the case: Barco's lens calculator says 228 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.252,
-     "nodal": 0
+     "nodal": -0.18
     },
     "shape": {
      "barrel": [],
@@ -10055,20 +10010,19 @@
      "weightKg": 6,
      "l1": 0.196,
      "notes": [
-      "Order number R9862010.",
-      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862010."
      ],
      "unverified": [
       "220 mm out of the case: Barco's lens calculator says 196 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.22,
-     "nodal": 0
+     "nodal": -0.14
     },
     "shape": {
      "barrel": [],
@@ -10091,20 +10045,19 @@
      "weightKg": 5.15,
      "l1": 0.146,
      "notes": [
-      "Order number R9862030.",
-      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862030."
      ],
      "unverified": [
       "170 mm out of the case: Barco's lens calculator says 146 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.17,
-     "nodal": 0
+     "nodal": -0.38
     },
     "shape": {
      "barrel": [],
@@ -10127,20 +10080,19 @@
      "weightKg": 4.5,
      "l1": 0.13,
      "notes": [
-      "Order number R9862040.",
-      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862040."
      ],
      "unverified": [
       "154 mm out of the case: Barco's lens calculator says 130 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.154,
-     "nodal": 0
+     "nodal": -0.42
     },
     "shape": {
      "barrel": [],
@@ -10168,6 +10120,7 @@
      "unverified": [
       "304 mm out of the case: Barco's lens calculator says 280 mm for all TLD+ projectors, plus the 24 mm by which its 3D file of the QDX differs.",
       "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Which way its uneven lens shift runs on the bent beam is not published.",
       "Whether full shift both ways at once is possible is not published."
      ],
@@ -25643,19 +25596,18 @@
      "weightKg": 5.1,
      "l1": 0.16,
      "notes": [
-      "Order number R9862020.",
-      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862020."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.16,
-     "nodal": 0
+     "nodal": -0.11
     },
     "shape": {
      "barrel": [],
@@ -25682,6 +25634,7 @@
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
@@ -25711,18 +25664,17 @@
      "weightKg": 11,
      "l1": 0.298,
      "notes": [
-      "Order number R9801414.",
-      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9801414."
      ],
      "unverified": [
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.298,
-     "nodal": 0
+     "nodal": -0.2
     },
     "shape": {
      "barrel": [],
@@ -25745,19 +25697,18 @@
      "weightKg": 5.75,
      "l1": 0.228,
      "notes": [
-      "Order number R9862005.",
-      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862005."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.228,
-     "nodal": 0
+     "nodal": -0.18
     },
     "shape": {
      "barrel": [],
@@ -25780,19 +25731,18 @@
      "weightKg": 6,
      "l1": 0.196,
      "notes": [
-      "Order number R9862010.",
-      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862010."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.196,
-     "nodal": 0
+     "nodal": -0.14
     },
     "shape": {
      "barrel": [],
@@ -25815,19 +25765,18 @@
      "weightKg": 5.15,
      "l1": 0.146,
      "notes": [
-      "Order number R9862030.",
-      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862030."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.146,
-     "nodal": 0
+     "nodal": -0.38
     },
     "shape": {
      "barrel": [],
@@ -25850,19 +25799,18 @@
      "weightKg": 4.5,
      "l1": 0.13,
      "notes": [
-      "Order number R9862040.",
-      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862040."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.13,
-     "nodal": 0
+     "nodal": -0.42
     },
     "shape": {
      "barrel": [],
@@ -25885,19 +25833,18 @@
      "weightKg": 5.5,
      "l1": 0.191,
      "notes": [
-      "Order number R9829997.",
-      "Barco's calculator adds 0.58 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9829997."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.191,
-     "nodal": 0
+     "nodal": -0.58
     },
     "shape": {
      "barrel": [],
@@ -25924,6 +25871,7 @@
      ],
      "unverified": [
       "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Which way its uneven lens shift runs on the bent beam is not published.",
       "Whether full shift both ways at once is possible is not published."
      ],
@@ -26008,19 +25956,18 @@
      "weightKg": 5.1,
      "l1": 0.16,
      "notes": [
-      "Order number R9862020.",
-      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862020."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.16,
-     "nodal": 0
+     "nodal": -0.11
     },
     "shape": {
      "barrel": [],
@@ -26047,6 +25994,7 @@
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
@@ -26076,18 +26024,17 @@
      "weightKg": 11,
      "l1": 0.298,
      "notes": [
-      "Order number R9801414.",
-      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9801414."
      ],
      "unverified": [
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.298,
-     "nodal": 0
+     "nodal": -0.2
     },
     "shape": {
      "barrel": [],
@@ -26110,19 +26057,18 @@
      "weightKg": 5.75,
      "l1": 0.228,
      "notes": [
-      "Order number R9862005.",
-      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862005."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.228,
-     "nodal": 0
+     "nodal": -0.18
     },
     "shape": {
      "barrel": [],
@@ -26145,19 +26091,18 @@
      "weightKg": 6,
      "l1": 0.196,
      "notes": [
-      "Order number R9862010.",
-      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862010."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.196,
-     "nodal": 0
+     "nodal": -0.14
     },
     "shape": {
      "barrel": [],
@@ -26180,19 +26125,18 @@
      "weightKg": 5.15,
      "l1": 0.146,
      "notes": [
-      "Order number R9862030.",
-      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862030."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.146,
-     "nodal": 0
+     "nodal": -0.38
     },
     "shape": {
      "barrel": [],
@@ -26215,19 +26159,18 @@
      "weightKg": 4.5,
      "l1": 0.13,
      "notes": [
-      "Order number R9862040.",
-      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862040."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.13,
-     "nodal": 0
+     "nodal": -0.42
     },
     "shape": {
      "barrel": [],
@@ -26250,19 +26193,18 @@
      "weightKg": 5.5,
      "l1": 0.191,
      "notes": [
-      "Order number R9829997.",
-      "Barco's calculator adds 0.58 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9829997."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.191,
-     "nodal": 0
+     "nodal": -0.58
     },
     "shape": {
      "barrel": [],
@@ -26289,6 +26231,7 @@
      ],
      "unverified": [
       "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Which way its uneven lens shift runs on the bent beam is not published.",
       "Whether full shift both ways at once is possible is not published."
      ],
@@ -26373,19 +26316,18 @@
      "weightKg": 5.1,
      "l1": 0.16,
      "notes": [
-      "Order number R9862020.",
-      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862020."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.16,
-     "nodal": 0
+     "nodal": -0.11
     },
     "shape": {
      "barrel": [],
@@ -26412,6 +26354,7 @@
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
@@ -26441,18 +26384,17 @@
      "weightKg": 11,
      "l1": 0.298,
      "notes": [
-      "Order number R9801414.",
-      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9801414."
      ],
      "unverified": [
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.298,
-     "nodal": 0
+     "nodal": -0.2
     },
     "shape": {
      "barrel": [],
@@ -26475,19 +26417,18 @@
      "weightKg": 5.75,
      "l1": 0.228,
      "notes": [
-      "Order number R9862005.",
-      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862005."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.228,
-     "nodal": 0
+     "nodal": -0.18
     },
     "shape": {
      "barrel": [],
@@ -26510,19 +26451,18 @@
      "weightKg": 6,
      "l1": 0.196,
      "notes": [
-      "Order number R9862010.",
-      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862010."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.196,
-     "nodal": 0
+     "nodal": -0.14
     },
     "shape": {
      "barrel": [],
@@ -26545,19 +26485,18 @@
      "weightKg": 5.15,
      "l1": 0.146,
      "notes": [
-      "Order number R9862030.",
-      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862030."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.146,
-     "nodal": 0
+     "nodal": -0.38
     },
     "shape": {
      "barrel": [],
@@ -26580,19 +26519,18 @@
      "weightKg": 4.5,
      "l1": 0.13,
      "notes": [
-      "Order number R9862040.",
-      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862040."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.13,
-     "nodal": 0
+     "nodal": -0.42
     },
     "shape": {
      "barrel": [],
@@ -26615,19 +26553,18 @@
      "weightKg": 5.5,
      "l1": 0.191,
      "notes": [
-      "Order number R9829997.",
-      "Barco's calculator adds 0.58 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9829997."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.191,
-     "nodal": 0
+     "nodal": -0.58
     },
     "shape": {
      "barrel": [],
@@ -26654,6 +26591,7 @@
      ],
      "unverified": [
       "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Which way its uneven lens shift runs on the bent beam is not published.",
       "Whether full shift both ways at once is possible is not published."
      ],
@@ -26722,19 +26660,18 @@
      "weightKg": 5.1,
      "l1": 0.16,
      "notes": [
-      "Order number R9862020.",
-      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862020."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.16,
-     "nodal": 0
+     "nodal": -0.11
     },
     "shape": {
      "barrel": [],
@@ -26761,6 +26698,7 @@
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
@@ -26790,18 +26728,17 @@
      "weightKg": 11,
      "l1": 0.298,
      "notes": [
-      "Order number R9801414.",
-      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9801414."
      ],
      "unverified": [
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.298,
-     "nodal": 0
+     "nodal": -0.2
     },
     "shape": {
      "barrel": [],
@@ -26824,19 +26761,18 @@
      "weightKg": 5.75,
      "l1": 0.228,
      "notes": [
-      "Order number R9862005.",
-      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862005."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.228,
-     "nodal": 0
+     "nodal": -0.18
     },
     "shape": {
      "barrel": [],
@@ -26859,19 +26795,18 @@
      "weightKg": 6,
      "l1": 0.196,
      "notes": [
-      "Order number R9862010.",
-      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862010."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.196,
-     "nodal": 0
+     "nodal": -0.14
     },
     "shape": {
      "barrel": [],
@@ -26894,19 +26829,18 @@
      "weightKg": 5.15,
      "l1": 0.146,
      "notes": [
-      "Order number R9862030.",
-      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862030."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.146,
-     "nodal": 0
+     "nodal": -0.38
     },
     "shape": {
      "barrel": [],
@@ -26929,19 +26863,18 @@
      "weightKg": 4.5,
      "l1": 0.13,
      "notes": [
-      "Order number R9862040.",
-      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862040."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.13,
-     "nodal": 0
+     "nodal": -0.42
     },
     "shape": {
      "barrel": [],
@@ -26964,19 +26897,18 @@
      "weightKg": 5.5,
      "l1": 0.191,
      "notes": [
-      "Order number R9829997.",
-      "Barco's calculator adds 0.58 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9829997."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.191,
-     "nodal": 0
+     "nodal": -0.58
     },
     "shape": {
      "barrel": [],
@@ -27071,6 +27003,7 @@
      ],
      "unverified": [
       "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Which way its uneven lens shift runs on the bent beam is not published.",
       "Whether full shift both ways at once is possible is not published."
      ],
@@ -27139,19 +27072,18 @@
      "weightKg": 5.1,
      "l1": 0.16,
      "notes": [
-      "Order number R9862020.",
-      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862020."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.16,
-     "nodal": 0
+     "nodal": -0.11
     },
     "shape": {
      "barrel": [],
@@ -27178,6 +27110,7 @@
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
@@ -27207,18 +27140,17 @@
      "weightKg": 11,
      "l1": 0.298,
      "notes": [
-      "Order number R9801414.",
-      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9801414."
      ],
      "unverified": [
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.298,
-     "nodal": 0
+     "nodal": -0.2
     },
     "shape": {
      "barrel": [],
@@ -27241,19 +27173,18 @@
      "weightKg": 5.75,
      "l1": 0.228,
      "notes": [
-      "Order number R9862005.",
-      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862005."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.228,
-     "nodal": 0
+     "nodal": -0.18
     },
     "shape": {
      "barrel": [],
@@ -27276,19 +27207,18 @@
      "weightKg": 6,
      "l1": 0.196,
      "notes": [
-      "Order number R9862010.",
-      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862010."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.196,
-     "nodal": 0
+     "nodal": -0.14
     },
     "shape": {
      "barrel": [],
@@ -27311,19 +27241,18 @@
      "weightKg": 5.15,
      "l1": 0.146,
      "notes": [
-      "Order number R9862030.",
-      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862030."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.146,
-     "nodal": 0
+     "nodal": -0.38
     },
     "shape": {
      "barrel": [],
@@ -27346,19 +27275,18 @@
      "weightKg": 4.5,
      "l1": 0.13,
      "notes": [
-      "Order number R9862040.",
-      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862040."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.13,
-     "nodal": 0
+     "nodal": -0.42
     },
     "shape": {
      "barrel": [],
@@ -27381,19 +27309,18 @@
      "weightKg": 5.5,
      "l1": 0.191,
      "notes": [
-      "Order number R9829997.",
-      "Barco's calculator adds 0.58 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9829997."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.191,
-     "nodal": 0
+     "nodal": -0.58
     },
     "shape": {
      "barrel": [],
@@ -27488,6 +27415,7 @@
      ],
      "unverified": [
       "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Which way its uneven lens shift runs on the bent beam is not published.",
       "Whether full shift both ways at once is possible is not published."
      ],
@@ -27556,19 +27484,18 @@
      "weightKg": 5.1,
      "l1": 0.16,
      "notes": [
-      "Order number R9862020.",
-      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862020."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.16,
-     "nodal": 0
+     "nodal": -0.11
     },
     "shape": {
      "barrel": [],
@@ -27595,6 +27522,7 @@
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
@@ -27624,18 +27552,17 @@
      "weightKg": 11,
      "l1": 0.298,
      "notes": [
-      "Order number R9801414.",
-      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9801414."
      ],
      "unverified": [
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.298,
-     "nodal": 0
+     "nodal": -0.2
     },
     "shape": {
      "barrel": [],
@@ -27658,19 +27585,18 @@
      "weightKg": 5.75,
      "l1": 0.228,
      "notes": [
-      "Order number R9862005.",
-      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862005."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.228,
-     "nodal": 0
+     "nodal": -0.18
     },
     "shape": {
      "barrel": [],
@@ -27693,19 +27619,18 @@
      "weightKg": 6,
      "l1": 0.196,
      "notes": [
-      "Order number R9862010.",
-      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862010."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.196,
-     "nodal": 0
+     "nodal": -0.14
     },
     "shape": {
      "barrel": [],
@@ -27728,19 +27653,18 @@
      "weightKg": 5.15,
      "l1": 0.146,
      "notes": [
-      "Order number R9862030.",
-      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862030."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.146,
-     "nodal": 0
+     "nodal": -0.38
     },
     "shape": {
      "barrel": [],
@@ -27763,19 +27687,18 @@
      "weightKg": 4.5,
      "l1": 0.13,
      "notes": [
-      "Order number R9862040.",
-      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862040."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.13,
-     "nodal": 0
+     "nodal": -0.42
     },
     "shape": {
      "barrel": [],
@@ -27798,19 +27721,18 @@
      "weightKg": 5.5,
      "l1": 0.191,
      "notes": [
-      "Order number R9829997.",
-      "Barco's calculator adds 0.58 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9829997."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.191,
-     "nodal": 0
+     "nodal": -0.58
     },
     "shape": {
      "barrel": [],
@@ -27905,6 +27827,7 @@
      ],
      "unverified": [
       "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Which way its uneven lens shift runs on the bent beam is not published.",
       "Whether full shift both ways at once is possible is not published."
      ],
@@ -27973,19 +27896,18 @@
      "weightKg": 5.1,
      "l1": 0.16,
      "notes": [
-      "Order number R9862020.",
-      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862020."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.16,
-     "nodal": 0
+     "nodal": -0.11
     },
     "shape": {
      "barrel": [],
@@ -28012,6 +27934,7 @@
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
@@ -28041,18 +27964,17 @@
      "weightKg": 11,
      "l1": 0.298,
      "notes": [
-      "Order number R9801414.",
-      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9801414."
      ],
      "unverified": [
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.298,
-     "nodal": 0
+     "nodal": -0.2
     },
     "shape": {
      "barrel": [],
@@ -28075,19 +27997,18 @@
      "weightKg": 5.75,
      "l1": 0.228,
      "notes": [
-      "Order number R9862005.",
-      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862005."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.228,
-     "nodal": 0
+     "nodal": -0.18
     },
     "shape": {
      "barrel": [],
@@ -28110,19 +28031,18 @@
      "weightKg": 6,
      "l1": 0.196,
      "notes": [
-      "Order number R9862010.",
-      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862010."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.196,
-     "nodal": 0
+     "nodal": -0.14
     },
     "shape": {
      "barrel": [],
@@ -28145,19 +28065,18 @@
      "weightKg": 5.15,
      "l1": 0.146,
      "notes": [
-      "Order number R9862030.",
-      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862030."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.146,
-     "nodal": 0
+     "nodal": -0.38
     },
     "shape": {
      "barrel": [],
@@ -28180,19 +28099,18 @@
      "weightKg": 4.5,
      "l1": 0.13,
      "notes": [
-      "Order number R9862040.",
-      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862040."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.13,
-     "nodal": 0
+     "nodal": -0.42
     },
     "shape": {
      "barrel": [],
@@ -28215,19 +28133,18 @@
      "weightKg": 5.5,
      "l1": 0.191,
      "notes": [
-      "Order number R9829997.",
-      "Barco's calculator adds 0.58 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9829997."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.191,
-     "nodal": 0
+     "nodal": -0.58
     },
     "shape": {
      "barrel": [],
@@ -28322,6 +28239,7 @@
      ],
      "unverified": [
       "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Which way its uneven lens shift runs on the bent beam is not published.",
       "Whether full shift both ways at once is possible is not published."
      ],
@@ -28390,19 +28308,18 @@
      "weightKg": 6,
      "l1": 0.196,
      "notes": [
-      "Order number R9862010.",
-      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862010."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.196,
-     "nodal": 0
+     "nodal": -0.14
     },
     "shape": {
      "barrel": [],
@@ -28425,19 +28342,18 @@
      "weightKg": 5.1,
      "l1": 0.16,
      "notes": [
-      "Order number R9862020.",
-      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862020."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.16,
-     "nodal": 0
+     "nodal": -0.11
     },
     "shape": {
      "barrel": [],
@@ -28462,6 +28378,7 @@
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Whether full shift both ways at once is possible is not published."
      ],
      "source": "https://lenscalculator.barco.com/"
@@ -28491,18 +28408,17 @@
      "weightKg": 11,
      "l1": 0.298,
      "notes": [
-      "Order number R9801414.",
-      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9801414."
      ],
      "unverified": [
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.298,
-     "nodal": 0
+     "nodal": -0.2
     },
     "shape": {
      "barrel": [],
@@ -28525,19 +28441,18 @@
      "weightKg": 5.75,
      "l1": 0.228,
      "notes": [
-      "Order number R9862005.",
-      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862005."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.228,
-     "nodal": 0
+     "nodal": -0.18
     },
     "shape": {
      "barrel": [],
@@ -28560,19 +28475,18 @@
      "weightKg": 5.15,
      "l1": 0.146,
      "notes": [
-      "Order number R9862030.",
-      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862030."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.146,
-     "nodal": 0
+     "nodal": -0.38
     },
     "shape": {
      "barrel": [],
@@ -28595,19 +28509,18 @@
      "weightKg": 4.5,
      "l1": 0.13,
      "notes": [
-      "Order number R9862040.",
-      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862040."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.13,
-     "nodal": 0
+     "nodal": -0.42
     },
     "shape": {
      "barrel": [],
@@ -28630,19 +28543,18 @@
      "weightKg": 5.5,
      "l1": 0.191,
      "notes": [
-      "Order number R9829997.",
-      "Barco's calculator adds 0.58 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9829997."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.191,
-     "nodal": 0
+     "nodal": -0.58
     },
     "shape": {
      "barrel": [],
@@ -28737,6 +28649,7 @@
      ],
      "unverified": [
       "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Which way its uneven lens shift runs on the bent beam is not published.",
       "Whether full shift both ways at once is possible is not published."
      ],
@@ -28822,19 +28735,18 @@
      "weightKg": 5.1,
      "l1": 0.16,
      "notes": [
-      "Order number R9862020.",
-      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862020."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.16,
-     "nodal": 0
+     "nodal": -0.11
     },
     "shape": {
      "barrel": [],
@@ -28861,6 +28773,7 @@
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
@@ -28890,18 +28803,17 @@
      "weightKg": 11,
      "l1": 0.298,
      "notes": [
-      "Order number R9801414.",
-      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9801414."
      ],
      "unverified": [
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.298,
-     "nodal": 0
+     "nodal": -0.2
     },
     "shape": {
      "barrel": [],
@@ -28924,19 +28836,18 @@
      "weightKg": 5.75,
      "l1": 0.228,
      "notes": [
-      "Order number R9862005.",
-      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862005."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.228,
-     "nodal": 0
+     "nodal": -0.18
     },
     "shape": {
      "barrel": [],
@@ -28959,19 +28870,18 @@
      "weightKg": 6,
      "l1": 0.196,
      "notes": [
-      "Order number R9862010.",
-      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862010."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.196,
-     "nodal": 0
+     "nodal": -0.14
     },
     "shape": {
      "barrel": [],
@@ -28994,19 +28904,18 @@
      "weightKg": 5.15,
      "l1": 0.146,
      "notes": [
-      "Order number R9862030.",
-      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862030."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.146,
-     "nodal": 0
+     "nodal": -0.38
     },
     "shape": {
      "barrel": [],
@@ -29029,19 +28938,18 @@
      "weightKg": 4.5,
      "l1": 0.13,
      "notes": [
-      "Order number R9862040.",
-      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862040."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.13,
-     "nodal": 0
+     "nodal": -0.42
     },
     "shape": {
      "barrel": [],
@@ -29064,19 +28972,18 @@
      "weightKg": 5.5,
      "l1": 0.191,
      "notes": [
-      "Order number R9829997.",
-      "Barco's calculator adds 0.58 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9829997."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.191,
-     "nodal": 0
+     "nodal": -0.58
     },
     "shape": {
      "barrel": [],
@@ -29103,6 +29010,7 @@
      ],
      "unverified": [
       "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Which way its uneven lens shift runs on the bent beam is not published.",
       "Whether full shift both ways at once is possible is not published."
      ],
@@ -29172,19 +29080,18 @@
      "weightKg": 5.1,
      "l1": 0.16,
      "notes": [
-      "Order number R9862020.",
-      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862020."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.16,
-     "nodal": 0
+     "nodal": -0.11
     },
     "shape": {
      "barrel": [],
@@ -29211,6 +29118,7 @@
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
@@ -29240,18 +29148,17 @@
      "weightKg": 11,
      "l1": 0.298,
      "notes": [
-      "Order number R9801414.",
-      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9801414."
      ],
      "unverified": [
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.298,
-     "nodal": 0
+     "nodal": -0.2
     },
     "shape": {
      "barrel": [],
@@ -29274,19 +29181,18 @@
      "weightKg": 5.75,
      "l1": 0.228,
      "notes": [
-      "Order number R9862005.",
-      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862005."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.228,
-     "nodal": 0
+     "nodal": -0.18
     },
     "shape": {
      "barrel": [],
@@ -29309,19 +29215,18 @@
      "weightKg": 6,
      "l1": 0.196,
      "notes": [
-      "Order number R9862010.",
-      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862010."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.196,
-     "nodal": 0
+     "nodal": -0.14
     },
     "shape": {
      "barrel": [],
@@ -29344,19 +29249,18 @@
      "weightKg": 5.15,
      "l1": 0.146,
      "notes": [
-      "Order number R9862030.",
-      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862030."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.146,
-     "nodal": 0
+     "nodal": -0.38
     },
     "shape": {
      "barrel": [],
@@ -29379,19 +29283,18 @@
      "weightKg": 4.5,
      "l1": 0.13,
      "notes": [
-      "Order number R9862040.",
-      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862040."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.13,
-     "nodal": 0
+     "nodal": -0.42
     },
     "shape": {
      "barrel": [],
@@ -29414,19 +29317,18 @@
      "weightKg": 5.5,
      "l1": 0.191,
      "notes": [
-      "Order number R9829997.",
-      "Barco's calculator adds 0.58 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9829997."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.191,
-     "nodal": 0
+     "nodal": -0.58
     },
     "shape": {
      "barrel": [],
@@ -29453,6 +29355,7 @@
      ],
      "unverified": [
       "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Which way its uneven lens shift runs on the bent beam is not published.",
       "Whether full shift both ways at once is possible is not published."
      ],
@@ -29522,19 +29425,18 @@
      "weightKg": 6,
      "l1": 0.196,
      "notes": [
-      "Order number R9862010.",
-      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862010."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.196,
-     "nodal": 0
+     "nodal": -0.14
     },
     "shape": {
      "barrel": [],
@@ -29557,19 +29459,18 @@
      "weightKg": 5.1,
      "l1": 0.16,
      "notes": [
-      "Order number R9862020.",
-      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862020."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.16,
-     "nodal": 0
+     "nodal": -0.11
     },
     "shape": {
      "barrel": [],
@@ -29594,6 +29495,7 @@
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Whether full shift both ways at once is possible is not published."
      ],
      "source": "https://lenscalculator.barco.com/"
@@ -29623,18 +29525,17 @@
      "weightKg": 11,
      "l1": 0.298,
      "notes": [
-      "Order number R9801414.",
-      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9801414."
      ],
      "unverified": [
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.298,
-     "nodal": 0
+     "nodal": -0.2
     },
     "shape": {
      "barrel": [],
@@ -29657,19 +29558,18 @@
      "weightKg": 5.75,
      "l1": 0.228,
      "notes": [
-      "Order number R9862005.",
-      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862005."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.228,
-     "nodal": 0
+     "nodal": -0.18
     },
     "shape": {
      "barrel": [],
@@ -29692,19 +29592,18 @@
      "weightKg": 5.15,
      "l1": 0.146,
      "notes": [
-      "Order number R9862030.",
-      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862030."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.146,
-     "nodal": 0
+     "nodal": -0.38
     },
     "shape": {
      "barrel": [],
@@ -29727,19 +29626,18 @@
      "weightKg": 4.5,
      "l1": 0.13,
      "notes": [
-      "Order number R9862040.",
-      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862040."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.13,
-     "nodal": 0
+     "nodal": -0.42
     },
     "shape": {
      "barrel": [],
@@ -29762,19 +29660,18 @@
      "weightKg": 5.5,
      "l1": 0.191,
      "notes": [
-      "Order number R9829997.",
-      "Barco's calculator adds 0.58 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9829997."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.191,
-     "nodal": 0
+     "nodal": -0.58
     },
     "shape": {
      "barrel": [],
@@ -29801,6 +29698,7 @@
      ],
      "unverified": [
       "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Which way its uneven lens shift runs on the bent beam is not published.",
       "Whether full shift both ways at once is possible is not published."
      ],
@@ -29886,19 +29784,18 @@
      "weightKg": 5.1,
      "l1": 0.16,
      "notes": [
-      "Order number R9862020.",
-      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862020."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.16,
-     "nodal": 0
+     "nodal": -0.11
     },
     "shape": {
      "barrel": [],
@@ -29925,6 +29822,7 @@
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
@@ -29954,18 +29852,17 @@
      "weightKg": 11,
      "l1": 0.298,
      "notes": [
-      "Order number R9801414.",
-      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9801414."
      ],
      "unverified": [
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.298,
-     "nodal": 0
+     "nodal": -0.2
     },
     "shape": {
      "barrel": [],
@@ -29988,19 +29885,18 @@
      "weightKg": 5.75,
      "l1": 0.228,
      "notes": [
-      "Order number R9862005.",
-      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862005."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.228,
-     "nodal": 0
+     "nodal": -0.18
     },
     "shape": {
      "barrel": [],
@@ -30023,19 +29919,18 @@
      "weightKg": 6,
      "l1": 0.196,
      "notes": [
-      "Order number R9862010.",
-      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862010."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.196,
-     "nodal": 0
+     "nodal": -0.14
     },
     "shape": {
      "barrel": [],
@@ -30058,19 +29953,18 @@
      "weightKg": 5.15,
      "l1": 0.146,
      "notes": [
-      "Order number R9862030.",
-      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862030."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.146,
-     "nodal": 0
+     "nodal": -0.38
     },
     "shape": {
      "barrel": [],
@@ -30093,19 +29987,18 @@
      "weightKg": 4.5,
      "l1": 0.13,
      "notes": [
-      "Order number R9862040.",
-      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862040."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.13,
-     "nodal": 0
+     "nodal": -0.42
     },
     "shape": {
      "barrel": [],
@@ -30128,19 +30021,18 @@
      "weightKg": 5.5,
      "l1": 0.191,
      "notes": [
-      "Order number R9829997.",
-      "Barco's calculator adds 0.58 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9829997."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.191,
-     "nodal": 0
+     "nodal": -0.58
     },
     "shape": {
      "barrel": [],
@@ -30167,6 +30059,7 @@
      ],
      "unverified": [
       "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Which way its uneven lens shift runs on the bent beam is not published.",
       "Whether full shift both ways at once is possible is not published."
      ],
@@ -30236,19 +30129,18 @@
      "weightKg": 5.1,
      "l1": 0.16,
      "notes": [
-      "Order number R9862020.",
-      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862020."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.16,
-     "nodal": 0
+     "nodal": -0.11
     },
     "shape": {
      "barrel": [],
@@ -30275,6 +30167,7 @@
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
@@ -30304,18 +30197,17 @@
      "weightKg": 11,
      "l1": 0.298,
      "notes": [
-      "Order number R9801414.",
-      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9801414."
      ],
      "unverified": [
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.298,
-     "nodal": 0
+     "nodal": -0.2
     },
     "shape": {
      "barrel": [],
@@ -30338,19 +30230,18 @@
      "weightKg": 5.75,
      "l1": 0.228,
      "notes": [
-      "Order number R9862005.",
-      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862005."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.228,
-     "nodal": 0
+     "nodal": -0.18
     },
     "shape": {
      "barrel": [],
@@ -30373,19 +30264,18 @@
      "weightKg": 6,
      "l1": 0.196,
      "notes": [
-      "Order number R9862010.",
-      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862010."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.196,
-     "nodal": 0
+     "nodal": -0.14
     },
     "shape": {
      "barrel": [],
@@ -30408,19 +30298,18 @@
      "weightKg": 5.15,
      "l1": 0.146,
      "notes": [
-      "Order number R9862030.",
-      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862030."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.146,
-     "nodal": 0
+     "nodal": -0.38
     },
     "shape": {
      "barrel": [],
@@ -30443,19 +30332,18 @@
      "weightKg": 4.5,
      "l1": 0.13,
      "notes": [
-      "Order number R9862040.",
-      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862040."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.13,
-     "nodal": 0
+     "nodal": -0.42
     },
     "shape": {
      "barrel": [],
@@ -30478,19 +30366,18 @@
      "weightKg": 5.5,
      "l1": 0.191,
      "notes": [
-      "Order number R9829997.",
-      "Barco's calculator adds 0.58 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9829997."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.191,
-     "nodal": 0
+     "nodal": -0.58
     },
     "shape": {
      "barrel": [],
@@ -30585,6 +30472,7 @@
      ],
      "unverified": [
       "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Which way its uneven lens shift runs on the bent beam is not published.",
       "Whether full shift both ways at once is possible is not published."
      ],
@@ -30654,19 +30542,18 @@
      "weightKg": 6,
      "l1": 0.196,
      "notes": [
-      "Order number R9862010.",
-      "Barco's calculator adds 0.14 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862010."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.196,
-     "nodal": 0
+     "nodal": -0.14
     },
     "shape": {
      "barrel": [],
@@ -30689,19 +30576,18 @@
      "weightKg": 5.1,
      "l1": 0.16,
      "notes": [
-      "Order number R9862020.",
-      "Barco's calculator adds 0.11 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862020."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.16,
-     "nodal": 0
+     "nodal": -0.11
     },
     "shape": {
      "barrel": [],
@@ -30726,6 +30612,7 @@
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Whether full shift both ways at once is possible is not published."
      ],
      "source": "https://lenscalculator.barco.com/"
@@ -30755,18 +30642,17 @@
      "weightKg": 11,
      "l1": 0.298,
      "notes": [
-      "Order number R9801414.",
-      "Barco's calculator adds 0.2 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9801414."
      ],
      "unverified": [
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.298,
-     "nodal": 0
+     "nodal": -0.2
     },
     "shape": {
      "barrel": [],
@@ -30789,19 +30675,18 @@
      "weightKg": 5.75,
      "l1": 0.228,
      "notes": [
-      "Order number R9862005.",
-      "Barco's calculator adds 0.18 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862005."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.228,
-     "nodal": 0
+     "nodal": -0.18
     },
     "shape": {
      "barrel": [],
@@ -30824,19 +30709,18 @@
      "weightKg": 5.15,
      "l1": 0.146,
      "notes": [
-      "Order number R9862030.",
-      "Barco's calculator adds 0.38 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862030."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.146,
-     "nodal": 0
+     "nodal": -0.38
     },
     "shape": {
      "barrel": [],
@@ -30859,19 +30743,18 @@
      "weightKg": 4.5,
      "l1": 0.13,
      "notes": [
-      "Order number R9862040.",
-      "Barco's calculator adds 0.42 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9862040."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.13,
-     "nodal": 0
+     "nodal": -0.42
     },
     "shape": {
      "barrel": [],
@@ -30894,19 +30777,18 @@
      "weightKg": 5.5,
      "l1": 0.191,
      "notes": [
-      "Order number R9829997.",
-      "Barco's calculator adds 0.58 m to every distance of this lens (focus travel); the app does not."
+      "Order number R9829997."
      ],
      "unverified": [
       "Shape: modelled by us after Barco's photos of the TLD+ lenses; its diameter is an estimate.",
-      "Beam start not published: taken at the lens front.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Shift both ways at once: worked out from the image circle in the lens calculator."
      ],
      "source": "https://lenscalculator.barco.com/"
     },
     "fit": {
      "protrusion": 0.191,
-     "nodal": 0
+     "nodal": -0.58
     },
     "shape": {
      "barrel": [],
@@ -31001,6 +30883,7 @@
      ],
      "unverified": [
       "Shape: the bent ILD 0.37 lens stands in; this lens's own drawing is not in.",
+      "Beam start: from the constant in Barco's lens calculator, which does not say where it measures from; taken as the lens front.",
       "Which way its uneven lens shift runs on the bent beam is not published.",
       "Whether full shift both ways at once is possible is not published."
      ],
