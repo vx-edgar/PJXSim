@@ -63,7 +63,7 @@ for (const [platform, look] of [['MacIntel', 'mac'], ['Win32', 'win']] as const)
     await blend.click(); expect((await settings(page)).blend).toBe(!was);
     await page.keyboard.press('Escape');
   } else { // on a Mac nothing of every day is only in a menu
-    for (const name of ['Home', 'Open', 'Save', 'Undo', 'Redo', 'Arrange', 'Report', 'Share', 'Settings']) await expect(tools.getByRole('button', { name, exact: true })).toBeVisible();
+    for (const name of ['Home', 'Open', 'Save', 'Undo', 'Redo', 'Line', 'Circle', 'Symmetry', 'Arrange', 'Report', 'Share', 'Settings']) await expect(tools.getByRole('button', { name, exact: true })).toBeVisible();
     for (const name of ['Grid', 'Ruler', 'Beams', 'X-ray', 'Boxy', 'Simplify', 'Shadows']) await expect(page.locator('.centre').getByRole('button', { name, exact: true })).toBeVisible();
     await expect(page.locator('.centre').getByRole('button', { name: 'Check clearance' })).toBeVisible();
     await page.getByRole('tab', { name: 'Assets' }).click(); await page.locator('.left .tiles').getByRole('button', { name: 'Seat', exact: true }).click(); await expect.poll(() => count(page, 'Seats')).toBe(seats + 1); // new things have a tab beside Scene and Layers

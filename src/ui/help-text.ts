@@ -620,6 +620,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'ring.v': { name: 'Shift V', tip: 'Slide the ring to shift the image up or down', desc: 'Vertical lens shift of the selected projector, in % of the image height.' },
   'ring.pan': { name: 'Pan', tip: 'Slide the ring to turn the projector sideways', desc: 'Not available while the aim is locked.' },
   'ring.tilt': { name: 'Tilt', tip: 'Slide the ring to tilt the projector up or down', desc: 'Not available while the aim is locked.' },
+  'modern.organise': { name: 'Arrange', tip: 'Anchors, groups and components', desc: 'Puts the selected items together, or takes them apart. Select something first.' },
   'modern.panel': { name: 'Panel', tip: 'Show or hide this panel', desc: 'Hide the panels to give the stage the whole window.' },
   'modern.rail.scene': { name: 'Scene', tip: 'The list of items', desc: 'Press it again to hide the panel.' },
   'modern.rail.layers': { name: 'Layers', tip: 'Display layers', desc: 'Press it again to hide the panel.' },
