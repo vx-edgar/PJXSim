@@ -54,9 +54,9 @@ export const sideOn = ({ commit }) => commit((d) => {
   Object.assign(p, { name: 'PJ 1', position: [-17, 2, 9], pan: Math.atan2(-v[0], -v[2]), tilt: Math.atan2(v[1], Math.hypot(v[0], v[2])), roll: 0, shiftH: 0, shiftV: 0, throwRatio: 1.4 });
 });
 
-// Library models side by side on the floor, fronts in line, each with its first lens. For run().
+// Library models side by side on the floor, fronts in line, each with its first lens, or the one named after a space. For run().
 export const sideBySide = ({ A, commit, pjx }, list) => {
-  for (const id of list) A.addProjector(pjx.findModel(id));
+  for (const id of list) { const [m, lens] = id.split(' '); A.addProjector(pjx.findModel(m), lens); }
   commit((d) => {
     let x = 0;
     for (const p of d.projectors) { const b = p.hardware.body, o = p.body; x += b.width / 2; Object.assign(p, { pan: 0, tilt: 0, roll: 0, position: [x - o[0], b.height / 2 + (b.feet ?? 0) - o[1], b.depth / 2 - o[2]] }); x += b.width / 2 + 0.35; }

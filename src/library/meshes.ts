@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { signal } from '@preact/signals';
 
 export interface Packed { q: number; p: string; i: string; i32?: boolean }
-const FILES: Record<string, string> = { pana: 'panasonic', barco: 'barco', christie: 'christie', epson: 'epson', digital: 'digital-projection' }; // the first word of a mesh key -> its file
+const FILES: Record<string, string> = { pana: 'panasonic', barco: 'barco', christie: 'christie', epson: 'epson', digital: 'digital-projection', sony: 'sony', sharp: 'sharp-nec' }; // the first word of a mesh key -> its file
 const packed = new Map<string, Packed>();
 const built = new Map<string, THREE.BufferGeometry>();
 

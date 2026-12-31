@@ -119,7 +119,7 @@ test('Panasonic library: each lens sits where the sheet says (3D protrusion with
   expect(compared).toBeGreaterThan(400);
 });
 
-test.each(['panasonic', 'barco'])('%s bodies have no holes you can see into (not counting the lens opening, which the lens fills)', async (brand) => {
+test.each(['panasonic', 'barco', 'sony', 'sharp-nec'])('%s bodies have no holes you can see into (not counting the lens opening, which the lens fills)', async (brand) => {
   const fs = await import('fs');
   const meshes: Record<string, { p: string; i: string; i32?: boolean; q: number }> = JSON.parse(fs.readFileSync(`public/library/${brand}-meshes.json`, 'utf8')).meshes;
   for (const [key, m] of Object.entries(meshes)) {
@@ -218,3 +218,26 @@ test('Epson: every lens fits its case and has its shape, cases are closed, mirro
     for (const mm2 of holePatches(points(k), meshes[k].i32 ? new Uint32Array(ab) : new Uint16Array(ab))) expect(mm2, k).toBeLessThan(200);
   }
 }, 30_000);
+
+test('Sony and Sharp NEC: true size, every lens has its shape and stands out as printed, the NEC mirror lens throws back', () => {
+  for (const [brand, file, lenses] of [['Sony', 'sony', 2], ['Sharp NEC', 'sharp-nec', 10]] as const) {
+    const { meshes } = JSON.parse(readFileSync(`public/library/${file}-meshes.json`, 'utf8'));
+    const [m, ...rest] = allModels().filter((x) => x.brand === brand);
+    expect(rest).toEqual([]);
+    expect(m.lenses).toHaveLength(lenses);
+    const x = new Int16Array(new Uint8Array(Buffer.from(meshes[m.body!.mesh!].p, 'base64')).buffer).filter((_, i) => i % 3 === 0);
+    expect(Math.abs((Math.max(...x) - Math.min(...x)) * meshes[m.body!.mesh!].q - m.body!.width), brand).toBeLessThan(0.003);
+    for (const l of m.lenses) {
+      expect(meshes[l.shape!.mesh!], l.name).toBeTruthy();
+      expect(l.fit!.protrusion, l.name).toBe(l.info!.l1);
+      expect(l.imageDiag![0], l.name).toBeLessThan(l.imageDiag![1]);
+      expect(l.fit!.turnYaw, l.name).toBe(l.name === 'NP44ML-01LK' ? 180 : undefined);
+    }
+  }
+  // Sony's own 17:9 figures: a 200-inch image from 3.64 m (VPLL-Z8008, wide)
+  const wide = allModels().find((m) => m.brand === 'Sony')!.lenses[1];
+  expect(wide.throwMin * 200 * 0.0224668 - wide.fit!.nodal!).toBeCloseTo(3.64, 1);
+});
+test('every projector in the library outside the Panasonic range has a 3D body', () => {
+  for (const m of allModels().filter((x) => !x.custom && x.brand !== 'Panasonic' && x.model !== 'UDX-4K40 FLEX')) expect(m.body?.mesh, m.model).toBeTruthy(); // the UDX-4K40 comes with PR 239
+});

@@ -8,6 +8,7 @@
 - **Right-click an empty part of the stage to insert:** new items and the library open at the mouse, with **Paste** and **Lock all** below. See [Insert with a right-click](05-selecting.md#insert-with-a-right-click).
 - **Settings has a shortcut:** Ctrl/⌘ comma. See [Keyboard shortcuts](29-shortcuts.md).
 - **Modern on the iPad:** pick **Modern** under **Settings › Look › Window style**. The 3D view fills the screen, the panels and tools float on it, and a selected projector gets a **lens ring** for zoom, shift, pan and tilt. **Classic** stays as it was. See [Modern on an iPad](28-settings.md#modern-on-an-ipad).
+- **Sony and Sharp NEC at their true size:** the VPL-GTZ380 and the NP-PV800UL now have their real body and lenses instead of a box, and their zoom and lens shift follow the makers' manuals. In a saved project, pick the lens again to get the new one. See [True size and shape](13-adding-projectors.md#true-size-and-shape).
 
 ## 30 December 2026
 

@@ -198,6 +198,8 @@ export default {
     s = await empty({ width: 1600, height: 860 }); await s.run(sideBySide, ['qdx-4k45', 'udx-u45lc', 'udm-4k30', 'i90-4k26', 'i65-4k16', 'g100-w25', 'f80-4k12', 'f400-4k', 'f70-4k8', 'fl40-4k-mkii'].map((id) => 'barco-' + id));
     await s.run(({ commit }) => commit((d) => { const back = d.projectors[5].position[0] - d.projectors[0].position[0]; d.projectors.forEach((p, i) => { p.bodyColor = '#8d949e'; if (i > 4) { p.position[0] -= back - 0.15; p.position[2] += 1.7; } }); }));
     await s.run(({ vp }) => vp.sync.whenDrawn()); await s.cam([3.5, 2.6, 2.1], [2.15, -0.75, 0]); await s.wait(1500); await s.shot('13-barco', { clip: VIEW });
+    s = await empty({ width: 1600, height: 860 }); await s.run(sideBySide, ['sony-vpl-gtz380', 'sony-vpl-gtz380 vpll-z8008', 'sharp-nec-np-pv800ul', 'sharp-nec-np-pv800ul np50zl', 'sharp-nec-np-pv800ul np44ml-01lk']);
+    await s.run(({ commit, vp }) => { commit((d) => { for (const p of d.projectors) p.bodyColor = '#8d949e'; }); return vp.sync.whenDrawn(); }); await s.cam([2.9, 3.1, 1.9], [2, -0.35, 0.1]); await s.wait(1500); await s.shot('13-sony-nec', { clip: VIEW });
   },
   '14': async () => {
     let s = await flat({ width: 1600, height: 900 }); await s.select('PJ 1'); const p = (n) => s.section(n);

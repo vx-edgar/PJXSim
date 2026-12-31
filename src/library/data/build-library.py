@@ -90,9 +90,7 @@ for name,lm,rx,ry,src,tmax,v in [('PT-FRQ60',6000,3840,2160,'frq60',2.93,(-48,71
 O=[]
 BX=[(0.37,0.37),(0.65,0.85),(0.8,1.16),(1.25,1.6),(1.5,2.0),(2.0,2.8),(2.8,4.5),(4.5,7.5),(7.5,11.5)]
 O.append(model('Barco','UDX-4K40 FLEX',36500,2560,1600,[lens(f'TLD+ {a}' if a==b else f'TLD+ {a}-{b}',a,b,(-100,130),(-40,40)) for a,b in BX],'https://assets.barco.com/m/668cf02f3a6c9d9b/original/UDX-4K40-FLEX-en-Spec-sheet.pdf'))
-O.append(model('Sony','VPL-GTZ380',10000,4096,2160,[lens('VPLL-Z8014',1.49,2.91,(-80,80),(-33,33)),lens('VPLL-Z8008',.85,1.09,(-50,50),(-19,19))],'https://pro.sony/en_GB/pdf/vpl-gtz380-home'))
-SH=[('NP11FL',.79,.79),('NP12ZL',1.16,1.52),('NP13ZL',1.46,2.95),('NP14ZL',2.90,4.64),('NP15ZL',4.59,7.02),('NP44ML-01LK',.32,.32),('NP50ZL',.6,.76),('NP40ZL',.79,1.11),('NP41ZL',1.30,3.02),('NP43ZL',2.99,5.93)]
-O.append(model('Sharp NEC','NP-PV800UL',8000,1920,1200,[lens(n,a,b,(-10,50),(-30,30)) for n,a,b in SH],'https://productadmin.sharp.ca//./uploads/product_downloads/NPPV710UL_NPPV800UL_SpecSheet_EN.pdf'))
+# Sony and Sharp NEC: tools/library/sony-nec/build_library.py
 # Panasonic now comes from tools/library/build-panasonic-library.py (spec sheets + 3D data)
 json.dump(O,open(os.path.join(HERE,'other.json'),'w'),indent=1)
 print(len(P),len(O))

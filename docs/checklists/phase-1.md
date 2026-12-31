@@ -989,3 +989,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Turn the iPad upright: the tools stand down the left edge, the list and the inspector share one column.
 - [ ] Tap the line under the project's name: save, report, share preview, options, zones and Settings are there.
 - [ ] Measure something, open the report and try a split view: no bar lies on another.
+
+## Sony and Sharp NEC projectors (31 December)
+
+- [ ] Add a Sony **VPL-GTZ380** and a Sharp NEC **NP-PV800UL**: each has its real case with its zoom lens on, and no logo.
+- [ ] Change the lens of the NP-PV800UL to **NP50ZL**, then to **NP44ML-01LK**: first a big round front lens, then the mirror head, with the beam going back over the case.
