@@ -5,7 +5,7 @@
 import { defaults } from '../store/defaults';
 import { SelectFilter } from './SelectFilter';
 import { Fragment, type VNode } from 'preact';
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { looking } from '../drive/config';
 import { app, listSide, shut } from './app-parts';
 import { signal } from '@preact/signals';
@@ -17,7 +17,7 @@ import { IconPaste, IconLock, IconUnlock, IconAimLock, IconAimUnlock, IconPlus, 
 import { IconFilter } from './section-icons';
 import { formatDistance } from '../scene/measure-math';
 import { clearance } from './Clearance';
-import { canOpen, sortedChildren, withContents, isCamera, isNode, isEffector, viewLayerOn, activeViewLayer, type Posed } from '../model/scene';
+import { ancestors, canOpen, findPosed, sortedChildren, withContents, isCamera, isNode, isEffector, viewLayerOn, activeViewLayer, type Posed } from '../model/scene';
 import { isStructure } from '../model/structures';
 import { headOf, KINDS, onlyMeasures, type Kind } from '../model/pick';
 import { stored } from '../core/platform';
@@ -130,6 +130,15 @@ function SceneList() {
     if (isFolder(x) && (filtering || !closed.has(x.id))) for (const c of kids(x.id)) walk(c, depth + 1);
   };
   groups.forEach((g) => g.items.forEach((x) => walk(x, 0)));
+  // One item picked in the view: its row comes into sight. In a closed folder, which stays closed, that folder lights up instead (Edgar).
+  const [one, more] = store.selection.value, tree = useRef<HTMLUListElement>(null);
+  const seen = !one || more || rows.some((r) => r.x.id === one) ? undefined : findPosed(p, one);
+  const holder = seen && ancestors(p, seen).find((a) => rows.some((r) => r.x.id === a.id))?.id, target = more ? undefined : holder ?? one;
+  useEffect(() => {
+    const ul = tree.current!, row = target && ul.querySelector(`[data-id="${CSS.escape(target)}"]`); if (!row) return;
+    const u = ul.getBoundingClientRect(), r = row.getBoundingClientRect();
+    if (r.top < u.top) ul.scrollTop += r.top - u.top; else if (r.bottom > u.bottom) ul.scrollTop += r.bottom - u.bottom; // not scrollIntoView: it would also move a panel that is slid away
+  }, [target]);
 
   const click = (e: MouseEvent, id: string) => {
     const s = store.selection.value, add = e.ctrlKey || e.metaKey || selectMany.value;
@@ -195,21 +204,21 @@ function SceneList() {
       </div>}
       {copied.value && !looking.value && document.documentElement.classList.contains('touch') && <div class="filter-row">
         <button class="btn" data-help="scene.paste" onClick={() => { actions.paste(); refreshHandles(); }}><IconPaste />Paste</button></div>}
-      <ul class="scroll tree" role="tree" aria-multiselectable="true"
+      <ul class="scroll tree" ref={tree} role="tree" aria-multiselectable="true"
         onPointerDown={(e) => { if (!onRow(e)) press(e); }} onContextMenu={(e) => { if (!onRow(e)) { e.preventDefault(); menu(e); } }}
         onPointerMove={(e) => { const h = hold.current; if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > 10) letGo(); }} onPointerUp={letGo} onPointerCancel={letGo}
         onDragOverCapture={(e) => { const m = contextMenu.value; if (m && Math.hypot(e.clientX - m.x, e.clientY - m.y) > 10) contextMenu.value = null; }} // held, then dragged: it is a drag after all
         onDragOver={(e) => { if (e.dataTransfer?.types.includes(DRAG)) e.preventDefault(); }}
         onDrop={(e) => { const raw = e.dataTransfer?.getData(DRAG); if (raw) { e.preventDefault(); actions.setParent(JSON.parse(raw), undefined); } setDrop(null); }}>
         {rows.map(({ x, depth }) => {
-          const on = inSel.has(x.id), folder = isFolder(x), open = filtering || !closed.has(x.id);
+          const on = inSel.has(x.id), lit = on || holder === x.id, folder = isFolder(x), open = filtering || !closed.has(x.id);
           const dz = drop?.id === x.id ? drop.where : null, head = depth ? undefined : heads.get(x.id);
           const inside = store.open.value === x.id; // the group being worked in
           const warn = clearance.value?.issues.some((i) => i.id === x.id);
-          return once(x, [depth, on, open, dz, head?.name, head?.items.length, warn, inside], () => (<Fragment key={x.id}>
+          return once(x, [depth, on, lit, open, dz, head?.name, head?.items.length, warn, inside], () => (<Fragment key={x.id}>
             {head?.name && <li role="none" class="tree-head"><span>{head.name}</span><span>{head.items.length}</span></li>}
-            <li role="treeitem" aria-selected={on} aria-expanded={folder ? open : undefined}
-              class={`row ${on ? 'on' : ''} ${isOff(x) || !viewLayerOn(p, x as { viewLayerId?: string }) ? 'off' : ''} ${dz ? `drop-${dz}` : ''} ${inside ? 'inside' : ''}`} style={{ paddingLeft: rem(4 + depth * 14) }} draggable
+            <li role="treeitem" data-id={x.id} aria-selected={on} aria-expanded={folder ? open : undefined}
+              class={`row ${lit ? 'on' : ''} ${isOff(x) || !viewLayerOn(p, x as { viewLayerId?: string }) ? 'off' : ''} ${dz ? `drop-${dz}` : ''} ${inside ? 'inside' : ''}`} style={{ paddingLeft: rem(4 + depth * 14) }} draggable
               onPointerDown={(e) => press(e, x)} onContextMenu={(e) => { e.preventDefault(); menu(e, x); }}
               onDragStart={(e) => { e.dataTransfer!.setData(DRAG, JSON.stringify(dragIds(x.id))); e.dataTransfer!.effectAllowed = 'move'; }}
               onDragOver={(e) => { if (!e.dataTransfer?.types.includes(DRAG)) return; e.preventDefault(); e.stopPropagation(); const w = zone(e, x); if (dz !== w) setDrop({ id: x.id, where: w }); }}

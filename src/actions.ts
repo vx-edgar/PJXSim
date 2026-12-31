@@ -105,6 +105,8 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
 
   // The id of the anchor that is selected on its own, or else of the open group: new items go inside it, with it as their origin.
   const newHome = () => anchorForNew(store.project.value, sel())?.id ?? store.open.value ?? undefined;
+  // Locked means nothing changes it (Edgar): says so, and the action stops.
+  const stays = (ids: string[]) => { const on = ids.some((id) => isLocked(store.project.value, id)); if (on) toast('Locked: unlock it first'); return on; };
   const IN_ITSELF = "A component can't go inside itself";
 
   let lastDuplicate: Vec3 = [1, 0, 0];
@@ -216,6 +218,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       if (held.length) { select(held); toast(`${held.length === 1 ? 'A locked item stays' : `${held.length} locked items stay`}: unlock first to delete`); }
     },
     ungroup() {
+      if (stays(sel())) return;
       const p = store.project.value, groups = p.nodes.filter((n) => sel().includes(n.id));
       if (sel().some((id) => componentOf(p, id))) return actions.explode(); // a component copy explodes into loose items
       if (!groups.length) return toast('Select a group or anchor to ungroup');
@@ -243,6 +246,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     },
     // The picture window for a floor: with a picture just pasted, or (none given) with the one it has.
     async planPicture(id: string, f?: File) {
+      if (stays([id])) return;
       try { await (await import('./ui/PictureDialog')).planPicture(id, f); } catch (e) { toast(`Could not open the picture: ${(e as Error).message}`); }
     },
     paste() {
@@ -271,6 +275,17 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
         if (!ids.length && !on) for (const x of allItems(d)) delete x.locked; // Unlock all: nothing stays locked
       });
       if (on) select(store.selection.value.filter((id) => !isLocked(store.project.value, id)));
+    },
+    // Whatever holds the lock lets go: the item, a group it sits in, its display layer.
+    unlock(ids = sel()) {
+      const d = store.project.value, own = new Set<string>(), by = new Set<string>(), layers = new Set<string>();
+      for (const id of ids) for (let x = findPosed(d, id); x; x = x.parentId ? findPosed(d, x.parentId) : undefined) {
+        if ((x as { locked?: boolean }).locked) { own.add(x.id); if (x.id !== id) by.add('name' in x ? x.name : 'its folder'); }
+        const l = d.viewLayers?.find((q) => q.id === (x as { viewLayerId?: string }).viewLayerId); if (l?.locked) { layers.add(l.id); by.add(l.name); }
+      }
+      store.withMerge('unlock', () => { if (own.size) actions.setLocked(false, [...own]); for (const l of layers) actions.editViewLayer(l, { locked: false }); }); store.endMerge();
+      const first = findPosed(d, ids[0]);
+      if (by.size) toast(`Unlocked ${[...by].join(' and ')} too: ${ids.length === 1 && first && 'name' in first ? `${first.name} was` : 'they were'} locked with it`);
     },
     // ---- display layers (Layers tab) ----
     addViewLayer() {
@@ -421,6 +436,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     },
     // Explode: each selected copy turns into loose items where it stood (the other copies stay).
     explode(ids = sel()) {
+      if (stays(ids)) return;
       const p = store.project.value, which = ids.filter((id) => componentOf(p, id));
       if (!which.length) return toast('Select one or more component copies');
       const out: string[] = [];
@@ -430,6 +446,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     unlinkInstances(ids = sel()) { actions.explode(ids); }, // older name, kept for sprinkles and the Claude connector
     // Replace selected: the selected copies become copies of another component, keeping their place, turn and scale.
     replaceWith(compId: string, ids = sel()) {
+      if (stays(ids)) return;
       const p = store.project.value, which = ids.filter((id) => { const c = componentOf(p, id); return c && c.id !== compId; });
       if (!which.length) return toast('Select copies of another component to replace');
       if (which.some((id) => nestsInItself(p, [compId], findPosed(p, id)!.parentId))) return toast(IN_ITSELF);
@@ -504,16 +521,19 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       return own;
     },
     bake(id: string) {
+      if (stays([id])) return;
       let g: string | null = null;
       commit('Bake', (d) => { g = bakeEffector(d, id, newId); });
       if (g) select([g]);
     },
         // Aim one projector's image centre at a point; a locked aim moves its lock point instead.
     aimPointTo(id: string, point: Vec3, merge?: string) {
+      if (stays([id])) return;
       commit('Aim', (d) => { const x = d.projectors.find((y) => y.id === id); if (!x) return; if (x.aimLock) x.aimLock = point; else Object.assign(x, aimCentreAt(x, point)); }, merge ? { merge } : undefined);
     },
     // Aim lock on: each projector keeps aiming where its image centre lands now; one that hits nothing is left alone.
     setAimLock(on: boolean, ids: string[]) {
+      if (stays(ids)) return;
       const at = new Map(ids.map((id) => [id, vp.sync.centreOf(id)?.point]));
       if (on && ![...at.values()].some(Boolean)) return toast('Not aimed at a surface: nothing to lock to');
       commit(on ? 'Lock aim' : 'Unlock aim', (d) => { for (const x of d.projectors) if (at.has(x.id)) { if (!on) delete x.aimLock; else if (at.get(x.id)) x.aimLock ??= at.get(x.id); } });

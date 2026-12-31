@@ -7,11 +7,12 @@ import { fmtLen } from '../core/length';
 
 const W = 220, H = 120, PAD = 14;
 
-export function ShiftPad({ limits: L, h, v, image, onInput, onDone }: {
+export function ShiftPad({ limits: L, h, v, image, onInput: put, onDone }: {
   limits: LensLimits; h: number; v: number; image: { width: number; height: number } | null;
   onInput: (h: number, v: number) => void; onDone: () => void;
 }) {
   const ref = useRef<SVGSVGElement>(null);
+  const onInput = (a: number, b: number) => { if (!ref.current!.closest(':disabled')) put(a, b); }; // a drawing is not switched off with the fields round it
   // Scale each axis to fit, always showing 0 (the lens axis); the pad is a map of %, not to scale between H and V.
   const h0 = Math.min(L.shiftHMin, 0), h1 = Math.max(L.shiftHMax, 0), v0 = Math.min(L.shiftVMin, 0), v1 = Math.max(L.shiftVMax, 0);
   const sx = (W - 2 * PAD) / Math.max(h1 - h0, 1), sy = (H - 2 * PAD) / Math.max(v1 - v0, 1);
