@@ -142,7 +142,8 @@ It colours Brightness, Pixel size and Pixel density, with their legend and histo
 1. In **Brightness**, look at the rows: each colour is filled to its share of the lit surface, with the percentage at the end. In a small 3D view, where the panel would cover more than 20% of it, the colours stand side by side instead, each with the value it starts at. The maps under **Pixels** have one smooth scale.
 2. Under **Pixels** (Size and Density), look at the curve on top: its peaks are the values most of the surface gets. Dips and long tails mean the picture is uneven.
 3. Change the scale with **from** and **to**. In **Brightness**, press **Scale** first; the number of colours is there too, under **steps**. **Auto** follows the stage as you work; **Fit** sets the scale once.
-4. Press the arrow at the top right to fold the legend to its title, so it does not cover the stage. Press the title to open it again. Every analysis has this arrow, and the legend is open each time you switch to another analysis.
+4. Look for **dots**: every surface above the maximum of the scale keeps the top colour with dots over it, in Brightness, Pixel size and Pixel density. The dotted row in the legend gives their share of the lit surface. Type your limit in **to**, and you see at once where it is passed. The reports show the same dots. The scale of **contrast** is fixed, so it has none.
+5. Press the arrow at the top right to fold the legend to its title, so it does not cover the stage. Press the title to open it again. Every analysis has this arrow, and the legend is open each time you switch to another analysis.
 
 ![The Brightness legend](img/18-legend.jpg)
 

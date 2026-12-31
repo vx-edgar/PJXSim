@@ -180,6 +180,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 
 ### Round 8
 - [ ] Brightness on an imported model: the legend's bars match the colours you see, and Auto (on by default) fits from / to to the lit surfaces. Typing a value or Fit turns Auto off.
+- [ ] Type a maximum ("to") below the highest value: everything above it is dotted in Brightness, Pixel size and Pixel density, and the legend has a dotted row with its share. Contrast has none.
 - [ ] Drag a move arrow or a rotate ring: the distance or angle shows by the cursor.
 - [ ] After a drag, type a number and Enter: it moves or turns exactly that far, in the direction you dragged (a positive number). Click an arrow or ring without dragging: a box opens there to type into; a negative number goes the other way.
 - [ ] Select a projector: width, height and throw-ratio labels are half the old size.
@@ -1024,6 +1025,10 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Download **Sony** and **Sharp NEC** at the end of the projector list, then add a Sony **VPL-GTZ380** and a Sharp NEC **NP-PV800UL**: each has its real case with its zoom lens on, and no logo.
 - [ ] Change the lens of the NP-PV800UL to **NP50ZL**, then to **NP44ML-01LK**: first a big round front lens, then the mirror head, with the beam going back over the case.
+
+## Lens shift sliders in the Modern look (31 December)
+
+- [ ] On the Mac (Modern) and the iPad, select a projector and open **Lens**: **Shift horizontal** and **Shift vertical** have a slider with its range, its value and the round arrow, as on Windows.
 
 ## Darker handle colours (31 December)
 
