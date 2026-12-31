@@ -1,0 +1,27 @@
+import { app } from '../src/ui/app-parts';
+const get = (p: string) => fetch(`http://127.0.0.1:8123${p}`).then((r) => r.text());
+const log = (m: unknown) => get(`/log?m=${encodeURIComponent(typeof m === 'string' ? m : JSON.stringify(m))}`);
+const rest = (ms: number) => new Promise((r) => setTimeout(r, ms));
+export async function run() {
+  try {
+    await log(`started ${navigator.userAgent}`);
+    const { showMainWindow } = await import('../src/ui/home-window'); await rest(3000); await showMainWindow();
+    const { getCurrentWindow } = await import('@tauri-apps/api/window'); const w = getCurrentWindow();
+    app.actions.addProjector(); await rest(1500); app.store.selection.value = [app.store.project.value.projectors[0].id]; await rest(1500);
+    await w.setFocus(); await rest(500);
+    const ev: string[] = []; for (const t of ['pointerlockchange', 'pointerlockerror']) document.addEventListener(t, () => ev.push(t + (document.pointerLockElement ? ' held' : '')));
+    const f = [...document.querySelectorAll<HTMLInputElement>('.inspector input.field[type=number]')].filter((x) => x.closest('[data-section=Position]'))[0];
+    f.scrollIntoView({ block: 'center' }); await rest(500);
+    const drag = async (name: string, wait: number, dx: number) => {
+      const p = await w.innerPosition(), k = await w.scaleFactor(), r = f.getBoundingClientRect(), was = +f.value; ev.length = 0;
+      const top = (window.outerHeight - window.innerHeight); let seen = 0; const m = (e: PointerEvent) => { seen++; }; addEventListener('pointermove', m, true);
+      let end = ''; const u = (e: PointerEvent) => { end = `up buttons ${e.buttons}`; }; addEventListener('pointerup', u, true);
+      const mid = get(`/drag?a=${p.x / k + r.left + 12},${p.y / k + r.top + r.height / 2},${wait},${dx}`); if (name === 'first') { await rest(wait + 900); await get('/shot?n=during'); }
+      const out = (await mid).trim(); await rest(400); removeEventListener('pointermove', m, true); removeEventListener('pointerup', u, true);
+      await log({ name, was, now: +f.value, by: +f.value - was, moves: seen, end, events: [...ev], heldAfter: !!document.pointerLockElement, top, focus: document.hasFocus(), out });
+    };
+    await drag('click', 100, 0); await drag('first', 1500, 3000); await drag('second', 100, 3000); await drag('click again', 100, 0); await drag('third', 100, 3000);
+    await get('/shot?n=after');
+  } catch (e) { await log(`failed ${e} ${(e as Error).stack}`); }
+  await get('/done');
+}

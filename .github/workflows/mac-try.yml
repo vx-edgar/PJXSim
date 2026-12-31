@@ -1,0 +1,30 @@
+name: mac-try
+on: { push: { branches: [claude/project-thread-jv1z8u] } }
+jobs:
+  try:
+    strategy: { fail-fast: false, matrix: { code: [before, after, press-only] } }
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with: { workspaces: src-tauri }
+      - run: npm ci
+      - run: |
+          git fetch --depth 1 origin 7f5fa5f1a8566b || git fetch --depth 50 origin main
+          [ ${{ matrix.code }} = after ] || git checkout origin/main -- src/ui/Stepper.tsx
+          [ ${{ matrix.code }} != before ] || git checkout origin/main -- src-tauri/src/lib.rs
+          python3 - <<'P'
+          p='src/main.tsx'; s=open(p).read(); s=s.replace("\n}\nboot();","\n  if (isDesktop) void import('../mactry/try').then((m) => m.run());\n}\nboot();"); assert 'mactry' in s; open(p,'w').write(s)
+          P
+          npx vite build && swiftc -o mactry/drag mactry/drag.swift
+      - run: npx tauri build --debug --no-bundle --config '{"build":{"beforeBuildCommand":""}}'
+      - run: |
+          mkdir shots; python3 mactry/server.py & 
+          sleep 1; sw_vers; ./src-tauri/target/debug/pjx-sim & 
+          for i in $(seq 120); do [ -f done ] && break; sleep 1; done; [ -f done ] || screencapture -x shots/stuck.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'shots-${{ matrix.code }}', path: shots }

@@ -2544,8 +2544,10 @@ dependencies = [
 name = "pjx-sim"
 version = "1.8.3"
 dependencies = [
+ "block2",
  "grafton-ndi",
  "keyring",
+ "objc2",
  "serde",
  "serde_json",
  "tauri",
