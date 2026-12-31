@@ -363,11 +363,7 @@ test('Select several: taps add items in the view and the Scene list, a second ta
     return [to(0), to(1)];
   }, ids);
   const up = grip[1][1] - grip[0][1] < 0 ? -1 : 1, gx = grip[0][0], gy = grip[0][1] + up * 60;
-  await page.evaluate(() => { const { app } = (window as any).__pjx, L: any[] = (window as any).LOG = [], h: any = (() => { let r: any; app.vp.scene.traverse((o: any) => { if (o.isTransformControlsRoot) r = o.controls; }); return r; })(), t0 = performance.now(); const at = () => Math.round(performance.now() - t0);
-    for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) window.addEventListener(t, (e: any) => { const was = h.axis; L.push([at(), t, Math.round(e.clientX), Math.round(e.clientY), e.isTrusted, e.isPrimary, was, h.dragging, e.target.className]); setTimeout(() => L.push([at(), 'after ' + t, h.axis, h.dragging, h.mode, !!h.object, h.enabled]), 0); }, true);
-    const f = () => { L.push([at(), 'frame']); requestAnimationFrame(f); }; requestAnimationFrame(f); });
-  const T: number[] = [], w0 = Date.now(); await touch('Start', [gx, gy]); T.push(Date.now() - w0); for (let i = 1; i <= 6; i++) { await touch('Move', [gx, gy + up * i * 12]); T.push(Date.now() - w0); } await touch('End'); T.push(Date.now() - w0);
-  console.log('DIAG', JSON.stringify({ grip, up, gx, gy, T, ring: await page.locator('.action-ring').count(), log: await page.evaluate(() => (window as any).LOG) })); await page.screenshot({ path: 'test-results/diag.png' });
+  await touch('Start', [gx, gy]); for (let i = 1; i <= 6; i++) await touch('Move', [gx, gy + up * i * 12]); await touch('End');
   const now = await where(), d = now.map((n: number[], i: number) => n.map((v, k) => +(v - was[i][k]).toFixed(4)));
   expect(d[0][1]).toBeGreaterThan(0.1); expect(d[1]).toEqual(d[0]); expect(d[2]).toEqual(d[0]);
   await page.keyboard.press('Control+z'); expect(await where()).toEqual(was); // one step back
