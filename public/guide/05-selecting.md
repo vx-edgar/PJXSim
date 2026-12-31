@@ -82,7 +82,7 @@ With several projectors selected, one change goes to all of them: see [Several p
 
 **How to use it**
 
-1. Open the **Scene** tab on the left and click a row to select it. Double-click it to zoom to it.
+1. Open the **Scene** tab on the left and click a row to select it. Double-click it to zoom to it. A click on the empty part of the list selects nothing.
 2. Type in **Filter by name** (1). The button beside it opens two lists to show only one type (2) or one folder; press it again to close them and see everything.
 3. **Collapse all** (7), the button with two arrows at the end of that line, closes every group, array and structure. Press it again to open them all.
 4. Drag a row onto a group, anchor, array or truss to put it inside.

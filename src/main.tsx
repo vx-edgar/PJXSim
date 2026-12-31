@@ -28,10 +28,12 @@ import { installShortcuts, RUN } from './ui/run-keys';
 import { KEY_GROUPS } from './core/keys';
 import { ring, stick } from './scene/interact';
 import { installHelp, helpFor, controlName } from './ui/help';
+import { installPencilTaps } from './ui/pencil-taps';
 
 async function boot() {
   if (appleTouch() || matchMedia('(pointer: coarse)').matches) {
     document.documentElement.classList.add('touch'); // finger-sized controls (end of ui/style.css)
+    installPencilTaps();
     const held = matchMedia('(orientation: portrait)'), turn = () => { upright.value = held.matches; };
     turn(); held.addEventListener('change', turn);
   }

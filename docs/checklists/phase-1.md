@@ -1144,6 +1144,13 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 ## No jumps while moving on the iPad (31 December)
 
 - [ ] On the iPad, select a floor plan and drag its handles with a finger, then with the Pencil: it follows, and the 3D view keeps its size.
+
 ## Settings button on the iPad (31 December)
 
 - [ ] On the iPad: the wrench is at the top, right after **Arrange**, on its side and upright. Press it: Settings opens.
+
+## Taps on the iPad (1 January)
+
+- [ ] With the Pencil, tap a row in the Scene list once: it is selected, in the accent colour. Tap menus and buttons once: each one works at the first tap.
+- [ ] Tap the empty part of the Scene list: nothing is selected.
+- [ ] Double-tap with the Pencil on the bars and panels: the page does not zoom. A pinch with two fingers on a panel still zooms it, and the lists still scroll.
