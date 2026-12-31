@@ -31,3 +31,15 @@ test('projector series start folded; a click or a search opens them', async ({ p
   await lib.getByLabel('Search projectors').fill('');
   await expect(open).toHaveCount(0);
 });
+
+test('your own projector shows in the list when saved and leaves it when deleted', async ({ page }) => {
+  await freshPreset(page);
+  await openLib(page, 'My projectors');
+  const lib = page.locator('.library'), mine = lib.locator('.model', { hasText: 'New projector' });
+  await lib.getByRole('button', { name: 'New', exact: true }).click();
+  await page.getByRole('button', { name: 'Save projector' }).click();
+  await expect(mine).toHaveCount(1);
+  await mine.locator('summary').click();
+  await mine.getByRole('button', { name: 'Delete' }).click();
+  await expect(mine).toHaveCount(0);
+});
