@@ -39,6 +39,7 @@
 - **Structures in the report's disclaimer:** the first page of both reports now says that a qualified structural engineer has to approve the loads and hanging points of trusses and scaffolds. See [Disclaimers](25-reports.md#disclaimers).
 - **Beta beside the version:** Home and Settings now show **Beta** after the version number, until the first major release.
 - **0 to 500 lux and Rainbow everywhere:** older projects start once on 0 to 500 lux and the other set maximums, also if they had a scale of their own, and **Map colours** goes back to **Rainbow** once on each device. What you type or choose after that stays. See [The legend](18-analysis.md#the-legend).
+- **No more amber cast from a seat:** the view from a seat you had selected was tinted amber all over. It now shows its true colours.
 
 ## 30 December 2026
 

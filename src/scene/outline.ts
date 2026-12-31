@@ -8,7 +8,8 @@ const flat = { depthTest: false, depthWrite: false }, solid = { ...flat, side: T
 const shaped = new THREE.MeshBasicMaterial({ ...solid, color: 0xff0000 }), filled = new THREE.MeshBasicMaterial({ ...solid, color: 0xffff00 }), wire = new THREE.LineBasicMaterial({ ...flat, color: 0xff0000 });
 // ranges: only these corners of a joined model. fill: the shape gets a light tint of the line's colour.
 export interface MaskPart { mesh: THREE.Mesh | THREE.Line; fill?: boolean; ranges?: { from: number; count: number }[] }
-const inSight = (o: THREE.Object3D | null): boolean => !o || (o.visible && inSight(o.parent));
+// eyes: the seat or person this view looks from. The camera is inside its shape, which would tint the whole view.
+const inSight = (o: THREE.Object3D | null, eyes?: string): boolean => !o || (o.visible && !(eyes && o.userData.pickId === eyes) && inSight(o.parent, eyes));
 
 export function createOutline(layer: number, colour: number, tint: number, strength: number, order: number) {
   const shape = new THREE.Scene(), target = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false, samples: 4 }), view = new THREE.Vector4(), box = new THREE.Vector4(), black = new THREE.Color(0);
@@ -56,7 +57,7 @@ export function createOutline(layer: number, colour: number, tint: number, stren
     const was = r.getRenderTarget();
     r.getCurrentViewport(view);
     target.setSize(view.z, view.w);
-    for (const { from, to, part } of twins) { to.matrixWorld.copy(from.matrixWorld); to.visible = inSight(from); if (!part) to.geometry = from.geometry; } // the shape itself can change: a person's with the distance, a big model's while the view moves
+    for (const { from, to, part } of twins) { to.matrixWorld.copy(from.matrixWorld); to.visible = inSight(from, camera.userData.eyesOf); if (!part) to.geometry = from.geometry; } // the shape itself can change: a person's with the distance, a big model's while the view moves
     material.uniforms.uPx.value = r.getPixelRatio(); around(camera);
     const reset = r.info.autoReset; r.info.autoReset = false; // the count of what the view draws goes on
     r.setRenderTarget(target); r.render(shape, camera); r.setRenderTarget(was); r.info.autoReset = reset;
