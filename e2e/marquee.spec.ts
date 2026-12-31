@@ -18,6 +18,7 @@ async function stage(page: Page) {
   });
   await page.waitForTimeout(500);
   const cdp = await page.context().newCDPSession(page);
+  // a first move sent together with its start: on a slow machine half a second between the two would be a press and hold
   const touch = (type: 'Start' | 'Move' | 'End', ...points: XY[]) => cdp.send('Input.dispatchTouchEvent', { type: `touch${type}`, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
   const pen = (type: 'mousePressed' | 'mouseMoved' | 'mouseReleased', [x, y]: XY) => cdp.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, pointerType: 'pen' });
   return { ids, touch, pen,
@@ -32,19 +33,19 @@ test('Select on the iPad: finger or Pencil draws a marquee, to the right all ins
   const select = page.getByRole('radio', { name: 'Select only' }), a = await at(-6.5, 4, 2), b = await at(-0.5, -0.6, 2), still = await eye(); // round the left projector and into the wall
   await expect(select).toBeVisible(); await select.tap(); await expect(select).toHaveAttribute('aria-checked', 'true');
 
-  await touch('Start', a); await touch('Move', [a[0] + 60, a[1] + 40]); await touch('Move', b); await expect(box).toBeVisible(); await expect(box).not.toHaveClass(/touching/);
+  await Promise.all([touch('Start', a), touch('Move', [a[0] + 60, a[1] + 40])]); await touch('Move', b); await expect(box).toBeVisible(); await expect(box).not.toHaveClass(/touching/);
   await touch('End'); await expect(box).toHaveCount(0); expect(await picked()).toEqual([left]); // the wall sticks out
-  await touch('Start', b); await touch('Move', a); await expect(box).toHaveClass(/touching/); await touch('End'); expect((await picked()).sort()).toEqual([wall, left].sort());
-  await pen('mousePressed', a); await pen('mouseMoved', [a[0] + 60, a[1] + 40]); await pen('mouseMoved', b); await expect(box).toBeVisible(); await pen('mouseReleased', b); expect(await picked()).toEqual([left]);
+  await Promise.all([touch('Start', b), touch('Move', a)]); await expect(box).toHaveClass(/touching/); await touch('End'); expect((await picked()).sort()).toEqual([wall, left].sort());
+  await Promise.all([pen('mousePressed', a), pen('mouseMoved', [a[0] + 60, a[1] + 40])]); await pen('mouseMoved', b); await expect(box).toBeVisible(); await pen('mouseReleased', b); expect(await picked()).toEqual([left]);
   expect(await eye()).toEqual(still); // none of it moved the view
 
   await page.evaluate(() => (window as any).__pjx.app.actions.select([])); await expect(page.getByRole('region', { name: 'Inspector' })).toBeHidden(); // it lies over the right one
   const r = await at(5, 1, 2); await touch('Start', r); await touch('End'); expect(await picked()).toEqual([right]); // a tap still picks
-  await touch('Start', a); await touch('Move', b); await touch('Start', b, [b[0] + 80, b[1]]); await expect(box).toHaveCount(0); await touch('Move', b, [b[0] + 160, b[1]]); await touch('End');
+  await Promise.all([touch('Start', a), touch('Move', b)]); await touch('Start', b, [b[0] + 80, b[1]]); await expect(box).toHaveCount(0); await touch('Move', b, [b[0] + 160, b[1]]); await touch('End');
   expect(await picked()).toEqual([right]); expect(await eye()).not.toEqual(still); // a second finger: a pinch, which picks nothing
 
   await select.tap(); await expect(select).toHaveAttribute('aria-checked', 'false');
-  const from = await eye(); await touch('Start', a); await touch('Move', [a[0] + 60, a[1] + 40]); await expect(box).toHaveCount(0); await touch('Move', [a[0] + 120, a[1] + 60]); await touch('End'); expect(await eye()).not.toEqual(from);
+  const from = await eye(); await Promise.all([touch('Start', a), touch('Move', [a[0] + 60, a[1] + 40])]); await expect(box).toHaveCount(0); await touch('Move', [a[0] + 120, a[1] + 60]); await touch('End'); expect(await eye()).not.toEqual(from);
 });
 
 test('the marquee keeps to the filter, locked items and groups, and adds while Select several is on', async ({ page, browserName }) => {
@@ -52,7 +53,7 @@ test('the marquee keeps to the filter, locked items and groups, and adds while S
   const { ids: [wall, left, right], touch, at, picked } = await stage(page);
   await page.getByRole('radio', { name: 'Select only' }).tap();
   const all: XY[] = [await at(-6.5, 5, 2), await at(6.5, -2, 2)], half: XY[] = [await at(-6.5, 4, 2), await at(-0.5, -0.6, 2)];
-  const drag = async ([a, b]: XY[]) => { await touch('Start', a); await touch('Move', b); await touch('End'); return (await picked()).sort(); };
+  const drag = async ([a, b]: XY[]) => { await Promise.all([touch('Start', a), touch('Move', b)]); await touch('End'); return (await picked()).sort(); };
   const set = (code: string) => page.evaluate((c) => new Function('d', 'app', c)(null, (window as any).__pjx.app), code);
   await page.getByLabel('What clicks select').selectOption('projector'); expect(await drag([...all].reverse())).toEqual([left, right].sort());
   await page.getByLabel('What clicks select').selectOption('all');
