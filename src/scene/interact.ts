@@ -877,6 +877,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     }
     near(e, () => showMeasureCursor(aimOf(e)));
   }, true);
+  dom.addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false }); // else a quick stroke counts as a fling, which swallows the next tap on a button
   const aimOf = (e: Point): Point => ({ clientX: e.clientX + (stroke?.grip?.dx ?? 0), clientY: e.clientY + (stroke?.grip?.dy ?? 0) }); // a grip is not taken at its very middle: the end must not jump
   dom.addEventListener('pointermove', (e) => {
     if (stroke?.id !== e.pointerId) return;
