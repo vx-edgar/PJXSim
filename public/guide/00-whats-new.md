@@ -38,6 +38,7 @@
 - **You set the maximum of Pixel size and Pixel density too:** they start at 10 mm and 500 pixels per metre, and each keeps the maximum you type. **Auto** and **Fit** are gone. See [Pixel size](18-analysis.md#pixel-size).
 - **Structures in the report's disclaimer:** the first page of both reports now says that a qualified structural engineer has to approve the loads and hanging points of trusses and scaffolds. See [Disclaimers](25-reports.md#disclaimers).
 - **Beta beside the version:** Home and Settings now show **Beta** after the version number, until the first major release.
+- **No more amber cast from a seat:** the view from a seat you had selected was tinted amber all over. It now shows its true colours.
 
 ## 30 December 2026
 
