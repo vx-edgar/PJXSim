@@ -4,8 +4,9 @@ import { useState } from 'preact/hooks';
 import { app, deg, rad } from './app-parts';
 import { Num, Group } from './fields';
 import { AimLock, CLAMP_TEXT, CUSTOM_LIMITS, ModelPicker, OutputFields, StackFields } from './Inspector';
+import { LensSelect } from './LensSelect';
 import { findModel } from '../library/library';
-import { sameShape, setOutput } from '../model/output';
+import { chipPart, sameShape, setOutput } from '../model/output';
 import { changeModel, clampToLens, startThrow } from '../model/projector';
 import { fromAnchor, originAnchor, toWorld, turnAboutPivot } from '../model/scene';
 import { toUp, fromUp } from '../core/axes';
@@ -46,15 +47,14 @@ export function ProjectorsFields({ list }: { list: Projector[] }) {
     <Group title={title('Projector')}>
       <ModelPicker value={oneModel ? `${first.brand} ${first.model}` : 'Mixed'} currentId={oneModel ? first.ref.modelId ?? undefined : undefined}
         onPick={(m) => set('Change model', (x) => (x.ref.modelId === m.id ? x : changeModel(x, m, m.lenses[0].id).projector))} />
-      <label class="f"><span>Lens</span>
-        <select class="field" disabled={!custom && oneLens && !!model?.lenses.find((l) => l.id === first.ref.lensId)?.builtIn} value={!oneModel || !oneLens ? 'mixed' : first.ref.lensId ?? ''} onChange={(e) => {
-          const id = e.currentTarget.value;
+      <LensSelect model={model} value={!oneModel || !oneLens ? 'mixed' : first.ref.lensId ?? ''} disabled={!custom && oneLens && !!model?.lenses.find((l) => l.id === first.ref.lensId)?.builtIn}
+        now={model && same(list, (x) => x.throwRatio * chipPart(x, model).w) ? first.throwRatio * chipPart(first, model).w : undefined} onPick={(id) => {
           if (id === 'custom') set('Custom lens', (x) => ({ ...x, lensName: 'Custom lens', ref: { ...x.ref, lensId: 'custom' }, limits: CUSTOM_LIMITS })); else if (model) set('Change lens', (x) => changeModel(x, model, id).projector);
-        }}>{(!oneModel || !oneLens) && <option value="mixed" disabled>Mixed</option>}
-          {model?.lenses.map((l) => <option key={l.id} value={l.id}>{l.name} ({l.throwMin === l.throwMax ? l.throwMin : `${l.throwMin}–${l.throwMax}`}:1)</option>)}
-          {oneModel && !model && oneLens && !custom && <option value="">{first.lensName}</option>}
-          {model && oneLens && !custom && first.ref.lensId && !model.lenses.some((l) => l.id === first.ref.lensId) && <option value={first.ref.lensId}>{first.lensName} (old, pick it again)</option>}
-          <option value="custom">Custom lens (no limits)</option></select></label>
+        }}>
+        {(!oneModel || !oneLens) && <option value="mixed" disabled>Mixed</option>}
+        {oneModel && !model && oneLens && !custom && <option value="">{first.lensName}</option>}
+        {model && oneLens && !custom && first.ref.lensId && !model.lenses.some((l) => l.id === first.ref.lensId) && <option value={first.ref.lensId}>{first.lensName} (old, pick it again)</option>}
+      </LensSelect>
       {model && <OutputFields list={list} model={model} set={(label, r, o) => set(label, (x) => setOutput(x, model, r ?? sameShape(x, o!)))} />}
       {!oneModel && <p class="muted small">Different models: pick one model for all to choose its lens.</p>}
       {warn && <p class="warn" role="status">{warn}</p>}
