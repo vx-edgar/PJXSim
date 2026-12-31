@@ -4,7 +4,7 @@ Pick what you want to work on, in the view or in the list.
 
 ## Select in the view
 
-**What it is for:** telling the app which item you want to change. Its settings then fill the inspector, and it turns amber in the view. In the analysis maps only its border is amber, so the colours of the map stay true.
+**What it is for:** telling the app which item you want to change. Its settings then fill the inspector, and it takes your accent colour in the view. In the analysis maps only its border does, so the colours of the map stay true.
 
 **How to use it**
 
@@ -12,7 +12,7 @@ Pick what you want to work on, in the view or in the list.
 2. In the Scene list, **Shift-click** selects a range and **Ctrl/⌘-click** adds or removes one item.
 3. Press **Esc** to select nothing.
 
-A click on a member of a **group** picks the whole group, and a **double-click** goes [inside it](21-groups-and-anchors.md#edit-inside-a-group); a member of an **anchor** can be picked on its own. Locked items can only be picked in the Scene list.
+A click on a member of a **group** picks the whole group, and a **double-click** goes [inside it](21-groups-and-anchors.md#edit-inside-a-group); a member of an **anchor** can be picked on its own. On a copy made by **Line**, **Circle** or **Symmetry**, a click picks the array and a double-click [the original](23-live-copies.md#find-the-original). A click on something **locked** selects it too, or the locked group it is part of, and marks it in the Scene list. It stays locked: no handles, and it can't be deleted until you unlock it.
 
 ## See what a click will pick
 
@@ -21,13 +21,13 @@ A click on a member of a **group** picks the whole group, and a **double-click**
 **How to use it**
 
 1. Choose the **Select** tool (**V**).
-2. Move the mouse over the stage, without clicking. What a click would pick gets a **white border**: a single item, or a whole group or model.
-3. A **dashed** border means the item is locked: a click does not pick it. Right-click it to unlock.
+2. Move the mouse over the stage, without clicking. What a click would pick gets a **coloured border**: a single item, or a whole group or model.
+3. A **dashed** border means the item is locked. A click selects it, but it stays locked; right-click it to unlock.
 4. Double-click a group or model to go [inside it](21-groups-and-anchors.md#edit-inside-a-group). Now each part gets the border on its own, and is a little lighter too.
 
-White is what you point at, **amber** is what you clicked. The iPad has no mouse pointer, so there is no border with a finger.
+What you clicked has your [accent colour](28-settings.md#units-and-view); what you point at has the opposite colour on the colour wheel: red and aqua, blue and orange-yellow. A grey accent has no opposite, so it goes with aqua. The iPad has no mouse pointer, so there is no border with a finger.
 
-![Inside an open model: the clicked part is amber, the one under the mouse has a white border](img/05-hover.jpg)
+![Inside an open model: the clicked part has the accent colour, the one under the mouse the opposite colour](img/05-hover.jpg)
 
 ## Draw a marquee on an iPad
 
@@ -95,7 +95,7 @@ The list is grouped by type, with the number of items beside each heading. A mod
 - The **arrow** (3) opens or closes a group or an effector. The list remembers it, also after you open another tab or restart PJxSim.
 - The **dot** (4), beside the item's icon, puts the item on a [display layer](24-layers-and-options.md#display-layers).
 - The **eye** (5) switches it on or off, like **H**. An item that is off gives no light, casts no shadow and is left out of the figures and the report.
-- The **lock** (6) stops an item from being clicked or moved in the view. It is coloured while the item is locked; click it again to unlock.
+- The **lock** (6) stops an item from being moved in the view or deleted. A click still selects it. It is coloured while the item is locked; click it again to unlock.
 - The **crosshair with a padlock**, on every projector, locks its [aim](14-projector-settings.md#aim). It is coloured while the aim is locked; click it again to unlock.
 
 ## The action ring

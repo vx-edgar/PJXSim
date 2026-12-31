@@ -113,6 +113,16 @@ async function partsShot(inside) {
   await s.shot('09-parts', { clip: ['.left-foot', '.centre', RIGHT], marks: [[s.page.locator('.left-foot select'), 1, 't'], [s.insp().getByRole('radio', { name: 'Glass', exact: true }), 2, 't']] });
 }
 
+// The Projection on glass / metal page of both reports.
+async function materialPages(s, what) {
+  await s.wait(1500); await (await s.file('Report')).click(); await s.wait();
+  for (const [l, f, sel] of [[/Technical/, 'tech', '.sheet'], [/Presentation/, 'pres', '.pg']]) {
+    await lay(s, l); const [t] = await Promise.all([s.page.context().waitForEvent('page'), s.page.getByRole('button', { name: `Preview Projection on ${what}` }).click()]); await t.locator(sel).first().waitFor({ timeout: 120000 }); await t.setViewportSize({ width: 1280, height: 900 });
+    await t.addStyleTag({ content: '.print { display: none !important }' }); await t.waitForTimeout(800); await t.locator(sel).first().screenshot({ path: `${IMG}/25-${f}-${what}.jpg`, type: 'jpeg', quality: 80 }); await t.close();
+  }
+  await s.page.close();
+}
+
 export default {
   '08': async () => {
     let s = await empty();
@@ -328,6 +338,8 @@ export default {
     let s = await flat({ width: 1600, height: 800 }); await s.run(({ commit }) => commit((d) => { d.projectors = [d.projectors[0]]; d.surfaces[0].params.width = 20; })); await s.select('PJ 1'); await s.tool('Line').click(); await s.wait(); await s.shot('23-spread', { clip: DIALOG });
     await s.page.locator('.sym-card').first().click(); await s.wait(); const e = (await names(s)).effectors[0];
     await s.run(({ commit }) => commit((d) => { const q = d.effectors[0]; q.count = 4; q.step = [4.6, 0, 0]; d.projectors[0].position[0] = -6.9; })); await s.select(e); await s.sections('Effector'); await s.run(({ vp }) => vp.frameAll()); await s.cam([10, -24, 11], [0, -4, 1]); await s.shot('23-line', { clip: ['.centre', RIGHT] });
+    const copy = await s.page.evaluate(() => { const { app, THREE } = window.__pjx, vp = app.vp, p = app.store.project.value, v = new THREE.Box3().setFromObject(vp.sync.objectFor(`${p.effectors[0].id}~2~${p.projectors[0].id}`)).getCenter(new THREE.Vector3()).project(vp.camera), r = vp.pad.getBoundingClientRect(); return [r.x + (v.x + 1) / 2 * r.width, r.y + (1 - v.y) / 2 * r.height]; });
+    await s.page.mouse.dblclick(...copy); await s.sections('Projector'); await s.wait(); await s.shot('23-original', { clip: ['.centre', RIGHT] });
     s = await empty(); await s.run(({ A }) => { A.addSurface('column'); A.addProjector(); }); const n = await names(s); await place(s, [[n.surfaces[0], [0, 0, 0], { params: { radius: 1.6, height: 4 } }], [n.projectors[0], [0, -7, 1.8], { throwRatio: 1.6 }, 0]]);
     await s.run(({ A, P, commit }) => { A.select([P().projectors[0].id]); A.addEffector('circle'); commit((d) => { const q = d.effectors[0]; q.position = [0, 0, 0]; q.count = 6; q.angleDeg = 360; }); }); await s.wait(900); await s.sections('Effector'); if (await s.view('Beams').getAttribute('aria-pressed') !== 'true') await s.view('Beams').click(); await s.cam([4, -17, 12], [0, 0, 1.2]); await s.shot('23-circle', { clip: ['.centre', RIGHT] });
     s = await flat(); await s.run(({ commit }) => commit((d) => { d.projectors = [d.projectors[0]]; })); await s.select('PJ 1'); await s.tool('Symmetry').click(); await s.wait(); await s.shot('23-symmetry', { clip: DIALOG });
@@ -393,16 +405,27 @@ export default {
     }
     await s.page.close();
   },
-  '25-glass': async () => { // the page about the perforated sticker, of the shop front with its lower windows covered
+  '25-glass': async () => { // the page about the perforated sticker, of the shop front with its windows covered
     const s = await flat({ width: 1600, height: 1100 }, { place: false }); await shopFront(s);
-    await s.run(({ commit }) => commit((d) => { for (const x of d.surfaces) if (/^Window [1-4]$/.test(x.name)) Object.assign(x, { fabric: 'Perforated sticker', gain: 0.43, through: 0.44 }); }));
-    await s.run(({ A }) => A.addProjector()); await s.run(({ commit }) => commit((d) => { const p = d.projectors[0]; d.projectors = [p]; delete p.aimLock; Object.assign(p, { position: [0, 2.2, 14], pan: 0, tilt: 0, roll: 0, shiftH: 0, shiftV: 0, throwRatio: 1.35, lumens: 20000 }); d.settings.ambient = 10; }));
-    await s.wait(1500); await (await s.file('Report')).click(); await s.wait();
-    for (const [l, f, sel] of [[/Technical/, 'tech', '.sheet'], [/Presentation/, 'pres', '.pg']]) {
-      await lay(s, l); const [t] = await Promise.all([s.page.context().waitForEvent('page'), s.page.getByRole('button', { name: 'Preview Projection on glass' }).click()]); await t.locator(sel).first().waitFor({ timeout: 120000 }); await t.setViewportSize({ width: 1280, height: 900 });
-      await t.addStyleTag({ content: '.print { display: none !important }' }); await t.waitForTimeout(800); await t.locator(sel).first().screenshot({ path: `${IMG}/25-${f}-glass.jpg`, type: 'jpeg', quality: 80 }); await t.close();
-    }
-    await s.page.close();
+    await s.run(({ commit }) => commit((d) => { for (const x of d.surfaces) if (/^Window/.test(x.name)) Object.assign(x, { fabric: 'Perforated sticker', gain: 0.43, through: 0.44 }); }));
+    await s.run(({ A }) => A.addProjector()); await s.run(({ commit }) => commit((d) => { const p = d.projectors[0]; d.projectors = [p]; delete p.aimLock; Object.assign(p, { position: [0, 3.4, 16], pan: 0, tilt: 0, roll: 0, shiftH: 0, shiftV: 0, throwRatio: 1.35, lumens: 20000 }); d.settings.ambient = 10; }));
+    await materialPages(s, 'glass');
+  },
+  '25-metal': async () => { // the page about metal: a facade with three panels of matt aluminium
+    const s = await flat({ width: 1600, height: 1100 });
+    await s.run(({ commit }) => {
+      const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 1200; c.height = 600;
+      const l = g.createLinearGradient(0, 0, 1200, 600); ['#ff2d6f', '#ffb400', '#12b5ff'].forEach((x, i) => l.addColorStop(i / 2, x)); g.fillStyle = l; g.fillRect(0, 0, 1200, 600);
+      for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(600, 300, 280 - i * 48, 0, 7); g.fillStyle = i % 2 ? 'rgba(255,255,255,.85)' : 'rgba(40,0,90,.75)'; g.fill(); }
+      commit((d) => {
+        const w = JSON.parse(JSON.stringify(d.surfaces[0])), p = d.projectors[0], at = (id, name, position, params, more) => ({ ...w, id, name, position, params, rotation: [0, 0, 0], gain: 0.5, ...more }), metal = { fabric: 'Matt aluminium', gain: 0.7, image: 'pic' }; delete p.aimLock;
+        d.assets.pic = { format: 'image/png', fileName: 'p.png', data: c.toDataURL().split(',')[1] };
+        d.surfaces = [at('w', 'Facade', [0, 0, 0], { width: 12, height: 5.5 }, { image: undefined }), at('m1', 'Panel left', [-3.9, 0.6, 0.06], { width: 2.4, height: 2 }, metal), at('m2', 'Main panel', [0, 0.6, 0.06], { width: 4.4, height: 3.8 }, metal), at('m3', 'Panel right', [3.9, 0.6, 0.06], { width: 2.4, height: 2 }, metal),
+          at('f', 'Floor', [0, 0, 6], { width: 18, depth: 12 }, { kind: 'floor', gain: 0.25, image: undefined }), ...[['man', -2.6, 2.2], ['woman', 2.9, 1.6]].map(([k, x, z]) => at(k, k, [x, 0, z], {}, { kind: 'person', person: `${k}-standing`, image: undefined }))];
+        d.projectors = [{ ...p, position: [0, 4.6, 11], pan: 0, tilt: -0.17, roll: 0, shiftH: 0, shiftV: 0, throwRatio: 1, pattern: 'surface', lumens: 20000 }]; d.settings.ambient = 5;
+      });
+    });
+    await materialPages(s, 'metal');
   },
   '25-paper': async () => {
     const s = await town({ width: 1600, height: 1100 });

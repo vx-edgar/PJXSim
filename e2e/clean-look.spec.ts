@@ -5,15 +5,15 @@ import { analysis, count, freshPreset } from './helpers';
 const shown = (page: Page) => page.evaluate(() => new Promise<{ tint: number; line: number }>((done) => { const { app } = (window as any).__pjx; app.vp.invalidate();
   requestAnimationFrame(() => requestAnimationFrame(() => { const n = { tint: 0, line: 0 }; app.vp.scene.traverse((o: any) => { if (o.userData.tintOf && o.visible) n.tint++; if (o.name === 'picked-line' && o.visible) n.line++; }); done(n); })); }));
 
-test('a selected surface is amber in Coverage; a map keeps the colours of its legend and has only the amber outline round it', async ({ page }) => {
+test('a selected surface has the accent colour in Coverage; a map keeps the colours of its legend and has only the outline round it', async ({ page }) => {
   await freshPreset(page);
   await page.locator('.outliner').getByText('Screen wall', { exact: true }).click();
   await expect.poll(() => shown(page)).toEqual({ tint: 1, line: 1 });
   for (const m of ['Brightness', 'Pixels', 'Overlap'] as const) { await analysis(page, m); await expect.poll(() => shown(page), m).toEqual({ tint: 0, line: 1 }); }
-  // the middle of the wall is the same with and without the selection, and only the selection has the line's amber
+  // the middle of the wall is the same with and without the selection, and only the selection has the line's colour
   const look = () => page.evaluate(() => { const { app } = (window as any).__pjx, c = app.vp.renderer.domElement as HTMLCanvasElement; app.vp.render?.();
-    const d = document.createElement('canvas'); d.width = c.width; d.height = c.height; const g = d.getContext('2d')!; g.drawImage(c, 0, 0); const p = g.getImageData(0, 0, c.width, c.height).data; let amber = 0;
-    for (let i = 0; i < p.length; i += 4) if (Math.abs(p[i] - 198) + Math.abs(p[i + 1] - 139) + Math.abs(p[i + 2] - 31) < 30) amber++; return amber; });
+    const d = document.createElement('canvas'); d.width = c.width; d.height = c.height; const g = d.getContext('2d')!; g.drawImage(c, 0, 0); const p = g.getImageData(0, 0, c.width, c.height).data; let red = 0;
+    for (let i = 0; i < p.length; i += 4) if (Math.abs(p[i] - 198) + Math.abs(p[i + 1] - 55) + Math.abs(p[i + 2] - 55) < 30) red++; return red; });
   const on = await look(); await page.evaluate(() => (window as any).__pjx.app.actions.select([])); await expect.poll(async () => on - await look()).toBeGreaterThan(200);
 });
 

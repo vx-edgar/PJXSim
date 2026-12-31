@@ -29,6 +29,8 @@ On a Mac, use **⌘** for Ctrl and **⌥** for Alt.
 | Alt/⌥ D | Dimensions |
 | B | Beams |
 | X | X-ray |
+| Ctrl/⌘ B | Boxy |
+| Alt/⌥ S | Simplify |
 | ⇧ V | Save the current view |
 | Alt/⌥ click | Aim the selected projector at a surface |
 | Ctrl + right click | Look at that spot |

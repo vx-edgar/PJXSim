@@ -9,7 +9,7 @@ import type { Project, Surface } from '../model/types';
 
 export const glassIn = (p: Project) => resolveScene(p).surfaces.filter((x) => x.visible && !!x.through && takesLight(x));
 
-const once = (l: number[]) => [...new Set(l)].sort((a, b) => a - b);
+export const once = (l: number[]) => [...new Set(l)].sort((a, b) => a - b);
 export interface GlassType { name: string; surfaces: Surface[]; gain: number[]; through: number[]; rear: boolean } // rear: most of it is projected from behind
 export function glassTypes(p: Project): GlassType[] {
   const all = glassIn(p);
@@ -18,6 +18,7 @@ export function glassTypes(p: Project): GlassType[] {
 
 export const degrees = (l: number[]) => (l[0] === l[l.length - 1] ? `${l[0]}°` : `${l[0]} to ${l[l.length - 1]}°`);
 export const percent = (l: number[]) => { const [a, b] = [l[0], l[l.length - 1]].map((v) => Math.round(100 * v)); return a === b ? `${a}%` : `${a} to ${b}%`; };
+export const some = (t: GlassType, l: Surface[]) => (l.length === t.surfaces.length ? 'It is' : `${l.length} of the ${t.surfaces.length} surfaces ${l.length === 1 ? 'is' : 'are'}`);
 // warn: what is wrong with how it is set up in this project.
 // down and help: the most important first, the Presentation leaves out the last ones.
 // sharp: how sharp the image looks on it.
@@ -25,7 +26,6 @@ export interface GlassWords { how: string; warn?: string; sharp: string; down: s
 export function glassWords(t: GlassType): GlassWords {
   const seen = percent(t.gain), on = percent(t.through), front = t.surfaces.filter((x) => !x.rear), rear = t.surfaces.filter((x) => x.rear);
   const spread = once(t.surfaces.map(halfOf)), wide = degrees(spread), off = spread[0] ? 1 + (30 / spread[0]) ** 2 : 1; // off: how much dimmer from 30° to the side
-  const some = (l: Surface[]) => (l.length === t.surfaces.length ? 'It is' : `${l.length} of the ${t.surfaces.length} surfaces ${l.length === 1 ? 'is' : 'are'}`);
   if (t.name === 'Clear glass') return {
     how: 'Clear glass is not a screen. Most of the light goes straight through it, and only a ghost of the image stays on the pane.',
     sharp: 'Each face of the pane leaves its own image. On 10 mm glass, with the projector 30° to the side, they lie about 4 mm apart, so edges and text look double.', // 10 mm × tan(asin(sin 30° ÷ 1.52))
@@ -38,7 +38,7 @@ export function glassWords(t: GlassType): GlassWords {
   if (t.name === 'Frosted glass') return {
     how: 'Frosted glass spreads the light that goes through it. It works as a rear-projection screen: the projector behind the glass, the audience in front.',
     sharp: 'Sharp when the lens is focused on the frosted face, as a thin layer spreads the light. Bright parts get a soft halo that hides fine detail, and film frosted all through looks softer.', // thin against 5 mm all through: patent US5307205A; halo: Barco's white paper on rear projection screens
-    warn: front.length ? `${some(front)} set to front projection here, where the image stays faint. Project from behind instead.` : undefined,
+    warn: front.length ? `${some(t, front)} set to front projection here, where the image stays faint. Project from behind instead.` : undefined,
     down: [spread[0] ? `A hot spot follows each viewer: brightest in line with the lens, half as bright ${wide} beside it${off > 1.5 ? `, ${Math.round(off)} times dimmer at 30°` : ''}.` : `It is set to spread light evenly, but the lens itself can still show: ${on} goes straight on.`,
       `On average the image is about ${seen} as bright as on a matte white screen.`, 'It needs the whole throw free behind the glass.',
       'Daylight or street light on it turns black into grey.', 'What is behind it blurs: a person a few steps back is only a shadow.'],
@@ -47,7 +47,7 @@ export function glassWords(t: GlassType): GlassWords {
   return {
     how: 'A perforated sticker is a white film full of small holes. The image stays on the white part, and people inside still look out through the holes.',
     sharp: 'The holes set the finest detail: lines and small text thinner than a few holes break up, and pixels about as large as the holes can make a moiré pattern.',
-    warn: rear.length ? `${some(rear)} set to rear projection here. The back of the sticker is black, so almost no image shows. Project on the white side.` : undefined,
+    warn: rear.length ? `${some(t, rear)} set to rear projection here. The back of the sticker is black, so almost no image shows. Project on the white side.` : undefined,
     down: [`The image is about ${seen} as bright as on a matte white screen, so it needs more lumens than a solid screen.`,
       `${on} of the light goes through the holes. It lands in the room behind and can dazzle people who look out.`,
       'It works from one side only: the back is black, so there is no image inside.', 'Light in the room behind shines out through the holes and washes the image out.'],

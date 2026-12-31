@@ -1,8 +1,17 @@
-// A line round the shape of items, whatever they are: white round what a click would pick (dashed when it is locked), amber round what is selected.
+// A line round the shape of items, whatever they are: in the accent colour round what is selected, in the opposite colour round what a click would pick (dashed when it is locked).
 // The items are first drawn on black in a picture of their own, the size of the view; one quad over the view then draws the line round that shape.
 import * as THREE from 'three';
 
-export const PICKED = 0xffb020; // amber: what is selected
+// What is selected takes the accent colour (Settings), what is under the mouse the colour across from it on the colour wheel. Materials hold these very objects, so a new accent shows at the next draw.
+export const PICKED = new THREE.Color(), POINTED = new THREE.Color();
+const light = (c: THREE.Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b, WHITE = new THREE.Color(1, 1, 1);
+const lift = (c: THREE.Color, to: number) => { const l = light(c); if (l < to) c.lerp(WHITE, (to - l) / (1 - l)); }; // too dark to see on the stage: lighter, in the same hue
+export function useAccent(accent: string) {
+  const { h, s, l } = PICKED.set(accent).getHSL({ h: 0, s: 0, l: 0 }, THREE.SRGBColorSpace);
+  if (s * (1 - Math.abs(2 * l - 1)) < 0.1) POINTED.set(0x00ffff); // a grey has no opposite: aqua
+  else POINTED.setHSL((h + 0.5) % 1, s, Math.min(l, 0.75), THREE.SRGBColorSpace);
+  lift(PICKED, 0.12); lift(POINTED, 0.3);
+}
 const flat = { depthTest: false, depthWrite: false }, solid = { ...flat, side: THREE.DoubleSide, forceSinglePass: true };
 // red: the shape; green: the shape is filled too
 const shaped = new THREE.MeshBasicMaterial({ ...solid, color: 0xff0000 }), filled = new THREE.MeshBasicMaterial({ ...solid, color: 0xffff00 }), wire = new THREE.LineBasicMaterial({ ...flat, color: 0xff0000 });
@@ -11,13 +20,13 @@ export interface MaskPart { mesh: THREE.Mesh | THREE.Line; fill?: boolean; range
 // eyes: the seat or person this view looks from. The camera is inside its shape, which would tint the whole view.
 const inSight = (o: THREE.Object3D | null, eyes?: string): boolean => !o || (o.visible && !(eyes && o.userData.pickId === eyes) && inSight(o.parent, eyes));
 
-export function createOutline(layer: number, colour: number, tint: number, strength: number, order: number) {
+export function createOutline(layer: number, colour: THREE.Color, tint: number, strength: number, order: number) {
   const shape = new THREE.Scene(), target = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false, samples: 4 }), view = new THREE.Vector4(), box = new THREE.Vector4(), black = new THREE.Color(0);
   shape.background = black;
   let twins: { from: THREE.Mesh | THREE.Line; to: THREE.Mesh | THREE.Line; part: boolean }[] = [];
   const material = new THREE.ShaderMaterial({
     transparent: true, depthTest: false, depthWrite: false,
-    uniforms: { uShape: { value: target.texture }, uView: { value: view }, uPx: { value: 1 }, uBox: { value: box }, uDash: { value: false }, uFill: { value: tint }, uLine: { value: strength }, uColour: { value: new THREE.Color(colour).convertLinearToSRGB() } },
+    uniforms: { uShape: { value: target.texture }, uView: { value: view }, uPx: { value: 1 }, uBox: { value: box }, uDash: { value: false }, uFill: { value: tint }, uLine: { value: strength }, uColour: { value: new THREE.Color() } },
     vertexShader: 'uniform vec4 uBox; void main() { gl_Position = vec4(mix(uBox.xy, uBox.zw, position.xy * 0.5 + 0.5), 0.0, 1.0); }',
     fragmentShader: `uniform sampler2D uShape; uniform vec4 uView; uniform vec3 uColour; uniform float uPx, uFill, uLine; uniform bool uDash;
       float at(vec2 d) { return texture2D(uShape, (gl_FragCoord.xy - uView.xy + d * uPx) / uView.zw).r; }
@@ -25,11 +34,11 @@ export function createOutline(layer: number, colour: number, tint: number, stren
         vec2 here = texture2D(uShape, (gl_FragCoord.xy - uView.xy) / uView.zw).rg; float inside = here.r, line = 0.0, halo = 0.0; vec2 to = vec2(0.0);
         for (int i = 0; i < 8; i++) {
           float a = float(i) * 0.7853982; vec2 d = vec2(cos(a), sin(a));
-          float s = at(d * 1.0); line = max(line, s); to += d * s; halo = max(halo, at(d * 2.0));
+          float s = at(d * 1.5); line = max(line, s); to += d * s; halo = max(halo, at(d * 2.5));
         }
         // dashes run along x or y, whichever the edge follows more, so a line at any angle keeps its gaps
         float along = (abs(to.x) > abs(to.y) ? gl_FragCoord.y : gl_FragCoord.x) / uPx, on = uDash ? step(mod(along, 14.0), 8.0) : 1.0;
-        line *= on * uLine; halo *= on * 0.2; // the faint dark rim keeps the white line in sight on a light background
+        line *= on * uLine; halo *= on * 0.2; // the faint dark rim keeps the line in sight on a light background
         float a = mix(max(line, halo), uFill * here.g, inside);
         if (a < 0.004) discard;
         gl_FragColor = vec4(uColour * mix(line / max(line, halo + 0.0001), 1.0, inside), a);
@@ -58,7 +67,7 @@ export function createOutline(layer: number, colour: number, tint: number, stren
     r.getCurrentViewport(view);
     target.setSize(view.z, view.w);
     for (const { from, to, part } of twins) { to.matrixWorld.copy(from.matrixWorld); to.visible = inSight(from, camera.userData.eyesOf); if (!part) to.geometry = from.geometry; } // the shape itself can change: a person's with the distance, a big model's while the view moves
-    material.uniforms.uPx.value = r.getPixelRatio(); around(camera);
+    material.uniforms.uColour.value.copy(colour).convertLinearToSRGB(); material.uniforms.uPx.value = r.getPixelRatio(); around(camera);
     const reset = r.info.autoReset; r.info.autoReset = false; // the count of what the view draws goes on
     r.setRenderTarget(target); r.render(shape, camera); r.setRenderTarget(was); r.info.autoReset = reset;
   };

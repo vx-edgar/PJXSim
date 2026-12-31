@@ -13,7 +13,7 @@ function Stick() {
   useEffect(() => vp.onFrame(() => { // above the legend or the clearance list where they would lie over it; both change size by themselves
     const el = ref.current; if (!el) return;
     const at = el.getBoundingClientRect(), up = parseFloat(el.style.marginTop) || 0, low = at.bottom - up;
-    const tops = [...el.parentElement!.querySelectorAll(':scope > :is(.legend, .clearance-panel)')].map((x) => x.getBoundingClientRect())
+    const tops = [...el.parentElement!.querySelectorAll(':scope > :is(.legend, .clearance-panel, .lens-ring)')].map((x) => x.getBoundingClientRect())
       .filter((b) => b.width && b.left < at.right && b.right > at.left && b.top < low && b.bottom > low - at.height).map((b) => b.top - 8 - low);
     const next = Math.round(Math.min(0, ...tops)); if (Math.abs(next - up) >= 1) el.style.marginTop = `${next}px`;
   }), []);

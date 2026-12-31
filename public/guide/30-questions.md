@@ -4,9 +4,9 @@
 
 The file was drawn in other units than PJxSim guessed. Select the model and change **File units** in the inspector (or pick **Import units** on the size check right after the import), and check it against the **Scale** person, box or car. If it lies on its side, change **Up axis in the file**.
 
-## I can't click something in the view
+## I can't move or click something in the view
 
-It is locked, or on a locked layer. Click its lock in the Scene list, or right-click it there and press **Unlock**, use **Unlock all** in the action ring (**More…**), or unlock its layer in the **Layers** tab.
+If a click selects it but it has no handles, it is locked. Click its lock in the Scene list, right-click it and press **Unlock**, or use **Unlock all** in the action ring (**More…**). If a click doesn't select it at all, its layer is locked: unlock that in the **Layers** tab.
 
 ## Something gives no light, or casts no shadow
 

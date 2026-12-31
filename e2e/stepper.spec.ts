@@ -100,7 +100,7 @@ test.describe('scrolling the inspector by finger', () => {
       await send('touchEnd'); await page.waitForTimeout(500);
       return { changed: (await l.inputValue()) !== was[0], scrolled: Math.abs((await top()) - was[1]) > 2 };
     };
-    const up = Array.from({ length: 12 }, (_, i): [number, number] => [0, -8 * (i + 1)]), field = page.getByLabel('Tilt').first(), still = { changed: true, scrolled: false };
+    const up = Array.from({ length: 12 }, (_, i): [number, number] => [0, -8 * (i + 1)]), field = page.locator('aside.right').getByLabel('Tilt').first(), still = { changed: true, scrolled: false };
     expect(await drag(field, up), 'quick swipe').toEqual({ changed: false, scrolled: true });
     expect(await drag(field, up, 300), 'hold, then up').toEqual(still);
     expect(await drag(field, [[8, 0], [20, 0], [30, 0], ...up.map(([, y]): [number, number] => [40, y])]), 'sideways, then up').toEqual(still);

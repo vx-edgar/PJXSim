@@ -100,7 +100,11 @@ function nudge(el: HTMLInputElement, dir: number, e: Keys) {
 }
 // What a mouse drag shows at the top of the 3D view (Edgar): the pointer is held there, so it never runs out of screen. Esc, or a browser that can't hold it: the plain drag goes on.
 const held = signal<{ name: string; value: string; unit: string; across: boolean } | null>(null);
-document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement && !held.value) document.exitPointerLock(); }); // let go before the browser had it
+// Safari and the Mac app give the pointer only to a press, not to a move, until the page has had it once (and again after Esc): there the press asks for it.
+let pressed = false, early = 'GestureEvent' in window;
+const hold = () => { void (document.body.requestPointerLock?.() as Promise<void> | undefined)?.catch(() => {}); };
+document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement) return; early = false; if (!pressed) document.exitPointerLock(); }); // let go before the browser had it
+document.addEventListener('pointerlockerror', () => { early = 'GestureEvent' in window; });
 function show(el: HTMLInputElement, across: boolean) {
   const words = el.closest('label')?.querySelector('span'), unit = words?.querySelector('i')?.textContent?.trim() ?? '';
   held.value = { name: el.getAttribute('aria-label') ?? words?.firstChild?.textContent?.trim() ?? '', value: el.value, unit, across };
@@ -118,6 +122,7 @@ function press(el: HTMLInputElement, dir: number, e: PointerEvent, b: HTMLElemen
   if (e.button !== 0) return;
   macMenu = e.ctrlKey; b.setPointerCapture(e.pointerId);
   const mouse = e.pointerType === 'mouse', name = !dir && b !== el;
+  pressed = true; if (mouse && !dir && early) hold();
   const waits = !dir && !name && e.pointerType === 'touch'; // until the touch listeners above know that it isn't a scroll
   let used = !dir, t: ReturnType<typeof setTimeout> | undefined, done: (() => void) | undefined;
   let x = e.clientX, y = e.clientY, dx = 0, dy = 0, across: boolean | undefined, run = 0, had = false, lx = 0, ly = 0; // run: steps not made yet; lx, ly: ways reported without a button
@@ -126,10 +131,7 @@ function press(el: HTMLInputElement, dir: number, e: PointerEvent, b: HTMLElemen
     used = true; done ??= holdStill(el); clearTimeout(t);
     if (!dir && document.activeElement === el) { el.blur(); if (tablet()) grow(el); } // blur: no text selection, no keyboard
     el.classList.add('sliding');
-    if (mouse) { 
-      show(el, !!across);
-      void (document.body.requestPointerLock?.() as Promise<void> | undefined)?.catch(() => {});
-    }
+    if (mouse) { show(el, !!across); if (!document.pointerLockElement) hold(); }
   };
   const move = (m: PointerEvent) => {
     if (m.pointerId !== e.pointerId || waits && !tap?.slides) return;
@@ -157,7 +159,7 @@ function press(el: HTMLInputElement, dir: number, e: PointerEvent, b: HTMLElemen
   const up = (u?: PointerEvent) => {
     if (u && u.pointerId !== e.pointerId) return;
     clearTimeout(t); if (!used) { done ??= holdStill(el); nudge(el, dir, e); }
-    done?.(); held.value = null; if (document.pointerLockElement) document.exitPointerLock();
+    done?.(); held.value = null; pressed = false; if (document.pointerLockElement) document.exitPointerLock();
     el.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowUp' })); // ends the undo step
     if (el.classList.contains('sliding')) { el.classList.remove('sliding'); el.dispatchEvent(new Event('change', { bubbles: true })); } // shows the stored value
     requestAnimationFrame(() => app.store.endMerge());

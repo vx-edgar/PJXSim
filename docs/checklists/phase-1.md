@@ -182,12 +182,13 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 ### Round 8
 - [ ] Brightness on an imported model: the legend's bars match the colours you see, and the scale stays at 0 to 500 lux until you type another maximum.
 - [ ] Pixels, Size and Density: the scale stays at 0 to 10 mm and 0 to 500 px/m until you type another maximum; each keeps its own when you switch.
+- [ ] Open a project from before 1.8.4: Brightness runs from 0 to 500 lux in Rainbow colours. Type 1000 and pick Ember, close and open it: both stay.
 - [ ] Type a maximum ("to") below the highest value: everything above it is dotted in Brightness, Pixel size and Pixel density, and the legend has a dotted row with its share. Contrast has none.
 - [ ] Drag a move arrow or a rotate ring: the distance or angle shows by the cursor.
 - [ ] After a drag, type a number and Enter: it moves or turns exactly that far, in the direction you dragged (a positive number). Click an arrow or ring without dragging: a box opens there to type into; a negative number goes the other way.
 - [ ] Select a projector: width, height and throw-ratio labels are half the old size.
 - [ ] Right-click in the view: round action buttons around the cursor (Lock / Unlock, Frame, Duplicate, Delete, More…; on a projector also View from projector, Lock aim, Aim point…). On empty space: Lock all / Unlock all.
-- [ ] A locked item can't be clicked, moved or re-aimed in the view; a lock icon in the Scene list unlocks it.
+- [ ] A locked item can't be moved, re-aimed or deleted in the view; a lock icon in the Scene list unlocks it.
 - [ ] Click a projector's "+": the same ring opens, with the aim lock in it.
 - [ ] The tool strip and the bottom bar are 1.25x bigger.
 
@@ -742,6 +743,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Press on any number and drag up, then down: it changes, also the sizes of a truss or scaffold, **Snap distance**, and **from** / **to** in the Brightness legend. **⌘ Z** takes the whole drag back.
 - [ ] Drag a number up, down, left and right, as far as you like: the pointer stays put, no screen edge stops it, and the value shows at the top of the 3D view.
 - [ ] While you drag, hold **Shift**: it goes faster. Hold **Ctrl**: slower, also on **Projectors in the stack** and the length of a truss.
+- [ ] In the Mac app, drag a number to the right for longer than the screen is wide: the pointer is hidden, the value goes on, and the pointer is back where you pressed.
 - [ ] Turn the mouse wheel over a number, also over one you are typing in: the panel scrolls and the number stays.
 - [ ] Right-click a number: its default is back (position and angles 0, scale 100 %, lumens as in the maker's sheet).
 - [ ] On the iPad, tap a number, then the round arrow between the big arrows: the default is back.
@@ -870,7 +872,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 ## Go inside a group (30 December)
 
-- [ ] Open Brightness and click a surface: an amber line goes round it and its colours do not change.
+- [ ] Open Brightness and click a surface: a line in your accent colour goes round it and its colours do not change.
 - [ ] Double-click an imported model: a blue box and a bar with **Close group** show. Click a part: only that part is selected; Shift-click adds another.
 - [ ] Press **Esc** twice, or click outside the model: the model is one again.
 - [ ] Double-click a group in a group: each double-click goes one deeper, each **Esc** one back.
@@ -1021,6 +1023,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 ## Lens ring on Mac and PC (31 December)
 
 - [ ] Select one projector: the lens ring stands at the foot of the 3D view, in Classic and in Modern, on the Mac and on the PC.
+- [ ] On the iPad pick **Classic** in Settings › Look and select one projector: the ring is there too. Slide it, press its lock, and hold the iPad both ways: it lies on no bar, panel or legend.
 - [ ] Click **Zoom** and scroll over the ring: up is more. **Ctrl** is fine, **Shift** is coarse. The same with Shift H, Shift V, Pan and Tilt.
 - [ ] Press the lock on the ring: it fades and nothing moves the projector. Press it again: it works again. The same on the iPad.
 - [ ] Right-click a value on the ring, or tap it twice on the iPad: Shift, Pan and Tilt go to 0, Zoom to 1.5:1 or the nearest the lens can do. Two quick slides don't reset.
@@ -1055,14 +1058,15 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Drag to the left: the line is dashed and whatever it touches is selected. The same with a finger.
 - [ ] Two fingers still move and zoom the view. Press the arrow again: one finger turns the view as before.
 
-## White border under the mouse (31 December)
+## Border under the mouse and selection in the accent colour (31 December)
 
-- [ ] Press **V** and move the mouse over a surface, a projector and a person: each gets a white border before you click.
+- [ ] Press **V** and move the mouse over a surface, a projector and a person: each gets a border before you click.
 - [ ] Lock one: its border is dashed, and a click does not select it.
 - [ ] Point at a group: the border goes round the whole group. Double-click it: now only the part under the mouse has the border.
 - [ ] The same inside an imported model with many parts: click, and exactly the part with the border is selected.
-- [ ] Click a part: it turns amber. Move the mouse to another part: that one has the white border.
-- [ ] Press **M**: no white border.
+- [ ] Click a part: it takes your accent colour. Move the mouse to another part: its border has the opposite colour.
+- [ ] Pick another accent colour in **Settings › Look**: both colours change with it.
+- [ ] Press **M**: no border under the mouse.
 
 ## Upright grid in the side views (31 December)
 
@@ -1091,3 +1095,25 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] The same with the Pencil, with your hand resting on the glass. On an iPad that feels the Pencil above the glass, the crosshair shows before you touch.
 - [ ] Press **Guide**, pull from an edge, lift, and type the distance on the number pad.
 - [ ] Two fingers move and zoom the view while measuring, and leave no point. Press **Measure** again: one finger turns the view.
+
+## Click something locked (31 December)
+
+- [ ] Lock a group in the Scene list, then click one of its parts in the 3D view: the group is selected and marked in the Scene list, its lock stays on, and no handles show.
+- [ ] Press **Delete**: it stays, with a message to unlock first.
+- [ ] Lock one item inside a group that is not locked, and click it: that item is selected, not the group.
+
+## Double-click a copy to select its original (31 December)
+
+- [ ] Make a **Line** of four projectors. Click the third: the line is selected. Double-click it: **PJ 1**, the original, is selected, in the view and in the Scene list.
+- [ ] The same in a **Circle** and a **Symmetry**, and with a surface, a seat and a camera.
+- [ ] With a group in the line: a double-click on a copy selects the group, and **Enter** goes inside it.
+
+## Projection on metal in the reports, borders on the glass page (31 December)
+
+- [ ] Set three walls of different sizes to **Material › Metal** and open the Technical report: **Projection on metal** is there by itself, all three in an amber border in the first picture, the largest one in the close-ups.
+- [ ] The same in the Presentation. A project without metal: no such page.
+- [ ] Set several windows to glass: **Projection on glass** has the same borders, and its close-ups and figures are of the largest window that gets light.
+
+## Keys for Boxy and Simplify (31 December)
+
+- [ ] Press **Ctrl B** (⌘ B on the Mac): **Boxy** goes on; again: off. **Alt S** (⌥ S) does the same for **Simplify**, and the camera stays where it is.

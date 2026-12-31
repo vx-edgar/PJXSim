@@ -3,7 +3,8 @@
 // the full projector schedule, the lens list and the through-lens views.
 import * as THREE from 'three';
 import { emptyPage } from './pages';
-import { glassTypes } from './glass-text';
+import { glassIn } from './glass-text';
+import { metalIn } from './metal-text';
 import { takesLight, structureReport } from '../model/structures';
 import { app } from '../ui/app-parts';
 import { computeStats, lightMeter } from '../ui/StatsPanel';
@@ -36,7 +37,7 @@ export const sizeNote = (f: { imageW: number | null; imageH: number | null }, x:
 };
 import { presentationHtml } from './presentation';
 import { logoHtml } from './logo';
-import { closeIn, DETAILS, GLASS, isDark, onlyPage, resolveDesign, sheetOf, TECH_START, TEXT_FIELDS, textOf, ticksOf, type TechPage, type TechPart, type TextKey } from './design';
+import { closeIn, DETAILS, GLASS, isDark, METAL, onlyPage, resolveDesign, sheetOf, TECH_START, TEXT_FIELDS, textOf, ticksOf, type TechPage, type TechPart, type TextKey } from './design';
 import { gridHtml, gridPages, layOut, whole } from './layout';
 import { technicalCss } from './look';
 import type { Block } from './consultant';
@@ -192,8 +193,8 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
   const some = views.length ? views : standardViews(), base = some.find((v) => v.kind === 'persp') ?? some[0]; // no view ticked: the maps and page 1 still need one
   const maps = [...(opts.brightness ? [['brightness', p]] : []), ...(opts.contrast && amb ? [['brightness', inContrast(p)]] : []), ...(opts.sizes ? [['pixels', p], ['pixels', inMap(p, 'stretch')]] : []), ...(opts.sharp && main && sharpSpan(main.lit) ? [['pixels', inMap(p, 'sharp')]] : [])] as ['brightness' | 'pixels', Project][];
   const photo: { mode: 'brightness' | 'pixels'; q: Project; con: boolean; own: number; unit: ShotUnit; img: string }[] = [], lensShots: { x: Projector; img: string }[] = [], lensOf = opts.lensViews ? prj : [];
-  const glass = await import('./glass'), glassKinds = glassTypes(p).length;
-  const steps = (opts.views ? views.length : 0) + maps.length + lensOf.length + (opts.surfaces ? Math.min(shown.length, small < 1 ? 40 : Infinity) : 0) + (opts.glass && glassKinds ? 3 : 0) + 5; // the pictures, a step for each surface, and five for the other figures
+  const glass = await import('./glass'), special = ([['glass', GLASS, glassIn], ['metal', METAL, metalIn]] as const).filter(([id, , found]) => opts[id] && found(p).length);
+  const steps = (opts.views ? views.length : 0) + maps.length + lensOf.length + (opts.surfaces ? Math.min(shown.length, small < 1 ? 40 : Infinity) : 0) + 3 * special.length + 5; // the pictures, a step for each surface, and five for the other figures
   let done = 0;
   const next = () => step(++done / steps);
   await next();
@@ -283,12 +284,12 @@ ${all ? `<table><tr><th></th><th class="n">min</th><th class="n">avg</th><th cla
     says('light', sharp ? 'Sharpness' : list[0].mode === 'pixels' ? (list.length > 1 ? 'Pixel size and stretch' : 'Pixels') : list[0].con ? 'Contrast' : 'Brightness', sharp ? 'lens' : list[0].mode === 'pixels' ? 'pixels' : list[0].con ? 'contrast' : 'light');
   }
 
-  // 4 glass: one page, whatever there is of it
-  if (opts.glass && glassKinds) {
+  // 4 glass and metal: one page each, whatever there is of it
+  for (const [id, name] of special) {
     const q = inNits(p); // in nits: lux is the same on glass as on a wall
-    pages.push(`<section class="page"><h2>${GLASS}</h2>${await glass.glassPage(q, room.w, room.h, true, (v, mode, w, h) => shoot({ ...v, mode }, w, h, q.settings.brightnessUnit).img, next)}</section>`);
+    pages.push(`<section class="page"><h2>${name}</h2>${await glass.glassPage(id, q, room.w, room.h, true, (v, mode, w, h) => shoot({ ...v, mode }, w, h, q.settings.brightnessUnit).img, next)}</section>`);
+    says(id, name, 'light');
   }
-  says('glass', GLASS, 'light');
 
   // 5 projector schedule: every parameter, a column per projector; a few projectors have the plan beside it and their lens pictures in it
   const few = prj.length <= 4 && !classic, inTable = few && opts.schedule ? lensShots : [];

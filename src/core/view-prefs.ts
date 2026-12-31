@@ -7,6 +7,7 @@ import type { LookId, RampId } from '../analysis/looks';
 
 export const SIZES = { tight: ['Tight', 1], airy: ['Airy', 1.25], comfy: ['Comfy', 1.5] } as const;
 export type UiSize = keyof typeof SIZES;
+export const accent = signal('#ff4040'); // Settings › Accent colour: what is selected in the 3D view (useAccent in scene/outline.ts)
 export const uiScale = signal(1); // Settings › Interface size
 export const rem = (px: number) => `${px / ROOT_PX}rem`; // a size set in code that grows with the interface, as the lengths in style.css do (tools/css-rem.ts)
 export const showBeams = signal(true); // off: only the selected projector's beam lines are drawn

@@ -9,7 +9,7 @@ describe('shortcuts', () => {
     expect(press('M', 'KeyM')).toBe('m'); // Caps Lock
     expect(press('T', 'KeyT', { shiftKey: true })).toBe('shift+t');
     expect(press('z', 'KeyZ', { metaKey: true })).toBe(press('z', 'KeyZ', { ctrlKey: true }));
-    expect(press('å', 'KeyA', { altKey: true })).toBe('alt+a'); expect(press('Dead', 'KeyE', { altKey: true })).toBe('alt+e'); // ⌥ on a Mac
+    expect(press('å', 'KeyA', { altKey: true })).toBe('alt+a'); expect(press('ß', 'KeyS', { altKey: true })).toBe('alt+s'); expect(press('Dead', 'KeyE', { altKey: true })).toBe('alt+e'); // ⌥ on a Mac
     expect(press('!', 'Digit1', { shiftKey: true })).toBe('shift+1'); expect(press('?', 'Slash', { shiftKey: true })).toBe('?');
     expect(press('ة', 'KeyM')).toBe('m'); // Arabic
     expect(press('a', 'KeyQ')).toBe('a'); // AZERTY: the letter counts

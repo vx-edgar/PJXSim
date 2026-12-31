@@ -50,6 +50,19 @@
 
 Projectors are placed mirrored, never flipped upside down, and imported models turn to face the other way.
 
+## Find the original
+
+**What it is for:** changing the item that all copies follow, without looking for it in the list.
+
+**How to use it**
+
+1. Click a copy: that selects the whole array, with its count and spacing.
+2. **Double-click** a copy: that selects its original, whatever it is: a projector, surface, model, person, seat or camera. Change it, and every copy follows.
+
+If the array repeats a group, the double-click selects that group. Press **Enter** to go [inside it](21-groups-and-anchors.md#edit-inside-a-group).
+
+![Double-clicked the third projector of a line: its original, PJ 1, is selected](img/23-original.jpg)
+
 ## Change or finish an array
 
 - Drop more items into its folder in the Scene list to repeat them too.

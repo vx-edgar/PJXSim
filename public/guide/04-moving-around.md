@@ -112,13 +112,13 @@ A 3D, lens or seat view turns to **ISO** when you switch the ruler on, because I
 
 **What it is for:** keeping the view quick with many projectors.
 
-**How to use it:** press **Boxy**. Library projectors are drawn as a plain box and lens of the same size. Beams, throw and shadows stay the same. Press it again for the detailed models.
+**How to use it:** press **Boxy**, or **Ctrl + B** (**⌘ B** on a Mac). Library projectors are drawn as a plain box and lens of the same size. Beams, throw and shadows stay the same. Press it again for the detailed models.
 
 ## Simplify
 
 **What it is for:** choosing between smooth movement and full detail while you move.
 
-**How to use it:** press **Simplify**, beside Boxy. It is on until you turn it off, and stays as you leave it.
+**How to use it:** press **Simplify**, beside Boxy, or **Alt + S** (**⌥ S** on a Mac). It is on until you turn it off, and stays as you leave it.
 
 - **On:** while you orbit, pan, zoom or drag, [big models](09-models.md#big-models) are drawn as a lighter copy, and [trusses and scaffolds](12-truss-and-scaffold.md#boxes-while-moving) as plain boxes. When you stop, everything is back in full.
 - **Off:** they stay in full while you move. Big projects can feel slow.

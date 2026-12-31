@@ -57,7 +57,7 @@ export function emptyProject(): Project {
     layers: [layer], activeLayerId: layer.id,
     settings: {
       mode: 'coverage', pixelUnit: 'mm', brightnessUnit: 'lux',
-      ranges: { pixels: [0, PIXEL_MAX.mm], density: [0, PIXEL_MAX.density], brightness: [0, BRIGHT_MAX.lux], contrast: [0, BRIGHT_MAX.contrast] }, efficiency: 1,
+      ranges: { pixels: [0, PIXEL_MAX.mm], density: [0, PIXEL_MAX.density], brightness: [0, BRIGHT_MAX.lux], contrast: [0, BRIGHT_MAX.contrast] }, scaleRev: 1, efficiency: 1,
       snap: { on: true, move: 0.1, rotateDeg: 15 }, acuitySeatId: null, steps: 8,
     },
     assets: {}, sprinkles: {},

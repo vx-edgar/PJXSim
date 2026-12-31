@@ -1,6 +1,7 @@
 // Client presentation report: 16:9 pages, light or dark, in two styles (look.ts), one idea per page, printed to PDF from its tab like the technical report.
 // Which pages and the editable text come from project.report (src/report/design.ts).
 import { glassIn } from './glass-text';
+import { metalIn } from './metal-text';
 import { sharpSpan } from '../analysis/stats';
 import { takesLight } from '../model/structures';
 import { app } from '../ui/app-parts';
@@ -213,8 +214,8 @@ ${rows.map((g) => { const x = g[0], y = f(x), at = prj.indexOf(x); return `<tr><
       const bars = groups.slice(0, 6).map((g) => { const v = centrePix[prj.indexOf(g[0])]; return `<div class="hb"><span class="hl">${esc(gName(g))}</span><span class="hbar" style="width:${Number.isFinite(v) ? (70 * v) / top : 0}%;background:${lensCol(g[0])}"></span><span>${n1(v, 2)}</span></div>`; }).join('');
       add(id, split(full(pic().src), `<div class="kpis2">${kpi('Pixel size at image centres', `${range(centrePix, 1)} mm`)}${fig ? kpi(walls ? 'Across the main faces' : 'Across the lit surfaces', `${range([fig.pixelMm.min, fig.pixelMm.max], 1)} mm`) : ''}
 ${kpi('Pixel density', `${range(centrePix.map((v) => 1000 / v), 0)} px/m`)}${kpi('Pixel stretch, long side ÷ short side', centreStretch)}${sharp ? kpi('Average sharpness (estimate)', `${(100 * sharp.avg).toFixed(0)} %`) : ''}</div>`, `<h4>Pixel size at each image centre, mm</h4><div class="bars">${bars}</div><p class="note">${groups.length > 6 ? `The first 6 of ${groups.length} positions. ` : ''}Stacked projectors add brightness, not resolution.</p>`));
-    } else if (id === 'glass') {
-      if (glassIn(p).length) add(id, await (await import('./glass')).glassPage(p, ...ROOM, false, (v, mode, w, h) => shot(v, mode, w, h)));
+    } else if (id === 'glass' || id === 'metal') {
+      if ((id === 'metal' ? metalIn : glassIn)(p).length) add(id, await (await import('./glass')).glassPage(id, p, ...ROOM, false, (v, mode, w, h) => shot(v, mode, w, h)));
     } else if (id === 'views') {
       const vs: View[] = [...std.filter((_, i) => !edit.hide?.includes(STD_VIEWS[i][0])), ...p.views.filter((v) => !edit.hide?.includes(v.id))];
       for (const html of grid(vs, 6, (v, w, h) => { const src = shot(whole(v, w / h), v.mode, w, h); return { src, alt: v.name, text: `<h5>${esc(v.name)}</h5><div class="muted">${legendRow(p, v.mode)}</div><p>${light.get(src)}</p>` }; })) add(id, html);
@@ -269,6 +270,6 @@ ${body}</body></html>`;
 
 // What each page says at the bottom, when it shows something simulated.
 const SIMULATED: Partial<Record<PresPage | 'extra', Simulated>> = { cover: 'general', overview: 'pictures', system: 'pictures', positioning: 'place', mounting: 'place', coverage: 'place', illuminance: 'light', contrast: 'contrast', uniformity: 'light',
-  pixels: 'pixels', glass: 'light', views: 'pictures', audience: 'pictures', summary: 'figures', conclusion: 'figures' };
+  pixels: 'pixels', glass: 'light', metal: 'light', views: 'pictures', audience: 'pictures', summary: 'figures', conclusion: 'figures' };
 
 export const reportDate = () => new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
