@@ -74,7 +74,7 @@ The list is grouped by type, with the number of items beside each heading. A mod
 
 **How to use it**
 
-1. Right-click an item, a spot on a surface or empty space, without dragging. On an iPad or another touch screen, press and hold the spot for half a second instead.
+1. Right-click an item, without dragging. On an iPad or another touch screen, press and hold an item or an empty spot for half a second instead.
 2. Click a round button. Hold the mouse over one to read its name.
 
 ![The action ring on a projector](img/05-ring.jpg)
@@ -89,10 +89,23 @@ The list is grouped by type, with the number of items beside each heading. A mod
 | **SOLO** | Only this projector shines |
 | *i* (**Info**) | Show or hide the [values on the beam](14-projector-settings.md#distance-and-labels), for every projector |
 | **Aim point…** | Aim the selected projector at this spot |
-| **Add projector** | Add a projector aimed at this spot |
+| **Add projector** | Add a projector (on an empty spot of an iPad) |
 | **More…** | The full menu: lock all, unlock all, aim lock and more |
 
 The **+** beside a projector in the view opens the same ring for it.
+
+## Insert with a right-click
+
+**What it is for:** adding something new without going to the bars.
+
+**How to use it**
+
+1. Right-click an empty part of the stage with a mouse, without dragging. A floor counts as an item, not as empty.
+2. Press a tile, or pick from the library. The list closes once something was added; **Esc** or a click outside closes it too.
+
+**Paste** (after you copied something), **Lock all** and **Unlock all** are at the bottom of the list.
+
+![Insert, opened with a right-click](img/05-insert.jpg)
 
 ## Solo a projector
 

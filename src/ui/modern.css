@@ -23,7 +23,7 @@
 .modern .sw { flex: none; position: relative; width: 32px; height: 18px; margin-left: auto; border-radius: 9px; background: rgba(255, 255, 255, .2); } .modern kbd + .sw { margin-left: 0; }
 .modern .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: transform .12s; }
 .modern [aria-checked=true] > .sw { background: #cfcfcf; } .modern [aria-checked=true] > .sw::after { background: #1b1b1b; transform: translateX(14px); }
-.modern .menu-list.insert { width: 312px; } .modern .insert .add-panel { flex: none; overflow: visible; padding: 0 6px 6px; } .modern .insert .tile { background: var(--soft); } .modern .insert .tile:hover { background: rgba(255, 255, 255, .14); } .modern .insert .add-panel > h4 { padding-left: 2px; }
+.modern .insert .tile { background: var(--soft); } .modern .insert .tile:hover { background: rgba(255, 255, 255, .14); } .modern .insert .add-panel > h4 { padding-left: 2px; }
 
 /* ---------- shared: the bars */
 .modern .mtop { grid-area: top; position: relative; z-index: 9; display: flex; align-items: center; } .modern .notes { display: flex; align-items: center; gap: 6px; margin-left: auto; padding: 0 10px; }

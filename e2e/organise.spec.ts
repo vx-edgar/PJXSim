@@ -723,10 +723,21 @@ test('action ring: right-click shows round actions by the cursor; Lock stops cli
     return { x: x0 + 10, y: y0 + 10 };
   }, [vr.x, vr.y, vr.width, vr.height]);
   await page.mouse.click(corner.x, corner.y, { button: 'right' });
-  await ring.getByRole('menuitem', { name: 'Lock all' }).click();
+  // there it is Insert, at the mouse: it closes once something was added, and on Escape, also from its search
+  const insert = page.getByRole('group', { name: 'Insert', exact: true }), seats = (await P(page)).seats.length;
+  await expect(ring).toHaveCount(0); const at = (await insert.boundingBox())!;
+  expect(at.x).toBeLessThanOrEqual(corner.x + 1); expect(at.y + at.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+  await insert.getByRole('button', { name: 'Seat', exact: true }).click();
+  await expect.poll(async () => (await P(page)).seats.length).toBe(seats + 1); await expect(insert).toHaveCount(0);
+  await page.mouse.click(corner.x, corner.y, { button: 'right' }); await insert.getByRole('button', { name: 'Surface', exact: true }).click();
+  await expect(insert.getByRole('button', { name: 'Wall', exact: true })).toBeVisible();
+  const grown = (await insert.boundingBox())!; expect(grown.y + grown.height).toBeLessThanOrEqual(page.viewportSize()!.height); // stays in the window as it grows
+  await insert.locator('.library input').first().focus(); await page.keyboard.press('Escape'); await expect(insert).toHaveCount(0);
+  await page.mouse.click(corner.x, corner.y, { button: 'right' });
+  await insert.getByRole('menuitem', { name: 'Lock all' }).click();
   await expect.poll(async () => (await P(page)).projectors.every((x: any) => x.locked)).toBe(true);
   await page.mouse.click(corner.x, corner.y, { button: 'right' });
-  await ring.getByRole('menuitem', { name: 'Unlock all' }).click();
+  await insert.getByRole('menuitem', { name: 'Unlock all' }).click();
   await expect.poll(async () => (await P(page)).projectors.some((x: any) => x.locked)).toBe(false);
   // a projector: View from projector looks through its lens; More… opens the full menu
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.projectors[0].id]); });

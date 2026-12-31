@@ -3,6 +3,7 @@
 ## 31 December 2026
 
 - **Nothing hidden in the Modern look on a Mac:** **Settings**, **Home**, **Open**, **Undo**, **Redo**, **Report** and **Share** are buttons with their names in one tool bar, and the views, **Grid**, **Beams**, **Blend** and the other switches are back over the stage. See [Window style](28-settings.md#window-style).
+- **Right-click an empty part of the stage to insert:** new items and the library open at the mouse, with **Paste** and **Lock all** below. See [Insert with a right-click](05-selecting.md#insert-with-a-right-click).
 - **Settings has a shortcut:** Ctrl/⌘ comma. See [Keyboard shortcuts](29-shortcuts.md).
 
 ## 30 December 2026

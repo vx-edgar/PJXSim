@@ -12,7 +12,7 @@ import { hintOf, keyName } from '../core/keys';
 import { fmtLens } from '../core/length';
 import { rotToUp, toUp } from '../core/axes';
 import { EDITS, RUN } from './run-keys';
-import { AddPanel } from './AddPanel';
+import { InsertItems } from './AddPanel';
 import { clearanceOn } from './Clearance';
 import { LayoutItems } from './Panes';
 import { Menu } from './Menu';
@@ -61,13 +61,6 @@ const ShowItems = ({ close }: Close) => { const d = defaults.value, one = app.vp
     <Fold name="Scale figure" help="view.scale"><ScaleItems close={close} /></Fold></>; };
 
 const ArrangeItems = ({ close }: Close) => <><List group="Organise" ids={['anchor', 'group', 'ungroup', 'component']} close={close} /><h5>Copies</h5><List group="Copies" ids={['line', 'circle', 'symmetry']} close={close} /></>;
-// The Add tab of Classic as a menu; it closes once something was added.
-function InsertItems({ close }: Close) {
-  const p = app.store.project.value, was = useRef(p);
-  useEffect(() => { if (p !== was.current || overlay.value) close(); }, [p, overlay.value]);
-  return <AddPanel />;
-}
-
 const AnalysisItems = ({ close }: Close) => <>{MODES.map(([k, n]) => <button key={k} class="menu-item" role="menuitemradio" aria-checked={shown(app.store.project.value.settings.mode) === k} data-help={n} onClick={() => { close(); setMode(k); }}>{n}{hintOf(k) && <kbd>{hintOf(k)}</kbd>}</button>)}</>;
 
 const mac = () => /Mac/.test(navigator.platform);

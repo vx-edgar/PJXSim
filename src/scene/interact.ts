@@ -43,7 +43,7 @@ export const typeBox = signal<{ kind: 'move' | 'rotate' | 'scale' | 'tape'; x: n
 // The action ring: big round buttons around the cursor (right-click, or a click on a projector's "+").
 export const ring = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string; projectorId?: string; planId?: string; aim?: boolean } | null>(null);
 // list: opened on a row of the Scene list, so without the lines that add something at a spot in the view.
-export const contextMenu = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string; projectorId?: string; planId?: string; list?: boolean } | null>(null);
+export const contextMenu = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string; projectorId?: string; planId?: string; list?: boolean; insert?: boolean } | null>(null); // insert: an empty spot of the stage was right-clicked
 export const stick = { x: 0, y: 0 }; // the joystick of a seat view on a tablet (ui/SeatStick.tsx): right and up, -1 to 1
 // After a press and hold, lifting the finger still sends a click, to whatever is under it by then: the menu that just opened.
 export function eatClick() {
@@ -531,6 +531,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (id && !store.selection.value.includes(id)) { actions.select(selectMany.value ? [...store.selection.value, id] : [id]); reHandles(); }
     if (!id && store.selection.value.length && !selectMany.value) { actions.select([]); reHandles(); }
     if (looking()) return;
+    if (!id && e.pointerType === 'mouse') { contextMenu.value = { x: e.clientX, y: e.clientY, point: null, insert: true }; return; } // a finger gets the ring, with bigger buttons
     const h = surfaceHit(e);
     ring.value = { x: e.clientX, y: e.clientY, point: h?.point ?? null, targetId: id, ...(id && under(e)) };
   }
