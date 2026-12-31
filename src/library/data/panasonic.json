@@ -505,7 +505,7 @@
    "weightKg": 126,
    "size": "720 × 445 × 1070 mm ((not including protruding parts))",
    "note": "3-chip DLP",
-   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometry": "3D shape modelled from the sheet's drawing, depths from Panasonic's STEP CAD file",
    "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184301",
    "unverified": [
     "dimsDrawing values read from the rendered Dimensions page; the meaning of each dimension (lens axis offset, feet, front protrusion) is my reading of the drawing, not text in the sheet.",
@@ -28620,7 +28620,7 @@
      "turnYaw": 180,
      "exit": [
       0,
-      0.0,
+      0.0155,
       -0.46
      ]
     },
@@ -28638,25 +28638,8 @@
    "height": 0.2,
    "depth": 0.538,
    "mountX": 0,
-   "mountY": 0.1,
-   "frontCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "sideCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "topCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ]
+   "mountY": 0.1155,
+   "mesh": "pana-rz990"
   },
   "clearance": {
    "left": 0.5,
@@ -28673,7 +28656,7 @@
    "weightKg": 23.0,
    "size": "498 × 200 × 581 mm (498 x 200*7 x 581 mm (with supplied lens); *7 With legs at shortest position.)",
    "note": "1-chip DLP (17.0 mm / 0.67 in, 16:10)",
-   "geometry": "No 3D data published: a box of the sheet's case size",
+   "geometry": "No 3D data published: modelled from the sheet's drawing (the back is not drawn; the terminals are put on the side opposite the filter, not verified)",
    "unverified": [
     "Body height excluding feet not in spec table; drawing label 179.5 [7-1/16]",
     "Which edge the 115.5 mm lens-axis label is measured from is not stated (front view is drawn with the feet at the top)",
@@ -29103,7 +29086,7 @@
      "turnYaw": 180,
      "exit": [
       0,
-      0.0,
+      0.0155,
       -0.46
      ]
     },
@@ -29121,25 +29104,8 @@
    "height": 0.2,
    "depth": 0.538,
    "mountX": 0,
-   "mountY": 0.1,
-   "frontCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "sideCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "topCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ]
+   "mountY": 0.1155,
+   "mesh": "pana-rz990"
   },
   "clearance": {
    "left": 0.5,
@@ -29156,7 +29122,7 @@
    "weightKg": 22.2,
    "size": "498 × 200 × 538 mm (498 x 200*7 x 538 mm; *7 With legs at shortest position.)",
    "note": "1-chip DLP (17.0 mm / 0.67 in, 16:10)",
-   "geometry": "No 3D data published: a box of the sheet's case size",
+   "geometry": "No 3D data published: modelled from the sheet's drawing (the back is not drawn; the terminals are put on the side opposite the filter, not verified)",
    "unverified": [
     "Body height excluding feet not in spec table; drawing label 179.5 [7-1/16]",
     "Which edge the 115.5 mm lens-axis label is measured from is not stated (front view is drawn with the feet at the top)",
@@ -29586,7 +29552,7 @@
      "turnYaw": 180,
      "exit": [
       0,
-      0.0,
+      0.0155,
       -0.46
      ]
     },
@@ -29604,25 +29570,8 @@
    "height": 0.2,
    "depth": 0.538,
    "mountX": 0,
-   "mountY": 0.1,
-   "frontCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "sideCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "topCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ]
+   "mountY": 0.1155,
+   "mesh": "pana-rz990"
   },
   "clearance": {
    "left": 0.5,
@@ -29639,7 +29588,7 @@
    "weightKg": 23.0,
    "size": "498 × 200 × 581 mm (498 x 200*7 x 581 mm (with supplied lens); *7 With legs at shortest position.)",
    "note": "1-chip DLP (17.0 mm / 0.67 in, 16:10)",
-   "geometry": "No 3D data published: a box of the sheet's case size",
+   "geometry": "No 3D data published: modelled from the sheet's drawing (the back is not drawn; the terminals are put on the side opposite the filter, not verified)",
    "unverified": [
     "Body height excluding feet not in spec table; drawing label 179.5 [7-1/16]",
     "Which edge the 115.5 mm lens-axis label is measured from is not stated (front view is drawn with the feet at the top)",
@@ -30069,7 +30018,7 @@
      "turnYaw": 180,
      "exit": [
       0,
-      0.0,
+      0.0155,
       -0.46
      ]
     },
@@ -30087,25 +30036,8 @@
    "height": 0.2,
    "depth": 0.538,
    "mountX": 0,
-   "mountY": 0.1,
-   "frontCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "sideCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "topCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ]
+   "mountY": 0.1155,
+   "mesh": "pana-rz990"
   },
   "clearance": {
    "left": 0.5,
@@ -30122,7 +30054,7 @@
    "weightKg": 22.2,
    "size": "498 × 200 × 538 mm (498 x 200*7 x 538 mm; *7 With legs at shortest position.)",
    "note": "1-chip DLP (17.0 mm / 0.67 in, 16:10)",
-   "geometry": "No 3D data published: a box of the sheet's case size",
+   "geometry": "No 3D data published: modelled from the sheet's drawing (the back is not drawn; the terminals are put on the side opposite the filter, not verified)",
    "unverified": [
     "Body height excluding feet not in spec table; drawing label 179.5 [7-1/16]",
     "Which edge the 115.5 mm lens-axis label is measured from is not stated (front view is drawn with the feet at the top)",
@@ -30552,7 +30484,7 @@
      "turnYaw": 180,
      "exit": [
       0,
-      0.0,
+      0.0155,
       -0.46
      ]
     },
@@ -30570,25 +30502,8 @@
    "height": 0.2,
    "depth": 0.538,
    "mountX": 0,
-   "mountY": 0.1,
-   "frontCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "sideCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "topCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ]
+   "mountY": 0.1155,
+   "mesh": "pana-rz990"
   },
   "clearance": {
    "left": 0.5,
@@ -30605,7 +30520,7 @@
    "weightKg": 22.1,
    "size": "498 × 200 × 581 mm (498 x 200*7 x 581 mm (with supplied lens); *7 With legs at shortest position.)",
    "note": "1-chip DLP (17.0 mm / 0.67 in, 16:10)",
-   "geometry": "No 3D data published: a box of the sheet's case size",
+   "geometry": "No 3D data published: modelled from the sheet's drawing (the back is not drawn; the terminals are put on the side opposite the filter, not verified)",
    "unverified": [
     "Body height excluding feet not in spec table; drawing label 179.5 [7-1/16]",
     "Which edge the 115.5 mm lens-axis label is measured from is not stated (front view is drawn with the feet at the top)",
@@ -31035,7 +30950,7 @@
      "turnYaw": 180,
      "exit": [
       0,
-      0.0,
+      0.0155,
       -0.46
      ]
     },
@@ -31053,25 +30968,8 @@
    "height": 0.2,
    "depth": 0.538,
    "mountX": 0,
-   "mountY": 0.1,
-   "frontCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "sideCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "topCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ]
+   "mountY": 0.1155,
+   "mesh": "pana-rz990"
   },
   "clearance": {
    "left": 0.5,
@@ -31088,7 +30986,7 @@
    "weightKg": 21.3,
    "size": "498 × 200 × 538 mm (498 x 200*7 x 538 mm; *7 With legs at shortest position.)",
    "note": "1-chip DLP (17.0 mm / 0.67 in, 16:10)",
-   "geometry": "No 3D data published: a box of the sheet's case size",
+   "geometry": "No 3D data published: modelled from the sheet's drawing (the back is not drawn; the terminals are put on the side opposite the filter, not verified)",
    "unverified": [
     "Body height excluding feet not in spec table; drawing label 179.5 [7-1/16]",
     "Which edge the 115.5 mm lens-axis label is measured from is not stated (front view is drawn with the feet at the top)",
@@ -31518,7 +31416,7 @@
      "turnYaw": 180,
      "exit": [
       0,
-      0.0,
+      0.0155,
       -0.46
      ]
     },
@@ -31536,25 +31434,8 @@
    "height": 0.2,
    "depth": 0.538,
    "mountX": 0,
-   "mountY": 0.1,
-   "frontCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "sideCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "topCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ]
+   "mountY": 0.1155,
+   "mesh": "pana-rz990"
   },
   "clearance": {
    "left": 0.5,
@@ -31571,7 +31452,7 @@
    "weightKg": 22.1,
    "size": "498 × 200 × 581 mm (498 x 200*7 x 581 mm (with supplied lens); *7 With legs at shortest position.)",
    "note": "1-chip DLP (17.0 mm / 0.67 in, 16:10)",
-   "geometry": "No 3D data published: a box of the sheet's case size",
+   "geometry": "No 3D data published: modelled from the sheet's drawing (the back is not drawn; the terminals are put on the side opposite the filter, not verified)",
    "unverified": [
     "Body height excluding feet not in spec table; drawing label 179.5 [7-1/16]",
     "Which edge the 115.5 mm lens-axis label is measured from is not stated (front view is drawn with the feet at the top)",
@@ -32001,7 +31882,7 @@
      "turnYaw": 180,
      "exit": [
       0,
-      0.0,
+      0.0155,
       -0.46
      ]
     },
@@ -32019,25 +31900,8 @@
    "height": 0.2,
    "depth": 0.538,
    "mountX": 0,
-   "mountY": 0.1,
-   "frontCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "sideCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "topCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ]
+   "mountY": 0.1155,
+   "mesh": "pana-rz990"
   },
   "clearance": {
    "left": 0.5,
@@ -32054,7 +31918,7 @@
    "weightKg": 21.3,
    "size": "498 × 200 × 538 mm (498 x 200*7 x 538 mm; *7 With legs at shortest position.)",
    "note": "1-chip DLP (17.0 mm / 0.67 in, 16:10)",
-   "geometry": "No 3D data published: a box of the sheet's case size",
+   "geometry": "No 3D data published: modelled from the sheet's drawing (the back is not drawn; the terminals are put on the side opposite the filter, not verified)",
    "unverified": [
     "Body height excluding feet not in spec table; drawing label 179.5 [7-1/16]",
     "Which edge the 115.5 mm lens-axis label is measured from is not stated (front view is drawn with the feet at the top)",
@@ -37441,7 +37305,7 @@
      ],
      "notes": [
       "1.6x manual zoom (F 1.6-1.9, f 15.31-24.64 mm), no lens shift: image bottom 0.081 m above the lens centre at 300 in",
-      "No 3D file: the body is a box of the sheet's size and the lens is modelled from the drawing in the spec file."
+      "No 3D file: the body and the lens are modelled from the drawing in the spec file."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/172296"
     },
@@ -37465,31 +37329,14 @@
    "depth": 0.255,
    "mountX": 0.063,
    "mountY": 0.047,
-   "frontCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "sideCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "topCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "feet": 0.008
+   "feet": 0.008,
+   "mesh": "pana-vw360"
   },
   "info": {
    "weightKg": 3.3,
    "size": "352 × 90 × 255 mm (352 x 98 x 279 mm (drawing: case 255 mm deep plus the lens, 90 mm high above 8 mm feet))",
    "note": "3LCD (transparent LCD panel x 3), lamp",
-   "geometry": "No 3D data published: a box of the sheet's case size",
+   "geometry": "No 3D data published: modelled from the sheet's drawing (one side is not drawn)",
    "unverified": [
     "No 3D data published: a box of the sheet's case size, lens position from the dimensions drawing",
     "Lamp projector (not laser): brightness falls as the lamp ages",
@@ -37529,7 +37376,7 @@
      ],
      "notes": [
       "1.6x manual zoom (F 1.6-1.9, f 15.31-24.64 mm), no lens shift: image bottom 0.457 m above the lens centre at 300 in (4:3)",
-      "No 3D file: the body is a box of the sheet's size and the lens is modelled from the drawing in the spec file."
+      "No 3D file: the body and the lens are modelled from the drawing in the spec file."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/172293"
     },
@@ -37553,31 +37400,14 @@
    "depth": 0.255,
    "mountX": 0.063,
    "mountY": 0.047,
-   "frontCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "sideCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "topCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "feet": 0.008
+   "feet": 0.008,
+   "mesh": "pana-vw360"
   },
   "info": {
    "weightKg": 3.3,
    "size": "352 × 90 × 255 mm (352 x 98 x 279 mm (drawing: case 255 mm deep plus the lens, 90 mm high above 8 mm feet))",
    "note": "3LCD (transparent LCD panel x 3), lamp",
-   "geometry": "No 3D data published: a box of the sheet's case size",
+   "geometry": "No 3D data published: modelled from the sheet's drawing (one side is not drawn)",
    "unverified": [
     "No 3D data published: a box of the sheet's case size, lens position from the dimensions drawing",
     "Lamp projector (not laser): brightness falls as the lamp ages",
@@ -38061,7 +37891,7 @@
      ],
      "notes": [
       "1.2x manual zoom, no lens shift: image bottom 0.653 m above the lens centre at 300 in (4:3)",
-      "No 3D file: the body is a box of the sheet's size and the lens is modelled from the drawing in the spec file."
+      "No 3D file: the body and the lens are modelled from the drawing in the spec file."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193502"
     },
@@ -38085,31 +37915,14 @@
    "depth": 0.25,
    "mountX": 0.0695,
    "mountY": 0.052,
-   "frontCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "sideCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "topCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "feet": 0.009
+   "feet": 0.009,
+   "mesh": "pana-lb426"
   },
   "info": {
    "weightKg": 2.9,
    "size": "335 × 87 × 250 mm (Width 335 mm, Height 96 mm, Depth 252 mm (drawing: case 250 mm deep, 87 mm high above 9 mm feet))",
    "note": "3LCD (transparent LCD panel x 3), lamp",
-   "geometry": "No 3D data published: a box of the sheet's case size",
+   "geometry": "No 3D data published: modelled from the sheet's drawing (one side is not drawn)",
    "unverified": [
     "No 3D data published: a box of the sheet's case size, lens position from the dimensions drawing",
     "Formula fitted by us to the printed distance table (rounded to 0.1 m): the beam start is approximate",
@@ -38149,7 +37962,7 @@
      ],
      "notes": [
       "1.2x manual zoom, no lens shift: image bottom 0.653 m above the lens centre at 300 in (4:3)",
-      "No 3D file: the body is a box of the sheet's size and the lens is modelled from the drawing in the spec file."
+      "No 3D file: the body and the lens are modelled from the drawing in the spec file."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193501"
     },
@@ -38173,31 +37986,14 @@
    "depth": 0.25,
    "mountX": 0.0695,
    "mountY": 0.052,
-   "frontCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "sideCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "topCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "feet": 0.009
+   "feet": 0.009,
+   "mesh": "pana-lb426"
   },
   "info": {
    "weightKg": 2.9,
    "size": "335 × 87 × 250 mm (Width 335 mm, Height 96 mm, Depth 252 mm (drawing: case 250 mm deep, 87 mm high above 9 mm feet))",
    "note": "3LCD (transparent LCD panel x 3), lamp",
-   "geometry": "No 3D data published: a box of the sheet's case size",
+   "geometry": "No 3D data published: modelled from the sheet's drawing (one side is not drawn)",
    "unverified": [
     "No 3D data published: a box of the sheet's case size, lens position from the dimensions drawing",
     "Formula fitted by us to the printed distance table (rounded to 0.1 m): the beam start is approximate",
@@ -38237,7 +38033,7 @@
      ],
      "notes": [
       "1.2x manual zoom, no lens shift: image bottom 0.653 m above the lens centre at 300 in (4:3)",
-      "No 3D file: the body is a box of the sheet's size and the lens is modelled from the drawing in the spec file."
+      "No 3D file: the body and the lens are modelled from the drawing in the spec file."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193500"
     },
@@ -38261,31 +38057,14 @@
    "depth": 0.25,
    "mountX": 0.0695,
    "mountY": 0.052,
-   "frontCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "sideCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "topCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "feet": 0.009
+   "feet": 0.009,
+   "mesh": "pana-lb426"
   },
   "info": {
    "weightKg": 2.9,
    "size": "335 × 87 × 250 mm (Width 335 mm, Height 96 mm, Depth 252 mm (drawing: case 250 mm deep, 87 mm high above 9 mm feet))",
    "note": "3LCD (transparent LCD panel x 3), lamp",
-   "geometry": "No 3D data published: a box of the sheet's case size",
+   "geometry": "No 3D data published: modelled from the sheet's drawing (one side is not drawn)",
    "unverified": [
     "No 3D data published: a box of the sheet's case size, lens position from the dimensions drawing",
     "Formula fitted by us to the printed distance table (rounded to 0.1 m): the beam start is approximate",
@@ -38325,7 +38104,7 @@
      ],
      "notes": [
       "1.2x manual zoom, no lens shift: image bottom 0.653 m above the lens centre at 300 in (4:3)",
-      "No 3D file: the body is a box of the sheet's size and the lens is modelled from the drawing in the spec file."
+      "No 3D file: the body and the lens are modelled from the drawing in the spec file."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193499"
     },
@@ -38349,31 +38128,14 @@
    "depth": 0.25,
    "mountX": 0.0695,
    "mountY": 0.052,
-   "frontCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "sideCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "topCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "feet": 0.009
+   "feet": 0.009,
+   "mesh": "pana-lb426"
   },
   "info": {
    "weightKg": 2.8,
    "size": "335 × 87 × 250 mm (Width 335 mm, Height 96 mm, Depth 252 mm (drawing: case 250 mm deep, 87 mm high above 9 mm feet))",
    "note": "3LCD (transparent LCD panel x 3), lamp",
-   "geometry": "No 3D data published: a box of the sheet's case size",
+   "geometry": "No 3D data published: modelled from the sheet's drawing (one side is not drawn)",
    "unverified": [
     "No 3D data published: a box of the sheet's case size, lens position from the dimensions drawing",
     "Formula fitted by us to the printed distance table (rounded to 0.1 m): the beam start is approximate",
@@ -38413,7 +38175,7 @@
      ],
      "notes": [
       "1.2x manual zoom, no lens shift: image bottom 0.272 m above the lens centre at 300 in",
-      "No 3D file: the body is a box of the sheet's size and the lens is modelled from the drawing in the spec file."
+      "No 3D file: the body and the lens are modelled from the drawing in the spec file."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193505"
     },
@@ -38437,31 +38199,14 @@
    "depth": 0.25,
    "mountX": 0.0695,
    "mountY": 0.052,
-   "frontCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "sideCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "topCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "feet": 0.009
+   "feet": 0.009,
+   "mesh": "pana-lb426"
   },
   "info": {
    "weightKg": 2.9,
    "size": "335 × 87 × 250 mm (Width 335 mm, Height 96 mm, Depth 252 mm (drawing: case 250 mm deep, 87 mm high above 9 mm feet))",
    "note": "3LCD (transparent LCD panel x 3), lamp",
-   "geometry": "No 3D data published: a box of the sheet's case size",
+   "geometry": "No 3D data published: modelled from the sheet's drawing (one side is not drawn)",
    "unverified": [
     "No 3D data published: a box of the sheet's case size, lens position from the dimensions drawing",
     "Formula fitted by us to the printed distance table (rounded to 0.1 m): the beam start is approximate",
@@ -38501,7 +38246,7 @@
      ],
      "notes": [
       "1.2x manual zoom, no lens shift: image bottom 0.272 m above the lens centre at 300 in",
-      "No 3D file: the body is a box of the sheet's size and the lens is modelled from the drawing in the spec file."
+      "No 3D file: the body and the lens are modelled from the drawing in the spec file."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193504"
     },
@@ -38525,31 +38270,14 @@
    "depth": 0.25,
    "mountX": 0.0695,
    "mountY": 0.052,
-   "frontCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "sideCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "topCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "feet": 0.009
+   "feet": 0.009,
+   "mesh": "pana-lb426"
   },
   "info": {
    "weightKg": 2.9,
    "size": "335 × 87 × 250 mm (Width 335 mm, Height 96 mm, Depth 252 mm (drawing: case 250 mm deep, 87 mm high above 9 mm feet))",
    "note": "3LCD (transparent LCD panel x 3), lamp",
-   "geometry": "No 3D data published: a box of the sheet's case size",
+   "geometry": "No 3D data published: modelled from the sheet's drawing (one side is not drawn)",
    "unverified": [
     "No 3D data published: a box of the sheet's case size, lens position from the dimensions drawing",
     "Formula fitted by us to the printed distance table (rounded to 0.1 m): the beam start is approximate",
@@ -38969,7 +38697,7 @@
      "notes": [
       "Short throw fixed lens, manual focus, no lens shift: image bottom 0.16 x image height above the lens centre (0.215 m at 100 in)",
       "Printed throw ratio 0.46:1; 0.483:1 here is the slope of the sheet's formula (from the beam start), which gives the right image size.",
-      "No 3D file: the body is a box of the sheet's size and the lens is modelled from the drawing in the spec file."
+      "No 3D file: the body and the lens are modelled from the drawing in the spec file."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193508"
     },
@@ -38993,123 +38721,14 @@
    "depth": 0.329,
    "mountX": 0.0685,
    "mountY": 0.053,
-   "frontCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "sideCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "topCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "front": [
-    [
-     0.1675,
-     0.0126
-    ],
-    [
-     0.155,
-     0.0252
-    ],
-    [
-     0.1321,
-     0.0305
-    ],
-    [
-     0.0988,
-     0.0588
-    ],
-    [
-     0.0884,
-     0.062
-    ],
-    [
-     0.0437,
-     0.062
-    ],
-    [
-     0.0333,
-     0.0588
-    ],
-    [
-     0.0052,
-     0.0294
-    ],
-    [
-     -0.0083,
-     0.0252
-    ],
-    [
-     -0.155,
-     0.0252
-    ],
-    [
-     -0.1675,
-     0.0126
-    ],
-    [
-     -0.1675,
-     -0.0494
-    ],
-    [
-     -0.155,
-     -0.062
-    ],
-    [
-     0.155,
-     -0.062
-    ],
-    [
-     0.1675,
-     -0.0494
-    ]
-   ],
-   "side": [
-    [
-     -0.1645,
-     -0.0189
-    ],
-    [
-     -0.1448,
-     -0.062
-    ],
-    [
-     0.1645,
-     -0.062
-    ],
-    [
-     0.1645,
-     0.0252
-    ],
-    [
-     -0.0067,
-     0.0252
-    ],
-    [
-     -0.1033,
-     0.0609
-    ],
-    [
-     -0.1282,
-     0.062
-    ]
-   ],
-   "feet": 0.01
+   "feet": 0.01,
+   "mesh": "pana-tw381"
   },
   "info": {
    "weightKg": 3.9,
    "size": "335 × 124 × 329 mm (Width 335 mm, Height 134 mm (with feet), Depth 329 mm (drawing: 124 mm without the 10 mm feet, lens hood included))",
    "note": "3LCD (transparent LCD panel x 3), lamp",
-   "geometry": "No 3D data published: outlines from the sheet's drawing",
+   "geometry": "No 3D data published: modelled from the sheet's drawing (one side is not drawn)",
    "unverified": [
     "No 3D data published: a box of the sheet's size (lens hood included), lens position from the dimensions drawing",
     "Formula from the sheet (\"Calculation of the projection distance\"); image offset from its table (H)",
@@ -39151,7 +38770,7 @@
      "notes": [
       "Short throw fixed lens, manual focus, no lens shift: image bottom 0.16 x image height above the lens centre (0.215 m at 100 in)",
       "Printed throw ratio 0.46:1; 0.483:1 here is the slope of the sheet's formula (from the beam start), which gives the right image size.",
-      "No 3D file: the body is a box of the sheet's size and the lens is modelled from the drawing in the spec file."
+      "No 3D file: the body and the lens are modelled from the drawing in the spec file."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193507"
     },
@@ -39175,123 +38794,14 @@
    "depth": 0.329,
    "mountX": 0.0685,
    "mountY": 0.053,
-   "frontCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "sideCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "topCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "front": [
-    [
-     0.1675,
-     0.0126
-    ],
-    [
-     0.155,
-     0.0252
-    ],
-    [
-     0.1321,
-     0.0305
-    ],
-    [
-     0.0988,
-     0.0588
-    ],
-    [
-     0.0884,
-     0.062
-    ],
-    [
-     0.0437,
-     0.062
-    ],
-    [
-     0.0333,
-     0.0588
-    ],
-    [
-     0.0052,
-     0.0294
-    ],
-    [
-     -0.0083,
-     0.0252
-    ],
-    [
-     -0.155,
-     0.0252
-    ],
-    [
-     -0.1675,
-     0.0126
-    ],
-    [
-     -0.1675,
-     -0.0494
-    ],
-    [
-     -0.155,
-     -0.062
-    ],
-    [
-     0.155,
-     -0.062
-    ],
-    [
-     0.1675,
-     -0.0494
-    ]
-   ],
-   "side": [
-    [
-     -0.1645,
-     -0.0189
-    ],
-    [
-     -0.1448,
-     -0.062
-    ],
-    [
-     0.1645,
-     -0.062
-    ],
-    [
-     0.1645,
-     0.0252
-    ],
-    [
-     -0.0067,
-     0.0252
-    ],
-    [
-     -0.1033,
-     0.0609
-    ],
-    [
-     -0.1282,
-     0.062
-    ]
-   ],
-   "feet": 0.01
+   "feet": 0.01,
+   "mesh": "pana-tw381"
   },
   "info": {
    "weightKg": 3.9,
    "size": "335 × 124 × 329 mm (Width 335 mm, Height 134 mm (with feet), Depth 329 mm (drawing: 124 mm without the 10 mm feet, lens hood included))",
    "note": "3LCD (transparent LCD panel x 3), lamp",
-   "geometry": "No 3D data published: outlines from the sheet's drawing",
+   "geometry": "No 3D data published: modelled from the sheet's drawing (one side is not drawn)",
    "unverified": [
     "No 3D data published: a box of the sheet's size (lens hood included), lens position from the dimensions drawing",
     "Formula from the sheet (\"Calculation of the projection distance\"); image offset from its table (H)",
@@ -39333,7 +38843,7 @@
      "notes": [
       "Short throw fixed lens, manual focus, no lens shift: image bottom 0.05 x image height above the lens centre (0.076 m at 100 in)",
       "Printed throw ratio 0.46:1; 0.482:1 here is the slope of the sheet's formula (from the beam start), which gives the right image size.",
-      "No 3D file: the body is a box of the sheet's size and the lens is modelled from the drawing in the spec file."
+      "No 3D file: the body and the lens are modelled from the drawing in the spec file."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193511"
     },
@@ -39357,123 +38867,14 @@
    "depth": 0.329,
    "mountX": 0.0685,
    "mountY": 0.053,
-   "frontCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "sideCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "topCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "front": [
-    [
-     0.1675,
-     0.0126
-    ],
-    [
-     0.155,
-     0.0252
-    ],
-    [
-     0.1321,
-     0.0305
-    ],
-    [
-     0.0988,
-     0.0588
-    ],
-    [
-     0.0884,
-     0.062
-    ],
-    [
-     0.0437,
-     0.062
-    ],
-    [
-     0.0333,
-     0.0588
-    ],
-    [
-     0.0052,
-     0.0294
-    ],
-    [
-     -0.0083,
-     0.0252
-    ],
-    [
-     -0.155,
-     0.0252
-    ],
-    [
-     -0.1675,
-     0.0126
-    ],
-    [
-     -0.1675,
-     -0.0494
-    ],
-    [
-     -0.155,
-     -0.062
-    ],
-    [
-     0.155,
-     -0.062
-    ],
-    [
-     0.1675,
-     -0.0494
-    ]
-   ],
-   "side": [
-    [
-     -0.1645,
-     -0.0189
-    ],
-    [
-     -0.1448,
-     -0.062
-    ],
-    [
-     0.1645,
-     -0.062
-    ],
-    [
-     0.1645,
-     0.0252
-    ],
-    [
-     -0.0067,
-     0.0252
-    ],
-    [
-     -0.1033,
-     0.0609
-    ],
-    [
-     -0.1282,
-     0.062
-    ]
-   ],
-   "feet": 0.01
+   "feet": 0.01,
+   "mesh": "pana-tw381"
   },
   "info": {
    "weightKg": 3.9,
    "size": "335 × 124 × 329 mm (Width 335 mm, Height 134 mm (with feet), Depth 329 mm (drawing: 124 mm without the 10 mm feet, lens hood included))",
    "note": "3LCD (transparent LCD panel x 3), lamp",
-   "geometry": "No 3D data published: outlines from the sheet's drawing",
+   "geometry": "No 3D data published: modelled from the sheet's drawing (one side is not drawn)",
    "unverified": [
     "No 3D data published: a box of the sheet's size (lens hood included), lens position from the dimensions drawing",
     "Formula from the sheet (\"Calculation of the projection distance\"); image offset from its table (H)",
@@ -39515,7 +38916,7 @@
      "notes": [
       "Short throw fixed lens, manual focus, no lens shift: image bottom 0.05 x image height above the lens centre (0.076 m at 100 in)",
       "Printed throw ratio 0.46:1; 0.482:1 here is the slope of the sheet's formula (from the beam start), which gives the right image size.",
-      "No 3D file: the body is a box of the sheet's size and the lens is modelled from the drawing in the spec file."
+      "No 3D file: the body and the lens are modelled from the drawing in the spec file."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193510"
     },
@@ -39539,123 +38940,14 @@
    "depth": 0.329,
    "mountX": 0.0685,
    "mountY": 0.053,
-   "frontCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "sideCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "topCuts": [
-    0.01,
-    0.01,
-    0.01,
-    0.01
-   ],
-   "front": [
-    [
-     0.1675,
-     0.0126
-    ],
-    [
-     0.155,
-     0.0252
-    ],
-    [
-     0.1321,
-     0.0305
-    ],
-    [
-     0.0988,
-     0.0588
-    ],
-    [
-     0.0884,
-     0.062
-    ],
-    [
-     0.0437,
-     0.062
-    ],
-    [
-     0.0333,
-     0.0588
-    ],
-    [
-     0.0052,
-     0.0294
-    ],
-    [
-     -0.0083,
-     0.0252
-    ],
-    [
-     -0.155,
-     0.0252
-    ],
-    [
-     -0.1675,
-     0.0126
-    ],
-    [
-     -0.1675,
-     -0.0494
-    ],
-    [
-     -0.155,
-     -0.062
-    ],
-    [
-     0.155,
-     -0.062
-    ],
-    [
-     0.1675,
-     -0.0494
-    ]
-   ],
-   "side": [
-    [
-     -0.1645,
-     -0.0189
-    ],
-    [
-     -0.1448,
-     -0.062
-    ],
-    [
-     0.1645,
-     -0.062
-    ],
-    [
-     0.1645,
-     0.0252
-    ],
-    [
-     -0.0067,
-     0.0252
-    ],
-    [
-     -0.1033,
-     0.0609
-    ],
-    [
-     -0.1282,
-     0.062
-    ]
-   ],
-   "feet": 0.01
+   "feet": 0.01,
+   "mesh": "pana-tw381"
   },
   "info": {
    "weightKg": 3.9,
    "size": "335 × 124 × 329 mm (Width 335 mm, Height 134 mm (with feet), Depth 329 mm (drawing: 124 mm without the 10 mm feet, lens hood included))",
    "note": "3LCD (transparent LCD panel x 3), lamp",
-   "geometry": "No 3D data published: outlines from the sheet's drawing",
+   "geometry": "No 3D data published: modelled from the sheet's drawing (one side is not drawn)",
    "unverified": [
     "No 3D data published: a box of the sheet's size (lens hood included), lens position from the dimensions drawing",
     "Formula from the sheet (\"Calculation of the projection distance\"); image offset from its table (H)",

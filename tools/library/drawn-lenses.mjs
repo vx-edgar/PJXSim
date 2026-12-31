@@ -1,10 +1,11 @@
 // Lenses Panasonic publishes no 3D file for, modelled from the dimension drawings in their spec files (mm). Lengths that
 // are not printed are measured on the drawing. Adds them to public/library/panasonic-meshes.json next to the CAD ones.
 // Lens frame: origin on the axis at the lens front, z back into the projector, y up, x right seen from behind.
-// Run: node tools/library/drawn-lenses.mjs, then build-panasonic-library.py.
+// Run: node tools/library/drawn-lenses.mjs, then mesh-pack.mjs on that file and build-panasonic-library.py.
 import fs from 'fs';
+import { unpack as plain } from './mesh-pack.mjs';
 
-const FILE = new URL('../../public/library/panasonic-meshes.json', import.meta.url), Q = 0.00025, N = 48;
+const FILE = new URL('../../public/library/panasonic-meshes.json', import.meta.url), Q = 0.00005, N = 96;
 const all = JSON.parse(fs.readFileSync(FILE, 'utf8'));
 const mesh = () => ({ p: [], i: [] });
 const join = (...ms) => ms.reduce((o, m) => { const n = o.p.length; o.p.push(...m.p); o.i.push(...m.i.map((k) => k + n)); return o; }, mesh());
@@ -24,7 +25,7 @@ function turned(profile) {
 const glass = (r, z0, z1) => [0, 0.25, 0.5, 0.75, 1].map((t) => [Math.max(0.05, r * t), z0 + (z1 - z0) * t * t]);
 
 const unpack = (key) => {
-  const m = all.meshes[key], b = (s) => { const x = Buffer.from(s, 'base64'); return x.buffer.slice(x.byteOffset, x.byteOffset + x.length); };
+  const m = plain(all.meshes[key]), b = (s) => { const x = Buffer.from(s, 'base64'); return x.buffer.slice(x.byteOffset, x.byteOffset + x.length); };
   const q = new Int16Array(b(m.p)), i = m.i32 ? new Uint32Array(b(m.i)) : new Uint16Array(b(m.i)), p = [];
   for (let k = 0; k < q.length; k += 3) p.push([q[k], q[k + 1], q[k + 2]].map((v) => v * m.q * 1000));
   return { p, i: [...i] };
@@ -71,12 +72,4 @@ save('pana-lens-c1t900', tele(55));
 save('pana-lens-vw360', turned([...glass(30, 5, 10), [32, 3], [35.5, 0], [37, 0], [37.5, 1], [37.5, 7], [38.5, 9], [38.5, 34]]));
 // PT-LB426 / LW376 series: rings round a small glass, level with the case front but for a 2 mm collar.
 save('pana-lens-lb426', turned([...glass(14, 0.6, 1.4), [15, 0.6], [17, 0.6], [17.5, 1.4], [22, 1.4], [22.5, 0.6], [24, 0.6], [25, 1.4], [35, 0.4], [36, 0], [38.5, 0], [39, 0.5], [39, 8]]));
-// PT-TW381R / TX440 series: a window in the sloped face of the hood with the top half of a big round glass in it.
-{
-  const slope = (y) => (y + 10.5) * 0.449 - 1; // the hood's face in the side view, 1 mm in front of it
-  const win = [[-67, 0], [-60, 24], [-48, 46], [-30, 62], [30, 62], [51, 40], [62, 16], [67, 0]].map(([x, y]) => [x, y, slope(y)]);
-  const face = { p: [[0, 0, slope(0)], ...win], i: win.slice(1).flatMap((_, k) => [0, k + 2, k + 1]) };
-  const dome = turned(glass(42, 2, 16));
-  save('pana-lens-tw381', join(face, map(dome, ([x, y, z]) => [x, Math.max(0, y), z])));
-}
 fs.writeFileSync(FILE, JSON.stringify(all));
