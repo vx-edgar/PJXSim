@@ -7,7 +7,7 @@ There are six tabs. Each row shows its name and what it is set to; press it to o
 | Tab | What is in it |
 |---|---|
 | **Look** | Interface size, window style, accent colour, dimension colour, scene background, coverage look, map colours |
-| **View** | Projector beams, fast view, plain bodies while moving, renderer |
+| **View** | Projector beams, fast view, plain bodies while moving, floor grid, renderer |
 | **Working** | Units, snapping, autosave, inspector sections |
 | **Shortcuts** | The key of every button |
 | **Sharing** | Shared folder, access codes, Claude connector |
@@ -119,6 +119,14 @@ The web version on a computer is always Classic and does not have this setting. 
 **What it is for:** seeing dark projectors and models better, or a view as dark as the venue.
 
 **How to use it:** open **Look › Scene background** and drag from **Dark** to **Bright**. The floor grid follows. **Use default** goes back to 10 %. Pictures in reports and share previews have the same background. It adds no light: lux and nits stay the same.
+
+## Floor grid
+
+**What it is for:** reading distances off the floor in the steps you work in, on a floor as big as your venue.
+
+**How to use it:** open **View › Floor grid** and type the **Square size** and the **Total size**, in the unit you chose under Units. PJxSim comes with squares of 1 m on a grid of 60 m. The middle of the grid stays at 0, 0, and it has whole squares only: the line below the fields says how big it is drawn. Right-click a field for the default. Reports and share previews show the same grid; **Grid** (G) hides it.
+
+![Floor grid](img/28-floor-grid.jpg)
 
 ## Map colours
 

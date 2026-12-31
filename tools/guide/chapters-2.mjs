@@ -432,6 +432,7 @@ export default {
   '27': async () => { const s = await town(); await (await s.file('Export 3D')).click(); await s.wait(); await s.shot('27-export', { clip: [s.tool('File'), '.menu-list'], pad: 10 }); },
   '28': async () => {
     const s = await town({ width: 1600, height: 1300 }); await s.tool('Settings').click(); await s.wait(); await s.shot('28-settings', { clip: DIALOG });
+    await s.page.getByRole('tab', { name: 'View', exact: true }).click(); await s.page.locator('#set-top-grid').click(); await s.wait(); await s.shot('28-floor-grid', { clip: DIALOG });
     await s.page.getByRole('tab', { name: 'Working' }).click(); await s.page.locator('#set-top-inspector').click(); await s.wait(); await s.shot('28-inspector', { clip: DIALOG });
     await s.page.getByRole('tab', { name: 'Shortcuts' }).click(); await s.page.locator('.set-top').first().click(); await s.page.getByRole('button', { name: /^Move: / }).click(); await s.page.keyboard.press('r'); await s.wait(); await s.shot('28-shortcuts', { clip: DIALOG });
     await s.page.getByRole('tab', { name: 'About' }).click(); await s.page.locator('#set-top-licenses').click(); await s.page.getByText('three-mesh-bvh').click(); await s.wait(); await s.shot('28-licenses', { clip: DIALOG });

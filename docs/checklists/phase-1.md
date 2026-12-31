@@ -1065,3 +1065,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Press **Front**, then **Back**, **Left** and **Right** on the view cube: the grid stands upright behind the scene, and its brighter line is the floor.
 - [ ] Press **Top**, **ISO** and **3D**: the grid lies on the floor as before. **G** hides it in every view.
+## Floor grid size (31 December)
+
+- [ ] **Settings › View › Floor grid**: type 500 in **Square size** and 20000 in **Total size** (mm). The floor changes at once, and stays after a restart.
+- [ ] Right-click each field: back to 1000 and 60000.

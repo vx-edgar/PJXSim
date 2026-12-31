@@ -7,8 +7,9 @@ import { registerHelp } from './help';
 import { IconChevron, IconClose, IconEye, IconGrip, IconRuler } from './icons';
 import { IconAbout, IconKeys, IconLook, IconShare } from './section-icons';
 import { KIND_NAMES, dragProps, kindOf, resetSections, sectionName, sectionOrder, setStartsOpen, startsOpen, type Kind } from './sections';
-import { LENGTH_UNITS, lenFactor, lenLabel } from '../core/length';
+import { LENGTH_UNITS, fmtLen, lenFactor, lenLabel } from '../core/length';
 import { LOOK_NAMES, lookCss, RAMP_NAMES, rampBar } from '../analysis/looks';
+import { floorGrid } from '../model/floor-grid';
 import { SIZES, type UiSize } from '../core/view-prefs';
 import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -45,11 +46,11 @@ const gpuName = () => {
 };
 
 // The tabs, in order, and the rows help shows for each. A new row needs a Row in its tab below and a line in ROW_TIPS.
-const TABS = [['look', 'Look', 'Size, colours and the coverage look', IconLook], ['view', 'View', 'Beams, speed and renderer of the 3D view', IconEye], ['working', 'Working', 'Units, snapping, autosave and the inspector', IconRuler],
+const TABS = [['look', 'Look', 'Size, colours and the coverage look', IconLook], ['view', 'View', 'Beams, floor grid, speed and renderer of the 3D view', IconEye], ['working', 'Working', 'Units, snapping, autosave and the inspector', IconRuler],
   ['shortcuts', 'Shortcuts', 'The key of every button', IconKeys],
   ['sharing', 'Sharing', 'Shared folder, access codes and Claude', IconShare], ['about', 'About', 'Version, licenses and reset', IconAbout]] as const;
 for (const [id, name, tip] of TABS) registerHelp(`settings.tab.${id}`, { name, tip });
-const ROW_TIPS = { size: 'How big the text, buttons and panels are', window: 'Classic, or the look of a Mac or Windows 11 app', accent: 'The colour of what is on', dimension: 'The colour of new dimensions', stage: 'How dark or bright the 3D view is behind the scene', coverage: 'How Coverage paints the light', ramp: 'The colours of Brightness and Pixels', renderer: 'How the 3D view is drawn', units: 'Lengths in fields and readouts', snapping: 'Snap steps new projects start with', autosave: 'Save the project by itself',
+const ROW_TIPS = { size: 'How big the text, buttons and panels are', window: 'Classic, or the look of a Mac or Windows 11 app', accent: 'The colour of what is on', dimension: 'The colour of new dimensions', stage: 'How dark or bright the 3D view is behind the scene', coverage: 'How Coverage paints the light', ramp: 'The colours of Brightness and Pixels', grid: 'Size of the squares and of the whole grid', renderer: 'How the 3D view is drawn', units: 'Lengths in fields and readouts', snapping: 'Snap steps new projects start with', autosave: 'Save the project by itself',
   inspector: 'Order of the inspector sections', drive: 'Projects on Google Drive, on every device', access: 'Who may use PJxSim', claude: 'Let Claude operate PJxSim', version: 'Look for a newer version', licenses: 'The open source parts PJxSim is made with', reset: 'Back to the built-in settings' };
 for (const [id, tip] of Object.entries(ROW_TIPS)) registerHelp(`settings.row.${id}`, { tip });
 const ACCENTS = [['Red', ACCENT], ['Orange', '#ff9500'], ['Yellow', '#ffd60a'], ['Green', '#34c759'], ['Cyan', '#32ade6'], ['Blue', '#4f8bff'], ['Purple', '#a78bfa'], ['Pink', '#ff5fa2'], ['Grey', '#b0b0b0']] as const;
@@ -118,6 +119,18 @@ function Look() {
   </>;
 }
 
+registerHelp('settings.gridCell', { name: 'Square size', tip: 'How wide one square of the floor grid is', desc: 'Pick what you measure in, such as 500 mm or 1 m. The lines count from 0, 0, so a line always runs through the middle.' });
+registerHelp('settings.gridSize', { name: 'Total size', tip: 'How wide the whole floor grid is', desc: 'From edge to edge, in both directions, with 0, 0 in the middle. The grid has whole squares, so it can end a little wider or narrower; the line below says how big it is drawn.' });
+function FloorGrid() {
+  const d = defaults.value, k = lenFactor(), inch = d.units === 'in', g = floorGrid(d.gridCell, d.gridSize), start = factory();
+  const field = (id: 'gridCell' | 'gridSize', name: string, step: number) => <label class="f set-row" data-help={`settings.${id}`}><span>{name} <i>{lenLabel()}</i></span><input class="field" type="number" step="any" data-steps={step} data-reset={+(start[id] * k).toFixed(4)} min="0" aria-label={name} data-help={`settings.${id}`} value={+(d[id] * k).toFixed(4)}
+    onChange={(e) => { const v = +e.currentTarget.value / k; if (v > 0) set({ [id]: v }); else e.currentTarget.value = String(+(d[id] * k).toFixed(4)); }} /></label>;
+  return <>
+    {field('gridCell', 'Square size', inch ? 1 : 0.1 * k)}{field('gridSize', 'Total size', inch ? 12 : k)}
+    <Note>Drawn now: {g.squares} × {g.squares} squares, {fmtLen(g.size)} wide. Used in every project, and in the pictures of reports and share previews.</Note>
+  </>;
+}
+
 const RENDERERS = [['webgl', 'WebGL (classic)'], ['webgpu', 'WebGPU (beta)']] as const;
 function View() {
   const d = defaults.value;
@@ -125,6 +138,7 @@ function View() {
     <Switch label="Projector beams" on={d.beams} set={(beams) => set({ beams })} />
     <Switch label="Fast view" on={d.fastView} set={(fastView) => set({ fastView })} />
     <Switch label="Plain projector bodies while moving" on={d.quickBodies} set={(quickBodies) => set({ quickBodies })} />
+    <Row id="grid" name="Floor grid" value={`${fmtLen(d.gridCell)} squares`}><FloorGrid /></Row>
     <Row id="renderer" name="Renderer" value={nameOf(RENDERERS, d.renderer)}>
       <Choose label="Renderer" list={RENDERERS} on={d.renderer} set={(renderer) => set({ renderer })} />
       {d.renderer !== ((app.vp.renderer as any).isWebGPURenderer ? 'webgpu' : 'webgl') && <button class="set-row" onClick={() => location.reload()}>Restart the 3D view now</button>}

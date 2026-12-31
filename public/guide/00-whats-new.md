@@ -26,6 +26,7 @@
 - **Stronger handle colours:** the Move, Rotate and Scale handles are a deeper red, green and blue, and the one you hold turns bright. See [Move, Rotate and Scale](06-moving.md).
 - **Draw a marquee on the iPad:** press the arrow, **Select only**, and drag the Pencil or a finger over what you want. To the right takes what is all inside, to the left whatever it touches. Press it again to turn the view. See [Draw a marquee](05-selecting.md#draw-a-marquee-on-an-ipad).
 - **An upright grid in the side views:** in **Front**, **Back**, **Left** and **Right**, the grid now stands behind the scene, so you read heights and widths off it. See [The view bar](04-moving-around.md#the-view-bar).
+- **Floor grid in your size:** set how big one square is, and the whole grid, under **Settings › View › Floor grid**. See [Floor grid](28-settings.md#floor-grid).
 - **Barco TLD+ throws match Barco's calculator:** seven zooms, from the TLD+ 0.8-1.16 to the 7.5-11.2, now include the 0.11 to 0.58 m that Barco adds to every distance. In a saved project, pick the lens again to get it. See [The projector library](13-adding-projectors.md#the-projector-library).
 - **See what you are about to select:** with the **Select** tool (**V**), what is under the mouse gets a white border, dashed when it is locked. Inside a group or model, only the part you point at lights up. What you click turns **amber**, instead of blue. See [See what a click will pick](05-selecting.md#see-what-a-click-will-pick).
 

@@ -56,7 +56,7 @@ On an iPad or tablet everything stands in one rail under the cube. The first two
 ![The view bar](img/04-viewbar.jpg)
 
 1. **Camera:** the layout, **Perspective** (3D), **Top**, **Front**, **Side**, **Through lens**, **From seat** and **Saved views**. The flat views read like a plan or an elevation. On a laptop screen they are on the view cube.
-2. **What shows:** **Grid** (G), the 1 m floor grid, which stands upright behind the scene in **Front**, **Back**, **Left** and **Right**, **Ruler**, **Beams** (B) and **Scale**.
+2. **What shows:** **Grid** (G), the floor grid ([its size](28-settings.md#floor-grid) is in Settings), which stands upright behind the scene in **Front**, **Back**, **Left** and **Right**, **Ruler**, **Beams** (B) and **Scale**.
 3. **How it is drawn:** **X-ray**, **Boxy** and **Simplify**.
 4. **Analysis:** the [analysis modes](18-analysis.md).
 
