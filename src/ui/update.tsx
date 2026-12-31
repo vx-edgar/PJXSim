@@ -10,17 +10,18 @@ declare const __BUILD__: { version: string; at: number }; // from vite.config.ts
 export const updateState = signal(''), version = signal('');
 const found = signal<Update | null>(null); // a newer build, waiting for a press
 const busy = () => updateState.value.endsWith('…');
+const named = (v: string) => `${v} Beta`; // only for people (Edgar: beta until his first major release): builds, tags and the updater keep the plain number
 // "pre-release" comes from latest.json (ticked when the build is started: .github/workflows/desktop.yml)
-const label = (u: Update) => `${u.version}${u.rawJson?.prerelease ? ' (pre-release)' : ''}`;
+const label = (u: Update) => `${named(u.version)}${u.rawJson?.prerelease ? ' (pre-release)' : ''}`;
 
 const NO_ANSWER = 'Could not look for updates. Check your internet connection, or try again later.';
 async function look() {
   const { check } = await import('@tauri-apps/plugin-updater');
   found.value = await check();
 }
-if (!isDesktop) version.value = `${__BUILD__.version} (web, ${new Date(__BUILD__.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })})`; // the web is updated more often than the number
+if (!isDesktop) version.value = `${named(__BUILD__.version)} (web, ${new Date(__BUILD__.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })})`; // the web is updated more often than the number
 else {
-  void import('@tauri-apps/api/app').then((m) => m.getVersion()).then((v) => { version.value = v; });
+  void import('@tauri-apps/api/app').then((m) => m.getVersion()).then((v) => { version.value = named(v); });
   const quietly = () => { if (!busy() && !found.value) look().catch(() => {}); }; // offline is fine: Check for updates says why
   quietly();
   setInterval(quietly, 4 * 3600_000);

@@ -45,11 +45,15 @@ const files = new Map<string, Promise<void>>(), reading = new Set<string>();
 function ask(key: string) {
   const f = FILES[key.split('-')[0]];
   if (!f || packed.has(key) || !onDevice.peek().has(f)) return;
-  if (!files.has(f)) { reading.add(f); files.set(f, (async () => {
-    try { await addMeshes(await read(f)); } catch (e) { console.warn('library meshes', f, e); } // the boxes still work
-    reading.delete(f); meshesIn.value++;
+  return readOnce(f, async () => addMeshes(await read(f)));
+}
+// Reads something the shapes need, the first time it is asked for; `meshesIn` then has them drawn again.
+export function readOnce(name: string, load: () => Promise<void>) {
+  if (!files.has(name)) { reading.add(name); files.set(name, (async () => {
+    try { await load(); } catch (e) { console.warn('library meshes', name, e); } // the boxes still work
+    reading.delete(name); meshesIn.value++;
   })()); }
-  return files.get(f);
+  return files.get(name);
 }
 export const meshesReading = () => [...reading].map((f) => files.get(f)!); // the files on their way
 

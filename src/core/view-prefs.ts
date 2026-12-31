@@ -1,6 +1,7 @@
 // View preferences from the Settings page (kept in this browser, not in the project).
 import { signal } from '@preact/signals';
-import { CONTRAST_RANGE } from '../model/photometry';
+import type { Settings } from '../model/types';
+import { nitsFromLux } from '../model/photometry';
 import { ROOT_PX } from './root-px';
 import type { LookId, RampId } from '../analysis/looks';
 
@@ -10,18 +11,21 @@ export const uiScale = signal(1); // Settings › Interface size
 export const rem = (px: number) => `${px / ROOT_PX}rem`; // a size set in code that grows with the interface, as the lengths in style.css do (tools/css-rem.ts)
 export const showBeams = signal(true); // off: only the selected projector's beam lines are drawn
 export const beamInfo = signal(true); // off: a selected projector's beam shows no values (sizes, throw, lux)
-// Auto legend range, fitted to the lit surfaces by the legend (not saved: it follows the scene)
-export const autoFit = signal<Partial<Record<'pixels' | 'brightness', [number, number]>>>({});
-export const rangeFor = (s: { ranges: Record<'pixels' | 'brightness', [number, number]>; autoRange?: boolean; brightnessUnit: string }, key: 'pixels' | 'brightness') =>
-  key === 'brightness' && s.brightnessUnit === 'contrast' ? CONTRAST_RANGE : (s.autoRange !== false && autoFit.value[key]) || s.ranges[key];
+export const rangeFor = (s: Pick<Settings, 'ranges' | 'pixelUnit' | 'brightnessUnit'>, key: 'pixels' | 'brightness'): [number, number] => {
+  if (key === 'pixels') return s.ranges[s.pixelUnit === 'px/m' ? 'density' : 'pixels'];
+  const [lo, hi] = s.ranges[s.brightnessUnit === 'contrast' ? 'contrast' : 'brightness'];
+  return s.brightnessUnit === 'nits' ? [nitsFromLux(lo), nitsFromLux(hi)] : [lo, hi];
+};
 export const solo = signal<string | null>(null); // id of the only projector that shines (an effector copy has its own id): a viewing aid: not saved, and the report ignores it
 export const GUIDE_COLOR = '#f2f2f2'; // tape guides with no colour of their own
 export const measureColor = signal('#c6ff00'); // dimensions with no colour of their own
 export const coverageLook = signal<LookId>('aurora'); // how Coverage paints the light (analysis/looks.ts)
+export const gridCell = signal(1), gridSize = signal(60); // floor grid: one square and the whole, in metres (model/floor-grid.ts)
 export const backdrop = signal(10); // the background of the 3D view, % from black to white; the grid follows (scene/viewport.ts)
 export const mapRamp = signal<RampId>('rainbow'); // the colours of Pixels and Brightness (RAMPS in analysis/looks.ts)
 export const structureWire = signal(false); // the X-ray button: truss, scaffold and projector bodies as lines, surfaces see-through with their edges; shadows stay
 export const shadowsOn = signal(false); // stripes where the light is blocked, in the 3D view; off: those places stay plain, never lit. Not saved: off again with every project opened (store.ts). Reports and exported pictures always have them
+export const dimensionsOn = signal(true); // dimensions in the 3D view, all at once; one hidden in the Scene list stays hidden either way. Not saved: on again with every project opened (store.ts). Guides stay. Reports, shares and exported pictures always have them
 export const proxyBodies = signal(false); // library projectors drawn as a plain box + lens of the same size: fast to move and orbit
 export type PaneLook = { beams: boolean; proxy: boolean; wire: boolean }; // split view: each view has its own (scene/viewport.ts), painted on just before it is drawn
 export const splitView = signal(false);

@@ -26,6 +26,7 @@ On a Mac, use **⌘** for Ctrl and **⌥** for Alt.
 | +, - | Zoom in, out |
 | W A S D | Fly (Shift: faster) |
 | G | Floor grid |
+| Alt/⌥ D | Dimensions |
 | B | Beams |
 | X | X-ray |
 | ⇧ V | Save the current view |

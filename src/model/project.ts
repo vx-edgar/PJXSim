@@ -1,4 +1,5 @@
 // Factories for project data. Surface params are metres; angleDeg (curved arc, dome slice) is degrees.
+import { BRIGHT_MAX, PIXEL_MAX } from './photometry';
 import type { Layer, Project, Seat, Surface, SurfaceKind, Vec3 } from './types';
 import { newId } from '../core/ids';
 import { resolveScene } from './scene';
@@ -56,7 +57,7 @@ export function emptyProject(): Project {
     layers: [layer], activeLayerId: layer.id,
     settings: {
       mode: 'coverage', pixelUnit: 'mm', brightnessUnit: 'lux',
-      ranges: { pixels: [0, 6], brightness: [0, 1500] }, efficiency: 1,
+      ranges: { pixels: [0, PIXEL_MAX.mm], density: [0, PIXEL_MAX.density], brightness: [0, BRIGHT_MAX.lux], contrast: [0, BRIGHT_MAX.contrast] }, efficiency: 1,
       snap: { on: true, move: 0.1, rotateDeg: 15 }, acuitySeatId: null, steps: 8,
     },
     assets: {}, sprinkles: {},

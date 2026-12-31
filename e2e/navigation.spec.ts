@@ -45,6 +45,21 @@ test('W A S D fly the camera, G hides the grid, middle mouse pans', async ({ pag
   expect(d(t0, (await cam(page)).target)).toBeGreaterThan(0.2);
 });
 
+test('the grid stands upright, behind everything, only in the straight side views', async ({ page }) => {
+  await freshPreset(page);
+  // Which way the grid faces, and how far behind the middle of the scene it is, as last drawn.
+  const drawn = (view: string) => page.evaluate((v) => {
+    const { vp } = (window as any).__pjx.app; vp.setView(v); vp.screenshot();
+    const grid = vp.scene.children.find((o: any) => o.type === 'GridHelper'), e = grid.matrixWorld.elements, c = vp.camera.matrixWorld.elements, t = vp.orbit.target.toArray();
+    return { faces: [4, 5, 6].map((i) => Math.abs(Math.round(e[i]))).join(''), behind: [0, 1, 2].reduce((s, i) => s + (t[i] - e[12 + i]) * c[8 + i], 0) };
+  }, view);
+  for (const [views, faces] of [[['front', 'back'], '001'], [['side', 'left'], '100']] as const) for (const v of views) {
+    const g = await drawn(v);
+    expect(g.faces, v).toBe(faces); expect(g.behind, v).toBeGreaterThan(100);
+  }
+  for (const v of ['top', 'bottom', 'iso', 'persp']) expect((await drawn(v)).faces, v).toBe('010');
+});
+
 test('trackpad: two-finger scroll pans, pinch zooms', async ({ page }) => {
   await freshPreset(page);
   const c = await viewportCentre(page);

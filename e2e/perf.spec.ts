@@ -10,8 +10,8 @@ test('dragging one of 16 projectors redraws one shadow layer per frame, all of t
     app.store.commit('spread', (d: any) => d.projectors.forEach((p: any, i: number) => { p.position = [-8 + i, 1.5, 8]; }));
     await app.vp.sync.whenDrawn(); await new Promise((res) => setTimeout(res, 800)); // a 3D shape that arrives during the drag redraws every layer
     const R = app.vp.renderer, orig = R.render.bind(R);
-    let layers = 0;
-    R.render = (s: any, c: any) => { if (R.getRenderTarget()) layers++; orig(s, c); };
+    let layers = 0; // of the shadow maps, not the small picture of the outline
+    R.render = (s: any, c: any) => { if (R.getRenderTarget()?.depth > 1) layers++; orig(s, c); };
     const frame = () => new Promise((res) => requestAnimationFrame(() => res(null)));
     for (let i = 0; i < 10; i++) { app.store.commit('Move', (d: any) => { d.projectors[0].position[0] += 0.05; }, { merge: 'perf' }); await frame(); await frame(); }
     const during = layers;
@@ -105,8 +105,8 @@ test('moving a small surface redraws only the projectors that see it', async ({ 
     });
     await new Promise((res) => setTimeout(res, 1500));
     const R = app.vp.renderer, orig = R.render.bind(R), sync = app.vp.sync;
-    let layers = 0;
-    R.render = (s: any, c: any) => { if (R.getRenderTarget()) layers++; orig(s, c); };
+    let layers = 0; // of the shadow maps, not the small picture of the outline
+    R.render = (s: any, c: any) => { if (R.getRenderTarget()?.depth > 1) layers++; orig(s, c); };
     app.store.commit('Move', (d: any) => { d.surfaces.find((s: any) => s.id === 'probe-wall').position[0] += 0.1; });
     sync.beforeRender(null);
     const n = layers; R.render = orig;

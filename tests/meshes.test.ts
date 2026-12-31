@@ -28,6 +28,13 @@ describe('library meshes', () => {
     expect(onDevice.value.has('christie')).toBe(true);
     vi.stubGlobal('fetch', undefined);
   });
+  it('your own projector is a plain box until the part that cuts its corners is read, and then has them', async () => {
+    const h = { body: { width: 0.5, height: 0.2, depth: 0.6, mountX: 0, mountY: 0.1, frontCuts: [0.05, 0.05, 0.05, 0.05] } } as any, before = meshesIn.value;
+    const box = hardwareGeometry(h).body; expect(box.getAttribute('position').count).toBe(36);
+    expect(meshesReading()).toHaveLength(1); await Promise.all(meshesReading()); expect(meshesIn.value).toBe(before + 1);
+    const cut = hardwareGeometry(h).body; expect(cut.getAttribute('position').count).toBeGreaterThan(36);
+    for (const g of [box, cut]) { g.computeBoundingBox(); const { min, max } = g.boundingBox!; expect(max.x - min.x).toBeCloseTo(0.5, 4); expect(max.z - min.z).toBeCloseTo(0.6, 4); }
+  });
   it('a failed download leaves the boxes and can be tried again', async () => {
     vi.stubGlobal('fetch', async () => new Response('<html>', { status: 200 })); vi.spyOn(console, 'warn').mockImplementation(() => {});
     await downloadBrand('epson', 'Epson');

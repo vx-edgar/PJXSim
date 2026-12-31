@@ -12,8 +12,17 @@
 
 ![A width and a height measured on a wall](img/07-measure.jpg)
 
+**On an iPad,** with a finger or the Pencil:
+
+1. Press **Measure**.
+2. Press on the start, **slide** to the end and **lift**. The magnifier shows the point under your finger, what it has caught and the length so far. Two taps, one on each end, work too.
+3. To correct an end, drag its round **grip**. The grips also come back when you select a dimension later.
+4. Two fingers move and zoom the view at any time. Press **Measure** again to turn the view with one finger.
+
+![Measuring with a finger on an iPad](img/07-ipad-measure.jpg)
+
 - It snaps to projectors first (the lens centre, then the corners and sides of the case), then to the **+** of each image, and to the corners, edges and middles of every surface and model.
-- The tool bar shows switches for **Corners**, **Object edges** and **Image edges**, and lets you lock the second point to **X**, **Y** or **Z**.
+- The tool bar shows switches for **Corners**, **Object edges** and **Image edges**, and lets you lock the second point to **X**, **Y** or **Z**. In Modern on an iPad the switches are in the **Snap to** list.
 - Locked to an axis, the mouse can still leave the line. Move it to a corner, an edge, a lens or a face anywhere: the line stays straight and its end stops level with what you touch. A dotted line joins the two, and the line under the view names the reference.
 - Each end remembers its point. Move, turn or resize the object and the dimension follows. An end in empty space or on a guide stays where it is.
 
@@ -23,7 +32,21 @@
 
 Select it. In the inspector you can type the **Start** and **End** points (this frees that end), a **Text** instead of the distance, a **Note** on a second line, the **Text size** and the **Dimension colour**. Move it with the handles (**M**) to pull the line clear of the object; the length stays the same and it keeps following.
 
+The text and arrows stay the same size on screen at any zoom. **Text size** is in pixels.
+
 ![A dimension in the inspector](img/07-measure-fields.jpg)
+
+### Hide all dimensions
+
+**What it is for:** a clean look at the stage, without losing what you hid on purpose.
+
+**How to use it:** press **Alt + D** (**⌥ D** on a Mac), or **Dims** in the view bar; in the Modern look on the iPad it is **Dimensions** in the **Show** list. Press it again and they come back, except the ones you hid with their eye in the Scene list.
+
+- Tape guides stay. Hide those with the eye of their folder.
+- Reports, share previews and exported pictures keep their dimensions. To leave one out of the report, hide it in the Scene list.
+- Drawing a new dimension, or opening another project, turns them on again.
+
+![The same stage with its dimensions hidden](img/07-hidden.jpg)
 
 ## Tape and guides
 
@@ -36,6 +59,10 @@ Select it. In the inspector you can type the **Start** and **End** points (this 
 3. Click where it ends, or **type the length and press Enter**. You can add a unit: `250cm`, `3 m`, `2500mm`, `8in`. A minus sign goes the other way.
 
 ![Pulling the tape from the edge of a wall](img/07-tape.jpg)
+
+**On an iPad** press **Guide** (called Tape in Classic). Press on an edge or a point, slide away and lift. Then type the exact distance on the **number pad** and press **Set length**, or close the pad to keep the guide where it is.
+
+![The number pad for the distance of a guide](img/07-ipad-guide.jpg)
 
 - Start on an **edge** and you get an endless dotted line beside that edge.
 - Start on a **corner** or any other point and you get a dotted line to a small **+** where the tape ends.

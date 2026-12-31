@@ -1,6 +1,6 @@
 [package]
 name = "pjx-sim"
-version = "1.8.2"
+version = "1.8.3"
 description = "PJX Sim desktop app"
 authors = ["Edgar"]
 license = ""

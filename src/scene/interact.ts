@@ -1,4 +1,4 @@
-// Mouse and keyboard in the 3D view: click to select, handles move / rotate / scale (M / R / E), V select only, T measure, Shift + T tape, P anchor point, N snap, WASD to fly, G grid,
+// Mouse and keyboard in the 3D view: click to select, handles move / rotate / scale (M / R / E), V select only (on a tablet a marquee), T measure, Shift + T tape (by finger or Pencil: press, slide, lift), P anchor point, N snap, WASD to fly, G grid,
 // snapping, Alt-click to aim, right-click menu, Delete key, measure tool, hover readout.
 import * as THREE from 'three';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
@@ -7,8 +7,8 @@ import type { Store } from '../store/store';
 import type { Viewport } from './viewport';
 import { duplicateAsk, toast, type Actions } from '../actions';
 import type { MeasureAnchor, Measurement, Projector, Surface, Vec3 } from '../model/types';
-import { moveSpeed } from '../core/view-prefs';
-import { toSample } from './sync';
+import { dimensionsOn, moveSpeed } from '../core/view-prefs';
+import { toSample, type HoverTarget } from './sync';
 import { snapValue, dragPlaneNormal } from './snap';
 import { nearestVertex, nearestOnSegments, nearestSegment, closestOnAxis, closestOnLine, boxSnapPoints, tapeEnd, atLength } from './measure-math';
 import { createGuideGizmo } from './gizmos';
@@ -17,10 +17,11 @@ import { rayDirection, frustumAtUnit } from '../model/frustum';
 import { basis, clampToLens } from '../model/projector';
 import { HELPER_LAYER, SURFACE_LAYER } from '../analysis/shadowmaps';
 import { newId } from '../core/ids';
+import { caught, type Rect } from './marquee';
 import { rotToUp } from '../core/axes';
 import { collectClip, pasteClip, holdersOf, release } from '../model/clipboard';
 import { isStructure } from '../model/structures';
-import { moveNode, moveItems, pickTarget, isInside, canOpen, isLocked, findPosed, canScale, scaleSurface, setPivotWorld, pivotWorld, originForPivot, matrixOf, onActiveLayer } from '../model/scene';
+import { moveNode, moveItems, pickTarget, isInside, untieEnd, effectorOfCopy, canOpen, groupAround, isLocked, findPosed, canScale, scaleSurface, setPivotWorld, pivotWorld, originForPivot, matrixOf, onActiveLayer } from '../model/scene';
 
 export type Tool = 'select' | 'move' | 'rotate' | 'scale' | 'pivot' | 'measure' | 'tape'; // pivot: move the anchor point, not the element
 import type { Posed } from '../model/scene';
@@ -32,6 +33,8 @@ export const dragging = signal(false); // a handle is held: what follows the sel
 export const measuring = () => tool.value === 'measure' || tool.value === 'tape'; // both click points with the snapping crosshair
 export const pickFilter = signal<Kind>('all'); // the selection filter: the only kind of item a click in the view selects
 export const selectMany = signal(false); // Select several, on a tablet: a tap adds an item to the selection or lets go of it (ui/SelectFilter.tsx)
+// Select on a tablet: a finger or the Pencil draws a rectangle over what to pick, as in CAD, and one finger no longer turns the view. From (x0, y0) to (x1, y1) on the page.
+export const marquee = signal<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
 // The selection after a tap on this item while Select several is on.
 export const toggled = (ids: string[], id: string) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]);
 export const hover = signal<{ point: Vec3; normal: Vec3; surfaceId?: string; x: number; y: number } | null>(null);
@@ -69,6 +72,12 @@ export const measureSnapKind = signal<'lens' | 'body' | 'centre' | 'box' | 'vert
 export const measureLevel = signal<typeof measureSnapKind.value>(null); // held on an axis: what the end is level with
 export const measureLive = signal<number | null>(null); // distance from the first point to the cursor
 
+// By finger or Pencil (ui/MeasureTouch.tsx). loupe: what lies under the finger; at: the point looked at, from / to: the line so far, all on the page; picture: the view as it stood when the finger came down.
+type XY = [number, number];
+export const loupe = signal<{ at: XY; finger: XY; from: XY | null; to: XY | null; picture: HTMLCanvasElement } | null>(null);
+// The round grips on the ends of the line just made, or of the one selected; start: a first point set by a tap.
+export const grips = signal<{ id?: string; a?: XY | null; b?: XY | null; start?: XY | null } | null>(null);
+
 export const oneFloor = (store: Store) => { const ids = store.selection.value; return ids.length === 1 ? store.project.value.surfaces.find((s) => s.id === ids[0] && s.kind === 'floor') : undefined; };
 export const typing = () => { const el = document.activeElement as HTMLElement | null; return !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable); };
 
@@ -87,12 +96,15 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     raycaster.far = Infinity;
     return raycaster;
   }
-  function pickId(e: PointerEvent | MouseEvent, anyLock = false) {
+  function pickId(e: { clientX: number; clientY: number }, anyLock = false) { return pickFrom(idsUnder(e), anyLock); }
+  function idsUnder(e: { clientX: number; clientY: number }) {
     ray(e).layers.enableAll();
-    const under = raycaster.intersectObjects(vp.sync.pickables(), true).map((h) => vp.sync.idFor(h.object)).filter((x) => !!x) as string[];
-    if (pickFilter.value !== 'all') return pickKind(store.project.value, under, pickFilter.value, store.open.value, anyLock);
+    return raycaster.intersectObjects(vp.sync.pickables(), true).map((h) => vp.sync.idFor(h.object)).filter((x) => !!x) as string[];
+  }
+  function pickFrom(under: string[], anyLock = false, open = store.open.value) {
+    if (pickFilter.value !== 'all') return pickKind(store.project.value, under, pickFilter.value, open, anyLock);
     const id = under[0];
-    const t = id && pickTarget(store.project.value, id, store.open.value); // grouped elements pick their group (inside an open component, its parts)
+    const t = id && pickTarget(store.project.value, id, open); // grouped elements pick their group (inside an open component, its parts)
     return t && (anyLock || (!isLocked(store.project.value, t) && !isLocked(store.project.value, id!))) ? t : undefined; // locked items can't be clicked in the view
   }
   // Where the ray of the last pick meets a model of very many parts that is one item; nothing for any other item.
@@ -100,6 +112,31 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const of = store.project.value.surfaces.find((x) => x.id === id), hit = of?.model && !of.model.part && raycaster.intersectObject(vp.sync.objectFor(id)!, true)[0];
     return hit && (hit.object as THREE.Mesh).geometry.userData.parts ? hit : undefined;
   }
+  // What a click here would pick, found the way pointerdown does; or the locked thing that keeps it from picking.
+  function targetAt(e: { clientX: number; clientY: number }): HoverTarget | null {
+    const p = store.project.value, under = idsUnder(e), parts = pickFilter.value === 'part';
+    let open = store.open.value, id = pickFrom(under, false, open);
+    while (open && id && !parts && !selectMany.value && !isInside(p, id, open)) id = pickFrom(under, false, open = groupAround(p, findPosed(p, open)));
+    const locked = !id;
+    if (!id) { id = pickFrom(under, true, open); if (id && !isLocked(p, id)) id = under[0]; } // locked by itself in a group that isn't
+    if (!id) return null;
+    const hit = (parts || open) && joinedHit(id);
+    return { id, locked, inside: parts || !!open, ...(hit && { part: partAt(hit) }) };
+  }
+  // With the Select tool, what a click would pick lights up under the mouse (a finger has nothing to hover with).
+  let over: { clientX: number; clientY: number } | null = null, lit = '', due = 0;
+  function look() {
+    due = 0;
+    const t = over && tool.value === 'select' && !aimHover && !aimPop.value ? targetAt(over) : null;
+    const h = t && !t.locked && store.selection.value.includes(t.id) && !t.part ? null : t; // what is selected shows that already
+    const key = h ? JSON.stringify(h) : '';
+    if (key === lit) return;
+    lit = key; vp.sync.showHover(h); vp.touchUp();
+  }
+  const lookSoon = () => { due ||= requestAnimationFrame(look); }; // once a frame, however fast the mouse reports
+  dom.addEventListener('pointermove', (e) => { over = e.pointerType === 'touch' || e.buttons ? null : { clientX: e.clientX, clientY: e.clientY }; lookSoon(); });
+  dom.addEventListener('pointerleave', () => { over = null; lookSoon(); });
+  effect(() => { void store.project.value; void store.open.value; void store.selection.value; void tool.value; void pickFilter.value; void aimPop.value; if (lit) lit = 'again'; lookSoon(); }); // what is there may have changed under a still mouse
   // Model parts: a click picks the part under it; with `more` (Shift, Ctrl / Cmd, or a tap on an iPad) it adds that part or lets go of it. A model of very many parts is one item: the part is first taken out of it.
   function togglePart(e: PointerEvent, more = e.shiftKey || e.ctrlKey || e.metaKey || e.pointerType === 'touch') {
     const id = pickId(e), s = more ? store.selection.value : [];
@@ -323,6 +360,9 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   const reHandles = () => syncHandles();
 
   // ---- pointer: select, measure, aim ----
+  // A finger or the Pencil drawing a line with Measure or Tape, or moving an end by its grip (below, "by finger or Pencil").
+  type Stroke = { id: number; pen: boolean; x: number; y: number; at: { clientX: number; clientY: number }; picture: HTMLCanvasElement; moved?: boolean; drawn?: boolean; grip?: { id: string; end: 'a' | 'b'; guide?: 'line' | 'point'; dir?: Vec3; dx: number; dy: number } }; // drawn: the first point is this stroke's own
+  let stroke: Stroke | null = null, made: string | null = null; // made: the last line drawn, until another tool is chosen
   let down: { x: number; y: number; id?: string; part?: boolean } | null = null;
 
   // ---- image bounds: hover an edge or corner of a selected projector's image and drag to zoom ----
@@ -413,11 +453,15 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (e.button !== 0 || handles.axis) return; // a handle is under the mouse: let it work
     const v = vp.view.value;
     if (typeof v === 'object' && 'seat' in v) { seatClick = { x: e.clientX, y: e.clientY }; return; } // a click in a seat view leaves it (pointerup)
-    if (measuring()) return;
+    if (measuring() || stroke) return;
     if (e.altKey) return;
+    if (draws(e)) { aimPop.value = null; dropBox(); down = null; if (e.isPrimary) box = { x: e.clientX, y: e.clientY, id: e.pointerId, pen: e.pointerType === 'pen' }; return; } // a second finger: a pinch, no marquee
     if (edgeHover) { edgeDrag = edgeHover; vp.orbit.enabled = false; dom.setPointerCapture(e.pointerId); down = null; return; }
     aimPop.value = null;
     if (aimHover) { aimDrag = { id: aimHover, x: e.clientX, y: e.clientY, moved: false }; vp.orbit.enabled = false; dom.setPointerCapture(e.pointerId); down = null; return; }
+    press(e);
+  });
+  function press(e: PointerEvent) {
     if (pickFilter.value === 'part' || selectMany.value) { down = e.isPrimary ? { x: e.clientX, y: e.clientY, id: undefined } : null; return; } // on release, so a drag still turns the view; not after a pinch
     let id = pickId(e);
     while (store.open.value && id && !isInside(store.project.value, id, store.open.value)) { actions.closeComponent(); id = pickId(e); } // a click outside the open group or component closes it
@@ -432,7 +476,37 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     }
     if (!store.selection.value.includes(id)) actions.select([id]);
     reHandles(); // clicking only selects: moving is done with the handles, so a click can't nudge anything
+  }
+
+  // ---- Select on a tablet: the marquee (scene/marquee.ts). To the right it takes what is all inside, to the left whatever it touches ----
+  let box: { x: number; y: number; id: number; pen: boolean } | null = null;
+  const dropBox = () => { box = null; marquee.value = null; };
+  const draws = (e: PointerEvent) => tool.value === 'select' && e.pointerType !== 'mouse' && document.documentElement.classList.contains('touch');
+  dom.addEventListener('pointerdown', (e) => { // before the camera's own listener
+    if (box?.pen && e.pointerType === 'touch') { e.stopImmediatePropagation(); return; } // the hand that rests on the glass
+    const on = draws(e);
+    vp.orbit.touches.ONE = on ? null : THREE.TOUCH.ROTATE; vp.orbit.mouseButtons.LEFT = on ? null : THREE.MOUSE.PAN; // the Pencil counts as a mouse there
+  }, true);
+  dom.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== box?.id || (!marquee.value && Math.hypot(e.clientX - box.x, e.clientY - box.y) <= 10)) return;
+    const b = dom.getBoundingClientRect();
+    marquee.value = { x0: box.x, y0: box.y, x1: THREE.MathUtils.clamp(e.clientX, b.left, b.right), y1: THREE.MathUtils.clamp(e.clientY, b.top, b.bottom) };
   });
+  dom.addEventListener('pointercancel', (e) => { if (e.pointerId === box?.id) dropBox(); });
+  function takeInside({ x0, y0, x1, y1 }: NonNullable<typeof marquee.value>) {
+    const b = dom.getBoundingClientRect(), X = (x: number) => ((x - b.left) / b.width) * 2 - 1, Y = (y: number) => 1 - ((y - b.top) / b.height) * 2;
+    const r: Rect = [X(Math.min(x0, x1)), Y(Math.max(y0, y1)), X(Math.max(x0, x1)), Y(Math.min(y0, y1))];
+    const p = store.project.value, open = store.open.value, touching = x1 < x0, got = new Map<string, boolean>(); // a group: any of it touched, or all of it inside
+    for (const root of vp.sync.pickables()) {
+      const at = vp.sync.idFor(root), id = at && (effectorOfCopy(at) ?? at), t = id && pickFrom([id]);
+      if (!t || got.get(t) === touching || (open && (t === open || !isInside(p, t, open)))) continue;
+      if (pickFilter.value === 'part') { let joined = false; root.traverse((o: THREE.Object3D) => { joined ||= !!(o as THREE.Mesh).geometry?.userData.parts; }); if (joined) continue; } // one item: its parts come out of it one tap at a time
+      const c = caught(root, vp.camera, r);
+      got.set(t, touching ? c !== 'out' : c === 'in');
+    }
+    const ids = [...got].filter(([, yes]) => yes).map(([id]) => id);
+    actions.select(selectMany.value ? [...new Set([...store.selection.value, ...ids])] : ids); reHandles();
+  }
 
   dom.addEventListener('pointermove', (e) => {
     if (e.buttons) return;
@@ -441,19 +515,21 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   });
 
   dom.addEventListener('pointerup', (e) => {
+    if (stroke?.id === e.pointerId) return endStroke(e);
     if (edgeDrag) { edgeDrag = null; vp.orbit.enabled = typeof vp.view.value !== 'object'; store.endMerge(); return; }
     if (aimDrag) {
       const a = aimDrag; aimDrag = null; vp.orbit.enabled = typeof vp.view.value !== 'object'; store.endMerge();
       if (!a.moved) { actions.select([a.id]); reHandles(); ring.value = { x: e.clientX, y: e.clientY, point: null, targetId: a.id, projectorId: a.id, aim: true }; }
       return;
     }
+    if (box && e.pointerId === box.id) { const m = marquee.value; dropBox(); if (m) return takeInside(m); press(e); } // no marquee: a tap, which counts as a click
     if (seatClick) { const c = seatClick; seatClick = null; if (e.button === 0 && Math.hypot(e.clientX - c.x, e.clientY - c.y) <= 4) vp.leaveSeat(); return; }
     const d = down;
     down = null;
     store.endMerge();
     if (e.button !== 0) return;
     const moved = d ? Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4 : false;
-    if (measuring() && !handles.axis) return measureClick(e);
+    if (measuring() && !handles.axis) { if (!byHand(e)) measureClick(e); return; } // a finger that is no stroke was one of a pinch
     if (altCopied) { altCopied = false; return; } // an Alt-drag on the handles made a copy: not an Alt-click aim
     if (e.altKey) { const h = surfaceHit(e); if (h) actions.aimSelectedAt(h.point); return; }
     if (pickFilter.value === 'part') { if (d && !moved && !handles.axis) { togglePart(e); reHandles(); } return; }
@@ -485,9 +561,9 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   dom.addEventListener('pointerdown', (e) => {
     const second = !!hold;
     letGo();
-    if (e.pointerType === 'mouse' || !e.isPrimary || second || measuring()) return;
+    if (e.pointerType === 'mouse' || !e.isPrimary || second || measuring() || stroke) return;
     hold = { x: e.clientX, y: e.clientY, timer: window.setTimeout(() => {
-      hold = null; seatClick = null; down = null; // holding in a seat view doesn't leave it, and is not a tap
+      hold = null; seatClick = null; down = null; dropBox(); // holding in a seat view doesn't leave it, and is not a tap
       // end the touch for the camera and the handles, so a finger still sliding moves nothing behind the ring
       dom.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: e.pointerId, pointerType: e.pointerType, button: 0, clientX: e.clientX, clientY: e.clientY }));
       typeBox.value = null; // holding on a handle is not a click on it
@@ -579,6 +655,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const probe = vp.sync.probe(m.clone().addScaledVector(across, 0.01).addScaledVector(n, 0.05).toArray() as Vec3, n.clone().negate().toArray() as Vec3);
     return !probe || probe.distance > 0.1 || new THREE.Vector3(...probe.normal).dot(n) < 0.95;
   }
+  let reach = 1; // how far a point catches, times the distance for a mouse: a finger is less exact
   // Projectors first (Edgar): the lens centre and nodal point, then the body's corners and the middles of its edges and sides.
   function projectorPoint(cursor: [number, number], not?: string): Snapped | null {
     const lens: { screen: [number, number]; world: Vec3; prj: Projector }[] = [], body: typeof lens = [];
@@ -595,8 +672,8 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
       }
     }
     const owner = (list: typeof lens, w: Vec3) => list.find((x) => x.world === w)!.prj;
-    const l = nearestVertex(lens, cursor, 12); if (l) return { p: l, kind: 'lens', prj: owner(lens, l) };
-    const b = nearestVertex(body, cursor, 12); return b && { p: b, kind: 'body', prj: owner(body, b) };
+    const l = nearestVertex(lens, cursor, 12 * reach); if (l) return { p: l, kind: 'lens', prj: owner(lens, l) };
+    const b = nearestVertex(body, cursor, 12 * reach); return b && { p: b, kind: 'body', prj: owner(body, b) };
   }
   // The corner or object edge near the cursor, on the triangle that was hit.
   function cornerOrEdge(h: ReturnType<typeof surfaceHit>, cursor: [number, number], o = measureSnap.value): Snapped | null {
@@ -604,11 +681,11 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (!h || !pos || !h.hit.face) return null;
     const vs = [h.hit.face.a, h.hit.face.b, h.hit.face.c].map((i) => new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(mesh!.matrixWorld));
     const pt = (v: THREE.Vector3) => ({ world: v.toArray() as Vec3, screen: screenOf(v.toArray() as Vec3) });
-    if (o.vertex) { const v = nearestVertex(vs.map(pt), cursor, 12); if (v) return { p: v, kind: 'vertex', o: mesh, normal: h.normal }; }
+    if (o.vertex) { const v = nearestVertex(vs.map(pt), cursor, 12 * reach); if (v) return { p: v, kind: 'vertex', o: mesh, normal: h.normal }; }
     if (!o.edge) return null;
     const n = new THREE.Vector3(...h.normal);
     const segs = [[0, 1], [1, 2], [2, 0]].filter(([i, j]) => isRealEdge(h.hit, vs[i], vs[j], n)).map(([i, j]) => [pt(vs[i]), pt(vs[j])] as [ReturnType<typeof pt>, ReturnType<typeof pt>]);
-    const q = nearestSegment(segs, cursor, 10);
+    const q = nearestSegment(segs, cursor, 10 * reach);
     return q && { ...q, kind: 'edge', o: mesh, normal: h.normal };
   }
   type Snapped = { p: Vec3; kind: NonNullable<typeof measureSnapKind.value>; o?: THREE.Object3D; prj?: Projector; dir?: Vec3; normal?: Vec3; axis?: 0 | 1 | 2; ref?: { p: Vec3; kind: Snapped['kind'] } }; // o / prj: what it is on; dir: along the edge or guide it is on; ref: what a point held on an axis is level with
@@ -637,32 +714,38 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (on && (on.kind !== 'surface' || face())) return { p: a.map((v, i) => (i === axis ? on.p[i] : v)) as Vec3, kind: 'axis', axis, o: on.o, prj: on.prj, ref: { p: on.p, kind: on.kind } };
     return { p: free, kind: 'axis', axis };
   }
+  // A finger first looks close by, so an edge under it wins over a corner further off; then twice as far as a mouse.
   function snapPoint(e: { clientX: number; clientY: number }): Snapped | null {
+    const far = reach;
+    if (far > 1.5) { reach = 1.5; const q = snapNear(e); reach = far; if (q && q.kind !== 'surface') return q; }
+    return snapNear(e);
+  }
+  function snapNear(e: { clientX: number; clientY: number }): Snapped | null {
     const o = measureSnap.value, cursor: [number, number] = [e.clientX, e.clientY];
     const pj = projectorPoint(cursor); if (pj) return pj;
     // the + where each image centre lands (Edgar)
-    const marks = actions.activeProjectors().flatMap((prj) => { const w = vp.sync.centreOf(prj.id)?.point; return w ? [{ world: w, screen: screenOf(w), prj }] : []; }), plus = nearestVertex(marks, cursor, 12);
+    const marks = actions.activeProjectors().flatMap((prj) => { const w = vp.sync.centreOf(prj.id)?.point; return w ? [{ world: w, screen: screenOf(w), prj }] : []; }), plus = nearestVertex(marks, cursor, 12 * reach);
     if (plus) return { p: plus, kind: 'centre', prj: marks.find((x) => x.world === plus)!.prj };
     // tape guides: the ends of the dotted ones; the endless ones anywhere along them, below
-    const shown = store.project.value.measurements.filter((x) => x.guide && vp.sync.objectFor(x.id)?.visible);
-    const end = nearestVertex(shown.filter((x) => x.guide === 'point').map((x) => ({ world: x.b, screen: screenOf(x.b) })), cursor, 12);
+    const shown = store.project.value.measurements.filter((x) => x.guide && x.id !== stroke?.grip?.id && vp.sync.objectFor(x.id)?.visible);
+    const end = nearestVertex(shown.filter((x) => x.guide === 'point').map((x) => ({ world: x.b, screen: screenOf(x.b) })), cursor, 12 * reach);
     if (end) return { p: end, kind: 'guide' };
     const h = surfaceHit(e), normal = h?.normal;
     const mesh = h?.hit.object as THREE.Mesh | undefined;
     const on = cornerOrEdge(h, cursor); if (on) return on;
     // a few pixels outside an edge still counts as on it: look for the surface just beside the cursor
     if (o.vertex || o.edge) for (const [x, y] of [[7, 0], [-7, 0], [0, 7], [0, -7]]) {
-      const q = cornerOrEdge(surfaceHit({ clientX: e.clientX + x, clientY: e.clientY + y }), cursor); if (q) return q;
+      const q = cornerOrEdge(surfaceHit({ clientX: e.clientX + x * reach, clientY: e.clientY + y * reach }), cursor); if (q) return q;
     }
     // corners and edge / side middles of each model's bounding box (Edgar), with the Corners switch
-    if (o.vertex) { const pts = modelBoxPoints(), q = nearestVertex(pts.map(({ world }) => ({ world, screen: screenOf(world) })), cursor, 12); if (q) return { p: q, kind: 'box', o: pts.find((x) => x.world === q)!.o, normal }; }
+    if (o.vertex) { const pts = modelBoxPoints(), q = nearestVertex(pts.map(({ world }) => ({ world, screen: screenOf(world) })), cursor, 12 * reach); if (q) return { p: q, kind: 'box', o: pts.find((x) => x.world === q)!.o, normal }; }
     const r = ray(e).ray, from = r.origin.toArray() as Vec3, way = r.direction.toArray() as Vec3;
     for (const x of shown) if (x.dir) {
       const q = closestOnLine(from, way, x.b, x.dir), s = screenOf(q);
-      if (Math.hypot(s[0] - cursor[0], s[1] - cursor[1]) < 10) return { p: q, kind: 'guide', dir: x.dir, normal };
+      if (Math.hypot(s[0] - cursor[0], s[1] - cursor[1]) < 10 * reach) return { p: q, kind: 'guide', dir: x.dir, normal };
     }
     if (o.bounds) {
-      const q = nearestSegment(imageEdges().map(([x, y]) => [{ world: x, screen: screenOf(x) }, { world: y, screen: screenOf(y) }]), cursor, 10);
+      const q = nearestSegment(imageEdges().map(([x, y]) => [{ world: x, screen: screenOf(x) }, { world: y, screen: screenOf(y) }]), cursor, 10 * reach);
       if (q) return { ...q, kind: 'bounds', normal };
     }
     return h ? { p: h.point, kind: 'surface', o: mesh, normal } : null;
@@ -672,6 +755,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   // like SketchUp's. Click or type the length; it works in empty space too. ----
   let pull: Snapped | null = null, pullTo: Vec3 | null = null; // where the tape started, and where it ends now
   let preview: THREE.Group | null = null;
+  const taping = () => (stroke?.grip ? !!stroke.grip.guide : tool.value === 'tape');
   const planeHit = (e: { clientX: number; clientY: number }, at: Vec3, n: Vec3): Vec3 | null =>
     ray(e).ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(...n), new THREE.Vector3(...at)), new THREE.Vector3())?.toArray() as Vec3 ?? null;
   function tapePoint(e: { clientX: number; clientY: number }): Snapped | null {
@@ -695,7 +779,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   const guideOf = (id: string, a: Vec3, b: Vec3): Measurement => ({ id, a, b, guide: pull?.dir ? 'line' : 'point', ...(pull?.dir && { dir: pull.dir }) });
   function showPull(m: Snapped | null) {
     if (preview) { preview.traverse((o) => { const x = o as THREE.Mesh; x.geometry?.dispose(); (x.material as THREE.Material | undefined)?.dispose(); }); preview.removeFromParent(); preview = null; }
-    const a = tool.value === 'tape' ? measureStart.value : null;
+    const a = taping() ? measureStart.value : null;
     if (!a || !pull) { pull = null; pullTo = null; return; }
     if (m) pullTo = tapeEnd(a, m.p, pull.dir);
     if (!pullTo || Math.hypot(pullTo[0] - a[0], pullTo[1] - a[1], pullTo[2] - a[2]) < 1e-6) return;
@@ -715,7 +799,11 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (!atLength(a, b, 1)) return; // no length yet
     addMeasure('Tape guide', 'Guides', guideOf(id, a, b), `tape:${id}`);
     dropPull(); typeBox.value = null;
-    if (e) typeBox.value = { kind: 'tape', x: e.clientX, y: e.clientY, open: true, hint: Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]),
+    if (e) lengthBox(id, a, b, e);
+  }
+  // Types the length of a guide that is there.
+  function lengthBox(id: string, a: Vec3, b: Vec3, e: { clientX: number; clientY: number }) {
+    typeBox.value = { kind: 'tape', x: e.clientX, y: e.clientY, open: true, hint: Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]),
       apply: (v) => { const to = v ? atLength(a, b, v) : null; if (to) store.commit('Tape guide', (d) => { const x = d.measurements.find((y) => y.id === id); if (x) x.b = to; }, { merge: `tape:${id}` }); store.endMerge(); typeBox.value = null; } };
   }
   // AutoCAD-like crosshair, small (Edgar chose option A): it jumps onto the snapped point; no dot or circle on top.
@@ -729,12 +817,12 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (at) cross.style.transform = `translate(${at[0]}px, ${at[1]}px)`;
   }
   function showMeasureCursor(e: { clientX: number; clientY: number } | null) {
-    const tape = tool.value === 'tape', m = e && measuring() ? (tape ? tapePoint(e) : measurePoint(e)) : null;
+    const tape = taping(), act = measuring() || !!stroke, m = e && act ? (tape ? tapePoint(e) : measurePoint(e)) : null;
     measureSnapKind.value = m?.kind ?? null;
     measureLevel.value = m?.ref?.kind ?? null;
     // held on an axis (the X / Y / Z buttons) the crosshair stays with the mouse and jumps to references; a dot marks the end on the line
     const held = m?.kind === 'axis' && measureSnap.value.axis !== 'free';
-    const seen = held ? m.ref : m, snapped = !!seen && seen.kind !== 'surface' && seen.kind !== 'free', on = !!e && measuring();
+    const seen = held ? m.ref : m, snapped = !!seen && seen.kind !== 'surface' && seen.kind !== 'free', on = !!e && act;
     crossSnap.value = on && snapped ? screenOf(seen.p) : null;
     showCross(on ? (snapped ? screenOf(seen.p) : [e.clientX, e.clientY]) : null, snapped);
     dom.style.cursor = measuring() ? 'none' : '';
@@ -747,11 +835,87 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (level.visible) { level.geometry.setFromPoints([new THREE.Vector3(...m!.ref!.p), new THREE.Vector3(...b!)]); level.computeLineDistances(); }
     if (a && b) { band.geometry.setFromPoints([new THREE.Vector3(...a), new THREE.Vector3(...b)]); band.computeLineDistances(); }
     measureLive.value = a && b ? Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) : null;
-    if (e && tape && a) tapeBox(e);
+    if (e && tape && a && !stroke) tapeBox(e);
+    loupe.value = stroke?.picture && e ? { at: snapped ? screenOf(seen.p) : [e.clientX, e.clientY], finger: [stroke.at.clientX, stroke.at.clientY], from: a && screenOf(a), to: a && b ? screenOf(b) : null, picture: stroke.picture } : null;
     vp.invalidate();
   }
-  dom.addEventListener('pointermove', (e) => { if (measuring() && !e.buttons) showMeasureCursor(e); });
-  effect(() => { void tool.value; untracked(() => { dropPull(); if (typeBox.value?.kind === 'tape') typeBox.value = null; showMeasureCursor(null); }); });
+  dom.addEventListener('pointermove', (e) => { if (measuring() && !e.buttons) near(e, () => showMeasureCursor(e)); }); // also the Pencil held just over the glass, on an iPad that feels it
+  effect(() => { void tool.value; untracked(() => { made = null; stopStroke(); dropPull(); if (typeBox.value?.kind === 'tape') typeBox.value = null; showMeasureCursor(null); }); });
+
+  // ---- by finger or Pencil: press on the start, slide, lift at the end; a tap sets one end, as a click does. The round grips
+  // on the ends correct them later. Two fingers move the view. ----
+  type Point = { clientX: number; clientY: number };
+  const byHand = (e: PointerEvent) => e.pointerType !== 'mouse' && document.documentElement.classList.contains('touch');
+  function near<T>(e: PointerEvent, run: () => T): T { reach = !byHand(e) ? 1 : e.pointerType === 'pen' ? 1.3 : 2; try { return run(); } finally { reach = 1; } }
+  const inFront = (w: Vec3): XY | null => (Math.abs(new THREE.Vector3(...w).project(vp.camera).z) <= 1 ? screenOf(w) : null);
+  function stopStroke() {
+    if (!stroke) return;
+    const o = stroke.grip && vp.sync.objectFor(stroke.grip.id); if (o) o.visible = true;
+    stroke = null; loupe.value = null; handles.enabled = true;
+  }
+  const dropStroke = () => { const own = stroke?.grip || stroke?.drawn; stopStroke(); if (own) dropPull(); showMeasureCursor(null); };
+  function gripAt(e: Point) {
+    const g = grips.value, m = g?.id && store.project.value.measurements.find((x) => x.id === g.id);
+    if (!m) return null;
+    const [d, end] = (['a', 'b'] as const).map((k) => [g[k] ? Math.hypot(g[k][0] - e.clientX, g[k][1] - e.clientY) : Infinity, k] as const).sort((x, y) => x[0] - y[0])[0];
+    return d < 30 ? { id: m.id, end, guide: m.guide, dir: m.dir, dx: g[end]![0] - e.clientX, dy: g[end]![1] - e.clientY } : null;
+  }
+  dom.addEventListener('pointerdown', (e) => { // before the camera's own listener
+    if (stroke?.pen && e.pointerType === 'touch') { e.stopImmediatePropagation(); return; } // the hand that rests on the glass
+    if (!e.isPrimary) { if (stroke) dropStroke(); return; } // a pinch
+    const v = vp.view.value, hand = byHand(e) && !(typeof v === 'object' && 'seat' in v), grip = hand ? gripAt(e) : null, on = hand && (measuring() || !!grip);
+    const held = on || draws(e); // a marquee has the finger too
+    vp.orbit.touches.ONE = held ? null : THREE.TOUCH.ROTATE; vp.orbit.mouseButtons.LEFT = held ? null : THREE.MOUSE.PAN; // the Pencil counts as a mouse there
+    if (!on) return;
+    typeBox.value = null;
+    stroke = { id: e.pointerId, pen: e.pointerType === 'pen', x: e.clientX, y: e.clientY, at: e, picture: vp.picture(), ...(grip && { grip }) };
+    if (grip) {
+      const m = store.project.value.measurements.find((x) => x.id === grip.id)!, other = grip.end === 'a' ? m.b : m.a;
+      measureStart.value = [...other]; handles.enabled = false; vp.sync.objectFor(m.id)!.visible = false;
+      const way = m.dir && new THREE.Vector3(...m.dir).cross(new THREE.Vector3(...m.b).sub(new THREE.Vector3(...m.a))).normalize(); // a guide beside an edge stays in its plane
+      pull = m.guide ? { p: other, kind: 'free', dir: m.dir, ...(way && { normal: way.toArray() as Vec3 }) } : null; pullTo = null;
+    }
+    near(e, () => showMeasureCursor(aimOf(e)));
+  }, true);
+  dom.addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false }); // else a quick stroke counts as a fling, which swallows the next tap on a button
+  const aimOf = (e: Point): Point => ({ clientX: e.clientX + (stroke?.grip?.dx ?? 0), clientY: e.clientY + (stroke?.grip?.dy ?? 0) }); // a grip is not taken at its very middle: the end must not jump
+  dom.addEventListener('pointermove', (e) => {
+    if (stroke?.id !== e.pointerId) return;
+    if (!stroke.moved && Math.hypot(e.clientX - stroke.x, e.clientY - stroke.y) <= 10) return;
+    const s = stroke, first = !s.moved; s.moved = true; s.at = e;
+    if (first && !s.grip && !measureStart.value) { near(e, () => measureClick({ clientX: s.x, clientY: s.y })); s.drawn = !!measureStart.value; } // nothing under the first touch: the slide looks for a start
+    near(e, () => showMeasureCursor(aimOf(e)));
+  });
+  dom.addEventListener('pointercancel', (e) => { if (stroke?.id === e.pointerId) dropStroke(); });
+  dom.addEventListener('pointerleave', (e) => { if (byHand(e) && !stroke) showMeasureCursor(null); }); // the Pencil is lifted away
+  function endStroke(e: PointerEvent) {
+    const s = stroke!;
+    if (s.grip) {
+      if (s.moved) near(e, () => endGrip(s.grip!, aimOf(e)));
+      return dropStroke();
+    }
+    const had = !!measureStart.value;
+    near(e, () => measureClick(e));
+    if (had && measureStart.value) { dropPull(); if (s.moved) toast('Lift your finger on a surface, an edge or a corner.'); } // no end there
+    stopStroke(); showMeasureCursor(null);
+  }
+  function endGrip(g: NonNullable<Stroke['grip']>, e: Point) {
+    const from = measureStart.value!, m = g.guide ? null : measurePoint(e), to = g.guide ? pullTo : m?.p, tie = `${g.end}At` as const, on = m && anchorOf(m);
+    if (!to || !atLength(from, to, 1)) return;
+    store.commit(g.end === 'a' ? 'Move start' : 'Move end', (d) => {
+      const x = d.measurements.find((y) => y.id === g.id); if (!x) return;
+      if (x[tie]) untieEnd(d, x, tie);
+      x[g.end] = to; if (on && !x.offset) x[tie] = on; // one pulled clear of its object stands beside its points: this end is free now
+    });
+    if (g.guide) lengthBox(g.id, ...(g.end === 'a' ? [to, from] as const : [from, to] as const), e);
+  }
+  vp.onFrame(() => {
+    let now: typeof grips.value = null;
+    const [one, more] = store.selection.value, m = !stroke && document.documentElement.classList.contains('touch') && !looking() && store.project.value.measurements.find((x) => x.id === (made ?? (more ? undefined : one)));
+    if (m && !isLocked(store.project.value, m.id) && vp.sync.objectFor(m.id)?.visible) now = { id: m.id, a: m.guide === 'line' ? null : inFront(m.a), b: inFront(m.b) };
+    if (measuring() && !stroke && measureStart.value && document.documentElement.classList.contains('touch')) now = { start: inFront(measureStart.value) };
+    if (JSON.stringify(now) !== JSON.stringify(grips.value)) grips.value = now;
+  });
 
   let startAt: MeasureAnchor | undefined;
   // Adds a measurement or guide to its own folder in the scene list.
@@ -761,8 +925,11 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
       if (!folder) d.nodes.push({ id: fid, name: folderName, type: 'anchor', position: [0, 0, 0], rotation: [0, 0, 0], visible: true });
       d.measurements.push(onActiveLayer(d, { ...m, parentId: fid }));
     }, { merge });
+    made = m.id;
   }
-  function measureClick(e: PointerEvent) {
+  // The end remembers the surface or projector it is on, and follows it.
+  const anchorOf = (m: Snapped): MeasureAnchor | undefined => m.kind === 'centre' ? { id: m.prj!.id, f: [0, 0, 0], plus: true } : m.prj ? vp.sync.anchorOnProjector(m.prj, m.p) : m.o ? vp.sync.anchorAt(m.o, m.p) : vp.sync.anchorNear(m.p);
+  function measureClick(e: Point) {
     if (tool.value === 'tape') {
       const m = tapePoint(e);
       if (!m) return;
@@ -772,12 +939,13 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     }
     const m = measurePoint(e);
     if (!m) return;
-    // the end remembers the surface or projector it is on, and follows it
-    const at = m.kind === 'centre' ? { id: m.prj!.id, f: [0, 0, 0] as Vec3, plus: true } : m.prj ? vp.sync.anchorOnProjector(m.prj, m.p) : m.o ? vp.sync.anchorAt(m.o, m.p) : vp.sync.anchorNear(m.p);
+    const at = anchorOf(m);
     if (!measureStart.value) { measureStart.value = m.p; startAt = at; return; }
     const a = measureStart.value;
+    if (!atLength(a, m.p, 1)) return; // the same point twice
     measureStart.value = null;
     showMeasureCursor(e);
+    dimensionsOn.value = true; // a new one is never drawn out of sight
     addMeasure('Measure', 'Measurements', { id: newId('msr'), a, b: m.p, ...(startAt && { aAt: startAt }), ...(at && { bAt: at }) });
   }
 
@@ -803,7 +971,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
 
   // ---- WASD: fly the camera (and its orbit point) forward / left / back / right; Shift is faster ----
   const held = new Set<string>();
-  window.addEventListener('keydown', (e) => { const k = e.key.toLowerCase(); if (!typing() && !e.metaKey && !e.ctrlKey && 'wasd'.includes(k) && k.length === 1) held.add(k); if (e.shiftKey) held.add('shift'); });
+  window.addEventListener('keydown', (e) => { const k = e.key.toLowerCase(); if (!typing() && !e.metaKey && !e.ctrlKey && !e.altKey && 'wasd'.includes(k) && k.length === 1) held.add(k); if (e.shiftKey) held.add('shift'); });
   window.addEventListener('keyup', (e) => { held.delete(e.key.toLowerCase()); if (!e.shiftKey) held.delete('shift'); });
   window.addEventListener('blur', () => held.clear());
   let last = performance.now();

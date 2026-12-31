@@ -1,7 +1,7 @@
 // The Modern look on an iPad: the stage fills the screen, the tools float on it, and a selected projector gets its lens ring under the thumb.
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { app, setShut, shut, upright } from './app-parts';
-import { ArrangeItems, Do, It, List, Modes, Panel, Pop, ShowItems, ViewItems, useTight, viewName } from './Modern';
+import { ArrangeItems, Do, It, List, Modes, Panel, Pop, ShowItems, ViewItems, viewName } from './Modern';
 import { Menu } from './Menu';
 import { OptionItems, OptionName } from './LayerMenu';
 import { ZoneItems, ZoneName } from './ZoneMenu';
@@ -10,6 +10,8 @@ import { IconComponent, IconCube, IconEye, IconRedo, IconUndo } from './icons';
 import { IconShare } from './section-icons';
 import { LensRing } from './LensRing';
 import { selectionCommands } from './selection-commands';
+import { driveNote } from '../drive/config';
+import { uiScale } from '../core/view-prefs';
 
 // The document menu, behind the project's name as in every iPad app.
 function PadTitle() {
@@ -17,6 +19,7 @@ function PadTitle() {
   return <div class="mtitle"><UnsavedDot /><ProjectName />
     {naming === 'option' ? <OptionName done={done} /> : naming === 'zone' ? <ZoneName done={done} /> :
       <Menu help="modern.pad.project" name="Project" cls="doc" label={<span>{zone && `${zone.name}, `}{p.layers.find((l) => l.id === p.activeLayerId)?.name}</span>}>{(close) => <>
+        {driveNote.value && <p class={`drive-note ${driveNote.value.tone}`} data-help="drive.note">{driveNote.value.text}</p>}
         <List group="File" ids={['save', 'saveAs', 'saveCopy', 'versions', 'open', '-', 'report', 'share']} close={close} /><Export3D close={close} />
         <h5>Design options</h5><OptionItems close={close} rename={() => setNaming('option')} />
         <h5>Zones</h5><ZoneItems close={close} rename={() => setNaming('zone')} />
@@ -42,9 +45,21 @@ function usePanelFollows() {
   }, [some]);
 }
 
+// The bar gives way in steps until all of it fits, whatever stands beside the project's name: the notes become dots, the five maps a list, "View only" goes (its dot stays).
+function useFit() {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current!, over = () => el.lastElementChild!.getBoundingClientRect().right > el.getBoundingClientRect().right - parseFloat(getComputedStyle(el).paddingRight) + 1;
+    const fit = () => { el.classList.remove('dots', 'terse'); el.classList.toggle('tight', el.clientWidth / uiScale.value < 1100); for (const step of ['dots', 'tight', 'terse']) if (over()) el.classList.add(step); };
+    const size = new ResizeObserver(fit), text = new MutationObserver(fit); size.observe(el); text.observe(el, { childList: true, characterData: true, subtree: true }); fit();
+    return () => { size.disconnect(); text.disconnect(); };
+  }, [uiScale.value]);
+  return ref;
+}
+
 export function PadTools() {
   usePanelFollows();
-  const bar = useTight(1100), up = upright.value, side = up ? 'side' as const : 'right' as const, { left, right } = shut.value;
+  const bar = useFit(), up = upright.value, side = up ? 'side' as const : 'right' as const, { left, right } = shut.value;
   const one = () => !upright.value && innerWidth < 1250 && !shut.value.left && !shut.value.right; // an 11" iPad holds one panel: opening one puts the other away
   useEffect(() => { if (one()) setShut('left', true); }, [right]); useEffect(() => { if (one()) setShut('right', true); }, [left]);
   return <>

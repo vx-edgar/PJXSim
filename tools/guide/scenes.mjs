@@ -50,7 +50,7 @@ export const longLens = ({ commit }) => {
 
 // One projector close to the town hall and far to the side, for the maps under Pixels. For run().
 export const sideOn = ({ commit }) => commit((d) => {
-  const p = d.projectors[0], v = [16, 2.5, -13]; d.projectors.length = 1; delete p.pattern; delete p.aimLock; Object.assign(d.settings, { mode: 'pixels', pixelUnit: 'mm', autoRange: true });
+  const p = d.projectors[0], v = [16, 2.5, -13]; d.projectors.length = 1; delete p.pattern; delete p.aimLock; Object.assign(d.settings, { mode: 'pixels', pixelUnit: 'mm' });
   Object.assign(p, { name: 'PJ 1', position: [-17, 2, 9], pan: Math.atan2(-v[0], -v[2]), tilt: Math.atan2(v[1], Math.hypot(v[0], v[2])), roll: 0, shiftH: 0, shiftV: 0, throwRatio: 1.4 });
 });
 

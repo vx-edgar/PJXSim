@@ -94,6 +94,14 @@ async function shopFront(s) {
   await s.run(({ commit, A }, t) => { commit((d) => { d.surfaces = []; }); return A.importFiles([new File([t], 'shop-front.obj')]); }, out.join('\n')); await s.wait(1200);
   await s.page.getByRole('button', { name: 'Confirm size' }).click();
 }
+// Chapter 05: the part under the mouse inside an open model.
+export async function hoverShot(name = '05-hover', state = 'clicked') {
+  const s = await flat({ width: 1900, height: 860 }, { place: false }); await shopFront(s); await s.cam([4, -13, 5], [0, 0, 3.2]);
+  await s.run(({ A, P, commit }, state) => { A.select([]); if (state !== 'whole' && state !== 'locked') A.openComponent(P().nodes[0].id); if (state === 'locked') commit((d) => { d.nodes[0].locked = true; }); }, state);
+  await s.page.keyboard.press('v'); await s.wait(1500);
+  const q = await s.page.evaluate(() => { const { app } = window.__pjx, v = app.vp.scene.position.clone().set(1.2, 1.9, 0.2).project(app.vp.camera), r = app.vp.pad.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; });
+  await s.page.mouse.move(q.x, q.y); await s.wait(800); if (state === 'clicked') { await s.page.mouse.click(q.x, q.y); await s.wait(400); const r = await s.page.evaluate(() => { const { app } = window.__pjx, v = app.vp.scene.position.clone().set(-1.2, 1.9, 0.2).project(app.vp.camera), r = app.vp.pad.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; }); await s.page.mouse.move(r.x, r.y); await s.wait(600); } await s.shot(name, { clip: '.centre', mouse: null }); await s.page.close();
+}
 async function partsShot(inside) {
   const s = await flat({ width: 1900, height: 860 }, { place: false }); await shopFront(s);
   if (!inside) await s.page.getByLabel('What clicks select').selectOption('part'); await s.cam([4, -13, 5], [0, 0, 3.2]); await s.wait(2000);
@@ -152,7 +160,7 @@ export default {
       const w = d.surfaces[0], p = d.projectors[0]; delete p.aimLock; d.surfaces = [{ ...w, position: [0, 0, 0], rotation: [0, 0, 0], params: { ...w.params, width: 12, height: 4 }, gain: 2.4, fabric: 'Silver cinema screen' }];
       d.projectors = [-2.7, 2.7].map((x, i) => ({ ...structuredClone(p), id: `shine${i}`, name: `Projector ${i + 1}`, position: [x, 4.6, 9], pan: 0, tilt: -0.28, roll: 0, shiftH: 0, shiftV: 0, throwRatio: 1.3 }));
       d.seats = [-5, 5].map((x, i) => ({ id: `shine-seat${i}`, name: i ? 'Right seat' : 'Left seat', position: [x, 0, 12], eyeHeight: 1.2 }));
-      Object.assign(d.settings, { mode: 'brightness', brightnessUnit: 'nits', blend: true, autoRange: false, ambient: 0 }); d.settings.ranges.brightness = [0, 1200];
+      Object.assign(d.settings, { mode: 'brightness', brightnessUnit: 'nits', blend: true, ambient: 0 }); d.settings.ranges.brightness = [0, 1200 * Math.PI];
     })); await s.select(); await s.run(({ vp }) => { vp.setLayout('two'); vp.setPaneView(0, { seat: 'shine-seat0' }); vp.setPaneView(3, { seat: 'shine-seat1' }); }); await s.wait(1200); await s.shot('08-shine', { clip: '.centre' }); await metalShot();
     await glassShot();
   },
@@ -274,7 +282,7 @@ export default {
     await s.page.getByRole('button', { name: 'Save projector' }).click(); await s.wait(); await s.shot('17-mine', { clip: { x: 0, y: 78, width: 268, height: 330 } });
   },
   '18': async () => {
-    const s = await plainTown({ width: 1700, height: 900 }); await s.run(({ commit }) => commit((d) => { d.settings.autoRange = true; }));
+    const s = await plainTown({ width: 1700, height: 900 }); await s.run(({ commit }) => commit((d) => { d.settings.ranges.brightness = [0, 500]; }));
     for (const [m, f] of [['Coverage', 'coverage'], ['Overlap', 'overlap'], ['Brightness', 'brightness']]) { await s.mode(m); if (m === 'Brightness') await s.pan(5); await s.wait(1800); await s.shot(`18-${f}`, { clip: VIEW }); }
     await s.tool('Settings').click(); await s.page.locator('#set-top-coverage').click(); await s.wait(); await s.shot('18-looks', { clip: '.dialog .looks', pad: 10 }); await s.page.getByRole('button', { name: 'Close settings' }).click();
     await s.tool('Settings').click(); await s.page.locator('#set-top-ramp').click(); await s.page.getByRole('radio', { name: 'Ember' }).click(); await s.page.getByRole('button', { name: 'Close settings' }).click(); await s.mode('Brightness'); await s.wait(1800); await s.shot('18-ember', { clip: VIEW });
@@ -290,12 +298,12 @@ export default {
     const k = await town({ width: 1700, height: 900 }, null); await k.run(longLens); await k.cam([-7, -24, 8], [0, -2, 5]); await k.wait(3000); await k.shot('18-sharpness', { clip: VIEW });
   },
   '19': async () => {
-    let s = await town({ width: 1700, height: 900 }); await s.mode('Brightness'); await s.wait(1500); const L = s.page.locator('.legend').first();
+    let s = await town({ width: 1700, height: 900 }); await s.run(({ commit }) => commit((d) => { d.settings.ranges.brightness = [0, 500]; })); await s.mode('Brightness'); await s.wait(1500); const L = s.page.locator('.legend').first();
     await s.shot('19-ambient', { clip: L, pad: 6 });
     await s.page.locator('.legend').getByRole('button', { name: 'contrast', exact: true }).or(s.page.locator('.legend').getByRole('radio', { name: 'contrast', exact: true })).first().click(); await s.run(({ commit }) => commit((d) => { d.settings.ambient = 15; })); await s.pan(5); await s.wait(1500); await s.shot('19-contrast', { clip: VIEW });
     await goView(s, 'From the square');
     await s.mode('Coverage'); for (const [lux, f] of [[1, 'dark'], [150, 'theatre'], [750, 'mall']]) { await s.run(({ commit }, l) => commit((d) => { d.settings.ambient = l; }), lux); await s.wait(1200); await s.shot(`19-wash-${f}`, { clip: VIEW }); }
-    s = await flat({ width: 1780, height: 860, panes: bars.panes }); await s.mode('Brightness'); await s.cam([4, -19, 3], [3.2, 0, 1.2]); await s.run(({ commit }) => commit((d) => { d.settings.autoRange = false; d.settings.ranges.brightness = [2500, 6500]; })); await s.wait(1200); await s.shot('19-blend-off', { clip: '.centre', marks: [[s.page.getByRole('button', { name: 'Simulate blend' })]] });
+    s = await flat({ width: 1780, height: 860, panes: bars.panes }); await s.mode('Brightness'); await s.cam([4, -19, 3], [3.2, 0, 1.2]); await s.run(({ commit }) => commit((d) => { d.settings.ranges.brightness = [2500, 6500]; })); await s.wait(1200); await s.shot('19-blend-off', { clip: '.centre', marks: [[s.page.getByRole('button', { name: 'Simulate blend' })]] });
     await s.page.getByRole('button', { name: 'Simulate blend' }).dispatchEvent('click'); await s.wait(1500); await s.shot('19-blend-on', { clip: '.centre', marks: [[s.page.getByRole('button', { name: 'Simulate blend' })]] });
   },
   '20': async () => {
@@ -424,6 +432,7 @@ export default {
   '27': async () => { const s = await town(); await (await s.file('Export 3D')).click(); await s.wait(); await s.shot('27-export', { clip: [s.tool('File'), '.menu-list'], pad: 10 }); },
   '28': async () => {
     const s = await town({ width: 1600, height: 1300 }); await s.tool('Settings').click(); await s.wait(); await s.shot('28-settings', { clip: DIALOG });
+    await s.page.getByRole('tab', { name: 'View', exact: true }).click(); await s.page.locator('#set-top-grid').click(); await s.wait(); await s.shot('28-floor-grid', { clip: DIALOG });
     await s.page.getByRole('tab', { name: 'Working' }).click(); await s.page.locator('#set-top-inspector').click(); await s.wait(); await s.shot('28-inspector', { clip: DIALOG });
     await s.page.getByRole('tab', { name: 'Shortcuts' }).click(); await s.page.locator('.set-top').first().click(); await s.page.getByRole('button', { name: /^Move: / }).click(); await s.page.keyboard.press('r'); await s.wait(); await s.shot('28-shortcuts', { clip: DIALOG });
     await s.page.getByRole('tab', { name: 'About' }).click(); await s.page.locator('#set-top-licenses').click(); await s.page.getByText('three-mesh-bvh').click(); await s.wait(); await s.shot('28-licenses', { clip: DIALOG });

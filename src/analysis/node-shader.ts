@@ -32,25 +32,25 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture, webgpu: boolea
   // metal: what a metal surface mirrors instead (METAL in shader.ts), with its own picture
   const makeBehind = (back: any, frost: any, metal = false) => Fn(([n]: any[]) => {
     const top = (at: any) => vec2(at.x, at.y.oneMinus()), view: any = cameraViewMatrix; // three.js reads a drawn texture from its top row
-    const depthAt = (at: any) => { const d = back.uBackDepth.sample(top(at)).level(float(0)).r.toVar(), v = back.uBackInv.mul(vec4(at.mul(2).sub(1), webgpu ? d : d.mul(2).sub(1), 1)).toVar(); return select(d.lessThan(1), v.z.div(v.w).negate(), float(1e9)); };
+    const inv = back.uBackInv, row = (k: 'z' | 'w'): any => vec4(inv[0][k], inv[1][k], inv[2][k], inv[3][k]), hit = (at: any, far: any) => { const d: any = back.uBackDepth.sample(top(at)).level(float(0)).r.toVar(), v: any = vec4(at.mul(2).sub(1), webgpu ? d : d.mul(2).sub(1), 1).toVar(); return d.lessThan(1).and((dot as any)(row('z'), v).negate().lessThanEqual((dot as any)(row('w'), v).mul(far))); }; // backHit in shader.ts
     const ahead0 = vec3(view[0].z, view[1].z, view[2].z).negate().toVar(), fwd = metal ? back.uBackFwd : ahead0, eye = select(flat.equal(1), ahead0, normalize(positionWorld.sub(cameraPosition))).toVar();
     if (metal) eye.assign(eye.sub(n.mul(dot(eye, n).mul(2))));
     const side = normalize(cross(eye, select(abs(eye.y).greaterThan(0.9), vec3(1, 0, 0), vec3(0, 1, 0)))).toVar(), up = cross(side, eye).toVar();
     const here = (metal ? dot(positionWorld.sub(back.uBackAt), fwd) : view.mul(vec4(positionWorld, 1)).z.negate()).toVar(), turn = fract(fract(dot(screenCoordinate.xy, vec2(0.06711056, 0.00583715))).mul(52.9829189)).mul(6.2831853).toVar();
-    const sum = vec3(0).toVar();
+    const sum = vec3(0).toVar(), start = back.uBackView.mul(vec4(positionWorld, 1)).toVar();
     Loop({ start: int(0), end: int(16), type: 'int', condition: '<' }, ({ i: k }: any) => {
       const part = float(k).add(0.5).div(16).toVar(), straight = k.lessThan(metal ? 0 : 2), r = select(straight, min(frost, 0.02), frost.mul(sqrt(part.div(part.mul(0.85).oneMinus())))).toVar(), b = float(k).mul(2.3999632).add(turn).toVar();
-      const ray = eye.add(side.mul(cos(b)).add(up.mul(sin(b))).mul(r)).toVar(), t = float(0.04).toVar(), ahead = dot(ray, fwd).toVar(), q: any = vec4(0).toVar(), at: any = vec2(0).toVar();
+      const ray = eye.add(side.mul(cos(b)).add(up.mul(sin(b))).mul(r)).toVar(), t = float(0.04).toVar(), ahead = dot(ray, fwd).toVar(), way = back.uBackView.mul(vec4(ray, 0)).toVar(), q: any = vec4(0).toVar(), at: any = vec2(0).toVar();
       Loop({ start: int(0), end: int(9), type: 'int', condition: '<' }, () => {
-        q.assign(back.uBackView.mul(vec4(positionWorld.add(ray.mul(t)), 1))); at.assign(q.xy.div(q.w).mul(0.5).add(0.5));
-        If(depthAt(at).lessThanEqual(here.add(ahead.mul(t))), () => { Break(); });
+        q.assign(start.add(way.mul(t))); at.assign(q.xy.div(q.w).mul(0.5).add(0.5));
+        If(hit(at, here.add(ahead.mul(t))), () => { Break(); });
         t.mulAssign(2.1);
       });
       if (metal) { // close in on it, as shader.ts
         const from = t.div(2.1).toVar();
         Loop({ start: int(0), end: int(4), type: 'int', condition: '<' }, () => {
-          const m = from.add(t).mul(0.5).toVar(), c = back.uBackView.mul(vec4(positionWorld.add(ray.mul(m)), 1)).toVar(), p = c.xy.div(c.w).mul(0.5).add(0.5).toVar();
-          If(depthAt(p).lessThanEqual(here.add(ahead.mul(m))), () => { t.assign(m); q.assign(c); at.assign(p); }).Else(() => { from.assign(m); });
+          const m = from.add(t).mul(0.5).toVar(), c = start.add(way.mul(m)).toVar(), p = c.xy.div(c.w).mul(0.5).add(0.5).toVar();
+          If(hit(p, here.add(ahead.mul(m))), () => { t.assign(m); q.assign(c); at.assign(p); }).Else(() => { from.assign(m); });
         });
         If(q.w.lessThanEqual(0), () => { Continue(); });
       }
@@ -307,7 +307,7 @@ export function updateNodeAnalysis(a: NodeAnalysis, project: Project, projectors
   u.brightUnit.value = s.brightnessUnit === 'contrast' ? 2 : s.brightnessUnit === 'nits' ? 1 : 0;
   const range = rangeFor(s, s.mode === 'pixels' ? 'pixels' : 'brightness');
   u.range.value.set(range[0], range[1]);
-  overDots(s, dotsApart, u.dots.value);
+  overDots(dotsApart, u.dots.value);
   u.efficiency.value = s.efficiency;
   u.ambient.value = s.ambient ?? 0;
   u.brightest.value = brightest;

@@ -139,3 +139,25 @@ test('a dimension from a lens to its image centre follows the projector at both 
   const q = (await P(page)).measurements[0], now = (await P(page)).projectors[0].position;
   near(q.b, await plus()); expect(Math.hypot(...q.a.map((v: number, i: number) => v - now[i]))).toBeCloseTo(Math.hypot(...t.a.map((v: number, i: number) => v - pj.position[i])), 3);
 });
+
+test('Alt+D hides and shows all dimensions, and leaves alone what the Scene list hides', async ({ page }) => {
+  await oneBox(page);
+  const a = await draw(page, on([0, 1, 1]), on([1, 1, 1])), b = await draw(page, on([1, 1, 1]), on([1, 0, 1]));
+  await edit(page, `const m = d.measurements; m[1].visible = false; m.push({ id: 'tape', a: [0, 0, 3], b: [2, 0, 3], guide: 'line' });`);
+  const seen = () => page.evaluate((ids) => ids.map((id) => (window as any).__pjx.app.vp.sync.objectFor(id).visible), [a.id, b.id, 'tape']);
+  const button = page.getByRole('button', { name: 'Dimensions', exact: true }), camera = () => page.evaluate(() => (window as any).__pjx.app.vp.camera.position.toArray());
+  await page.keyboard.press('v'); expect(await seen()).toEqual([true, false, true]);
+  const from = await camera(), before = await P(page);
+  await page.keyboard.press('Alt+d'); await expect(button).toHaveAttribute('aria-pressed', 'false'); expect(await seen()).toEqual([false, false, true]); // the tape guide stays
+  expect(await camera()).toEqual(from); expect((await P(page)).measurements).toEqual(before.measurements); // no flying, and nothing of it in the project
+  const kept = await page.evaluate((id) => { // a report picture has them, and the view is as it was after it
+    const { vp } = (window as any).__pjx.app, o = vp.sync.objectFor(id), draw = vp.renderer.render; let was: boolean | undefined;
+    vp.renderer.render = function (...x: unknown[]) { was ??= o.visible; return draw.apply(this, x); };
+    vp.snapshot({ ...vp.currentView(), mode: 'coverage' }, 200, 100); vp.renderer.render = draw; return was;
+  }, a.id);
+  expect(kept).toBe(true); expect(await seen()).toEqual([false, false, true]);
+  await edit(page, `d.surfaces[0].params.width = 5;`); expect(await seen()).toEqual([false, false, true]); // an edit doesn't bring them back
+  await page.keyboard.press('Alt+d'); expect(await seen()).toEqual([true, false, true]);
+  await button.click(); expect(await seen()).toEqual([false, false, true]);
+  await draw(page, on([0, 0, 1]), on([0, 1, 1])); expect(await seen()).toEqual([true, false, true]); // a new one is never drawn out of sight
+});

@@ -4,7 +4,7 @@ Pick what you want to work on, in the view or in the list.
 
 ## Select in the view
 
-**What it is for:** telling the app which item you want to change. Its settings then fill the inspector, and it is tinted blue. In the analysis maps it has a blue outline instead, so the colours of the map stay true.
+**What it is for:** telling the app which item you want to change. Its settings then fill the inspector, and it turns amber in the view. In the analysis maps only its border is amber, so the colours of the map stay true.
 
 **How to use it**
 
@@ -13,6 +13,36 @@ Pick what you want to work on, in the view or in the list.
 3. Press **Esc** to select nothing.
 
 A click on a member of a **group** picks the whole group, and a **double-click** goes [inside it](21-groups-and-anchors.md#edit-inside-a-group); a member of an **anchor** can be picked on its own. Locked items can only be picked in the Scene list.
+
+## See what a click will pick
+
+**What it is for:** being sure you are on the right item before you click, above all inside a group or a model with many parts.
+
+**How to use it**
+
+1. Choose the **Select** tool (**V**).
+2. Move the mouse over the stage, without clicking. What a click would pick gets a **white border**: a single item, or a whole group or model.
+3. A **dashed** border means the item is locked: a click does not pick it. Right-click it to unlock.
+4. Double-click a group or model to go [inside it](21-groups-and-anchors.md#edit-inside-a-group). Now each part gets the border on its own, and is a little lighter too.
+
+White is what you point at, **amber** is what you clicked. The iPad has no mouse pointer, so there is no border with a finger.
+
+![Inside an open model: the clicked part is amber, the one under the mouse has a white border](img/05-hover.jpg)
+
+## Draw a marquee on an iPad
+
+**What it is for:** picking everything in one area with a single stroke of the Pencil or a finger, as in CAD.
+
+**How to use it**
+
+1. Press **Select only**, the arrow in the tool bar. One finger or the Pencil now selects and no longer turns the view.
+2. Drag over what you want. **To the right** (solid line) takes what is all inside the rectangle. **To the left** (dashed line) takes whatever it touches, also partly.
+3. A tap still picks one item. Two fingers still move and zoom the view.
+4. Press **Select only** again to turn the view with one finger. The items stay selected.
+
+It takes what stands behind other things too. A group counts as one item, and locked items stay out. Set **Everything** at the bottom of the left panel to a type, such as **Projectors**, to pick only those. While [Select several](#select-several-on-an-ipad) is on, each marquee adds to what you picked.
+
+![A marquee drawn to the left, over two projectors, a truss and a wall](img/05-marquee.jpg)
 
 ## Select several on an iPad
 

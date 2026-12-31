@@ -38,6 +38,8 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Split view](04-moving-around.md#split-view) | Working in plan, elevation and 3D at the same time, like a CAD program |
 | [Show or hide the panels](04-moving-around.md#show-or-hide-the-panels) | Giving the 3D view the whole window |
 | [Select in the view](05-selecting.md#select-in-the-view) | Telling the app which item you want to change |
+| [See what a click will pick](05-selecting.md#see-what-a-click-will-pick) | Being sure you are on the right item before you click, above all inside a group or a model with many parts |
+| [Draw a marquee on an iPad](05-selecting.md#draw-a-marquee-on-an-ipad) | Picking everything in one area with a single stroke of the Pencil or a finger |
 | [Select several on an iPad](05-selecting.md#select-several-on-an-ipad) | Picking different things together with your finger, such as a structure and its projectors |
 | [Select every item of a type](05-selecting.md#select-every-item-of-a-type) | Changing all projectors at once, or picking a projector that stands behind a wall |
 | [The Scene list](05-selecting.md#the-scene-list) | Finding, grouping, hiding and locking anything in the project |
@@ -52,7 +54,10 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Snap](06-moving.md#snap) | Clean, round positions |
 | [Duplicate, copy and paste](06-moving.md#duplicate-copy-and-paste) | Making more of the same, also in another option or zone |
 | [Measure](07-measuring.md#measure) | Dimensions that stay on the stage and in the report, and follow the objects they measure |
+| [Hide all dimensions](07-measuring.md#hide-all-dimensions) | A clean look at the stage with one key, Alt/⌥ D |
 | [Tape and guides](07-measuring.md#tape-and-guides) | Marking a distance with a dotted line you can snap to, for example "the truss goes 2.5 m from this edge" |
+| [Measure](07-measuring.md#measure) | Dimensions that stay on the stage and in the report, and follow the objects they measure. On an iPad: press, slide, lift |
+| [Tape and guides](07-measuring.md#tape-and-guides) | Marking a distance with a dotted line you can snap to, for example "the truss goes 2.5 m from this edge". On an iPad with a number pad |
 
 ## Build the stage
 
@@ -240,6 +245,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Units and view](28-settings.md#units-and-view) | Working in the unit of your drawings, and the accent colour of the app |
 | [Coverage look](28-settings.md#coverage-look) | The colours that Coverage paints the light in |
 | [Scene background](28-settings.md#scene-background) | A darker or brighter 3D view |
+| [Floor grid](28-settings.md#floor-grid) | The size of the grid's squares and of the whole grid |
 | [Map colours](28-settings.md#map-colours) | The colours of Brightness, Pixel size and Pixel density |
 | [Graphics](28-settings.md#graphics) | A smoother view on a slow computer |
 | [Order of the inspector](28-settings.md#order-of-the-inspector) | The order of the inspector's sections, for each kind of item |

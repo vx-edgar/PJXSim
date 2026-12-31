@@ -32,7 +32,7 @@ The lux stays the **projector light only**; ambient light is never added to it. 
 
 1. Set the ambient light.
 2. Press **contrast** at the top of the Brightness legend.
-3. Try other venues. The scale stays the same, so you see the map get weaker.
+3. Try other venues. The scale stays the same, so you see the map get weaker. It runs to 16:1; press **Scale** to set another maximum. In a blackout everything is above it, so everything is dotted.
 
 ![The contrast map on a street at night](img/19-contrast.jpg)
 

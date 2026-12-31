@@ -129,7 +129,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Make unique on a copy, then edit it. Expect the others not to follow. Explode a copy. Expect loose items; the other copies stay. ⌘C / ⌘V a copy. Expect another linked copy.
 - Add → Components. Expect each component with its copy count; Place a copy, Select copies, and Replace selected (with copies of another component selected) work.
 - Tool strip → Settings, change the snap steps. Start a new project. Expect them used.
-- Pick Brightness or Pixels. Expect a stepped legend: bands with values and a bar for the share of lit surface in each; Fit spreads the scene over the steps; "steps" changes the band count (or a plain ramp).
+- Pick Brightness or Pixels. Expect a stepped legend: bands with values and a bar for the share of lit surface in each; a maximum typed under Scale spreads the scene over the steps; "steps" changes the band count (or a plain ramp).
 - Import a model whose units you don't know. Expect a person (1.75 m), a 1 m cube and a car (4.5 m) beside it, and its size in the inspector; change File units until it looks right. View bar → Scale picks one, all or none.
 
 ## Round 3 (Edgar's list)
@@ -180,7 +180,8 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Select a dimension: no white box, the line turns thicker. Click away and it is thin again.
 
 ### Round 8
-- [ ] Brightness on an imported model: the legend's bars match the colours you see, and Auto (on by default) fits from / to to the lit surfaces. Typing a value or Fit turns Auto off.
+- [ ] Brightness on an imported model: the legend's bars match the colours you see, and the scale stays at 0 to 500 lux until you type another maximum.
+- [ ] Pixels, Size and Density: the scale stays at 0 to 10 mm and 0 to 500 px/m until you type another maximum; each keeps its own when you switch.
 - [ ] Type a maximum ("to") below the highest value: everything above it is dotted in Brightness, Pixel size and Pixel density, and the legend has a dotted row with its share. Contrast has none.
 - [ ] Drag a move arrow or a rotate ring: the distance or angle shows by the cursor.
 - [ ] After a drag, type a number and Enter: it moves or turns exactly that far, in the direction you dragged (a positive number). Click an arrow or ring without dragging: a box opens there to type into; a negative number goes the other way.
@@ -772,6 +773,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Click an option of another zone: that zone and option open. Undo goes back.
 - [ ] Rest the mouse on the page button of an option: a tooltip shows. Press it: the option opens with the report panel.
 - [ ] Add options and zones: the map grows, and scrolls once it is taller than the window. Try it on the iPad too.
+
 ## Closed groups stay closed (29 December)
 
 - [ ] Close a group and an effector in the Scene list, open the **Add** tab, then go back to **Scene**: both are still closed. They are also closed after you restart PJxSim.
@@ -868,7 +870,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 ## Go inside a group (30 December)
 
-- [ ] Open Brightness and click a surface: a blue line goes round it and its colours do not change.
+- [ ] Open Brightness and click a surface: an amber line goes round it and its colours do not change.
 - [ ] Double-click an imported model: a blue box and a bar with **Close group** show. Click a part: only that part is selected; Shift-click adds another.
 - [ ] Press **Esc** twice, or click outside the model: the model is one again.
 - [ ] Double-click a group in a group: each double-click goes one deeper, each **Esc** one back.
@@ -1046,3 +1048,46 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Select a wall and press **M**, **R**, then **E**: the handles are a deep red, green and blue, not pastel. Drag one: it turns bright and the others fade.
 - [ ] The same on the iPad with the solid handles.
+
+## Marquee on the iPad (31 December)
+
+- [ ] Press the arrow (**Select only**) and drag the Pencil over a few items, to the right: only what is all inside is selected, and the view stands still.
+- [ ] Drag to the left: the line is dashed and whatever it touches is selected. The same with a finger.
+- [ ] Two fingers still move and zoom the view. Press the arrow again: one finger turns the view as before.
+
+## White border under the mouse (31 December)
+
+- [ ] Press **V** and move the mouse over a surface, a projector and a person: each gets a white border before you click.
+- [ ] Lock one: its border is dashed, and a click does not select it.
+- [ ] Point at a group: the border goes round the whole group. Double-click it: now only the part under the mouse has the border.
+- [ ] The same inside an imported model with many parts: click, and exactly the part with the border is selected.
+- [ ] Click a part: it turns amber. Move the mouse to another part: that one has the white border.
+- [ ] Press **M**: no white border.
+
+## Upright grid in the side views (31 December)
+
+- [ ] Press **Front**, then **Back**, **Left** and **Right** on the view cube: the grid stands upright behind the scene, and its brighter line is the floor.
+- [ ] Press **Top**, **ISO** and **3D**: the grid lies on the floor as before. **G** hides it in every view.
+
+## Floor grid size (31 December)
+
+- [ ] **Settings › View › Floor grid**: type 500 in **Square size** and 20000 in **Total size** (mm). The floor changes at once, and stays after a restart.
+- [ ] Right-click each field: back to 1000 and 60000.
+
+## Dimensions keep their size (31 December)
+
+- [ ] Measure a wall with **T**, then zoom far out and close in: the text and arrows stay the same size. The same in Top and Front, and on the iPad.
+
+## Hide all dimensions (31 December)
+
+- [ ] Draw three dimensions and hide one with its eye in the Scene list. Press **Alt D** (⌥ D on the Mac): the other two go too. Press it again: those two are back, the hidden one is not.
+- [ ] **Dims** in the view bar does the same; on the iPad it is **Dimensions** in the **Show** list.
+- [ ] Hold **D** alone: the camera still flies. With **Alt D** it stays where it is.
+
+## Measure and guides by finger or Pencil on the iPad (31 December)
+
+- [ ] Press **Measure**, press on a corner, slide to another one and lift: the magnifier follows your finger, names what it has caught, and the dimension stays.
+- [ ] Drag the round grip on one end to another corner: only that end moves, and Undo puts it back.
+- [ ] The same with the Pencil, with your hand resting on the glass. On an iPad that feels the Pencil above the glass, the crosshair shows before you touch.
+- [ ] Press **Guide**, pull from an edge, lift, and type the distance on the number pad.
+- [ ] Two fingers move and zoom the view while measuring, and leave no point. Press **Measure** again: one finger turns the view.

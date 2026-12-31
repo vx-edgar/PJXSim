@@ -5,7 +5,7 @@ import { app } from './app-parts';
 import { IconCamera, IconCube, IconGrid, IconPencil, IconPicture, IconRefresh } from './icons';
 import { IconLens, IconLight, IconOverlap } from './section-icons';
 import { defaults, toggleBeams, toggleProxy, toggleRuler, toggleSimplify } from '../store/defaults';
-import { lastView, structureWire } from '../core/view-prefs';
+import { dimensionsOn, lastView, structureWire } from '../core/view-prefs';
 import { Menu, MenuItem } from './Menu';
 import { useRows } from './rows';
 import { LayoutMenu } from './Panes';
@@ -91,6 +91,7 @@ export function ViewBar() {
       <div class="seg quiet" role="group" aria-label="Show">
         <button aria-label="Grid" class={vp.showGrid.value ? 'on' : ''} aria-pressed={vp.showGrid.value} title="Show or hide the floor grid" onClick={() => { vp.showGrid.value = !vp.showGrid.value; }}>Grid</button>
         <button aria-label="Ruler" class={defaults.value.ruler ? 'on' : ''} aria-pressed={defaults.value.ruler} onClick={toggleRuler}>Ruler</button>
+        <button aria-label="Dimensions" class={dimensionsOn.value ? 'on' : ''} aria-pressed={dimensionsOn.value} onClick={() => { dimensionsOn.value = !dimensionsOn.value; }}>Dims</button>
         {one && <button aria-label="Beams" class={defaults.value.beams ? 'on' : ''} aria-pressed={defaults.value.beams} title="Beams of all projectors on / off; a selected projector always shows its beam" onClick={toggleBeams}>Beams</button>}
         <Menu help="view.scale" name={`Scale: ${SCALE_REFS.find(([k]) => k === vp.scaleRef.value)![1].split(' ')[0]}`} label="Scale">
           {(close) => <ScaleItems close={close} />}

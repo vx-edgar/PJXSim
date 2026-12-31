@@ -143,7 +143,7 @@ export interface Effector {
 // (0.5 + metres on an axis where the surface is flat). On a projector: f is in metres in its own axes, or the + of its image centre.
 export interface MeasureAnchor { id: string; f: Vec3; plus?: boolean; }
 // offset: how far the drawn line was moved off the points it measures, in the axes of the surface it is tied to (measureOffset() gives it in the world).
-export interface Measurement { id: string; a: Vec3; b: Vec3; aAt?: MeasureAnchor; bAt?: MeasureAnchor; offset?: Vec3; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; visible?: boolean; note?: string; label?: string; fontSize?: number; color?: string; // color: none = the Settings default
+export interface Measurement { id: string; a: Vec3; b: Vec3; aAt?: MeasureAnchor; bAt?: MeasureAnchor; offset?: Vec3; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; visible?: boolean; note?: string; label?: string; textSize?: number; color?: string; // textSize: letters in px on screen (fontSize, in metres, of older files is not read); color: none = the Settings default
   guide?: 'line' | 'point'; dir?: Vec3; } // left by the tape: 'line' runs endlessly through b along dir, 'point' is a dotted line from a to b. Its ends don't follow surfaces.
 // One share preview. snapshot: a link that never changes; live: a link renewed at every Save; file: saved on this device.
 // What a snapshot link shows (src/share/versions.ts). In a share: shows = the version its link shows now, none = the one it was made with; kept = the pages it showed before, closed, that no other link shows.
@@ -160,12 +160,13 @@ export interface Zone { id: string; name: string; data?: ZoneData; }
 export type ZoneData = Stage & Pick<Project, 'layers' | 'activeLayerId' | 'views' | 'defaultViewId' | 'viewLayers' | 'activeViewLayerId' | 'settings' | 'report'>;
 export type AnalysisMode = 'coverage' | 'overlap' | 'pixels' | 'brightness' | 'acuity' | 'cameras';
 export type ShotUnit = Settings['brightnessUnit'] | Settings['pixelUnit']; // what a report picture's colours measure
+// From and to of the colour scales. brightness is kept in lux and serves nits too (÷ π); contrast has its own. pixels: mm; density: px/m.
+export type Ranges = Record<'pixels' | 'density' | 'brightness' | 'contrast', [number, number]>;
 export interface Settings {
   mode: AnalysisMode; pixelUnit: 'mm' | 'px/m' | 'stretch' | 'sharp'; brightnessUnit: 'lux' | 'nits' | 'contrast'; // contrast: the map shows projector light against the ambient light
-  ranges: Record<'pixels' | 'brightness', [number, number]>; efficiency: number;
+  ranges: Ranges; efficiency: number;
   snap: { on: boolean; move: number; rotateDeg: number }; acuitySeatId: string | null;
   steps: number; // colour bands for pixel size / brightness; 0 = smooth
-  autoRange?: boolean; // none = on: the legend range follows the lit surfaces
   blend?: boolean; // simulate edge blending: overlapping images fade into each other (no hotspot)
   ambient?: number; // ambient light already on the surfaces, lux (none = 0): never part of lux / nits, only sets the contrast and washes out the picture
 }

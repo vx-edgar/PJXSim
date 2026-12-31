@@ -50,7 +50,7 @@ async function boot() {
   for (const [name, v] of parts) addVideo(name, new Blob(v.b, { type: v.type }));
   const videos: VideoRef[] = [...parts.keys()].map((name) => ({ name }));
   await loadSizes(); await addMeshes(d.meshes); useFiles(d.files);
-  defaults.value = { ...defaults.value, units: d.units, measureColor: d.measureColor, look: d.coverageLook, backdrop: d.backdrop, ramp: d.ramp, renderer: 'webgl', fastView: false, quickBodies: false, moveSpeed: 1, uiSize: 'tight' };
+  defaults.value = { ...defaults.value, units: d.units, measureColor: d.measureColor, look: d.coverageLook, backdrop: d.backdrop, gridCell: d.gridCell, gridSize: d.gridSize, ramp: d.ramp, renderer: 'webgl', fastView: false, quickBodies: false, moveSpeed: 1, uiSize: 'tight' };
   solo.value = d.solo;
   const projects = d.shows.map((s) => parseProject(JSON.stringify({ ...s.project, assets: d.assets }))), option = signal(0);
 
@@ -63,8 +63,7 @@ async function boot() {
   setApp({ store, vp } as any); // the scale reads the project from it; nothing here edits
   let p = store.project.value; // the option on stage
   type Unit = typeof p.settings.brightnessUnit;
-  const ranges = { lux: p.settings.ranges.brightness, nits: d.nits };
-  const inUnit = (s: typeof p.settings, unit: Unit) => { s.brightnessUnit = unit; if (unit !== 'contrast') s.ranges.brightness = [...ranges[unit]]; };
+  const inUnit = (s: typeof p.settings, unit: Unit) => { s.brightnessUnit = unit; };
   const set = (fn: (s: typeof p.settings) => void) => store.commit('view', (q) => fn(q.settings), { amend: true });
 
   // ---- the border and the ID on the projectors' images: as in the project until the client switches one ----

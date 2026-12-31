@@ -57,7 +57,7 @@ test('Map colours: Ember paints Brightness, its legend and the histogram, alike 
     const page = await (await browser.newContext()).newPage();
     await page.addInitScript((r) => { localStorage.setItem('pjx:forceWebGL', '1'); if (!localStorage.getItem('pjx:defaults')) localStorage.setItem('pjx:defaults', JSON.stringify({ renderer: r })); }, renderer);
     await freshPreset(page);
-    await page.evaluate(() => (window as any).__pjx.app.store.commit('m', (d: any) => { d.settings.mode = 'brightness'; d.settings.autoRange = false; d.settings.ranges.brightness = [0, 1e6]; }));
+    await page.evaluate(() => (window as any).__pjx.app.store.commit('m', (d: any) => { d.settings.mode = 'brightness'; d.settings.ranges.brightness = [0, 1e6]; }));
     const cold = await patch(page, 'brightness'); // everything at the low end: blue
     await openSettings(page, 'Map colours');
     const group = page.getByRole('radiogroup', { name: 'Map colours' });
@@ -89,4 +89,17 @@ test('Scene background: the slider makes the view darker or brighter, the pictur
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pjx:defaults')!).backdrop)).toBe(0);
   await page.getByRole('button', { name: 'Use default' }).click(); await expect(slider).toHaveValue('10');
   expect(Math.abs(await corner() - 26)).toBeLessThan(3);
+});
+
+test('Floor grid: the squares and the whole grid take the size typed, in the chosen unit, and stay', async ({ page }) => {
+  await freshPreset(page);
+  const grid = () => page.evaluate(() => { const g = (window as any).__pjx.app.vp.scene.children.find((o: any) => o.type === 'GridHelper').geometry; g.computeBoundingBox(); return [g.boundingBox.max.x - g.boundingBox.min.x, g.attributes.position.count / 4 - 1]; });
+  expect(await grid()).toEqual([60, 60]);
+  await openSettings(page, 'Floor grid');
+  const cell = page.getByLabel('Square size'), size = page.getByLabel('Total size');
+  await expect(cell).toHaveValue('1');
+  await cell.fill('0.5'); await cell.press('Enter'); await size.fill('20'); await size.press('Enter');
+  expect(await grid()).toEqual([20, 40]); await expect(page.getByText('40 × 40 squares')).toBeVisible();
+  await cell.fill('0'); await cell.press('Enter'); await expect(cell).toHaveValue('0.5'); expect(await grid()).toEqual([20, 40]);
+  expect(await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('pjx:defaults')!); return [d.gridCell, d.gridSize]; })).toEqual([0.5, 20]);
 });

@@ -28,7 +28,7 @@ Drag a row onto the group in the Scene list to add it, or choose the group under
 **How to use it**
 
 1. **Double-click** the group or model in the view, or select it and press **Enter** or **Edit group** (in the inspector, or on a right-click). A blue box shows that it is open, and in Coverage the rest of the scene steps back. Double-clicking the group in the Scene list opens it too.
-2. Click an item or model part to select it. **Shift-click** adds more. Change them in the inspector, or move them.
+2. Click an item or model part to select it. With the **Select** tool (**V**) the one under the mouse has a [white border](05-selecting.md#see-what-a-click-will-pick). **Shift-click** adds more. Change them in the inspector, or move them.
 3. For a group inside the group, double-click again. The bar at the top shows where you are, for example **Booth › Bar**.
 4. Press **Esc**, click outside, or press **Close group** to go back out, one group at a time. Or click a name in the bar to go straight back to that group.
 

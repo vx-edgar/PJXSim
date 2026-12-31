@@ -21,14 +21,13 @@ import { StatsPanel } from './StatsPanel';
 import { InfoPanel } from './InfoPanel';
 import { EmptyStage } from './EmptyStage';
 import { ViewBar } from './ViewBar';
-import { Ruler } from './Ruler';
 import { ViewCube } from './ViewCube';
 import { Legend } from './Legend';
 import { ClearancePanel, startClearance } from './Clearance';
 import { HeldValue, Stepper } from './Stepper';
 import { RotateSliders } from './RotateSliders';
 import { SeatStick } from './SeatStick';
-import { Readout, ContextMenu, Toasts, ToolBar, TransformTag, TypeBox, ComponentBanner, SoloBanner } from './Overlays';
+import { Readout, ContextMenu, Toasts, ToolBar, Marquee, TransformTag, TypeBox, ComponentBanner, SoloBanner } from './Overlays';
 import { StartScreen } from './StartScreen';
 
 // A window loaded the first time it opens (it keeps the app's first download small).
@@ -113,7 +112,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       <main class="centre">
         {!upright.value && <Splitter side="left" />}<Splitter side="right" />
         {!(own && pad) && <ViewBar />}
-        <div class={`viewport-wrap${defaults.value.ruler ? ' ruled' : ''}`}><div class="viewport" data-help="viewport" ref={slot} /><Ruler /><LensFrame /><Panes /><ViewCube tablet={document.documentElement.classList.contains('touch') && <Lazy key="cube" name="the view controls" load={() => import('./CubeTablet').then((m) => m.TabletControls)} />} /><SeatStick />{!pad && vp.layout.value === 'one' && !measuring() && !reportOpen.value && <Lazy key="ring" name="the lens ring" load={() => import('./LensRing').then((m) => m.LensRing)} />}<Legend /><EmptyStage /><ComponentBanner /><SoloBanner /><ClearancePanel /><MediaBar />{importCheck.value && <Lazy key="import-check" name="the size check" load={() => import('./ImportCheck').then((m) => m.ImportCheck)} />}</div>{aimPop.value && <Lazy key="aim" name="the aim point" load={() => import('./AimPop').then((m) => m.AimPop)} />}<PatternPanel />
+        <div class={`viewport-wrap${defaults.value.ruler ? ' ruled' : ''}`}><div class="viewport" data-help="viewport" ref={slot} />{defaults.value.ruler && <Lazy key="ruler" name="the ruler" load={() => import('./Ruler').then((m) => m.Ruler)} />}<LensFrame /><Panes /><ViewCube tablet={document.documentElement.classList.contains('touch') && <Lazy key="cube" name="the view controls" load={() => import('./CubeTablet').then((m) => m.TabletControls)} />} /><SeatStick />{pad && <Lazy key="by-hand" name="measuring by finger" load={() => import('./MeasureTouch').then((m) => m.MeasureTouch)} />}{!pad && vp.layout.value === 'one' && !measuring() && !reportOpen.value && <Lazy key="ring" name="the lens ring" load={() => import('./LensRing').then((m) => m.LensRing)} />}<Legend /><EmptyStage /><ComponentBanner /><SoloBanner /><ClearancePanel /><MediaBar />{importCheck.value && <Lazy key="import-check" name="the size check" load={() => import('./ImportCheck').then((m) => m.ImportCheck)} />}</div>{aimPop.value && <Lazy key="aim" name="the aim point" load={() => import('./AimPop').then((m) => m.AimPop)} />}<PatternPanel />
         <div class="centre-foot">{reportOpen.value && <Lazy key="strip" name="Report" load={() => import('./ReportStrip').then((m) => m.ReportStrip)} />}<ToolBar /></div>
       </main>
       <aside class={`right${reportOpen.value ? ' for-report' : ''}`}>{/* the report takes the place of the inspector while it is open */}
@@ -124,7 +123,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
         <InfoPanel />
       </aside>
       <Readout />
-      <TransformTag />
+      <Marquee /><TransformTag />
       <TypeBox />
       <Stepper />
       <HeldValue />
@@ -139,6 +138,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       {o === 'map' && <Lazy key="map" name="the project map" load={() => import('./ZoneMap').then((m) => m.ZoneMap)} />}
       {o === 'warp' && <Lazy key="warp" name="Warp preview" load={() => import('./WarpPreview').then((m) => m.WarpPreview)} />}
       {o === 'ndi' && <Lazy key="ndi" name="NDI source" load={() => import('./NdiPicker').then((m) => m.NdiPicker)} />}
+      {o === 'disclaimer' && <Lazy key="disclaimer" name="the disclaimer" load={() => import('./Disclaimer').then((m) => m.Disclaimer)} />}
       {o === 'share' && <Lazy key="share" name="Share preview" load={() => import('./ShareDialog').then((m) => m.ShareDialog)} />}
       {turnAsk.value && <div class="turn-ask" role="alert"><span><strong>{turnAsk.value.name}</strong> {turnAsk.value.name.startsWith('You') ? 'ask' : 'asks'} to edit this project</span>
         <button class="btn primary" data-help="drive.approve" onClick={turnAsk.value.yes}>Approve</button><button class="btn" data-help="drive.refuse" onClick={turnAsk.value.no}>Not now</button></div>}

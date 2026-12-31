@@ -2,7 +2,7 @@
 // analysis uniforms and shadow maps. Rebuilds only what changed.
 import { effect, untracked } from '@preact/signals';
 import { lengthUnit } from '../core/length';
-import { solo, showBeams, beamInfo, measureColor, structureWire, proxyBodies, shadowsOn, simplify, splitView, type PaneLook } from '../core/view-prefs';
+import { solo, showBeams, beamInfo, measureColor, structureWire, proxyBodies, dimensionsOn, shadowsOn, simplify, splitView, type PaneLook } from '../core/view-prefs';
 import { isStructure, takesLight } from '../model/structures';
 import { shadedMaterial } from './projector-mesh';
 import { meshesIn, meshesReading } from '../library/meshes';
@@ -40,8 +40,8 @@ import { cameraLens, cameraLenses } from '../model/camera';
 import { createPeople } from './people';
 import { atShiftEdge } from '../model/shift';
 import { isBig, quickRays } from './parts';
-import { BLUE, outlineOver } from './select-outline';
-import { joinParts, keepParts } from './join-parts';
+import { PICKED, createOutline, type MaskPart } from './outline';
+import { joinParts, keepParts, type PartRange } from './join-parts';
 
 // Ray casts against big models go through a bounding-volume tree: milliseconds instead of a pass over every triangle.
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
@@ -65,7 +65,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   const measures = new Map<string, { g: THREE.Group; key: string }>();
   const frames = new Map<string, { corners: Vec3[]; depth: number }>(); // each projector's beam rectangle where its centre ray lands
   const markers = new Map<string, THREE.AxesHelper>(); // anchors, groups and effectors
-  const selectTint = new THREE.MeshBasicMaterial({ color: 0x3fb7ff, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, forceSinglePass: true });
+  const selectTint = new THREE.MeshBasicMaterial({ color: PICKED, transparent: true, opacity: 0.14, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, forceSinglePass: true });
   const surfaceTint = nodeAnalysis ? selectTint : tintOver(selectTint); // the node materials all place their points alike
   const selectionBoxes = new THREE.Group();
   scene.add(selectionBoxes);
@@ -133,9 +133,9 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   const people = createPeople((t) => nodeAnalysis ? nodeAnalysis.withSkin(t) : withSkin(material as THREE.ShaderMaterial, t), () => onRedraw?.());
   // each drawing picks the detail of every person for its own camera; the shadow and figure maps (overrideMaterial) take the light one
   const metals = new Map<string, Metal>(); // by surface
-  const frost = createFrost(renderer, nodeAnalysis?.back ?? backUniforms, metals);
+  const frost = createFrost(renderer, nodeAnalysis?.back ?? backUniforms, metals, scene);
   scene.onBeforeRender = (r, _s, camera) => {
-    if (!scene.overrideMaterial) frost(scene, camera);
+    if (!scene.overrideMaterial) frost(camera, (nodeAnalysis ? nodeAnalysis.u.mode : (material as THREE.ShaderMaterial).uniforms.uMode).value === 0 && (!wire || inside > 0)); // where the shader adds them
     for (const b of selectionBoxes.children) b.visible = 'tintOf' in b.userData ? (!lights.has(b.userData.tintOf) || !!b.userData.light === lightOn) : !b.userData.of || b.userData.of !== camera.userData.eyesOf; // no box round your own eyes
     if (plainNext) showPlain(!scene.overrideMaterial);
     people.show(scene.overrideMaterial ? null : camera, camera.userData.height ?? r.getSize(new THREE.Vector2()).y);
@@ -194,7 +194,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     return m;
   }
   function dropMetal(id: string) {
-    metals.get(id)?.target?.dispose(); metals.delete(id);
+    metals.delete(id);
     for (const k of contentMaterials.keys()) if (k.slice(0, k.lastIndexOf(':')) === `metal:${id}`) dropMaterial(k);
   }
   function ndiTexture(name: string) {
@@ -361,7 +361,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     if (!e || e.key !== key) {
       if (e) { dispose(e.root); dropMetal(s.id); }
       const root = new THREE.Group();
-      if (isMetal(s)) metals.set(s.id, { root, light: () => lights.get(root)?.mesh, u: nodeAnalysis?.mirror() ?? mirrorUniforms(), target: null });
+      if (isMetal(s)) metals.set(s.id, { root, light: () => lights.get(root)?.mesh, u: nodeAnalysis?.mirror() ?? mirrorUniforms() });
       root.userData.pickId = effectorOfCopy(s.id) ?? s.id; // a click on a live copy picks its effector
       scene.add(root);
       e = { root, key };
@@ -466,15 +466,15 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   }
   // Trusses and scaffolds are plain see-through boxes in a picture drawn while something moves. Their shadows keep the real
   // shape (a whole box would stop the light), so scene.onBeforeRender turns the boxes on for the eye only.
-  const plainTint = selectTint.clone(); plainTint.opacity = 0.2; // both sides of a whole box: the full tint would hide what is inside
+  const plainTint = selectTint.clone(); plainTint.opacity = 0.08; // both sides of a whole box: the full tint would hide what is inside
   let plainNext = false, plainMat: THREE.Material | null = null, plain: { m: THREE.Mesh; g: THREE.BufferGeometry; mat: THREE.Material | THREE.Material[] }[] = [];
   function showPlain(on: boolean) {
     for (const { m, g, mat } of plain) { m.geometry = g; m.material = mat; }
     plain = [];
     if (!on) return;
-    plainTint.visible = selectTint.visible; // no blue during a drag
+    plainTint.visible = selectTint.visible; // no amber during a drag
     if (!plainMat) { plainMat = shadedMaterial(0x8e949b); plainMat.transparent = true; plainMat.opacity = 0.5; plainMat.depthWrite = false; plainMat.forceSinglePass = true; }
-    for (const o of [...[...surfaces.values()].map((e) => e.root), ...selectionBoxes.children]) { // a selected one has its blue tint too
+    for (const o of [...[...surfaces.values()].map((e) => e.root), ...selectionBoxes.children]) { // a selected one has its amber tint too
       const m = o.children[0] as THREE.Mesh | undefined, boxes = m?.geometry?.userData.plain as THREE.BufferGeometry | undefined;
       if (!boxes) continue;
       plain.push({ m: m!, g: m!.geometry, mat: m!.material });
@@ -687,9 +687,8 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     }
     const mids = new Set(p.measurements.map((m) => m.id));
     for (const [id, e] of measures) if (!mids.has(id)) { dispose(e.g); measures.delete(id); }
-    const shown = (x: { parentId?: string; visible?: boolean; viewLayerId?: string }) => x.visible !== false && viewLayerOn(p, x) && ancestors(p, x).every((n) => n.visible && viewLayerOn(p, n));
     for (const m of p.measurements) {
-      const key = JSON.stringify([m.a, m.b, m.guide, m.dir, m.label, m.note, m.fontSize, m.color, measureColor.value, lengthUnit.value]);
+      const key = JSON.stringify([m.a, m.b, m.guide, m.dir, m.label, m.note, m.textSize, m.color, measureColor.value, lengthUnit.value]);
       let e = measures.get(m.id);
       if (e?.key !== key) {
         if (e) dispose(e.g);
@@ -697,8 +696,8 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
         measures.set(m.id, e);
         scene.add(e.g);
       }
-      e.g.visible = shown(m);
     }
+    showDimensions();
 
     // node and effector markers: small axes at their pivot
     const nids = new Set([...p.nodes, ...p.effectors, ...p.instances].map((n) => n.id));
@@ -709,7 +708,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
         m.userData.pickId = n.id; markers.set(n.id, m); scene.add(m); }
       m.position.fromArray(n.position);
       if ('rotation' in n && n.rotation) m.rotation.set(...n.rotation); else m.rotation.set(0, 0, 0);
-      m.visible = shown(n);
+      m.visible = shown(p, n);
     }
 
     // which shadow maps need redrawing
@@ -739,11 +738,59 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     return lensFrustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(lensCam.projectionMatrix, lensCam.matrixWorldInverse)).intersectsBox(box);
   }
 
+  // An item and all it holds, live copies too: their ids and what stands for them in the scene.
+  function holds(id: string) {
+    const own = [id, ...descendants(store.project.value, id).map((d) => d.id)];
+    const objs = [...own.map(objectFor), ...[...surfaces.keys(), ...gizmos.keys(), ...cams.keys()].filter((k) => own.some((o) => k.startsWith(`${o}~`))).map(objectFor)]
+      .filter((o): o is THREE.Object3D => !!o && !(o instanceof THREE.AxesHelper && own.length > 1));
+    return { own, objs };
+  }
+  // What a click would pick, lit up under the cursor (interact.ts). part: only this part of a joined model. The beta renderer draws a plain box.
+  const hoverLine = nodeAnalysis ? null : createOutline(HELPER_LAYER, 0xffffff, 0.1, 0.9, 12), pickedLine = nodeAnalysis ? null : createOutline(HELPER_LAYER, PICKED, 0.14, 0.75, 11);
+  const hoverBox = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry()), new THREE.LineDashedMaterial({ color: 0xffffff }));
+  hoverBox.layers.set(HELPER_LAYER); hoverBox.visible = false; hoverBox.raycast = () => {};
+  if (pickedLine) { pickedLine.quad.name = 'picked-line'; scene.add(hoverLine!.quad, pickedLine.quad); } else scene.add(hoverBox);
+  // The shapes of these objects, for their outline: solid things, and a dimension's thin lines. part: only this part of a joined model.
+  function shapesOf(objs: THREE.Object3D[], fill: (o: THREE.Object3D) => boolean, part?: string) {
+    const out: MaskPart[] = [], thin = new Set<THREE.Object3D>([...measures.values()].map((e) => e.g));
+    for (const o of objs) {
+      if (o instanceof THREE.AxesHelper) continue;
+      const f = fill(o), l = lights.get(o);
+      if (l && !part) out.push({ mesh: l.mesh, fill: f }); // seen in its place while the view moves
+      o.traverse((c) => {
+        const m = c as THREE.Mesh;
+        if (!(m.isMesh || (thin.has(o) && (c as THREE.Line).isLine)) || (m.material as THREE.Material).visible === false) return; // not the unseen rod that makes a dimension easy to click
+        if (!part) { out.push({ mesh: m, fill: f }); return; }
+        const ranges = (m.geometry.userData.parts as PartRange[] | undefined)?.filter((x) => x.name === part);
+        if (ranges?.length) out.push({ mesh: m, fill: f, ranges });
+      });
+    }
+    return out;
+  }
+  let hovering: HoverTarget | null = null;
+  function showHover(h: HoverTarget | null) {
+    hovering = h;
+    const objs = h ? holds(h.id).objs.filter((o) => o.visible) : [];
+    if (hoverLine) {
+      const fill = !!h?.inside && store.project.value.settings.mode === 'coverage'; // no fill over the colours of a map
+      hoverLine.show(shapesOf(objs, () => fill, h?.part), !!h?.locked);
+    } else {
+      const box = new THREE.Box3(); objs.forEach((o) => box.expandByObject(o)); hoverBox.visible = !box.isEmpty();
+      if (hoverBox.visible) { box.expandByScalar(0.03); box.getCenter(hoverBox.position); box.getSize(hoverBox.scale); const m = hoverBox.material; m.dashSize = 0.06; m.gapSize = h!.locked ? 0.04 : 0; hoverBox.computeLineDistances(); }
+    }
+  }
+  const shown = (p: Project, x: { parentId?: string; visible?: boolean; viewLayerId?: string }) => x.visible !== false && viewLayerOn(p, x) && ancestors(p, x).every((n) => n.visible && viewLayerOn(p, n));
+  // on: true for a report or exported picture, which has them whatever the button says. The Scene list's own hiding always counts.
+  function showDimensions(on = dimensionsOn.value) {
+    const p = store.project.value;
+    for (const m of p.measurements) { const e = measures.get(m.id); if (e) e.g.visible = (on || !!m.guide) && shown(p, m); }
+  }
+
   function updateSelection(fromSync = false) {
     if (!fromSync) syncProjectors(store.project.value); // outlines and highlighted gizmos follow the selection
     for (const o of selectionBoxes.children) if (o instanceof THREE.Box3Helper) o.dispose(); // the tints are kept
     selectionBoxes.clear();
-    const p = store.project.value, map = p.settings.mode !== 'coverage'; // no blue over the colours of a map: they would no longer match its legend
+    const p = store.project.value, map = p.settings.mode !== 'coverage'; // no amber over the colours of a map: they would no longer match its legend
     for (const [id, e] of measures) { const s = e.g.getObjectByName('measure-shaft'); if (s) s.visible = store.selection.value.includes(id); }
     const open = store.open.value; // the component being edited in place: a blue box round it, like SketchUp's dashed one
     const inOpen = open ? descendants(p, open).map((d) => d.id) : [], insides = new Set(inOpen); // with the copies made in it
@@ -754,42 +801,45 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       roots.forEach((o) => box.expandByObject(o));
       if (!box.isEmpty()) { const h = new THREE.Box3Helper(box.expandByScalar(0.08), 0x3fb7ff); h.layers.set(HELPER_LAYER); selectionBoxes.add(h); }
     }
+    const lit: THREE.Object3D[] = [];
     for (const id of store.selection.value) {
-      if (measures.has(id)) continue; // a selected dimension draws thicker instead of boxed
+      if (measures.has(id)) { lit.push(measures.get(id)!.g); continue; } // a selected dimension draws thicker instead of boxed
       // a group, anchor, effector or instance shows one box round everything it holds (its live copies too)
-      const own = [id, ...descendants(p, id).map((d) => d.id)];
-      const objs = [...own.map(objectFor), ...[...surfaces.keys(), ...gizmos.keys(), ...cams.keys()].filter((k) => own.some((o) => k.startsWith(`${o}~`))).map(objectFor)]
-        .filter((o): o is THREE.Object3D => !!o && !(o instanceof THREE.AxesHelper && own.length > 1));
+      const { own, objs } = holds(id);
       const box = new THREE.Box3();
       objs.forEach((o) => box.expandByObject(o));
       if (box.isEmpty()) continue;
-      const h = new THREE.Box3Helper(box.expandByScalar(0.03), map && own.some((o) => surfaces.has(o)) ? BLUE : 0xf0f0f0);
-      h.layers.set(HELPER_LAYER); h.userData.of = id;
-      selectionBoxes.add(h);
-      // a selected surface or model part is also tinted (in a map: outlined), so one part of a big model stands out (shares its geometry, no copy)
-      for (const [k, e] of surfaces) if (own.some((o) => k === o || k.startsWith(`${o}~`))) for (const t of tintsOf(e.root, map)) { t.matrix.copy(e.root.matrixWorld); selectionBoxes.add(t); }
+      lit.push(...objs);
+      if (!pickedLine || !(surfaces.has(id) || gizmos.has(id) || cams.has(id) || seats.has(id))) { // one thing has its line; a group, anchor or array a box round it all as well
+        const h = new THREE.Box3Helper(box.expandByScalar(0.03), PICKED);
+        h.layers.set(HELPER_LAYER); h.userData.of = id;
+        selectionBoxes.add(h);
+      }
+      // a selected surface or model part is also tinted (not in a map), so one part of a big model stands out (shares its geometry, no copy)
+      if (!map) for (const [k, e] of surfaces) if (own.some((o) => k === o || k.startsWith(`${o}~`))) for (const t of tintsOf(e.root)) { t.matrix.copy(e.root.matrixWorld); selectionBoxes.add(t); }
     }
+    const tinted = new Set<THREE.Object3D>([...surfaces.values()].filter((e) => !e.root.userData.person).map((e) => e.root)), thin = new Set<THREE.Object3D>([...measures.values()].map((e) => e.g));
+    pickedLine?.show(shapesOf(lit, (o) => !tinted.has(o) && !thin.has(o))); // projectors, people, seats and cameras get their tint here
   }
   // Kept from edit to edit: a model of many parts has as many of them.
-  const tints = new WeakMap<THREE.Object3D, THREE.Object3D[]>(), rings: typeof tints = new WeakMap();
-  function tintsOf(root: THREE.Object3D, map: boolean) {
-    const l = lights.get(root), kept = map ? rings : tints;
-    let all = kept.get(root);
+  const tints = new WeakMap<THREE.Object3D, THREE.Object3D[]>();
+  function tintsOf(root: THREE.Object3D) {
+    const l = lights.get(root);
+    let all = tints.get(root);
     if (all && all.length > 1 === !!l) return all;
     const full = new THREE.Group(), inv = root.matrixWorld.clone().invert(), over = (m: THREE.Mesh, at = new THREE.Matrix4()) => {
-      if (map) { const g = new THREE.Group(); if (!nodeAnalysis) g.add(...outlineOver(m, at, HELPER_LAYER)); return g; }
       const t = new THREE.Mesh(m.geometry, m.material instanceof THREE.ShaderMaterial ? surfaceTint : selectTint);
       t.matrixAutoUpdate = false; t.matrix.copy(at); t.layers.set(HELPER_LAYER);
       return t;
     };
     root.traverse((m) => {
-      if (!(m instanceof THREE.Mesh) || m.userData.person || (map && m.material === structMat)) return; // a person shows by the box alone; in a map so do trusses (all lines), and everything in the beta renderer
+      if (!(m instanceof THREE.Mesh) || m.userData.person) return;
       m.updateWorldMatrix(true, false);
       full.add(over(m, new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld)));
     });
     all = [full, ...(l ? [over(l.mesh)] : [])];
     all.forEach((t, i) => { t.matrixAutoUpdate = false; t.userData = { tintOf: root, light: i > 0 }; });
-    kept.set(root, all);
+    tints.set(root, all);
     return all;
   }
 
@@ -886,11 +936,12 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   }
   effect(() => { const on = structureWire.value; untracked(() => { setWire(on); onRedraw?.(); }); });
   effect(() => { void shadowsOn.value; untracked(() => onRedraw?.()); });
+  effect(() => { void dimensionsOn.value; untracked(() => { showDimensions(); onRedraw?.(); }); });
   effect(() => { void meshesIn.value; void proxyBodies.value; void splitView.value; void structureWire.value; untracked(() => { redrawShadows(); syncAll(store.project.value); onRedraw?.(); }); }); // the case shape (or its 3D file came in) or its wireframe changed: shadows too
   syncAll(store.project.value);
 
   return {
-    animating, setLight, nextShadow, lightCopies: () => lights.size || Number([...surfaces.values()].some((e) => (e.root.children[0] as THREE.Mesh | undefined)?.geometry?.userData.plain)), // or plain boxes
+    animating, setLight, nextShadow, showDimensions, lightCopies: () => lights.size || Number([...surfaces.values()].some((e) => (e.root.children[0] as THREE.Mesh | undefined)?.geometry?.userData.plain)), // or plain boxes
     setAimHover: (id: string | null) => { if (id === aimHover) return; aimHover = id; syncAll(store.project.value); onRedraw?.(); },
     paint: (look: PaneLook) => { if (look.wire !== wire) setWire(look.wire); for (const g of [...gizmos.values(), ...cams.values()]) paintGizmo(g, look); }, // before each view is drawn
     setInside: (to: 0 | 1 | 2) => {
@@ -905,7 +956,8 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     fade, outlineOf: (id: string) => outlines.get(id)?.segs ?? [], frameOf: (id: string) => frames.get(id) ?? null, centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material, modelsLoaded: () => modelsIn,
     steps: () => nodeAnalysis ? nodeAnalysis.u.steps.value : (material as THREE.ShaderMaterial).uniforms.uSteps.value, // what the shader draws with (tests)
     range: (): number[] => (nodeAnalysis ? nodeAnalysis.u.range.value : (material as THREE.ShaderMaterial).uniforms.uRange.value).toArray(),
-    showTint(on: boolean) { selectTint.visible = surfaceTint.visible = on; onRedraw?.(); },
+    showHover, hovering: () => hovering, // hovering: for tests
+    showTint(on: boolean) { selectTint.visible = surfaceTint.visible = on; if (pickedLine) pickedLine.quad.material.visible = on; onRedraw?.(); },
     pickables: () => [...surfaceRoots(), ...[...gizmos.values(), ...cams.values()].map((g) => g.userData.body), ...seats.values(), ...[...measures.values()].map((e) => e.g)],
     idFor(o: THREE.Object3D | null): string | undefined {
       while (o && !o.userData.pickId) o = o.parent;
@@ -945,4 +997,6 @@ export function toSample(hit: THREE.Intersection, dir: THREE.Vector3) {
   return { point: hit.point.toArray() as Vec3, normal: n.toArray() as Vec3, distance: hit.distance, surfaceId: o?.userData.pickId as string | undefined, gain: gainOn(hit.object) };
 }
 
+// What the cursor is over. inside: in an open group or one part of a model.
+export interface HoverTarget { id: string; part?: string; locked: boolean; inside: boolean }
 export type Sync = ReturnType<typeof createSync>;

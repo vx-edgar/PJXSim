@@ -13,7 +13,7 @@ export const setApp = (a: App) => { app = a; };
 export const symmetryTarget = signal<string | null>(null);
 
 // Which overlay is open over the workspace. home-settings: Settings opened from Home, which comes back when it closes.
-export const overlay = signal<null | 'start' | 'home-settings' | 'wizard' | 'versions' | 'model-editor' | 'defaults' | 'symmetry' | 'spread' | 'guide' | 'share' | 'warp' | 'ndi' | 'map'>(null);
+export const overlay = signal<null | 'start' | 'home-settings' | 'wizard' | 'versions' | 'model-editor' | 'defaults' | 'symmetry' | 'spread' | 'guide' | 'share' | 'warp' | 'ndi' | 'map' | 'disclaimer'>(null);
 // The report: a panel in place of the inspector and its pages under the 3D view. The stage stays in use.
 export const reportOpen = signal(false);
 // The projector the warp preview opens on.

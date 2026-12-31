@@ -61,7 +61,7 @@ The look is used in every project, in the reports and in the share preview.
 
 **What it is for:** checking that the surface the audience sees closest gets enough resolution.
 
-**How to use it:** press **Pixels**, then **Size** in the legend. The colours show how big one projector pixel is, in millimetres: smaller is sharper. Press **Density** for pixels per metre: higher is sharper. Where images overlap, the smallest pixel counts.
+**How to use it:** press **Pixels**, then **Size** in the legend. The colours show how big one projector pixel is, in millimetres: smaller is sharper. Press **Density** for pixels per metre: higher is sharper. Where images overlap, the smallest pixel counts. The scale runs to 10 mm, or 500 pixels per metre, until you type another maximum in **to**; what is above it is dotted. As a guide, the eye stops seeing a 10 mm pixel from about 34 m, and a 2 mm one (500 per metre) from about 7 m.
 
 ![Pixel size](img/18-pixels.jpg)
 
@@ -141,9 +141,10 @@ It colours Brightness, Pixel size and Pixel density, with their legend and histo
 
 1. In **Brightness**, look at the rows: each colour is filled to its share of the lit surface, with the percentage at the end. In a small 3D view, where the panel would cover more than 20% of it, the colours stand side by side instead, each with the value it starts at. The maps under **Pixels** have one smooth scale.
 2. Under **Pixels** (Size and Density), look at the curve on top: its peaks are the values most of the surface gets. Dips and long tails mean the picture is uneven.
-3. Change the scale with **from** and **to**. In **Brightness**, press **Scale** first; the number of colours is there too, under **steps**. **Auto** follows the stage as you work; **Fit** sets the scale once.
-4. Look for **dots**: every surface above the maximum of the scale keeps the top colour with dots over it, in Brightness, Pixel size and Pixel density. The dotted row in the legend gives their share of the lit surface. Type your limit in **to**, and you see at once where it is passed. The reports show the same dots. The scale of **contrast** is fixed, so it has none.
-5. Press the arrow at the top right to fold the legend to its title, so it does not cover the stage. Press the title to open it again. Every analysis has this arrow, and the legend is open each time you switch to another analysis.
+3. Set the scale with **from** and **to**. In **Brightness**, press **Scale** first; the number of colours is there too, under **steps**. **You set the maximum**, and it stays until you change it: 500 lux and 16:1 contrast to start with. **Nits follow lux**: nits = lux ÷ π on a matte white wall, so 500 lux is 159 nits, and typing one changes the other. Under **Pixels**, **Size** starts at 10 mm and **Density** at 500 pixels per metre, and each keeps its own maximum.
+4. Look for **dots**: every surface above the maximum of the scale keeps the top colour with dots over it, in Brightness (lux, nits and contrast), Pixel size and Pixel density. The dotted row in the legend gives their share of the lit surface. Type your limit in **to**, and you see at once where it is passed. The reports show the same dots.
+5. Press **Disclaimer** at the foot of the Brightness legend to read what these results are, and what to check on site.
+6. Press the arrow at the top right to fold the legend to its title, so it does not cover the stage. Press the title to open it again. Every analysis has this arrow, and the legend is open each time you switch to another analysis.
 
 ![The Brightness legend](img/18-legend.jpg)
 

@@ -3,7 +3,7 @@ import { SECTIONS } from './ui/sections';
 import { applyAimLocks } from './model/scene';
 import { render } from 'preact';
 import * as THREE from 'three';
-import { driveConfig, driveNote, looking } from './drive/config';
+import { driveConfig, driveNote, liveNote, looking } from './drive/config';
 import { loadSprinkles } from './sprinkles/host';
 import { startConnector, connectorOn, connectorKey, connectorState } from './connector/bridge';
 import { computed, effect } from '@preact/signals';
@@ -69,7 +69,7 @@ async function boot() {
   if (last) { try { const p = await openRecent(last.id); store.load(p, await loadHistory(p)); vp.sync.whenLoaded().then(() => vp.frameAll()); if (p.id === settingsOver) { settingsTab.value = 'about'; settingsRow.value = 'version'; overlay.value = 'defaults'; } } catch { /* stays on Home */ } }
   loadCustomModels().then(() => { libVersion.value++; }).catch(() => {});
 
-  if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug') || navigator.webdriver) (window as any).__pjx = { app, KEY_GROUPS, RUN, THREE, handles: interaction.handles, computeStats, eachSurface: (...a: Parameters<typeof import('./report/each-surface').eachSurface>) => import('./report/each-surface').then((m) => m.eachSurface(...a)), ring, stick, helpFor, controlName, overlay, findModel, downloadBrand, SECTIONS, connector: { handlers: async () => (await import('./connector/handlers')).HANDLERS, connectorOn, connectorKey, connectorState } };
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug') || navigator.webdriver) (window as any).__pjx = { app, KEY_GROUPS, RUN, THREE, handles: interaction.handles, computeStats, eachSurface: (...a: Parameters<typeof import('./report/each-surface').eachSurface>) => import('./report/each-surface').then((m) => m.eachSurface(...a)), ring, stick, helpFor, controlName, overlay, findModel, downloadBrand, SECTIONS, connector: { handlers: async () => (await import('./connector/handlers')).HANDLERS, connectorOn, connectorKey, connectorState }, driveNote, liveNote };
   installHelp(); installShortcuts(); watchBrands();
   render(<App viewportHost={host} />, document.getElementById('app')!);
   effect(() => { if (driveConfig.value) void import('./drive/drive').then((m) => m.start()); }); // Settings → Shared folder

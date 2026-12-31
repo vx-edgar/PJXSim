@@ -7,7 +7,7 @@ There are six tabs. Each row shows its name and what it is set to; press it to o
 | Tab | What is in it |
 |---|---|
 | **Look** | Interface size, window style, accent colour, dimension colour, scene background, coverage look, map colours |
-| **View** | Projector beams, fast view, plain bodies while moving, renderer |
+| **View** | Projector beams, fast view, plain bodies while moving, floor grid, renderer |
 | **Working** | Units, snapping, autosave, inspector sections |
 | **Shortcuts** | The key of every button |
 | **Sharing** | Shared folder, access codes, Claude connector |
@@ -63,7 +63,7 @@ Modern has the look of the device you are on:
 | In Classic | In Modern on a Mac |
 |---|---|
 | **Add** tab | The **Assets** tab beside **Scene** and **Layers**, and the **Insert** menu |
-| Grid, Ruler, Beams, X-ray, Boxy, Simplify, Blend, Shadows, Clearance | The bars over the stage, as in Classic |
+| Grid, Ruler, Dimensions, Beams, X-ray, Boxy, Simplify, Blend, Shadows, Clearance | The bars over the stage, as in Classic |
 | Views, lens and seat views, saved views, split view | The bar over the stage, and the **View** menu |
 | Anchor, Group, Component | The bar of the selection, and the **Arrange** menu |
 | Line, Circle, Symmetry | The same bar, while the selection can be copied |
@@ -95,6 +95,7 @@ The web version on a computer is always Classic and does not have this setting. 
 - **The arrow** at the top left goes to Home. The button beside it shows or hides the Scene list, and the one at the top right the inspector. On an 11-inch iPad on its side, one of the two is open at a time.
 - **The line under the project's name** opens everything about the project: save, open, report, share preview, 3D export, options, zones, the project map, the user guide and Settings.
 - **At the top:** the analysis map, the view, **Show** (the eye), **Arrange**.
+- **A shared project** has a dot beside its name: green is saved in the shared folder, amber is waiting or view only. Its words stand beside it when there is room, and always under the project's name. **Release edit** or **Ask to edit** is next to it, and with a live share link also **Live**: green while a client is watching, amber while it waits or is off, grey when paused. Tap it to pause or resume.
 - **Scene, Layers, Assets:** the open tab shows its name, the others their icon.
 - **The screen follows what you select.** With nothing selected, the inspector and the move tools step aside. A selection brings them back, with its own buttons over the tools: **Through lens**, **Solo** and **Lock aim** for a projector, **View from here** for a person or a seat, **Group**, **Anchor** and **Component** for several items, and **Line**, **Circle**, **Symmetry**, **Duplicate** and **Delete** for whatever can be copied. Close the inspector by hand and it stays closed until you open it again.
 - **While a finger is on the stage,** to orbit or pan, the bars and the panels fade, the Scene list and the inspector too. They return when you lift it. While you drag a handle, the panels stay, so you can read the figures.
@@ -119,6 +120,14 @@ The web version on a computer is always Classic and does not have this setting. 
 **What it is for:** seeing dark projectors and models better, or a view as dark as the venue.
 
 **How to use it:** open **Look › Scene background** and drag from **Dark** to **Bright**. The floor grid follows. **Use default** goes back to 10 %. Pictures in reports and share previews have the same background. It adds no light: lux and nits stay the same.
+
+## Floor grid
+
+**What it is for:** reading distances off the floor in the steps you work in, on a floor as big as your venue.
+
+**How to use it:** open **View › Floor grid** and type the **Square size** and the **Total size**, in the unit you chose under Units. PJxSim comes with squares of 1 m on a grid of 60 m. The middle of the grid stays at 0, 0, and it has whole squares only: the line below the fields says how big it is drawn. Right-click a field for the default. Reports and share previews show the same grid; **Grid** (G) hides it.
+
+![Floor grid](img/28-floor-grid.jpg)
 
 ## Map colours
 

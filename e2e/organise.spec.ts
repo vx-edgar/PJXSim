@@ -527,7 +527,7 @@ test('a test pattern shows only in Coverage; other analyses look as without it',
   const shot = () => page.evaluate(() => (window as any).__pjx.app.vp.screenshot());
   const mode = (m: string) => page.evaluate((m) => (window as any).__pjx.app.store.commit('Analysis mode', (d: any) => { d.settings.mode = m; }), m);
   const pattern = (on: boolean) => page.evaluate((on) => (window as any).__pjx.app.store.commit('Pattern', (d: any) => { const x = d.projectors.find((y: any) => y.name === 'PJ 1'); if (on) x.pattern = 'grid'; else delete x.pattern; }), on);
-  await page.evaluate(() => (window as any).__pjx.app.store.commit('Fixed range', (d: any) => { d.settings.autoRange = false; })); // the colours would shift when the figures arrive between two pictures
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('Fixed range', (d: any) => { })); // the colours would shift when the figures arrive between two pictures
   await mode('coverage');
   let plain = await shot();
   await pattern(true);
@@ -688,6 +688,34 @@ test('a dimension has its own colour, a default in Settings, and shows selection
   await page.evaluate(() => { (window as any).__pjx.app.actions.select([]); });
   await expect.poll(async () => (await state()).shaft).toBe(false);
   await page.evaluate(() => localStorage.removeItem('pjx:defaults'));
+});
+
+test('a dimension keeps its size on screen at any zoom, and a click near its line picks it', async ({ page }) => {
+  await freshPreset(page);
+  await page.evaluate(() => {
+    const { app } = (window as any).__pjx;
+    app.store.commit('m', (p: any) => { p.surfaces = []; p.projectors = []; p.measurements = [{ id: 'm1', a: [-3, 1, 0], b: [3, 1, 0] }]; });
+    app.actions.select(['m1']);
+  });
+  // text height, arrowhead length and the selected line's thickness, in screen px, with the camera `far` metres away (or zoomed in a flat view)
+  const sizes = (view: string, far: number) => page.evaluate(async ([view, far]) => {
+    const { vp } = (window as any).__pjx.app; vp.setView(view);
+    const c = vp.camera, flat = c.isOrthographicCamera;
+    if (flat) { c.zoom = 20 / (far as number); c.updateProjectionMatrix(); } else { c.position.set(0, 1, far); vp.orbit.target.set(0, 1, 0); vp.orbit.update(); }
+    vp.invalidate(); await new Promise((r) => setTimeout(r, 300));
+    const g = vp.sync.objectFor('m1'), h = vp.renderer.domElement.clientHeight;
+    const px = (o: any, size: number) => size * h / (flat ? (c.top - c.bottom) / c.zoom : 2 * Math.tan(c.fov * Math.PI / 360) * -o.getWorldPosition(c.position.clone()).applyMatrix4(c.matrixWorldInverse).z);
+    const tag = g.children.find((o: any) => o.isSprite), cone = g.children.find((o: any) => o.geometry?.type === 'ConeGeometry'), rod = g.getObjectByName('measure-shaft');
+    return [px(tag, tag.scale.y), px(cone, cone.scale.y), px(rod, (rod.morphTargetInfluences[0] + rod.morphTargetInfluences[1]))];
+  }, [view, far] as const);
+  const near = await sizes('persp', 6);
+  expect(near[0]).toBeGreaterThan(15);
+  for (const [view, far] of [['persp', 20], ['persp', 50], ['front', 10], ['front', 40]] as const) (await sizes(view, far)).forEach((x, i) => expect(Math.abs(x / near[i] - 1), `${view} ${far} part ${i}`).toBeLessThan(0.02));
+  await sizes('persp', 50);
+  await page.evaluate(() => (window as any).__pjx.app.actions.select([]));
+  const c = await viewportCentre(page);
+  await page.mouse.click(c.x + 12, c.y + 3);
+  await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.store.selection.value)).toEqual(['m1']);
 });
 
 test('action ring: right-click shows round actions by the cursor; Lock stops clicks and handles, Lock all / Unlock all, view from projector', async ({ page }) => {

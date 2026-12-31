@@ -62,7 +62,7 @@ test('ambient light leaves lux alone and weakens the contrast map', async ({ pag
   const mallMap = await look(); await ambient('Street at night'); const street = await look();
   expect(street.contrast).toBeGreaterThan(mallMap.contrast);
   expect(street.rgb).not.toBe(mallMap.rgb); // the map gets weaker in the brighter room
-  await legend.getByRole('button', { name: 'Scale' }).click(); await expect(legend.getByLabel('Range low')).toHaveCount(0); // fixed scale
+  await legend.getByRole('button', { name: 'Scale' }).click(); await expect(legend.getByLabel('Range high')).toHaveValue('16'); // a maximum of its own
   // Coverage: a white test picture fades towards the bare wall
   await page.evaluate(() => (window as any).__pjx.app.store.commit('x', (d: any) => { d.settings.ambient = 0; d.settings.mode = 'coverage'; for (const x of d.projectors) x.pattern = 'white'; }));
   const red = async () => Number((await look()).rgb.split(',')[0]);
@@ -119,7 +119,7 @@ test('every legend folds to its title, and switching analysis opens it again', a
   for (const kind of ['Stretch', 'Acuity']) { await legend.getByRole('radio', { name: kind }).click(); await fold.click(); await unfold.click(); await expect(legend.getByRole('radio', { name: kind })).toBeChecked(); }
 });
 
-test('stepped legend: bands with shares, Fit spreads the scene over the steps', async ({ page }) => {
+test('stepped legend: bands with shares, a typed range spreads the scene over the steps', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'From a preset' }).click();
   await page.getByRole('button', { name: 'Create project' }).click();
@@ -128,7 +128,8 @@ test('stepped legend: bands with shares, Fit spreads the scene over the steps', 
   await expect(rows).toHaveCount(9); // 8 steps, and what is above them
   await page.locator('.legend').getByRole('button', { name: 'Scale' }).click();
   await expect(page.locator('.legend .bands .pct').first()).toContainText('%');
-  await page.locator('.legend').getByRole('button', { name: 'Fit' }).click();
+  const lux = await page.evaluate(async () => (await (window as any).__pjx.computeStats()).stats.lux);
+  await page.getByLabel('Range low').fill(lux.min.toFixed(1)); await page.getByLabel('Range low').press('Enter'); await page.getByLabel('Range high').fill(lux.max.toFixed(1)); await page.getByLabel('Range high').press('Enter');
   const shares = async () => (await page.locator('.legend .bands .pct').allInnerTexts()).filter((t) => parseFloat(t) > 0).length;
   await expect.poll(shares).toBeGreaterThan(1);
   await page.locator('.legend').getByRole('combobox', { name: 'Colour steps' }).selectOption('5');
@@ -155,27 +156,48 @@ test('legend shares count only the surface the light lands on, not hidden faces 
   expect(area).toBeLessThan(11.5);
 });
 
-test('legend range follows the lit surfaces on its own (Auto), until a value is typed', async ({ page }) => {
+test('Brightness: the person sets the maximum, it never fits itself; nits follow lux, contrast has its own', async ({ page }) => {
   await freshPreset(page);
   await analysis(page, 'Brightness');
-  await page.locator('.legend').getByRole('button', { name: 'Scale' }).click();
-  const auto = page.locator('.legend').getByRole('button', { name: 'Auto', exact: true });
-  await expect(auto).toHaveAttribute('aria-pressed', 'true');
-  const range = async () => [+(await page.getByLabel('Range low').inputValue()), +(await page.getByLabel('Range high').inputValue())];
-  await expect.poll(async () => (await range()).join()).not.toBe('0,1500'); // fitted, not the stored default
-  const stats = await page.evaluate(async () => (await (window as any).__pjx.computeStats()).stats.lux);
-  const [lo, hi] = await range();
-  expect(lo).toBeLessThanOrEqual(stats.avg); expect(hi).toBeGreaterThanOrEqual(stats.avg);
-  await expect.poll(async () => (await page.locator('.legend .bands .pct').allInnerTexts()).filter((t) => parseFloat(t) > 0).length).toBeGreaterThan(1);
-  // the map is drawn again with the new range by itself, not at the next move of the mouse
-  await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.vp.sync.range().join())).toBe([lo, hi].join());
-  // brighter projectors: the range moves with them
+  const legend = page.locator('.legend'), high = page.getByLabel('Range high'), unit = (u: string) => legend.getByRole('radio', { name: u }).click();
+  await legend.getByRole('button', { name: 'Scale' }).click();
+  await expect(legend.getByRole('button', { name: 'Auto', exact: true })).toHaveCount(0); await expect(legend.getByRole('button', { name: 'Fit', exact: true })).toHaveCount(0);
+  await expect(high).toHaveValue('500');
   await page.evaluate(() => (window as any).__pjx.app.store.commit('Brighter', (d: any) => d.projectors.forEach((p: any) => { p.lumens *= 3; })));
-  await expect.poll(async () => (await range())[1]).toBeGreaterThan(hi * 2);
-  // typing a value turns Auto off and keeps it
-  await page.getByLabel('Range high').fill('5000'); await page.getByLabel('Range high').press('Enter');
-  await expect(auto).toHaveAttribute('aria-pressed', 'false');
-  expect((await range())[1]).toBe(5000);
+  await expect(legend.locator('.over .pct')).toContainText('%'); await page.waitForTimeout(1000);
+  await expect(high).toHaveValue('500');
+  const drawn = () => page.evaluate(() => (window as any).__pjx.app.vp.sync.range().join());
+  await high.fill('1000'); await high.press('Enter'); await expect.poll(drawn).toBe('0,1000');
+  await unit('nits'); await expect(high).toHaveValue('318'); await high.fill('159.155'); await high.press('Enter');
+  await unit('contrast'); await expect(high).toHaveValue('16'); await expect.poll(drawn).toBe('0,16');
+  await unit('nits'); await expect(high).toHaveValue('159'); await unit('lux'); await expect(high).toHaveValue('500');
+  await legend.getByRole('button', { name: 'Disclaimer' }).click(); await expect(page.getByRole('dialog', { name: 'Disclaimer' })).toContainText('not a site measurement'); await expect(page.getByRole('dialog', { name: 'Disclaimer' })).not.toContainText('Trusses'); // that part is in the reports (Edgar)
+  await page.keyboard.press('Escape'); await expect(page.getByRole('dialog', { name: 'Disclaimer' })).toHaveCount(0);
+});
+
+test('one projector on a flat wall, panned by a tenth of a degree: one even colour', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Empty project' }).click();
+  await page.waitForFunction(() => !!(window as any).__pjx);
+  await page.evaluate(() => {
+    const { app } = (window as any).__pjx; app.actions.addSurface('wall'); app.actions.addProjector();
+    app.store.commit('Place', (d: any) => { Object.assign(d.projectors[0], { position: [0, 2, 6], pan: 0.1 * Math.PI / 180, tilt: 0, throwRatio: 1.5, lumens: 3000 }); });
+  });
+  await analysis(page, 'Brightness');
+  const shares = async () => (await page.locator('.legend .bands .pct').allInnerTexts()).map(parseFloat);
+  await expect.poll(async () => Math.max(...await shares())).toBeGreaterThan(98);
+});
+
+test('Pixels: Size and Density each keep a maximum of their own, and never fit themselves', async ({ page }) => {
+  await freshPreset(page);
+  await analysis(page, 'Pixels');
+  const legend = page.locator('.legend'), high = page.getByLabel('Range high'), kind = (n: string) => legend.getByRole('radio', { name: n }).click(), drawn = () => page.evaluate(() => (window as any).__pjx.app.vp.sync.range().join());
+  await expect(legend.getByRole('button', { name: 'Auto', exact: true })).toHaveCount(0); await expect(legend.getByRole('button', { name: 'Fit', exact: true })).toHaveCount(0);
+  await expect(legend.locator('.over')).toContainText('%'); await expect(high).toHaveValue('10'); await expect.poll(drawn).toBe('0,10');
+  await high.fill('4'); await high.press('Enter'); await expect.poll(drawn).toBe('0,4');
+  await kind('Density'); await expect(high).toHaveValue('500'); await expect.poll(drawn).toBe('0,500');
+  await high.fill('300'); await high.press('Enter');
+  await kind('Size'); await expect(high).toHaveValue('4'); await kind('Density'); await expect(high).toHaveValue('300');
 });
 
 test("a projector's case blocks another projector's light (shadow on the wall), never its own", async ({ page }) => {
@@ -386,6 +408,6 @@ test('above the maximum of the scale: dots in the map, and a row of their own in
   }, [c.x + 30, c.y + 30]);
   await max(1e6); expect(await spread()).toBeLessThan(40); await expect(over).toContainText('0 %');
   await max(1); await expect(over).toContainText('> 1'); await expect(over).toContainText('100 %'); expect(await spread()).toBeGreaterThan(120);
-  await legend.getByRole('radio', { name: 'contrast' }).click(); await expect(over).toHaveCount(0); // its scale is fixed
+  await legend.getByRole('radio', { name: 'contrast' }).click(); await expect(over).toContainText('> 16:1');
   await analysis(page, 'Pixels'); await expect(over).toContainText('>'); // a smooth scale says it below
 });
