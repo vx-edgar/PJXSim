@@ -65,6 +65,25 @@ async function glassShot() {
   }));
   await s.select(); await s.cam([1.6, -8.4, 1.7], [0.1, 0, 1.4]); await s.page.keyboard.press('q'); await s.wait(1500); await s.shot('08-frosted', { clip: '.centre' });
 }
+// The same picture on glossy metal and on matt aluminium, with people in front and a lit wall beside them.
+async function metalShot() {
+  const s = await flat({ width: 1900, height: 860 });
+  await s.run(({ commit }) => {
+    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 1200; c.height = 600;
+    const l = g.createLinearGradient(0, 0, 1200, 600); ['#ff2d6f', '#ffb400', '#12b5ff'].forEach((x, i) => l.addColorStop(i / 2, x)); g.fillStyle = l; g.fillRect(0, 0, 1200, 600);
+    for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(600, 300, 280 - i * 48, 0, 7); g.fillStyle = i % 2 ? 'rgba(255,255,255,.85)' : 'rgba(40,0,90,.75)'; g.fill(); }
+    commit((d) => {
+      const w = JSON.parse(JSON.stringify(d.surfaces[0])), at = (id, name, position, params, more) => ({ ...w, id, name, position, params, rotation: [0, 0, 0], gain: 0.8, ...more }), p = d.projectors[0]; delete p.aimLock;
+      d.assets.pic = { format: 'image/png', fileName: 'p.png', data: c.toDataURL().split(',')[1] };
+      d.surfaces = [at('g', 'Glossy metal', [-3.1, 0, 0], { width: 6, height: 3.6 }, { gain: 0.15, fabric: 'Glossy metal', image: 'pic' }), at('a', 'Matt aluminium', [3.1, 0, 0], { width: 6, height: 3.6 }, { gain: 0.7, fabric: 'Matt aluminium', image: 'pic' }),
+        at('s', 'Lit wall', [6.6, 0, 2.2], { width: 0.3, height: 3, depth: 4 }, { kind: 'box', image: 'pic' }), at('f', 'Floor', [0, 0, 3], { width: 16, depth: 12 }, { kind: 'floor', gain: 0.35 }),
+        ...[['man', -5.2, 0.9], ['child', -1.1, 0.5], ['woman', 4.9, 0.9]].map(([k, x, z]) => at(k, k, [x, 0, z], {}, { kind: 'person', person: `${k}-standing` }))];
+      const one = (id, position, more) => ({ ...JSON.parse(JSON.stringify(p)), id, name: id, position, pan: 0, tilt: -0.22, roll: 0, shiftH: 0, shiftV: 0, throwRatio: 1.9, resX: 3840, resY: 1600, pattern: 'surface', lumens: 14000, ...more });
+      d.projectors = [one('P1', [-3.1, 3.6, 7.5]), one('P2', [3.1, 3.6, 7.5]), one('P3', [-2, 3.2, 2.2], { pan: -Math.PI / 2, tilt: -0.2, throwRatio: 2, lumens: 9000 })]; d.settings.ambient = 8;
+    });
+  });
+  await s.select(); await s.cam([-1.4, -9.2, 1.7], [0.2, 0, 1.5]); await s.page.keyboard.press('q'); await s.wait(1500); await s.shot('08-metal', { clip: '.centre' });
+}
 // A shop front whose windows are parts of the model.
 async function shopFront(s) {
   const out = []; let at = 1;
@@ -134,7 +153,7 @@ export default {
       d.projectors = [-2.7, 2.7].map((x, i) => ({ ...structuredClone(p), id: `shine${i}`, name: `Projector ${i + 1}`, position: [x, 4.6, 9], pan: 0, tilt: -0.28, roll: 0, shiftH: 0, shiftV: 0, throwRatio: 1.3 }));
       d.seats = [-5, 5].map((x, i) => ({ id: `shine-seat${i}`, name: i ? 'Right seat' : 'Left seat', position: [x, 0, 12], eyeHeight: 1.2 }));
       Object.assign(d.settings, { mode: 'brightness', brightnessUnit: 'nits', blend: true, autoRange: false, ambient: 0 }); d.settings.ranges.brightness = [0, 1200];
-    })); await s.select(); await s.run(({ vp }) => { vp.setLayout('two'); vp.setPaneView(0, { seat: 'shine-seat0' }); vp.setPaneView(3, { seat: 'shine-seat1' }); }); await s.wait(1200); await s.shot('08-shine', { clip: '.centre' });
+    })); await s.select(); await s.run(({ vp }) => { vp.setLayout('two'); vp.setPaneView(0, { seat: 'shine-seat0' }); vp.setPaneView(3, { seat: 'shine-seat1' }); }); await s.wait(1200); await s.shot('08-shine', { clip: '.centre' }); await metalShot();
     await glassShot();
   },
   '09': async () => {
