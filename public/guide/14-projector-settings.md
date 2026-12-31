@@ -11,7 +11,12 @@ Select a projector and everything about it is in the inspector, in sections. Cli
 **How to use it**
 
 1. Type in **Model** and pick one from the list.
-2. Pick a **Lens**. Each one shows its throw range.
+2. Click **Lens** and pick one. The list runs from the shortest throw to the longest.
+
+![The lens list, with the zoom range of each lens on one scale](img/14-lens-list.jpg)
+
+- Each bar is the zoom range of a lens, on one throw ratio scale (distance ÷ image width). A dot is a lens without zoom.
+- The dashed line is the throw ratio you have now. A lens whose bar it crosses can keep your image.
 
 If a new lens can't keep the old zoom or shift, the value moves to its nearest limit and a note tells you. **Custom lens** removes all limits so you can plan what a lens *would need*; the inspector then lists library lenses that can do it.
 
@@ -58,6 +63,7 @@ If a new lens can't keep the old zoom or shift, the value moves to its nearest l
 
 ![The lens ring](img/14-ring.jpg)
 
+- **Back to the default:** right-click a value or the ring; on an iPad tap it twice. Shift, Pan and Tilt go to 0, Zoom to 1.5:1 or the nearest the lens can do. A locked projector stays as it is.
 - The ring ends where the lens ends. One turn of the wheel, or one drag, is one step for **Undo**.
 - Pan and Tilt are off while the aim is locked. 
 - **The lock** at the right locks the projector: the ring fades and nothing moves it. Press it again to unlock. If its group or layer holds the lock, that one is unlocked, and a message says so.

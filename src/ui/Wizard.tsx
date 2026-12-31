@@ -3,7 +3,7 @@ import { useMemo, useState } from 'preact/hooks';
 import { app, overlay } from './app-parts';
 import { PRESET_DIMS, buildPreset, presetAnchor, type PresetKind } from '../presets/presets';
 import { placeProjectors } from '../presets/placement';
-import { onDeviceModels, findModel } from '../library/library';
+import { byThrow, findModel, onDeviceModels, throwText } from '../library/library';
 import { newProject } from '../store/defaults';
 import { lenFactor, lenLabel } from '../core/length';
 
@@ -72,7 +72,7 @@ export function Wizard() {
               </select></label>
             <label class="f grow"><span>Lens</span>
               <select class="field" value={lensId} onChange={(e) => setLensId(e.currentTarget.value)}>
-                {model?.lenses.map((l) => <option key={l.id} value={l.id}>{l.name} ({l.throwMin === l.throwMax ? l.throwMin : `${l.throwMin}–${l.throwMax}`}:1)</option>)}
+                {byThrow(model?.lenses ?? []).map((l) => <option key={l.id} value={l.id}>{l.name} ({throwText(l)}:1)</option>)}
               </select></label>
           </div>
           <div class="row-fields">
