@@ -93,3 +93,32 @@ for (const [w, h] of [[1376, 1032], [1194, 834], [1032, 1376], [820, 1180], [744
   await page.getByRole('button', { name: 'Close the report' }).tap();
   await page.evaluate(() => { (window as any).__pjx.app.vp.layout.value = 'two'; }); await expect.poll(hits, 'split view').toEqual([]);
 });
+
+for (const [w, h] of [[1690, 1230], [1376, 1032], [1194, 834], [1032, 1376], [820, 1180], [744, 1133]]) test(`Modern at ${w} x ${h}: a shared project's notes leave the name and the maps free`, async ({ page }) => {
+  await page.setViewportSize({ width: w, height: h });
+  await freshPreset(page); await page.evaluate(() => { const { app, overlay } = (window as any).__pjx; overlay.value = null; app.store.rename('Opera house opening night'); });
+  const put = (note: any, live?: any) => page.evaluate(([n, l]) => { const { driveNote, liveNote } = (window as any).__pjx; driveNote.value = n && { ...n, turn: { ...n.turn, go() {} } }; liveNote.value = l ?? null; }, [note, live]);
+  const bad = () => page.evaluate(() => {
+    const at = (e: Element) => e.getBoundingClientRect(), all = [...document.querySelectorAll('.mtools > *, .mtitle > *')].filter((e) => at(e).width && !e.matches('.grow')), out: string[] = [];
+    all.forEach((a, i) => { const x = at(a); if (x.right > innerWidth + 1) out.push(`${a.className} outside`); if ((a as HTMLElement).matches('.drive-note, .btn') && a.scrollWidth > a.clientWidth + 1) out.push(`${a.className} cut`); all.slice(i + 1).forEach((b) => { const y = at(b); if (!a.contains(b) && Math.min(x.right, y.right) - Math.max(x.left, y.left) > 1 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 1) out.push(`${a.className} / ${b.className}`); }); });
+    if (at(document.querySelector('.mtitle .project-name')!).width < 100) out.push('no room for the name');
+    return out;
+  });
+  const turn = (label: string, help: string) => ({ label, help });
+  for (const [note, live] of [
+    [{ text: 'Saved to Shared folder 12:45', tone: 'ok', turn: turn('Release edit', 'drive.release') }],
+    [{ text: 'Saved to Shared folder 12:45', tone: 'ok', turn: turn('Release edit', 'drive.release') }, { text: 'Live starts with your first change', tone: 'wait' }],
+    [{ text: 'Looking only: Ana Cruz has it open', tone: 'look', turn: turn('Ask to edit', 'drive.ask') }],
+  ] as any[]) {
+    await put(note, live); await expect.poll(bad, note.text).toEqual([]);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${w}-${note.turn.label}${live ? '-live' : ''}.png` });
+    if (live) expect((await page.locator('.live-note').boundingBox())!.width).toBeGreaterThan(55); // it says Live, not only a dot
+    await page.getByRole('button', { name: note.turn.label, exact: true }).tap({ trial: true });
+    await modern(page); await expect.poll(bad, `${note.text}, inspector open`).toEqual([]); // a projector selected
+    if (process.env.SHOTS && !live) await page.screenshot({ path: `${process.env.SHOTS}/${w}-${note.turn.label}-sel.png` });
+    await page.evaluate(() => (window as any).__pjx.app.actions.select([]));
+  }
+  await page.getByRole('toolbar', { name: 'Tools' }).getByRole('button', { name: 'Project', exact: true }).tap(); await expect(page.locator('.menu-list .drive-note')).toHaveText('Looking only: Ana Cruz has it open'); // the words behind the dot
+  await page.keyboard.press('Escape'); await put(null); await expect.poll(bad).toEqual([]);
+  if (w === 1690) await expect(page.getByRole('radiogroup', { name: 'Analysis' })).toBeVisible();
+});
