@@ -575,8 +575,23 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     return c.toDataURL('image/jpeg', 0.8);
   }
 
+  // The view with more of the stage at both sides, for the big card of Home in the Modern look. Nothing from a lens or a seat: the Recent picture stands in.
+  function widePicture(): string {
+    if (typeof view.value === 'object') return '';
+    const cam = camera.clone() as THREE.PerspectiveCamera | THREE.OrthographicCamera, w = 2400, h = 640;
+    if (cam instanceof THREE.PerspectiveCamera) cam.aspect = w / h;
+    else { const a = (cam.top - cam.bottom) * w / h / 2; cam.left = -a; cam.right = a; }
+    cam.updateProjectionMatrix();
+    fullQuality(); renderer.setPixelRatio(1); renderer.setSize(w, h, false);
+    try {
+      sync.beforeRender(null); sync.paint(lookOf(activePane.value));
+      renderer.render(scene, cam);
+      return renderer.domElement.toDataURL('image/jpeg', 0.8);
+    } finally { resize(); }
+  }
+
   return {
-    scene, renderer, sync, view, setView, leaveSeat: () => setView(P.beforeSeat), turnSeat, showGrid, scaleRef, keepReach, invalidate, touchUp, rest, currentView, orbitView, applyView, snapshot, warpShot, frame, frameAll, pad, layout, setLayout, activePane, paneViews, setPaneView, paneLooks, setPaneLook, paneRects: rects, screenshot, thumbnail, picture, orbit, eye,
+    scene, renderer, sync, view, setView, leaveSeat: () => setView(P.beforeSeat), turnSeat, showGrid, scaleRef, keepReach, invalidate, touchUp, rest, currentView, orbitView, applyView, snapshot, warpShot, frame, frameAll, pad, layout, setLayout, activePane, paneViews, setPaneView, paneLooks, setPaneLook, paneRects: rects, screenshot, thumbnail, widePicture, picture, orbit, eye,
     get camera() { return camera; },
     get shotCamera() { return shotCamera; },
     halfTan,

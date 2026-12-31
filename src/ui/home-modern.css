@@ -1,0 +1,67 @@
+/* Home in the Modern look (Settings › Window style): class home-modern on its frame, with mac, win or ipad (StartScreen.tsx). The same parts as Classic's Home; the last project's picture fills the top of the window.
+   Loaded with style.css and after it. Nothing here touches Classic. The glass is on ::before: a backdrop-filter on the panel itself would catch the fixed lists that open in it. */
+.home-modern { --side: 232px; --gap: 12px; --round: 16px; --r-in: 8px; --h: 30px; --card: 82px; --hero: 51cqh; --muted: #a6a6a6; --soft: rgba(255, 255, 255, .08); --hair: rgba(255, 255, 255, .1); --glass: rgba(38, 38, 38, .9); --menu: #2e2e2e;
+  width: 100vw; height: 100vh; font: 13px/1.4 -apple-system, 'SF Pro Text', system-ui, sans-serif; color: var(--text); }
+.home-modern.win { --side: 252px; --gap: 0px; --round: 0px; --r-in: 4px; --glass: #282828; --menu: #2c2c2c; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; }
+.home-modern.ipad { --side: 262px; --gap: 16px; --round: 24px; --r-in: 22px; --h: 44px; --card: 92px; font-size: 15px; }
+.home-modern .home { position: relative; border: 0; border-radius: 0; background: #1a1a1a; box-shadow: none; } .home-modern.win .home { background: #1f1f1f; }
+.home-modern .small { font-size: 12px; } .home-modern.ipad .small { font-size: 13px; }
+.home-modern .btn { height: var(--h); padding: 0 12px; border: 0; border-radius: var(--r-in); background: var(--soft); } .home-modern .btn:hover:not(:disabled) { background: rgba(255, 255, 255, .14); }
+.home-modern .btn.primary { color: #141414; background: var(--brand); } .home-modern .btn.primary:hover:not(:disabled) { background: var(--brand); filter: brightness(1.12); }
+.home-backdrop:has(> .home-modern) { padding: 0; } .home-backdrop > .home-modern.home-modern { width: 100vw; height: 100vh; } /* over Classic's margins on a touch screen */
+.home-modern.ipad .home-top .small { font-size: 12px; }
+/* the menu */
+.home-modern .home-side h4 { font-size: 12px; } .home-modern.ipad .home-side h4 { font-size: 13px; }
+.home-modern :is(.side-item, .home-help .btn) { position: relative; border-radius: var(--r-in); background: none; } .home-modern :is(.side-item, .home-help .btn):hover { background: var(--soft); }
+.home-modern .side-item[aria-selected=true] { color: var(--on); background: var(--on-fill); }
+.home-modern.win .side-item[aria-selected=true] { color: var(--text); background: rgba(255, 255, 255, .075); }
+.home-modern.win .side-item[aria-selected=true]::before { content: ''; position: absolute; left: 0; top: 50%; width: 3px; height: 16px; margin-top: -8px; border-radius: 2px; background: var(--on); }
+/* the last project */
+.home-modern .continue { flex: none; height: clamp(var(--least, 170px), var(--hero), 900px); border: 0; border-radius: 0; background: none; overflow: visible; }
+.home-modern .continue :is(img, .thumb-empty) { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; aspect-ratio: auto; margin: 0; border-radius: 0; background: none; }
+.home-modern .continue img.whole { object-fit: contain; width: auto; aspect-ratio: 8 / 5; inset: 0 auto auto 50%; translate: -50%; -webkit-mask: linear-gradient(90deg, transparent, #000 16% 84%, transparent); mask: linear-gradient(90deg, transparent, #000 16% 84%, transparent); } /* a picture from before, or from Classic: all of it, its sides fading into the ground */
+.home-modern .continue-foot { padding: 70px 6px 16px; gap: 8px; background: none; } .home-modern .continue::after { content: ''; position: absolute; inset: auto 0 0; height: 60%; background: linear-gradient(transparent, #1a1a1a); pointer-events: none; } .home-modern .continue-foot { z-index: 1; }
+.home-modern .continue-foot > div { text-shadow: 0 1px 3px rgba(0, 0, 0, .7); }
+.home-modern .eyebrow { font-size: 12px; font-weight: 400; text-transform: none; letter-spacing: 0; } .home-modern .continue-name { margin: 0; font-size: 22px; line-height: 1.25; }
+.home-modern .continue-foot div.small { color: #c4c4c4; } .home-modern .continue-foot .small > span + span { margin-left: 14px; }
+.home-modern .continue-foot .btn { width: auto; gap: 7px; background: rgba(66, 66, 66, .9); } .home-modern .continue-foot .btn:hover:not(:disabled) { background: #505050; }
+.home-modern .continue-foot .btn.primary, .home-modern .continue-foot .btn.primary:hover:not(:disabled) { padding: 0 20px; background: var(--brand); }
+.home-modern.ipad :is(.eyebrow) { font-size: 14px; } .home-modern.ipad .continue-name { font-size: 26px; } .home-modern.ipad .continue-foot .btn { padding: 0 16px; }
+/* the projects */
+.home-modern .home-list { position: relative; flex: 1 1 0; min-height: 190px; display: flex; flex-direction: column; padding: 10px 12px 0; }
+.home-modern .home-list::before { content: ''; position: absolute; inset: 0; border-radius: var(--round); background: var(--glass); box-shadow: inset 0 0 0 1px var(--hair); pointer-events: none; } .home-modern.win .home-list::before { box-shadow: none; }
+.home-modern .home-list > * { position: relative; flex: none; } .home-modern .home-list > :is(.recent, .drive-list) { flex: 1 1 0; min-height: 0; } .home-modern .home-list .drive-list > :not(.recent) { flex: none; }
+.home-modern .home-head { margin: 0 0 10px; flex-wrap: nowrap; } .home-modern .home-head h3 { font-size: 15px; white-space: nowrap; } .home-modern.ipad .home-head h3 { font-size: 18px; padding-left: 4px; } .home-modern .home-head .home-filters { flex-wrap: nowrap; }
+.home-modern .home-filters .field { height: var(--h); padding: 0 10px; border: 0; border-radius: var(--r-in); background: var(--soft); } .home-modern .home-filters .field option { background: var(--menu); }
+.home-modern .home-search { flex: 0 1 190px; min-width: 90px; height: var(--h); gap: 8px; border: 0; border-radius: var(--r-in); background: var(--soft); font-size: inherit; } .home-modern.win .home-search { box-shadow: inset 0 -1px #8a8a8a; } .home-modern .home-search input { height: 100%; }
+.home-modern .home-search:focus-within { outline: 2px solid var(--lamp); outline-offset: 1px; }
+.home-modern .home-view { display: flex; gap: 2px; padding: 0; border: 0; border-radius: var(--r-in); background: rgba(0, 0, 0, .22); } .home-modern .home-view > button { display: flex; align-items: center; justify-content: center; gap: 7px; height: var(--h); min-width: var(--h); padding: 0 11px; border: 0; border-radius: var(--r-in); background: none; }
+.home-modern .home-view > button.on { color: var(--on); background: var(--on-fill); } .home-modern.win .home-view > button.on { color: var(--text); background: rgba(255, 255, 255, .1); }
+.home-modern .home-empty { margin: 24px 4px; }
+.home-modern .recent { padding-bottom: 12px; } .home-modern .recent:not(.list) { gap: 10px; grid-template-columns: repeat(auto-fill, minmax(clamp(258px, 25.5%, 340px), 1fr)); }
+.home-modern .recent:not(.list) li { height: var(--card); border: 0; border-radius: calc(var(--round) - 6px); background: rgba(255, 255, 255, .055); overflow: hidden; } .home-modern.win .recent:not(.list) li { border-radius: 6px; } .home-modern .recent li:hover { background: rgba(255, 255, 255, .1) !important; }
+.home-modern .recent:not(.list) .recent-open { display: grid; grid-template-columns: 42% minmax(0, 1fr); align-content: center; column-gap: 11px; row-gap: 0; height: 100%; padding: 0 38px 0 0; } .home-modern.ipad .recent:not(.list) .recent-open { padding-right: 46px; }
+.home-modern .recent:not(.list) .recent-open > * { grid-column: 2; } .home-modern .recent:not(.list) .recent-open > :is(img, .thumb-empty) { position: absolute; inset: 0 auto 0 0; width: calc((100% - 38px) * .42); height: 100%; margin: 0; aspect-ratio: auto; border-radius: 0; }
+.home-modern .recent:not(.list) :is(.recent-name, .small) { padding: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .home-modern .recent:not(.list) .name-field { margin: 0 0 2px; width: 100%; }
+.home-modern .drive-tag { max-width: calc(42% - 16px); } .home-modern .drive-tag { left: 6px; top: 6px; text-overflow: ellipsis; }
+.home-modern .recent-acts, .home-modern .recent.list .recent-acts { inset: 0 4px 0 auto; align-items: center; transform: none; } /* no transform: the list that opens here is fixed */ .home-modern .recent-acts .menu > .btn { width: 30px; height: 30px; padding: 0; justify-content: center; opacity: 1; background: none !important; color: #c4c4c4; } .home-modern .recent-acts .menu > .btn:is(:hover, [aria-expanded=true]) { color: var(--text); background: var(--soft) !important; } .home-modern .recent-acts .menu > .btn > svg { stroke-width: 2.2; } .home-modern .recent-acts .menu > .btn > svg:last-child { display: none; }
+.home-modern.ipad .recent-acts .menu > .btn { width: 40px; height: 44px; }
+.home-modern .menu-list { min-width: 180px; padding: 6px; border: 0; border-radius: 12px; background: var(--menu); box-shadow: 0 0 0 1px var(--hair), 0 10px 34px rgba(0, 0, 0, .5); } .home-modern.win .menu-list { border-radius: 8px; }
+.home-modern .menu-item { border: 0 !important; border-radius: 7px; } .home-modern.ipad .menu-item { height: 46px; padding: 0 14px; font-size: 16px; border-radius: 12px; } .home-modern.ipad .menu-list { border-radius: 20px; padding: 8px; }
+.home-modern :is(.list-head, .recent.list li) { border-color: var(--hair); } .home-modern .list-head, .home-modern .recent.list .recent-open { padding-right: 46px; } .home-modern .recent.list { padding-bottom: 12px; }
+.home-modern .drive-wait { border: 0; border-radius: var(--r-in); background: var(--soft); }
+/* side by side, from 760 px: the menu floats over the picture (Windows: stands beside the sheet) */
+@container home (min-width: 760px) {
+  .home-modern .home { display: block; }
+  .home-modern .home-side { position: absolute; z-index: 1; inset: var(--gap) auto var(--gap) var(--gap); width: var(--side); border: 0; border-radius: var(--round); background: rgba(38, 38, 38, .92); box-shadow: inset 0 0 0 1px var(--hair), 0 6px 24px rgba(0, 0, 0, .28); }
+  .home-modern.win .home-side { background: none; box-shadow: none; }
+  .home-modern .home-main { position: absolute; inset: 0 var(--gap) var(--gap) calc(var(--side) + 2 * var(--gap)); padding: 0; overflow: visible; }
+  .home-modern.win .home-main { inset: 8px 0 0 var(--side); border-radius: 8px 0 0; background: #1a1a1a; box-shadow: 0 0 0 1px #191919; overflow: hidden; } .home-modern.win .continue-foot { padding-inline: 16px; } .home-modern.win .home-list { padding-inline: 16px; }
+  .home-modern:not(.win) .continue > :is(img:not(.whole), .thumb-empty), .home-modern:not(.win) .continue::after { left: calc(-1 * var(--side) - 2 * var(--gap)); right: calc(-1 * var(--side) - 2 * var(--gap)); width: calc(100% + 2 * var(--side) + 4 * var(--gap)); }
+  .home-modern:not(.win) .home-list:first-child { margin-top: var(--gap); }
+}
+@container home (min-width: 760px) and (max-aspect-ratio: 1/1) { .home-modern .home { --card: 112px; } .home-modern .continue { --hero: 47cqh; } }
+@container home (min-width: 1000px) { .home-modern .list-head, .home-modern .recent.list .recent-open { grid-template-columns: 70px minmax(0, 1fr) auto minmax(0, 27%) minmax(0, 16%); } }
+@container home (max-width: 1150px) { .home-modern .home-view > button > span { display: none; } }
+@container home (max-width: 1000px) { .home-modern .home-head { flex-wrap: wrap; } }
+@container home (width < 760px) { .home-modern .continue { --hero: 34cqh; --least: 120px; } .home-modern .home { padding: 12px 16px 0; } .home-modern .start-tile { background: var(--soft); border: 0; } .home-modern .home-list { margin: 0 -16px; } }

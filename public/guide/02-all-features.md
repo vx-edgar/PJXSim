@@ -7,6 +7,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | Feature | What it is for |
 |---|---|
 | [Home](03-home-and-projects.md#home) | Picking up a project, starting a new one, or opening Settings first |
+| [Home in the Modern look](03-home-and-projects.md#home-in-the-modern-look) | Your latest project large at the top, the others below it |
 | [Start from a preset](03-home-and-projects.md#start-from-a-preset) | A finished first layout in seconds, with projectors placed and blended for you |
 | [Save and open](03-home-and-projects.md#save-and-open) | Keeping a copy, or moving a project to another computer |
 | [Three ways to save](03-home-and-projects.md#three-ways-to-save) | Choosing whether you go on in the same file, move to a new one, or only put a copy aside |
