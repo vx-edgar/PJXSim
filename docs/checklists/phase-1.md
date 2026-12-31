@@ -1121,5 +1121,5 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 ## Map button in the Modern look (31 December)
 
-- [ ] On the Mac: **Map** is in the tool bar, beside the project's name. Press it: the project map opens.
+- [ ] On the Mac: **Map** is in the tool bar, before the project's name. Press it: the project map opens.
 - [ ] On the iPad: the map icon is at the top left, beside the Home arrow, on its side and upright.

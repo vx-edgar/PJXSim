@@ -67,7 +67,7 @@ Modern has the look of the device you are on:
 | Views, lens and seat views, saved views, split view | The bar over the stage, and the **View** menu |
 | Anchor, Group, Component | The bar of the selection, and the **Arrange** menu |
 | Line, Circle, Symmetry | The same bar, while the selection can be copied |
-| Layers, options, zones and the project map | The arrow by the project's name, with the **Map** button beside it; display layers stay beside **Scene** |
+| Layers, options, zones and the project map | The arrow by the project's name, with the **Map** button before it; display layers stay beside **Scene** |
 | Undo, Redo | The tool bar |
 | Cut, Copy, Paste | The **Edit** menu, and their keys |
 
