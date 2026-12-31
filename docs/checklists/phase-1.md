@@ -982,6 +982,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] iPad: it still opens in Classic. **Settings**, **Look**, **Window style**, pick **Modern**: the 3D view fills the screen.
 - [ ] Select a projector and slide the lens ring: Zoom, Shift H, Shift V, Pan and Tilt follow your thumb. **Undo** takes the whole slide back.
+- [ ] Select nothing: the inspector and the move tools step aside. Select a projector, two items, a person: each brings its own buttons over the tools.
+- [ ] Drag on the stage: the bars fade until you lift your finger.
+- [ ] Scene, Layers, Assets: only the open tab shows its name.
 - [ ] Tap **Assets**, beside Scene and Layers, and add a projector or a surface from it.
 - [ ] Turn the iPad upright: the tools stand down the left edge, the list and the inspector share one column.
 - [ ] Tap the line under the project's name: save, report, share preview, options, zones and Settings are there.

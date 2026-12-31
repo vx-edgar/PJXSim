@@ -5,7 +5,7 @@ import { ActionRing } from './ActionRing';
 import { SpreadPicker } from './SpreadPicker';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
-import { rem, uiScale } from '../core/view-prefs';
+import { held, rem, uiScale } from '../core/view-prefs';
 import { app, overlay, reportOpen, setShut, shut, sprinklePanels, upright } from './app-parts';
 import { driveAsk, looking, turnAsk } from '../drive/config';
 import { defaults } from '../store/defaults';
@@ -106,7 +106,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
 
   const o = overlay.value;
   return (
-    <div class={`app${own ? ` modern ${pad ? 'mac ipad' : mac ? 'mac' : 'win'}${wide ? ' wide' : ''}${measuring() ? ' measuring' : ''}${reportOpen.value ? ' reporting' : ''}${vp.layout.value === 'one' ? '' : ' split'}` : ''}${looking.value ? ' looking' : ''}${upright.value ? ' upright' : ''}${(upright.value ? ['side'] as const : ['left', 'right'] as const).map((k) => (shut.value[k] ? ` ${k}-shut` : '')).join('')}`} ref={appEl} style={{ '--lw': rem(widths.left), '--rw': rem(widths.right), '--lh': rem(widths.list) }}>
+    <div class={`app${own ? ` modern ${pad ? 'mac ipad' : mac ? 'mac' : 'win'}${wide ? ' wide' : ''}${measuring() ? ' measuring' : ''}${reportOpen.value ? ' reporting' : ''}${vp.layout.value === 'one' ? '' : ' split'}${pad && !app.store.selection.value.length && !reportOpen.value && !measuring() ? ' idle' : ''}${pad && held.value ? ' held' : ''}` : ''}${looking.value ? ' looking' : ''}${upright.value ? ' upright' : ''}${(upright.value ? ['side'] as const : ['left', 'right'] as const).map((k) => (shut.value[k] ? ` ${k}-shut` : '')).join('')}`} ref={appEl} style={{ '--lw': rem(widths.left), '--rw': rem(widths.right), '--lh': rem(widths.list) }}>
       {own ? <Shell /> : <><TopBar /><ActionBar /></>}
       <aside class="left"><Outliner /></aside>
       {upright.value && <Splitter side="list" />}
