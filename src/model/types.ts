@@ -164,7 +164,7 @@ export type ShotUnit = Settings['brightnessUnit'] | Settings['pixelUnit']; // wh
 export type Ranges = Record<'pixels' | 'density' | 'brightness' | 'contrast', [number, number]>;
 export interface Settings {
   mode: AnalysisMode; pixelUnit: 'mm' | 'px/m' | 'stretch' | 'sharp'; brightnessUnit: 'lux' | 'nits' | 'contrast'; // contrast: the map shows projector light against the ambient light
-  ranges: Ranges; efficiency: number;
+  ranges: Ranges; scaleRev: number; efficiency: number; // scaleRev: none in a file from before 1.8.4 (model/file.ts)
   snap: { on: boolean; move: number; rotateDeg: number }; acuitySeatId: string | null;
   steps: number; // colour bands for pixel size / brightness; 0 = smooth
   blend?: boolean; // simulate edge blending: overlapping images fade into each other (no hotspot)

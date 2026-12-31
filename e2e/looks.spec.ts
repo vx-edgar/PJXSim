@@ -75,6 +75,15 @@ test('Map colours: Ember paints Brightness, its legend and the histogram, alike 
   shots[0].forEach((v, k) => expect(Math.abs(v - shots[1][k]), `${shots}`).toBeLessThan(6));
 });
 
+test('Map colours: Ember from before 1.8.4 goes back to Rainbow once; chosen again, it stays', async ({ page }) => {
+  await page.goto('/'); await page.evaluate(() => localStorage.setItem('pjx:defaults', JSON.stringify({ ramp: 'ember', backdrop: 30 })));
+  const kept = () => page.evaluate(() => { const d = JSON.parse(localStorage.getItem('pjx:defaults')!); return [d.ramp, d.backdrop]; });
+  await page.goto('/?a'); await expect.poll(kept).toEqual(['rainbow', 30]);
+  await freshPreset(page); await openSettings(page, 'Map colours');
+  await page.getByRole('radiogroup', { name: 'Map colours' }).getByRole('radio', { name: 'Ember' }).click(); await expect.poll(kept).toEqual(['ember', 30]);
+  await page.goto('/?b'); await page.waitForFunction(() => !!(window as any).__pjx); expect(await kept()).toEqual(['ember', 30]);
+});
+
 test('Scene background: the slider makes the view darker or brighter, the pictures follow, it stays, and Use default goes back', async ({ page }) => {
   await freshPreset(page);
   const corner = () => page.evaluate(async () => { // looking away from everything

@@ -39,6 +39,7 @@
 - **Structures in the report's disclaimer:** the first page of both reports now says that a qualified structural engineer has to approve the loads and hanging points of trusses and scaffolds. See [Disclaimers](25-reports.md#disclaimers).
 - **Beta beside the version:** Home and Settings now show **Beta** after the version number, until the first major release.
 - **Selection in your accent colour:** what you click in the 3D view takes the accent colour you pick in Settings, and the border under the mouse takes the opposite colour on the colour wheel. See [See what a click will pick](05-selecting.md#see-what-a-click-will-pick).
+- **0 to 500 lux and Rainbow everywhere:** older projects start once on 0 to 500 lux and the other set maximums, also if they had a scale of their own, and **Map colours** goes back to **Rainbow** once on each device. What you type or choose after that stays. See [The legend](18-analysis.md#the-legend).
 - **No more amber cast from a seat:** the view from a seat you had selected was tinted amber all over. It now shows its true colours.
 - **Click something locked to find it:** a click on any part of a locked group selects that group and marks it in the Scene list. It stays locked: no handles, and it can't be deleted until you unlock it. A locked single item works the same; items on a locked layer still can't be clicked. See [Select in the view](05-selecting.md#select-in-the-view).
 

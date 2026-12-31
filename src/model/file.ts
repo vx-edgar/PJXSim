@@ -74,8 +74,8 @@ export function parseProject(text: string): Project {
   if (v > SCHEMA_VERSION) throw new Error(`This project was saved by a newer version of PJxSim (schema ${v}). Update the app to open it.`);
   const p: Project = v === 1 ? fromV1(raw) : raw;
   const base = emptyProject();
-  const out = { ...base, ...p, settings: withRanges({ ...base.settings, ...p.settings }) };
-  for (const z of out.zones ?? []) if (z.data) z.data.settings = withRanges({ ...base.settings, ...z.data.settings });
+  const out = { ...base, ...p, settings: withScales(p.settings) };
+  for (const z of out.zones ?? []) if (z.data) z.data.settings = withScales(z.data.settings);
   if (v > 2) return out;
   // Effectors became folders: sources not yet inside one move into their effector (same folder as before).
   for (const e of out.effectors) for (const x of [...out.surfaces, ...out.projectors, ...out.seats, ...out.cameras])
@@ -83,15 +83,11 @@ export function parseProject(text: string): Project {
   return v === 2 ? fromV2(out) : out;
 }
 
-// Up to 1.8.2 lux and nits shared one scale, and mm and px/m another, and both fitted themselves to the scene. One the person had typed stays with its unit; any other becomes the set maximum.
-function withRanges({ autoRange, ...s }: Settings & { autoRange?: boolean }): Settings {
-  const { pixels, brightness, contrast, density } = s.ranges, out = { ...emptyProject().settings.ranges };
-  if (contrast && density) return s;
-  const typed = (r: [number, number] | undefined, was: string) => autoRange === false && r && r.join() !== was; // was: the default of then
-  const nits = s.brightnessUnit === 'nits', perM = s.pixelUnit === 'px/m';
-  if (typed(brightness, nits ? '0,500' : '0,1500')) out.brightness = nits ? [brightness[0] * Math.PI, brightness[1] * Math.PI] : brightness;
-  if (typed(pixels, perM ? '0,1000' : '0,6')) out[perM ? 'density' : 'pixels'] = pixels;
-  return { ...s, ranges: out };
+// Up to 1.8.2 the scales fitted themselves to the scene, and a fitted one can't be told from a typed one; 1.8.3 kept both. So a project from before
+// scaleRev starts on the set maximums once (Edgar: 0 to 500 lux, 2026-12-31); what is typed after that stays.
+function withScales(s: Partial<Settings> & { autoRange?: boolean }): Settings {
+  const { autoRange, ...own } = s, base = emptyProject().settings;
+  return { ...base, ...own, ...(!own.scaleRev && { ranges: base.ranges, scaleRev: base.scaleRev }) };
 }
 
 // Schema 2: one stage for all options, where a surface, projector or component copy could be on a single one (layerId).
