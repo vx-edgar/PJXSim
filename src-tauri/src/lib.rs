@@ -108,6 +108,23 @@ fn with_our_quit(app: &tauri::AppHandle) -> tauri::Result<menu::Menu<tauri::Wry>
   Ok(all)
 }
 
+// Dragging a number holds the pointer, so it never meets the edge of the screen (src/ui/Stepper.tsx). A Mac's web view asks the app
+// first, through a method that wry's delegate does not have, and takes that as a no: this adds it, with yes as the answer.
+#[cfg(target_os = "macos")]
+fn hold_pointer(view: tauri::webview::PlatformWebview) {
+  use objc2::{ffi::class_addMethod, msg_send, runtime::{AnyObject, Bool, Imp, Sel}, sel};
+  extern "C-unwind" fn yes(_: &AnyObject, _: Sel, _: &AnyObject, answer: &block2::Block<dyn Fn(Bool)>) { answer.call((Bool::YES,)); }
+  type Yes = extern "C-unwind" fn(&AnyObject, Sel, &AnyObject, &block2::Block<dyn Fn(Bool)>);
+  // Safe: runs on the main thread with the live web view, and the method has the shape of WebKit's _webViewDidRequestPointerLock:completionHandler:.
+  unsafe {
+    let view = &*view.inner().cast::<AnyObject>();
+    let delegate: *mut AnyObject = msg_send![view, UIDelegate];
+    let Some(d) = delegate.as_ref() else { return };
+    class_addMethod((d.class() as *const objc2::runtime::AnyClass).cast_mut(), sel!(_webViewDidRequestPointerLock:completionHandler:), std::mem::transmute::<Yes, Imp>(yes), c"v@:@@?".as_ptr());
+    let _: () = msg_send![view, setUIDelegate: delegate]; // the web view looks only now which methods there are
+  }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   let builder = tauri::Builder::default();
@@ -115,6 +132,8 @@ pub fn run() {
   let builder = builder.menu(with_our_quit).on_menu_event(|app, e| if e.id() == "quit" {
     match app.get_webview_window("main") { Some(w) => { let _ = w.close(); } None => app.exit(0) }
   });
+  #[cfg(target_os = "macos")]
+  let builder = builder.setup(|app| { if let Some(w) = app.get_webview_window("main") { w.with_webview(hold_pointer)?; } Ok(()) });
   builder
     .plugin(tauri_plugin_dialog::init())
     .plugin(tauri_plugin_fs::init())
