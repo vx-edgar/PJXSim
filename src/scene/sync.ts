@@ -2,7 +2,7 @@
 // analysis uniforms and shadow maps. Rebuilds only what changed.
 import { effect, untracked } from '@preact/signals';
 import { lengthUnit } from '../core/length';
-import { solo, showBeams, beamInfo, measureColor, structureWire, proxyBodies, shadowsOn, simplify, splitView, type PaneLook } from '../core/view-prefs';
+import { solo, showBeams, beamInfo, measureColor, structureWire, proxyBodies, dimensionsOn, shadowsOn, simplify, splitView, type PaneLook } from '../core/view-prefs';
 import { isStructure, takesLight } from '../model/structures';
 import { shadedMaterial } from './projector-mesh';
 import { meshesIn, meshesReading } from '../library/meshes';
@@ -671,7 +671,6 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     }
     const mids = new Set(p.measurements.map((m) => m.id));
     for (const [id, e] of measures) if (!mids.has(id)) { dispose(e.g); measures.delete(id); }
-    const shown = (x: { parentId?: string; visible?: boolean; viewLayerId?: string }) => x.visible !== false && viewLayerOn(p, x) && ancestors(p, x).every((n) => n.visible && viewLayerOn(p, n));
     for (const m of p.measurements) {
       const key = JSON.stringify([m.a, m.b, m.guide, m.dir, m.label, m.note, m.fontSize, m.color, measureColor.value, lengthUnit.value]);
       let e = measures.get(m.id);
@@ -681,8 +680,8 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
         measures.set(m.id, e);
         scene.add(e.g);
       }
-      e.g.visible = shown(m);
     }
+    showDimensions();
 
     // node and effector markers: small axes at their pivot
     const nids = new Set([...p.nodes, ...p.effectors, ...p.instances].map((n) => n.id));
@@ -693,7 +692,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
         m.userData.pickId = n.id; markers.set(n.id, m); scene.add(m); }
       m.position.fromArray(n.position);
       if ('rotation' in n && n.rotation) m.rotation.set(...n.rotation); else m.rotation.set(0, 0, 0);
-      m.visible = shown(n);
+      m.visible = shown(p, n);
     }
 
     // which shadow maps need redrawing
@@ -721,6 +720,13 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   function lensSees(x: Projector, box: THREE.Box3) {
     placeCamera(lensCam, x);
     return lensFrustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(lensCam.projectionMatrix, lensCam.matrixWorldInverse)).intersectsBox(box);
+  }
+
+  const shown = (p: Project, x: { parentId?: string; visible?: boolean; viewLayerId?: string }) => x.visible !== false && viewLayerOn(p, x) && ancestors(p, x).every((n) => n.visible && viewLayerOn(p, n));
+  // on: true for a report or exported picture, which has them whatever the button says. The Scene list's own hiding always counts.
+  function showDimensions(on = dimensionsOn.value) {
+    const p = store.project.value;
+    for (const m of p.measurements) { const e = measures.get(m.id); if (e) e.g.visible = (on || !!m.guide) && shown(p, m); }
   }
 
   function updateSelection(fromSync = false) {
@@ -870,11 +876,12 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   }
   effect(() => { const on = structureWire.value; untracked(() => { setWire(on); onRedraw?.(); }); });
   effect(() => { void shadowsOn.value; untracked(() => onRedraw?.()); });
+  effect(() => { void dimensionsOn.value; untracked(() => { showDimensions(); onRedraw?.(); }); });
   effect(() => { void meshesIn.value; void proxyBodies.value; void splitView.value; void structureWire.value; untracked(() => { redrawShadows(); syncAll(store.project.value); onRedraw?.(); }); }); // the case shape (or its 3D file came in) or its wireframe changed: shadows too
   syncAll(store.project.value);
 
   return {
-    animating, setLight, nextShadow, lightCopies: () => lights.size || Number([...surfaces.values()].some((e) => (e.root.children[0] as THREE.Mesh | undefined)?.geometry?.userData.plain)), // or plain boxes
+    animating, setLight, nextShadow, showDimensions, lightCopies: () => lights.size || Number([...surfaces.values()].some((e) => (e.root.children[0] as THREE.Mesh | undefined)?.geometry?.userData.plain)), // or plain boxes
     setAimHover: (id: string | null) => { if (id === aimHover) return; aimHover = id; syncAll(store.project.value); onRedraw?.(); },
     paint: (look: PaneLook) => { if (look.wire !== wire) setWire(look.wire); for (const g of [...gizmos.values(), ...cams.values()]) paintGizmo(g, look); }, // before each view is drawn
     setInside: (to: 0 | 1 | 2) => {

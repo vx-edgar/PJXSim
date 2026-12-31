@@ -21,6 +21,7 @@
 - **Groups inside groups work like SketchUp:** while a group is open, what you add or paste goes into it, the rest of the scene steps back, and the bar at the top shows the way back out. **Enter** or a right-click opens a group. Components can hold copies of other components. See [Groups inside groups](21-groups-and-anchors.md#groups-inside-groups).
 - **Shift sliders back in the Modern look:** on the Mac and the iPad, **Shift horizontal** and **Shift vertical** have their sliders again, with the range, the value and the round arrow that puts them back to 0, as on Windows and in Classic. **Throw ratio** shows its value beside its slider again. See [Zoom and lens shift](14-projector-settings.md#zoom-and-lens-shift).
 - **Stronger handle colours:** the Move, Rotate and Scale handles are a deeper red, green and blue, and the one you hold turns bright. See [Move, Rotate and Scale](06-moving.md).
+- **Hide all dimensions with one key:** **Alt + D** (**⌥ D** on a Mac), or **Dims** in the view bar, hides every dimension in the 3D view and brings them back. The ones you hid in the Scene list stay hidden. See [Hide all dimensions](07-measuring.md#hide-all-dimensions).
 
 ## 30 December 2026
 

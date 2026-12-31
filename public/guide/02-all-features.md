@@ -52,6 +52,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Snap](06-moving.md#snap) | Clean, round positions |
 | [Duplicate, copy and paste](06-moving.md#duplicate-copy-and-paste) | Making more of the same, also in another option or zone |
 | [Measure](07-measuring.md#measure) | Dimensions that stay on the stage and in the report, and follow the objects they measure |
+| [Hide all dimensions](07-measuring.md#hide-all-dimensions) | A clean look at the stage with one key, Alt/⌥ D |
 | [Tape and guides](07-measuring.md#tape-and-guides) | Marking a distance with a dotted line you can snap to, for example "the truss goes 2.5 m from this edge" |
 
 ## Build the stage

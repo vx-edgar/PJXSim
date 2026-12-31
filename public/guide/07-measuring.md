@@ -25,6 +25,18 @@ Select it. In the inspector you can type the **Start** and **End** points (this 
 
 ![A dimension in the inspector](img/07-measure-fields.jpg)
 
+### Hide all dimensions
+
+**What it is for:** a clean look at the stage, without losing what you hid on purpose.
+
+**How to use it:** press **Alt + D** (**⌥ D** on a Mac), or **Dims** in the view bar; in the Modern look on the iPad it is **Dimensions** in the **Show** list. Press it again and they come back, except the ones you hid with their eye in the Scene list.
+
+- Tape guides stay. Hide those with the eye of their folder.
+- Reports, share previews and exported pictures keep their dimensions. To leave one out of the report, hide it in the Scene list.
+- Drawing a new dimension, or opening another project, turns them on again.
+
+![The same stage with its dimensions hidden](img/07-hidden.jpg)
+
 ## Tape and guides
 
 **What it is for:** marking a distance with a dotted line you can snap to, for example "the truss goes 2.5 m from this edge".

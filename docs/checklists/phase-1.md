@@ -1042,3 +1042,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Select a wall and press **M**, **R**, then **E**: the handles are a deep red, green and blue, not pastel. Drag one: it turns bright and the others fade.
 - [ ] The same on the iPad with the solid handles.
+
+## Hide all dimensions (31 December)
+
+- [ ] Draw three dimensions and hide one with its eye in the Scene list. Press **Alt D** (⌥ D on the Mac): the other two go too. Press it again: those two are back, the hidden one is not.
+- [ ] **Dims** in the view bar does the same; on the iPad it is **Dimensions** in the **Show** list.
+- [ ] Hold **D** alone: the camera still flies. With **Alt D** it stays where it is.

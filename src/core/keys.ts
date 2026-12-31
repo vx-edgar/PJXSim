@@ -8,7 +8,7 @@ type Line = readonly [id: string, name: string, ...keys: string[]];
 export const KEY_GROUPS: Record<string, readonly Line[]> = {
   Tools: [['move', 'Move', 'm'], ['rotate', 'Rotate', 'r'], ['scale', 'Scale', 'e'], ['pivot', 'Anchor point', 'p'], ['select', 'Select only', 'v'], ['measure', 'Measure', 't'], ['tape', 'Tape', 'shift+t'], ['snap', 'Snap on / off', 'n'], ['axes', 'World / Object', '\\']],
   View: [['frame', 'Zoom to selection', 'f'], ['fitAll', 'Fit all', 'mod+f'], ['extents', 'Zoom extents', 'shift+f'], ['zoomIn', 'Zoom in', 'plus'], ['zoomOut', 'Zoom out', '-'], ['persp', '3D'], ['iso', 'ISO'], ['top', 'Top'], ['front', 'Front'], ['side', 'Side'],
-    ['grid', 'Grid', 'g'], ['ruler', 'Ruler'], ['beams', 'Beams', 'b'], ['xray', 'X-ray', 'x'], ['boxy', 'Boxy'], ['simplify', 'Simplify'], ['saveView', 'Save current view', 'shift+v']],
+    ['grid', 'Grid', 'g'], ['ruler', 'Ruler'], ['dimensions', 'Dimensions', 'alt+d'], ['beams', 'Beams', 'b'], ['xray', 'X-ray', 'x'], ['boxy', 'Boxy'], ['simplify', 'Simplify'], ['saveView', 'Save current view', 'shift+v']],
   Analysis: [['coverage', 'Coverage', 'shift+1'], ['overlap', 'Overlap', 'shift+2'], ['pixels', 'Pixels', 'shift+3'], ['brightness', 'Brightness', 'shift+4'], ['cameras', 'Cameras'], ['blend', 'Blend', 'shift+6'], ['shadows', 'Shadows', 'shift+5'], ['clearance', 'Clearance']],
   Edit: [['undo', 'Undo', 'mod+z'], ['redo', 'Redo', 'mod+shift+z', 'mod+y'], ['cut', 'Cut', 'mod+x'], ['copy', 'Copy', 'mod+c'], ['paste', 'Paste', 'mod+v'], ['duplicate', 'Duplicate', 'mod+d'], ['enabled', 'Selection on / off', 'h'], ['delete', 'Delete', 'backspace', 'delete']],
   Add: [['add.model', 'Model'], ['add.projector', 'Projector'], ['add.seat', 'Seat'],
@@ -50,10 +50,10 @@ export const hintOf = (id: string) => { const [k] = keysOf(id); return k && keyT
 
 // Keys the browser, the system or the app itself keeps. One list for the web and the desktop app, so a key that works in one works in the other.
 const KEPT: [RegExp, string][] = [
-  [/^escape$|\+escape$/, 'cancels things everywhere'], [/^(alt\+)?(shift\+)?[wasd]$/, 'flies the camera'], [/^(alt\+)?(shift\+)?(enter|space)$/, 'presses the button in focus'],
+  [/^escape$|\+escape$/, 'cancels things everywhere'], [/^(shift\+)?[wasd]$/, 'flies the camera'], [/^(alt\+)?(shift\+)?(enter|space)$/, 'presses the button in focus'],
   [/(^|\+)tab$/, 'moves between buttons and windows'], [/(^|\+)(arrow\w+|home|end|pageup|pagedown)$/, 'moves in lists and fields'],
   [/^mod\+(shift\+)?t$/, 'opens a tab in the browser'], [/^mod\+(shift\+)?n$/, 'opens a window in the browser'], [/^mod\+(shift\+)?w$/, 'closes the tab in the browser'], [/^mod\+(alt\+)?(shift\+)?q$/, 'quits the app'],
-  [/^mod\+(alt\+)?h$/, 'hides the app on a Mac'], [/^mod\+(alt\+)?m$/, 'makes the window small on a Mac'], [/^(mod\+(shift\+)?r|(mod\+)?(shift\+)?f5)$/, 'loads the page again'], [/^(mod\+l|alt\+d|f6)$/, 'goes to the address bar in the browser'],
+  [/^mod\+(alt\+)?h$/, 'hides the app on a Mac'], [/^mod\+(alt\+)?m$/, 'makes the window small on a Mac'], [/^(mod\+(shift\+)?r|(mod\+)?(shift\+)?f5)$/, 'loads the page again'], [/^(mod\+l|f6)$/, 'goes to the address bar in the browser'],
   [/^mod\+(\d|(shift\+)?(plus|=|-|_))$/, 'zooms or changes tabs in the browser'], [/^mod\+shift\+[345]$/, 'takes a screenshot on a Mac'], [/^(mod\+(shift|alt)\+[ijc]|f12)$/, 'opens the browser’s developer tools'],
   [/^f11$/, 'is full screen in the browser'], [/^mod\+(alt\+)?(shift\+)?(space|`|~)$/, 'belongs to the system'], [/^(mod\+)?alt\+(f4|space|delete)$/, 'belongs to the system'], [/^mod\+shift\+(delete|backspace)$/, 'clears the browser’s history'],
 ];
