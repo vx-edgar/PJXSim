@@ -40,6 +40,23 @@ Already placed one? Select it and type in **Model** in the inspector to swap it.
 
 ![Finding a model in the inspector](img/13-find.jpg)
 
+## Download a brand
+
+**What it is for:** a small app. Only Panasonic's 3D shapes come with it; Barco, Christie, Epson and Digital Projection are downloads of 2 to 5 MB each, for those who use them.
+
+**How to use it**
+
+1. Open the **Add** tab, press **Projectors** and scroll to the end of the list, or pick the brand at the top. A search also names the brands that have a match.
+2. Click the brand's line. Its projectors join the list when the download is done.
+
+![Brands that are not downloaded yet](img/13-brands.jpg)
+
+- You need internet once. The brand then stays on this device and works offline. Another computer, browser or iPad downloads it for itself.
+- **A project with a brand you don't have** still opens. Those projectors are boxes of their true size, with a cylinder for the lens, as in [Boxy](04-moving-around.md#boxy). Lumens, throw, shift and pixels are the same. A box is a little fuller than the real case, so a shadow that a projector casts can differ at its edges. Press **Download** in the message, or under **Model** in the inspector, and the boxes become the real shapes.
+- Reports and share previews show what you see: download the brand first if a client should see the real projectors.
+
+![Christie projectors before the download](img/13-boxes.jpg)
+
 ## True size and shape
 
 **What it is for:** knowing if the projector fits, and which shadows it casts.

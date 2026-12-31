@@ -3,6 +3,7 @@
 import { defineConfig, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';
 import { cssRem } from './tools/css-rem.ts';
+import { libraryFiles } from './tools/library-files.ts';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
@@ -52,7 +53,7 @@ const oneFile = (): Plugin => ({
 
 export default defineConfig({
   base: './', publicDir: false,
-  plugins: [preact(), cssRem(), oneFile()],
+  plugins: [preact(), cssRem(), libraryFiles(), oneFile()],
   resolve: { alias: [
     { find: /^.*\/node-parts$/, replacement: here('src/viewer/no-webgpu.ts') }, // a share preview always uses the classic renderer
     { find: /^.*\/importers\/load$/, replacement: here('src/viewer/load.ts') }, // its models are packed (src/share/pack-model.ts), so no file readers
