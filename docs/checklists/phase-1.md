@@ -1026,6 +1026,10 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Download **Sony** and **Sharp NEC** at the end of the projector list, then add a Sony **VPL-GTZ380** and a Sharp NEC **NP-PV800UL**: each has its real case with its zoom lens on, and no logo.
 - [ ] Change the lens of the NP-PV800UL to **NP50ZL**, then to **NP44ML-01LK**: first a big round front lens, then the mirror head, with the beam going back over the case.
 
+## Lens shift sliders in the Modern look (31 December)
+
+- [ ] On the Mac (Modern) and the iPad, select a projector and open **Lens**: **Shift horizontal** and **Shift vertical** have a slider with its range, its value and the round arrow, as on Windows.
+
 ## White border under the mouse (31 December)
 
 - [ ] Press **V** and move the mouse over a surface, a projector and a person: each gets a white border before you click.
