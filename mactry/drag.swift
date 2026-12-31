@@ -17,7 +17,7 @@ var x = start.x; var left = a[3]
 while left > 0 {
   let was = CGEvent(source: nil)!.location.x
   let nx = min(x + 10, screen.maxX - 1)
-  post(.leftMouseDragged, CGPoint(x: nx, y: start.y), Int64(nx - x > 0 ? 10 : 0)); left -= 10
+  post(.leftMouseDragged, CGPoint(x: nx, y: start.y), 10); left -= 10
   let now = CGEvent(source: nil)!.location.x
   x = now == was && nx != was ? was : nx // held: it did not follow
 }
