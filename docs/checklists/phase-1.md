@@ -1140,3 +1140,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] In the Scene list, press the button with two arrows beside the filter: every group, array and structure closes. Press it again: they all open. The same on the iPad.
 - [ ] Select a projector and press the same button beside its name in the inspector: every section folds. Press it again: they all open.
+
+## Settings button on the iPad (31 December)
+
+- [ ] On the iPad: the wrench is at the top, right after **Arrange**, on its side and upright. Press it: Settings opens.

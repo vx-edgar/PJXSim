@@ -1,6 +1,6 @@
 # Settings and the desktop app
 
-Press **Settings** (the wrench in the tool strip), or **Settings** in the side menu of [Home](03-home-and-projects.md#home). Settings are yours, not the project's: they apply to every project, and go with you to [every device](#the-same-on-every-device).
+Press **Settings** (the wrench in the tool strip), the wrench beside **Arrange** on an iPad in Modern, or **Settings** in the side menu of [Home](03-home-and-projects.md#home). Settings are yours, not the project's: they apply to every project, and go with you to [every device](#the-same-on-every-device).
 
 There are six tabs. Each row shows its name and what it is set to; press it to open it in place, one at a time.
 
@@ -94,7 +94,7 @@ The web version on a computer is always Classic and does not have this setting. 
 
 - **The arrow** at the top left goes to Home. The button beside it shows or hides the Scene list, and the one at the top right the inspector. The map icon beside them opens the [project map](24-layers-and-options.md#project-map). On an 11-inch iPad on its side, one of the two is open at a time.
 - **The line under the project's name** opens everything about the project: save, open, report, share preview, 3D export, options, zones, the project map, the user guide and Settings.
-- **At the top:** the analysis map, the view, **Show** (the eye), **Arrange**.
+- **At the top:** the analysis map, the view, **Show** (the eye), **Arrange**, **Settings** (the wrench).
 - **A shared project** has a dot beside its name: green is saved in the shared folder, amber is waiting or view only. Its words stand beside it when there is room, and always under the project's name. **Release edit** or **Ask to edit** is next to it, and with a live share link also **Live**: green while a client is watching, amber while it waits or is off, grey when paused. Tap it to pause or resume.
 - **Scene, Layers, Assets:** the open tab shows its name, the others their icon.
 - **The screen follows what you select.** With nothing selected, the inspector and the move tools step aside. A selection brings them back, with its own buttons over the tools: **Through lens**, **Solo** and **Lock aim** for a projector, **View from here** for a person or a seat, **Group**, **Anchor** and **Component** for several items, and **Line**, **Circle**, **Symmetry**, **Duplicate** and **Delete** for whatever can be copied. Close the inspector by hand and it stays closed until you open it again.

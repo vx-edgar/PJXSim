@@ -6,7 +6,7 @@ import { Menu } from './Menu';
 import { OptionItems, OptionName } from './LayerMenu';
 import { ZoneItems, ZoneName } from './ZoneMenu';
 import { AppNotes, Export3D, ProjectName, ProjectNotes, SaveIcon, UnsavedDot } from './TopBar';
-import { IconComponent, IconCube, IconEye, IconMap, IconRedo, IconUndo } from './icons';
+import { IconComponent, IconCube, IconEye, IconMap, IconRedo, IconUndo, IconWrench } from './icons';
 import { IconShare } from './section-icons';
 import { LensRing } from './LensRing';
 import { selectionCommands } from './selection-commands';
@@ -69,7 +69,7 @@ export function PadTools() {
       <div class="cap maps"><Modes /></div><div class="grow" />
       <div class="cap"><Pop name={viewName()} help="modern.view" icon={<IconCube />} cls="views">{(close) => <ViewItems close={close} />}</Pop>
         <Pop name="Show" help="modern.show" icon={<IconEye />}>{(close) => <ShowItems close={close} />}</Pop>
-        <Pop name="Arrange" help="modern.arrange" icon={<IconComponent />}>{(close) => <ArrangeItems close={close} />}</Pop></div>
+        <Pop name="Arrange" help="modern.arrange" icon={<IconComponent />}>{(close) => <ArrangeItems close={close} />}</Pop><Do id="settings" help="File › Settings" icon={<IconWrench />} /></div>
       <div class="cap files"><button class="btn" aria-label="Save" data-help="File › Save" onClick={() => app.actions.saveProjectFile()}><SaveIcon /></button><Do id="share" help="File › Share preview" icon={<IconShare />} /></div>
       <div class="cap"><button class="btn" aria-label="Inspector" data-help="modern.panel" aria-pressed={!shut.value[side]} onClick={() => setShut(side, !shut.value[side])}><svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor"><rect x="1.5" y="2.5" width="13" height="11" rx="2" /><path d="M10 2.5v11" /></svg></button></div>
     </div>
