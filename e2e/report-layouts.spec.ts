@@ -1,5 +1,5 @@
 // Presentation layout: picked and filled in the Report dialog, kept with the project, opens as 16:9 pages with saved views.
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator } from '@playwright/test';
 import { freshPreset, viewportCentre, report, layout, strip, reportRow, pickPage, reportMore, panel } from './helpers';
 
 test('presentation report', async ({ page, context }) => {
@@ -408,6 +408,31 @@ test('technical report: Surfaces is a page of its own, off until it is ticked, w
   tab = await open(); await expect(tab.locator('table.surfaces tr:has(td:nth-child(5))')).toHaveCount(46);
 });
 
+// Is the border's amber in each picture of the page?
+const amber = (page: Locator) => page.locator('.shots img').evaluateAll((l) => l.map((x) => {
+  const i = x as HTMLImageElement, c = document.createElement('canvas'), g = c.getContext('2d')!; c.width = i.naturalWidth; c.height = i.naturalHeight; g.drawImage(i, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let k = 0; k < d.length; k += 4) if (Math.abs(d[k] - 255) < 20 && Math.abs(d[k + 1] - 176) < 20 && Math.abs(d[k + 2] - 32) < 40) n++;
+  return n > 200;
+}));
+
+test('projection on metal: the largest of several is the example, with a border round it; none without metal', async ({ page, context }) => {
+  await freshPreset(page);
+  const open = async () => { const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]); await expect(tab.locator('html[data-laid-out=yes]')).toHaveCount(1, { timeout: 60_000 }); return tab; };
+  await report(page);
+  await expect(strip(page).getByRole('checkbox', { name: 'Projection on metal' })).toHaveCount(0);
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('Metal', (d: any) => {
+    const w = d.surfaces[0], plate = (id: string, x: number, width: number) => ({ ...w, id, name: id, position: [x, 0, w.position[2]], params: { ...w.params, width, height: 2 }, fabric: 'Matt aluminium', gain: 0.7 });
+    d.surfaces = [plate('Small plate', -1.2, 0.8), plate('Large plate', 0.6, 2)];
+  }));
+  const sheets = (await open()).locator('.sheet[data-page=metal]');
+  await expect(sheets).toHaveCount(1); await expect(sheets).toContainText('the largest: Large plate'); await expect(sheets).toContainText('In the mirrored beam'); await expect(sheets.getByRole('row', { name: /^Front projection on/ })).toContainText('Large plate, 1 of 2');
+  await expect(sheets.getByRole('row', { name: /^In the hot spot/ })).toContainText(/[1-9][\d,]*\s?nits/); expect(await amber(sheets)).toEqual([true, true, true, true]);
+  await layout(page, 'Presentation');
+  await expect((await open()).locator('.pg[data-page=metal] .shots img')).toHaveCount(4);
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('No metal', (d: any) => { for (const x of d.surfaces) delete x.fabric; }));
+  await expect((await open()).locator('.pg[data-page=metal]')).toHaveCount(0);
+});
+
 test('projection on glass: one page for all of it, with several pictures, in both layouts; none without glass', async ({ page, context }) => {
   await freshPreset(page);
   const open = async () => { const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]); await expect(tab.locator('html[data-laid-out=yes]')).toHaveCount(1, { timeout: 60_000 }); return tab; };
@@ -421,6 +446,7 @@ test('projection on glass: one page for all of it, with several pictures, in bot
   await expect(sheets).toHaveCount(1); await expect(sheets).toContainText('Clear glass: Door'); await expect(sheets).toContainText('It is set to front projection here'); await expect(sheets).toContainText('Clear glass: where the rest lands'); await expect(sheets).toContainText('Sharpness'); await expect(sheets).toContainText(/Pixels on it: \d/);
   await expect(sheets.first()).toContainText('Downsides'); await expect(sheets.first().getByRole('row', { name: /^Light on it, estimate/ }).first()).toContainText(/[1-9][\d,]*\s?lux/);
   const src = await sheets.first().locator('.shots img').evaluateAll((l) => l.map((x) => (x as HTMLImageElement).src)); expect(new Set(src).size).toBe(4);
+  await expect(sheets).toContainText('2 surfaces in a border'); expect(await amber(sheets)).toEqual([true, true, true, true]);
   await layout(page, 'Presentation');
   const pres = await open(), pages = pres.locator('.pg[data-page=glass]');
   await expect(pages).toHaveCount(1); await expect(pages).toContainText('Frosted glass'); await expect(pages.locator('.shots img')).toHaveCount(4);

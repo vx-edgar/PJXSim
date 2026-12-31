@@ -1106,3 +1106,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Make a **Line** of four projectors. Click the third: the line is selected. Double-click it: **PJ 1**, the original, is selected, in the view and in the Scene list.
 - [ ] The same in a **Circle** and a **Symmetry**, and with a surface, a seat and a camera.
 - [ ] With a group in the line: a double-click on a copy selects the group, and **Enter** goes inside it.
+
+## Projection on metal in the reports, borders on the glass page (31 December)
+
+- [ ] Set three walls of different sizes to **Material › Metal** and open the Technical report: **Projection on metal** is there by itself, all three in an amber border in the first picture, the largest one in the close-ups.
+- [ ] The same in the Presentation. A project without metal: no such page.
+- [ ] Set several windows to glass: **Projection on glass** has the same borders, and its close-ups and figures are of the largest window that gets light.

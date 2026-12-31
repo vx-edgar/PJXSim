@@ -44,6 +44,7 @@
 - **Click something locked to find it:** a click on any part of a locked group selects that group and marks it in the Scene list. It stays locked: no handles, and it can't be deleted until you unlock it. A locked single item works the same; items on a locked layer still can't be clicked. See [Select in the view](05-selecting.md#select-in-the-view).
 - **Double-click a copy to select its original:** in a **Line**, **Circle** or **Symmetry**, a click on any copy selects the array, and a double-click the projector, surface or other item it was made from. A click on a copied projector, seat or camera used to select nothing useful. See [Find the original](23-live-copies.md#find-the-original).
 - **The lens ring in Classic on the iPad:** select one projector and the ring stands at the foot of the 3D view there too, big enough for your thumb. See [The lens ring](14-projector-settings.md#the-lens-ring).
+- **Projection on metal in both reports:** with metal on the stage, one page shows its hot spot, how much dimmer the image is from the side, and what helps. On this page and on **Projection on glass** an amber border shows which surface is meant, and the largest one is the example. See [Projection on metal](25-reports.md#projection-on-metal).
 
 ## 30 December 2026
 

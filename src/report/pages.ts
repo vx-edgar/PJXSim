@@ -5,6 +5,7 @@ import { TECH_PAGES, type PresPage, type TextKey } from './design';
 import { newId } from '../core/ids';
 import { resolveScene } from '../model/scene';
 import { glassIn } from './glass-text';
+import { metalIn } from './metal-text';
 import { isStructure, takesLight } from '../model/structures';
 
 // Why the report leaves a page out of this project: in short for the list, in full for its preview. Undefined when it has something to show.
@@ -19,6 +20,7 @@ function emptyPart(p: Project, id: string): [string, string] | undefined {
   if (id === 'surfaces' && !s.surfaces.some((x) => x.visible && takesLight(x))) return ['no surfaces', 'There is no visible surface in this project that takes light.'];
   if (id === 'structures' && !s.surfaces.some((x) => x.visible && isStructure(x.kind))) return ['no structures', 'There is no truss or scaffold in this project to list.'];
   if (id === 'glass' && !glassIn(p).length) return ['no glass', 'No surface in this project is glass. Select one and choose Material, then Glass.'];
+  if (id === 'metal' && !metalIn(p).length) return ['no metal', 'No surface in this project is metal. Select one and choose Material, then Metal.'];
   if (id === 'cameras' && !s.cameras.length) return ['no cameras', 'There are no calibration cameras in this project. Add them from the library in the Add tab.'];
   if (['schedule', 'lenses', 'lensRoom', 'power', 'lensViews'].includes(id) && !s.projectors.length) return ['no projectors', 'There are no visible projectors in this project.'];
 }
@@ -29,7 +31,7 @@ export const PAGE_PARTS: Record<PresPage, { texts?: TextKey[]; picture?: true | 
   cover: { texts: ['kicker', 'title', 'location', 'client', 'preparedBy', 'docNo', 'revision', 'date'], picture: true, note: false },
   overview: { texts: ['overview', 'objectives', 'scope'], picture: true }, system: { picture: true }, equipment: {}, positioning: {}, mounting: { picture: true },
   coverage: { picture: 'coverage', points: true }, illuminance: { picture: 'brightness' }, contrast: { picture: 'contrast' }, uniformity: { picture: 'brightness', points: true },
-  pixels: { picture: 'pixels' }, glass: {}, views: { views: true }, audience: { picture: true, note: false }, summary: {},
+  pixels: { picture: 'pixels' }, glass: {}, metal: {}, views: { views: true }, audience: { picture: true, note: false }, summary: {},
   conclusion: { texts: ['assessment', 'outstanding', 'disclaimer'] }, thanks: { texts: ['location', 'preparedBy'], note: false },
 };
 export const STD_VIEWS = [['std:3d', '3D view'], ['std:plan', 'Plan'], ['std:front', 'Elevation'], ['std:light', '3D view, brightness']] as const; // on the Views pages, before the saved ones
