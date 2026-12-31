@@ -18,6 +18,7 @@
 - **Dots above the maximum:** in Brightness, Pixel size and Pixel density, whatever is above the maximum of the scale is dotted, in the 3D view, the reports and the share preview. The legend shows how much of the surface that is. See [The legend](18-analysis.md#the-legend).
 - **Your own projectors, up to date at once:** a projector you delete, save or import in the library now leaves or enters the list right away. Before, it stayed as it was until you closed and opened the row. See [Make your own](17-own-projectors.md).
 - **Shift sliders back in the Modern look:** on the Mac and the iPad, **Shift horizontal** and **Shift vertical** have their sliders again, with the range, the value and the round arrow that puts them back to 0, as on Windows and in Classic. **Throw ratio** shows its value beside its slider again. See [Zoom and lens shift](14-projector-settings.md#zoom-and-lens-shift).
+- **The panels fade too on the iPad:** in Modern, while you orbit or pan, the Scene list and the inspector now fade with the bars, and return when you lift your finger. See [Modern on an iPad](28-settings.md#modern-on-an-ipad).
 
 ## 30 December 2026
 

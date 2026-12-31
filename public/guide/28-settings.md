@@ -97,7 +97,7 @@ The web version on a computer is always Classic and does not have this setting. 
 - **At the top:** the analysis map, the view, **Show** (the eye), **Arrange**.
 - **Scene, Layers, Assets:** the open tab shows its name, the others their icon.
 - **The screen follows what you select.** With nothing selected, the inspector and the move tools step aside. A selection brings them back, with its own buttons over the tools: **Through lens**, **Solo** and **Lock aim** for a projector, **View from here** for a person or a seat, **Group**, **Anchor** and **Component** for several items, and **Line**, **Circle**, **Symmetry**, **Duplicate** and **Delete** for whatever can be copied. Close the inspector by hand and it stays closed until you open it again.
-- **While a finger is on the stage,** the bars fade; they return when you lift it.
+- **While a finger is on the stage,** to orbit or pan, the bars and the panels fade, the Scene list and the inspector too. They return when you lift it. While you drag a handle, the panels stay, so you can read the figures.
 - **Assets**, the tab beside Scene and Layers, adds things: models, projectors, surfaces, structures, seats and the library. In Classic this tab is called Add.
 - **At the bottom:** Undo and Redo at the left, the tools and Snap in the middle. Held upright, the tools stand down the left edge.
 - **The lens ring** shows when one projector is selected. Tap **Zoom**, **Shift H**, **Shift V**, **Pan** or **Tilt**, then slide the ring. It ends where the lens ends. One slide is one step for Undo. Pan and Tilt are off while the aim is locked. The **lock** at its right locks the projector and fades the ring; tap it again to unlock. The ring makes room while you measure, work on the report or split the view.
