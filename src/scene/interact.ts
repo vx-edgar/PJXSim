@@ -28,6 +28,7 @@ import { partAt } from './join-parts';
 import { pickKind, type Kind } from '../model/pick';
 export const tool = signal<Tool>('move');
 export const crossSnap = signal<[number, number] | null>(null); // where Measure or Tape has snapped, on screen: the ruler's crosshair (ui/Ruler.tsx) goes there too
+export const dragging = signal(false); // a handle is held: what follows the selection steps aside
 export const measuring = () => tool.value === 'measure' || tool.value === 'tape'; // both click points with the snapping crosshair
 export const pickFilter = signal<Kind>('all'); // the selection filter: the only kind of item a click in the view selects
 export const selectMany = signal(false); // Select several, on a tablet: a tap adds an item to the selection or lets go of it (ui/SelectFilter.tsx)
@@ -130,7 +131,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   handles.getRaycaster().layers.enable(HELPER_LAYER); // its picker now lives on the helper layer: without this the handles never feel the mouse
   vp.scene.add(helper);
   handles.addEventListener('change', vp.invalidate); // a handle lights up under the mouse
-  handles.addEventListener('dragging-changed', (e: any) => { vp.sync.showTint(!e.value); vp.orbit.enabled = !e.value && typeof vp.view.value !== 'object'; if (!e.value) { store.endMerge(); syncHandles(); } });
+  handles.addEventListener('dragging-changed', (e: any) => { dragging.value = e.value; vp.sync.showTint(!e.value); vp.orbit.enabled = !e.value && typeof vp.view.value !== 'object'; if (!e.value) { store.endMerge(); syncHandles(); } });
   // ---- live value by the cursor, and typed values (from where the drag started, in the drag's direction) ----
   let cursor = { x: 0, y: 0 }, shift = false;
   dom.addEventListener('pointermove', (e) => { cursor = { x: e.clientX, y: e.clientY }; shift = e.shiftKey; });

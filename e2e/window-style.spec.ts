@@ -63,9 +63,14 @@ for (const [platform, look] of [['MacIntel', 'mac'], ['Win32', 'win']] as const)
     await blend.click(); expect((await settings(page)).blend).toBe(!was);
     await page.keyboard.press('Escape');
   } else { // on a Mac nothing of every day is only in a menu
-    for (const name of ['Home', 'Open', 'Save', 'Undo', 'Redo', 'Line', 'Circle', 'Symmetry', 'Arrange', 'Report', 'Share', 'Settings']) await expect(tools.getByRole('button', { name, exact: true })).toBeVisible();
+    for (const name of ['Home', 'Open', 'Save', 'Undo', 'Redo', 'Arrange', 'Report', 'Share', 'Settings']) await expect(tools.getByRole('button', { name, exact: true })).toBeVisible();
     for (const name of ['Grid', 'Ruler', 'Beams', 'X-ray', 'Boxy', 'Simplify', 'Shadows']) await expect(page.locator('.centre').getByRole('button', { name, exact: true })).toBeVisible();
     await expect(page.locator('.centre').getByRole('button', { name: 'Check clearance' })).toBeVisible();
+    const copies = page.getByRole('toolbar', { name: 'Copies' }); // only while something is selected that they work on
+    await page.evaluate(() => (window as any).__pjx.app.actions.select([])); await expect(copies).toHaveCount(0);
+    await page.evaluate(() => { const a = (window as any).__pjx.app; a.actions.select([a.store.project.value.projectors[0].id]); });
+    await expect(copies.getByRole('button')).toHaveText(['Line', 'Circle', 'Symmetry']); expect(await missing(page)).toEqual([]);
+    await copies.getByRole('button', { name: 'Line' }).click(); await expect(page.getByRole('dialog', { name: 'Array spread' })).toBeVisible(); await page.getByRole('button', { name: 'Cancel' }).click();
     await page.getByRole('tab', { name: 'Assets' }).click(); await page.locator('.left .tiles').getByRole('button', { name: 'Seat', exact: true }).click(); await expect.poll(() => count(page, 'Seats')).toBe(seats + 1); // new things have a tab beside Scene and Layers
     expect(await missing(page)).toEqual([]); await page.getByRole('tab', { name: 'Scene' }).click();
     await page.getByRole('button', { name: 'Simulate blend' }).click(); expect((await settings(page)).blend).toBe(!was);

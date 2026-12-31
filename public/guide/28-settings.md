@@ -64,7 +64,7 @@ On a computer, everything from Classic is there, in these places:
 | Grid, Ruler, Beams, X-ray, Boxy, Simplify, Blend, Shadows, Clearance | Mac: the bars over the stage, as in Classic. Windows: **Show** (the eye) |
 | Views, lens and seat views, saved views, split view | Mac: the bar over the stage. Windows: the button with the name of the view. Both: the **View** menu |
 | Anchor, Group, Component | **Arrange** |
-| Line, Circle, Symmetry | Mac: in the tool bar, after the maps. Windows: **Arrange** |
+| Line, Circle, Symmetry | Mac: a short bar under the views, while something is selected that they can copy. Windows: **Arrange** |
 | Layers, options, zones and the project map | The arrow by the project's name; display layers stay beside **Scene** |
 | Undo, Redo | The tool bar |
 | Cut, Copy, Paste | The **Edit** menu, and their keys |

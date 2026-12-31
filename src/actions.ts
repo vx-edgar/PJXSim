@@ -340,9 +340,14 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       });
       select([n.id]);
     },
+    // What of the selection a line, circle or symmetry can repeat.
+    repeatable() {
+      const p = store.project.value;
+      return [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.nodes, ...p.effectors].filter((x) => sel().includes(x.id)); // anchors bring what they hold; an effector brings its copies
+    },
     addEffector(effect: Effector['effect'], axis: Effector['axis'] = 'x', spread?: Effector['spread']) {
       const p = store.project.value;
-      const src = [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.nodes, ...p.effectors].filter((x) => sel().includes(x.id)); // anchors bring what they hold; an effector brings its copies
+      const src = actions.repeatable();
       if (!src.length) return toast('Select the elements or anchors to repeat first');
       const at = src.map((x) => pivotWorld(x));
       const c = [0, 1, 2].map((k) => at.reduce((a, x) => a + x[k], 0) / at.length) as Vec3;
