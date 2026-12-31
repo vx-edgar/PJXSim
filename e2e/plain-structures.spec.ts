@@ -26,11 +26,11 @@ const watch = (page: Page) => page.evaluate(() => {
 });
 
 test('trusses and scaffolds are plain boxes while the view turns or an item moves, and come back the same', async ({ page }) => {
-  await stage(page);
+  await stage(page); await watch(page);
+  const full = await page.evaluate(() => { const { app } = (window as any).__pjx; app.vp.invalidate(); return app.vp.sync.objectFor('S').children[0].geometry.index.count / 3; });
+  await expect.poll(() => page.evaluate(() => (window as any).SEEN.view.at(-1))).toBe(full); // the still picture: on a slow machine it comes later than any fixed wait
   const before = await shot(page);
   await page.screenshot({ path: 'test-results/plain/still.png' });
-  await watch(page);
-  const full = await page.evaluate(() => (window as any).__pjx.app.vp.sync.objectFor('S').children[0].geometry.index.count / 3);
   const during = await page.evaluate(async () => {
     const { app } = (window as any).__pjx, S = (window as any).SEEN, frame = () => new Promise((r) => requestAnimationFrame(r)), full: boolean[] = [], view: number[] = [];
     for (let i = 0; i < 8; i++) { // the first drawing after each step: where drawing is slow the next one is already a still picture
