@@ -9,6 +9,7 @@
 - **The Mac look follows your selection:** in Modern, a second bar under the views shows what the selected item can do, such as **Through lens**, **Group**, **Line** or **Duplicate**. Nothing selected, no bar.
 - **Right-click an empty part of the stage to insert:** new items and the library open at the mouse, with **Paste** and **Lock all** below. See [Insert with a right-click](05-selecting.md#insert-with-a-right-click).
 - **Settings has a shortcut:** Ctrl/⌘ comma. See [Keyboard shortcuts](29-shortcuts.md).
+- **Barco UDX, true to size:** the UDX-4K40 FLEX now has its real case and TLD+ lenses, and the W40 FLEX, U40, 4K32, W32 and U32 are new in the library. In a saved project, pick the model again. See [The projector library](13-adding-projectors.md#the-projector-library).
 
 ## 30 December 2026
 

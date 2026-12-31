@@ -84,6 +84,9 @@ def tld_for(kind):  # the same lenses on the 2560 x 1600 chip (UDM-4K), the WUXG
         rows += [L('tld-073', 'R9862000', 'TLD+ 0.73', (a, a), 20, (-30, 35), 5.25, 206, 22.08), L('tld-120', 'R9840775', 'TLD+ 1.2', (b, b), 30, (-100, 130), 5.8, 176.69)]
     return [*rows, {'q': TLD_UST(.41), 'wu': TLD_UST(.38), 'ux': TLD_UST(.46, (-10, 20), (-100, 130))}[kind]]
 
+def udx(kind, fixed=True):  # the earlier UDX: their sheets keep every lens within H 40 and V -100 to +130; those of the 40s name no TLD+ 0.73 and 1.2
+    return [{**r, 'h': 40, 'v': (-100, 130)} if r['id'] == 'tld-037' and kind != 'ux' else r for r in tld_for(kind) if fixed or r['id'] not in ('tld-073', 'tld-120')]
+
 # FLD, FLD+, FLDX and GLD lenses, from the calculator. Per chip: throw, shift H and V in half images; None = not made for it.
 # w = 1920 x 1200 (F70, FL40), q = 2560 x 1600 (F70, FL40, F400), n = 4096 x 2176 (F400), e = the 16:10 image of the F80; its 2716 wide one sees x 0.9425
 FL = [  # no, name, EN, kg, circle, shape in build-barco-drawn.py, its own drawing?, w, q, n, e, page
@@ -134,6 +137,8 @@ def fld(kind):  # kind: w, q, n, or e / E = the F80 with a 16:10 image / with it
 I_SIZE = '504 × 522 × 198 mm (W × L × H, without feet) in the 3D file; the sheet prints 522 × 494 × 198 mm'
 PHOTO = "Barco publishes no drawing of this model: the case is ours, from the published size and Barco's photos, so where the lens sits is read off a photo (some 20 mm either way)."
 # family: body, group, chip, what is not in yet. lent: takes its lens shapes from another body, standing so many mm further out there.
+SHEET = 'https://assets.barco.com/m/'
+UDX_OLD = "Case drawn from Barco's 3D file of the UDX-4K32; all UDX have the same published size. Not in Barco's lens calculator: throw and shift of each lens are those of the UDM or UDX-U45LC with the same chip."
 FL_MISSING = 'the mirror lens EN68 (0.28 to 0.3)'
 F_OFF = round(86.4 - DRAWN['fldp-170']['protrusion'], 1)  # the F70's own drawing has the 1.7-2.5 lens 86.4 mm out, the F80's 90.5
 FAM = {
@@ -162,6 +167,9 @@ FAM = {
     'udm': dict(series='UDM', group='Large venue · 3-chip DLP', chip='0.96', note=PHOTO),
     'udmq': dict(series='UDM', group='Large venue · 3-chip DLP', chip='0.9', body='udm', note=PHOTO),
     'udx': dict(series='UDX', group='Large venue · 3-chip DLP', chip='0.848', note="Case drawn from Barco's 3D file of the UDX-4K32: the UDX-U45LC has the same published size. The picture uses the 4:3 part of a WUXGA chip."),
+    'udxu': dict(series='UDX', group='Large venue · 3-chip DLP', chip='0.848', body='udx', note=UDX_OLD + ' The picture uses the 4:3 part of a WUXGA chip.'),
+    'udxw': dict(series='UDX', group='Large venue · 3-chip DLP', chip='0.96', body='udx', note=UDX_OLD),
+    'udxq': dict(series='UDX', group='Large venue · 3-chip DLP', chip='0.9', body='udx', note=UDX_OLD),
 }
 UHD, WU, DC, WQ, UX = (3840, 2400), (1920, 1200), (4096, 2176), (2560, 1600), (1600, 1200)
 # model, slug, family, ISO lumens, centre / ANSI lumens, image, chip pixels, kg without lens, contrast, noise dB(A), power W (max or typical)
@@ -214,6 +222,13 @@ M = [
     ('UDM-W22', 'udm-w22', 'udm', 22000, '21,000 centre / 20,000 ANSI', WU, WU, 48, '2,200:1', '48', '2,200 max', tld_for('wu')),
     ('UDM-W30', 'udm-w30', 'udm', 31000, '29,000 centre / 27,000 ANSI', WU, WU, 48, '2,200:1', '49', '2,300 max', tld_for('wu')),
     ('UDX-U45LC', 'udx-u45lc', 'udx', 45000, '41,000 centre / 39,500 ANSI', UX, UX, 92, '2,200:1', '58', '3,750 max', tld_for('ux')),
+    # the earlier UDX, from their spec sheets
+    ('UDX-4K40 FLEX', SHEET + '668cf02f3a6c9d9b/original/UDX-4K40-FLEX-en-Spec-sheet.pdf', 'udxq', 40000, '37,500 centre / 36,500 ANSI', UHD, WQ, 92, '2,200:1', '58', '3,750 max', udx('q', False)),
+    ('UDX-W40 FLEX', SHEET + '58ad5f096b4a886c/original/UDX-W40-FLEX-en-Spec-sheet.pdf', 'udxw', 43000, '40,000 centre / 39,000 ANSI', WU, WU, 92, '2,200:1', '58', '3,750 max', udx('wu', False)),
+    ('UDX-U40', SHEET + '6862403f18e8764d/original/UDX-U40-en-Spec-sheet.pdf', 'udxu', 40000, '37,500 centre / 36,500 ANSI', UX, UX, 92, '2,200:1', '58', '3,750 max', udx('ux', False)),
+    ('UDX-4K32', SHEET + '68e96a3b1d09716e/original/UDX-4K32-en-Spec-sheet.pdf', 'udxq', 33000, '31,000 centre / 30,000 ANSI', UHD, WQ, 92, '2,200:1', '52', '3,100 max', udx('q')),
+    ('UDX-W32', SHEET + 'b4dff8a6139799a/original/UDX-W32-en-Spec-sheet.pdf', 'udxw', 34000, '32,000 centre / 31,000 ANSI', WU, WU, 92, '2,200:1', '52', '3,100 max', udx('wu')),
+    ('UDX-U32', SHEET + '399342e97071e54/original/UDX-U32-nl-Spec-sheet.pdf', 'udxu', 32000, '30,000 centre / 29,000 ANSI', UX, UX, 92, '2,200:1', '52', None, udx('ux')),
 ]
 # QDX: the 3D file holds the TLD+ 0.8-1.16 at 322 mm, the calculator says 298 mm for every TLD+ body: the QDX's mount sits that much further out
 OUT_MORE = {'qdx': GEO['qdx']['lenses']['tld-080']['protrusion'] - 298}
@@ -286,7 +301,7 @@ def model(row):
     return {'id': 'barco-' + re.sub(r'[^a-z0-9]+', '-', name.lower()), 'brand': 'Barco', 'model': name, 'series': fam['series'], 'group': fam['group'],
             'lumens': lm, 'resX': img[0], 'resY': img[1],
             **({'outputs': pix, 'native': list(chip_px)} if pix else {}),
-            'chip': float(fam['chip'].strip('w')), 'lenses': [lens(l, fam, body_id) for l in lenses], 'source': PAGE + slug,
+            'chip': float(fam['chip'].strip('w')), 'lenses': [lens(l, fam, body_id) for l in lenses], 'source': slug if slug.startswith('http') else PAGE + slug,
             'body': {'width': w / 1000, 'height': h / 1000, 'depth': d / 1000, 'feet': g['feet'] / 1000, 'mountX': r(g['mount']['x'] / 1000), 'mountY': r(g['mount']['y'] / 1000), 'mesh': g['mesh']},
             'info': {'weightKg': kg, 'size': fam.get('size') or f'{w} × {d} × {h} mm (W × L × H, without feet)', 'note': '; '.join(note),
                      'geometry': "3D shape simplified from Barco's STEP CAD file" if body_id not in OURS else "Modelled by us from Barco's dimensioned drawing" if g['tde'] else 'Modelled by us from the published size and photos', **({'geometrySource': f"{DOC}{g['tde']}"} if g['tde'] else {}), **({'unverified': un} if un else {})}}

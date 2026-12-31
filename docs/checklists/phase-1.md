@@ -956,7 +956,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 ## Barco projectors (30 December)
 
-- [ ] In the library choose **Barco**: 61 projectors in series, from G50 to QDX.
+- [ ] In the library choose **Barco**: 67 projectors in series, from G50 to QDX.
+- [ ] Search **UDX**: 7 projectors, the 4K40 FLEX, W40 FLEX and U40 among them, each with the real case and its TLD+ lens.
 - [ ] Add an **I600-4K15** and try its lenses: each has its own shape, and with **ILD 0.37 UST 90°** the beam leaves on the right, seen from behind.
 - [ ] Add a **QDX-4K45**: the lens sits left of the middle, seen from behind, and no maker's logo is on the case.
 - [ ] Open the lenses of a G100-W22: each has its name and throw ratio.

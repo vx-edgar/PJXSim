@@ -10,7 +10,7 @@ const meshes = JSON.parse(readFileSync('public/library/barco-meshes.json', 'utf8
 const lens = (model: string, id: string) => barco.find((m) => m.model === model)!.lenses.find((l) => l.id === id)!;
 
 test('Barco: every body and lens shape is in the mesh file, and the first lens is a usual zoom near 2:1', () => {
-  expect(barco).toHaveLength(61);
+  expect(barco).toHaveLength(67);
   for (const m of barco) {
     expect(meshes[m.body!.mesh!], m.model).toBeTruthy();
     expect(m.lenses[0].throwMin, m.model).toBeLessThanOrEqual(2.4);
