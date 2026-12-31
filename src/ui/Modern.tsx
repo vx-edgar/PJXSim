@@ -1,10 +1,12 @@
 // Settings › Window style › Modern: what stands in place of the title bar and the two strips under it on a computer, in the look of the system it runs on.
-// A Mac: menus, and one tool bar over a stage that goes on under the panels. Windows 11: menus in the title bar, a command bar and a rail on the left.
+// A Mac: menus, a tool bar with a name under every button, and the view bar of Classic over a stage that goes on under the panels: nothing of every day is only in a menu (Edgar, 2026-12-31). Windows 11: menus in the title bar, a command bar and a rail on the left.
 // Everything here calls what the Classic buttons call; the panels are the same components, dressed by modern.css. Loaded when chosen.
 import './modern.css';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { app, deg, overlay, sectionValue, setShut, shut } from './app-parts';
+import { PadTools } from './Pad';
+import './pad.css';
 import { looking } from '../drive/config';
 import { defaults } from '../store/defaults';
 import { shadowsOn, structureWire, uiScale } from '../core/view-prefs';
@@ -12,7 +14,9 @@ import { hintOf, keyName } from '../core/keys';
 import { fmtLens } from '../core/length';
 import { rotToUp, toUp } from '../core/axes';
 import { EDITS, RUN } from './run-keys';
-import { AddPanel } from './AddPanel';
+import { dragging } from '../scene/interact';
+import { selectionCommands, type Command } from './selection-commands';
+import { InsertItems } from './AddPanel';
 import { clearanceOn } from './Clearance';
 import { LayoutItems } from './Panes';
 import { Menu } from './Menu';
@@ -21,7 +25,7 @@ import { ZoneItems, ZoneName } from './ZoneMenu';
 import { AppNotes, Export3D, ProjectName, ProjectNotes, SaveIcon, UnsavedDot } from './TopBar';
 import { LensItems, MODES, MODE_ICONS, SavedViews, ScaleItems, SeatItems, setMode, shown } from './ViewBar';
 import { leftTab } from './Outliner';
-import { AppLogo, IconBook, IconChevron, IconComponent, IconCube, IconEye, IconHome, IconLayers, IconPlus, IconRedo, IconReport, IconTree, IconUndo, IconWrench } from './icons';
+import { AppLogo, IconBook, IconChevron, IconComponent, IconCube, IconEye, IconHome, IconLayers, IconOpen, IconPlus, IconRedo, IconReport, IconTree, IconUndo, IconWrench } from './icons';
 import { IconShare } from './section-icons';
 import type { Projector } from '../model/types';
 
@@ -30,18 +34,18 @@ const OFF: Record<string, () => boolean> = { undo: () => looking.value || !app.s
 const off = (id: string) => (looking.value && EDITS.has(id)) || !!OFF[id]?.();
 
 // A line of a menu: what the shortcut of that name does. on: a switch, which leaves the menu open.
-function It({ id, name = keyName(id), help, on, close }: { id: string; name?: string; help?: string; on?: boolean } & Close) {
+export function It({ id, name = keyName(id), help, on, close }: { id: string; name?: string; help?: string; on?: boolean } & Close) {
   return <button class="menu-item" role={on === undefined ? 'menuitem' : 'menuitemcheckbox'} aria-checked={on} data-help={help} disabled={off(id)} onClick={() => { if (on === undefined) close(); void RUN[id](); }}>
     {name}{hintOf(id) && <kbd>{hintOf(id)}</kbd>}{on !== undefined && <i class="sw" />}</button>;
 }
-const List = ({ ids, group, close }: { ids: string[]; group?: string } & Close) => <>{ids.map((id, i) => id === '-' ? <hr key={i} /> : <It key={id} id={id} help={group && `${group} › ${keyName(id)}`} close={close} />)}</>;
+export const List = ({ ids, group, close }: { ids: string[]; group?: string } & Close) => <>{ids.map((id, i) => id === '-' ? <hr key={i} /> : <It key={id} id={id} help={group && `${group} › ${keyName(id)}`} close={close} />)}</>;
 // A line that opens more under itself.
-function Fold({ name, help, children }: { name: string; help: string; children: ComponentChildren }) {
+export function Fold({ name, help, children }: { name: string; help: string; children: ComponentChildren }) {
   const [open, setOpen] = useState(false);
   return <><button class="menu-item fold" role="menuitem" data-help={help} aria-expanded={open} onClick={() => setOpen(!open)}>{name}<IconChevron size={12} /></button>{open && <div class="under">{children}</div>}</>;
 }
 
-const ViewItems = ({ close }: Close) => { const v = app.vp.view.value; return <>
+export const ViewItems = ({ close }: Close) => { const v = app.vp.view.value; return <>
   {(['persp', 'iso', 'top', 'front', 'side'] as const).map((id) => <button key={id} class="menu-item" role="menuitemradio" aria-checked={v === id} data-help={keyName(id)} onClick={() => { close(); app.vp.setView(id); }}>{keyName(id)}{hintOf(id) && <kbd>{hintOf(id)}</kbd>}</button>)}
   <hr />
   <Fold name="Through lens" help="view.lens"><LensItems close={close} /></Fold>
@@ -51,7 +55,7 @@ const ViewItems = ({ close }: Close) => { const v = app.vp.view.value; return <>
   <hr />
   <It id="frame" help="Frame selection" close={close} /><List ids={['fitAll', 'extents']} close={close} /></>; };
 
-const ShowItems = ({ close }: Close) => { const d = defaults.value, one = app.vp.layout.value === 'one', set = app.store.project.value.settings; // split view: Beams, X-ray and Boxy are under each view
+export const ShowItems = ({ close }: Close) => { const d = defaults.value, one = app.vp.layout.value === 'one', set = app.store.project.value.settings; // split view: Beams, X-ray and Boxy are under each view
   const S = ({ id, on }: { id: string; on: boolean }) => <It id={id} on={on} close={close} />;
   return <>
     <S id="grid" on={app.vp.showGrid.value} /><S id="ruler" on={d.ruler} />{one && <><S id="beams" on={d.beams} /><S id="xray" on={structureWire.value} /><S id="boxy" on={d.proxy} /></>}<S id="simplify" on={d.simplify} />
@@ -60,17 +64,10 @@ const ShowItems = ({ close }: Close) => { const d = defaults.value, one = app.vp
     <hr />
     <Fold name="Scale figure" help="view.scale"><ScaleItems close={close} /></Fold></>; };
 
-const ArrangeItems = ({ close }: Close) => <><List group="Organise" ids={['anchor', 'group', 'ungroup', 'component']} close={close} /><h5>Copies</h5><List group="Copies" ids={['line', 'circle', 'symmetry']} close={close} /></>;
-// The Add tab of Classic as a menu; it closes once something was added.
-function InsertItems({ close }: Close) {
-  const p = app.store.project.value, was = useRef(p);
-  useEffect(() => { if (p !== was.current || overlay.value) close(); }, [p, overlay.value]);
-  return <AddPanel />;
-}
-
+export const ArrangeItems = ({ close }: Close) => <><List group="Organise" ids={['anchor', 'group', 'ungroup', 'component']} close={close} /><h5>Copies</h5><List group="Copies" ids={['line', 'circle', 'symmetry']} close={close} /></>;
 const AnalysisItems = ({ close }: Close) => <>{MODES.map(([k, n]) => <button key={k} class="menu-item" role="menuitemradio" aria-checked={shown(app.store.project.value.settings.mode) === k} data-help={n} onClick={() => { close(); setMode(k); }}>{n}{hintOf(k) && <kbd>{hintOf(k)}</kbd>}</button>)}</>;
 
-const mac = () => /Mac/.test(navigator.platform);
+const pad = () => document.documentElement.classList.contains('touch'), mac = () => pad() || /Mac/.test(navigator.platform);
 const MENUS: [string, (p: Close) => ComponentChildren][] = [
   ['File', ({ close }) => <><List group="File" ids={['home', 'open', 'versions', '-', 'save', 'saveAs', 'saveCopy', '-', 'report', 'share']} close={close} /><Export3D close={close} />{!mac() && <><hr /><It id="settings" help="File › Settings" close={close} /></>}</>],
   ['Edit', ({ close }) => <List group="Edit" ids={['undo', 'redo', '-', 'cut', 'copy', 'paste', 'duplicate', 'delete', '-', 'enabled']} close={close} />],
@@ -108,7 +105,7 @@ function MenuBar() {
 }
 
 // The project's name with its design options, zones and map behind the arrow.
-function Title() {
+export function Title() {
   const p = app.store.project.value, [naming, setNaming] = useState<'option' | 'zone' | null>(null), zone = p.zones?.find((z) => z.id === p.activeZoneId), done = () => setNaming(null);
   return <div class="mtitle"><UnsavedDot /><ProjectName />
     {naming === 'option' ? <OptionName done={done} /> : naming === 'zone' ? <ZoneName done={done} /> :
@@ -118,37 +115,46 @@ function Title() {
         <hr /><It id="map" name="Project map" help="map.open" close={close} /></>}</Menu>}</div>;
 }
 
-function Modes() {
+export function Modes() {
   const mode = shown(app.store.project.value.settings.mode);
   return <><div class="msegs" role="radiogroup" aria-label="Analysis">{MODES.map(([k, n]) => { const I = MODE_ICONS[k]!; return <button key={k} role="radio" aria-checked={mode === k} class={mode === k ? 'on' : ''} onClick={() => setMode(k)}><I size={16} />{n}</button>; })}</div>
     <div class="mode-pick"><Menu help="view.analysis" name="Analysis" label={MODES.find((m) => m[0] === mode)![1]} on>{(close) => <AnalysisItems close={close} />}</Menu></div></>;
 }
-const Pop = ({ name, icon, help, cls, align, children }: { name: string; icon: ComponentChildren; help: string; cls?: string; align?: 'right'; children: (close: () => void) => ComponentChildren }) =>
+export const Pop = ({ name, icon, help, cls, align, children }: { name: string; icon: ComponentChildren; help: string; cls?: string; align?: 'right'; children: (close: () => void) => ComponentChildren }) =>
   <Menu help={help} name={name} cls={cls} align={align} label={<>{icon}<span class="word">{name}</span></>}>{children}</Menu>;
-const Do = ({ id, name = keyName(id), help, icon, word }: { id: string; name?: string; help?: string; icon: ComponentChildren; word?: boolean }) =>
+export const Do = ({ id, name = keyName(id), help, icon, word }: { id: string; name?: string; help?: string; icon: ComponentChildren; word?: boolean }) =>
   <button class="btn" data-help={help} aria-label={name} disabled={off(id)} onClick={() => void RUN[id]()}>{icon}{word && <span class="word">{name}</span>}</button>;
-const viewName = () => { const v = app.vp.view.value; return typeof v === 'string' ? { persp: '3D', iso: 'ISO', side: 'Right' }[v as string] ?? v[0].toUpperCase() + v.slice(1) : 'lens' in v ? 'Lens' : 'Seat'; };
-const Panel = ({ side }: { side: 'left' | 'right' }) => <button class={`btn panel-btn ${side}`} data-help="modern.panel" aria-label={`${side === 'left' ? 'Left' : 'Right'} panel`} aria-pressed={!shut.value[side]} onClick={() => setShut(side, !shut.value[side])}>
+export const viewName = () => { const v = app.vp.view.value; return typeof v === 'string' ? { persp: '3D', iso: 'ISO', side: 'Right' }[v as string] ?? v[0].toUpperCase() + v.slice(1) : 'lens' in v ? 'Lens' : 'Seat'; };
+export const Panel = ({ side }: { side: 'left' | 'right' }) => <button class={`btn panel-btn ${side}`} data-help="modern.panel" aria-label={`${side === 'left' ? 'Left' : 'Right'} panel`} aria-pressed={!shut.value[side]} onClick={() => setShut(side, !shut.value[side])}>
   <svg width="1em" height="1em" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2" /><path d={side === 'left' ? 'M6 2.5v11' : 'M10 2.5v11'} /></svg></button>;
 
 // Too narrow for the five maps side by side: they become a list; narrower still, the words beside the icons go.
-function useTight(px: number) {
+export function useTight(px: number) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { const el = ref.current!, look = () => { const w = el.clientWidth / uiScale.value; el.classList.toggle('tight', w < px); el.classList.toggle('bare', w < 800); }, see = new ResizeObserver(look); see.observe(el); look(); return () => see.disconnect(); }, [uiScale.value]);
   return ref;
 }
 
 function Tools() {
-  const onMac = mac(), bar = useTight(onMac ? 890 : 1190);
+  const onMac = mac(), bar = useTight(onMac ? 1060 : 1190);
   const pops = <>
     <Pop name={viewName()} help="modern.view" icon={<IconCube />} cls="views">{(close) => <ViewItems close={close} />}</Pop>
     <Pop name="Show" help="modern.show" icon={<IconEye />}>{(close) => <ShowItems close={close} />}</Pop></>;
   const arrange = <Pop name="Arrange" help="modern.arrange" icon={<IconComponent />}>{(close) => <ArrangeItems close={close} />}</Pop>, insert = <Pop name="Insert" help="modern.menu.Insert" icon={<IconPlus />} cls="insert">{(close) => <InsertItems close={close} />}</Pop>;
   const save = <button class="btn" aria-label="Save" data-help="File › Save" onClick={() => app.actions.saveProjectFile()}><SaveIcon /></button>;
-  if (onMac) return <div class="mtools" ref={bar} role="toolbar" aria-label="Tools"><div class="cap plain"><Panel side="left" /></div><Title /><div class="grow" /><div class="cap"><Modes /></div><div class="grow" />
-    <div class="cap">{pops}{arrange}{insert}</div><div class="cap">{save}<Do id="share" help="File › Share preview" icon={<IconShare />} /></div><div class="cap plain"><Panel side="right" /></div></div>;
+  if (onMac) return <div class="mtools" ref={bar} role="toolbar" aria-label="Tools"><Panel side="left" /><Do id="home" help="File › Home" icon={<IconHome />} word /><Do id="open" help="File › Open" icon={<IconOpen />} word /><Do id="save" help="File › Save" icon={<SaveIcon />} word /><i class="line" /><Do id="undo" icon={<IconUndo />} word /><Do id="redo" icon={<IconRedo />} word /><i class="line" /><Title />
+    <div class="grow" /><Modes /><div class="grow" /><Do id="report" help="File › Report" icon={<IconReport />} word /><Do id="share" name="Share" help="File › Share preview" icon={<IconShare />} word /><Do id="settings" help="File › Settings" icon={<IconWrench />} word /><Panel side="right" /></div>;
   return <div class="mtools" ref={bar} role="toolbar" aria-label="Tools">{insert}{arrange}<i class="line" />{pops}<div class="grow" /><Modes /><div class="grow" />
     <Do id="undo" icon={<IconUndo />} /><Do id="redo" icon={<IconRedo />} />{save}<i class="line" /><Do id="report" help="File › Report" icon={<IconReport />} word /><Do id="share" help="File › Share preview" icon={<IconShare />} /><i class="line" /><Panel side="right" /></div>;
+}
+
+// A Mac: under the view bar, what the selection can do. It comes and goes with the selection, and steps aside while a handle is held (Edgar: "make the UI reactive").
+// Deleting is left out: a key and a menu do that, and this close to Duplicate it is a slip away.
+function Follow() {
+  const { own, copies: all } = selectionCommands(), copies = all.filter((c) => c.key !== 'delete');
+  const B = (c: Command) => <button key={c.key} class={`btn${c.on ? ' on' : ''}`} data-help={c.help} aria-label={c.name} aria-pressed={c.on} onClick={() => { void c.run(); app.refreshHandles(); }}><c.icon size={14} /><span class="word">{c.name}</span></button>;
+  return !own.length && !copies.length ? null : <div class={`follow${dragging.value ? ' away' : ''}`}>
+    <div class="follow-pill" key={app.store.selection.value.join()} role="toolbar" aria-label="Selection">{own.map(B)}{!!own.length && !!copies.length && <i class="line" />}<div class="copies">{copies.map(B)}</div></div></div>;
 }
 
 function Rail() {
@@ -171,8 +177,9 @@ const valueOf = (id: string) => {
 };
 
 export function Modern() {
-  useEffect(() => { if (leftTab.value === 'add') leftTab.value = 'scene'; sectionValue.value = valueOf; return () => { sectionValue.value = null; }; }, []); // new things are under Insert
+  useEffect(() => { if (!mac() && leftTab.value === 'add') leftTab.value = 'scene'; sectionValue.value = valueOf; return () => { sectionValue.value = null; }; }, []); // on Windows new things are under Insert, elsewhere in the Assets tab
+  if (pad()) return <PadTools />;
   return <>
     <header class="mtop">{!mac() && <AppLogo />}<MenuBar />{!mac() && <Title />}<div class="notes"><ProjectNotes /><AppNotes /></div></header>
-    {!mac() && <Rail />}<Tools /></>;
+    {!mac() && <Rail />}<Tools />{mac() && <Follow />}</>;
 }

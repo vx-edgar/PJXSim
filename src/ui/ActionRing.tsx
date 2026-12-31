@@ -8,7 +8,7 @@ import { ring, contextMenu, aimPop } from '../scene/interact';
 import { isLocked } from '../model/scene';
 import { copied } from '../actions';
 import { soloed } from '../model/project';
-import { SoloButton } from './Overlays';
+import { anyLocked, SoloButton } from './Overlays';
 import { defaults, toggleBeamInfo } from '../store/defaults';
 import type { Projector } from '../model/types';
 import { IconLock, IconUnlock, IconEye, IconAimLock, IconFrame, IconCopy, IconPaste, IconTrash, IconMore, IconPicture, IconPlus, IconInfo } from './icons';
@@ -52,10 +52,9 @@ export function ActionRing() {
       slots.push({ name: 'Delete', icon: IconTrash, run: actions.deleteSelection });
     }
   } else {
-    const anyLocked = [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.measurements, ...p.nodes, ...p.effectors, ...p.instances].some((x) => x.locked);
     if (copied.value) slots.push({ name: 'Paste', icon: IconPaste, run: actions.paste });
     slots.push({ name: 'Lock all', icon: IconLock, run: () => actions.setLocked(true, []) });
-    if (anyLocked) slots.push({ name: 'Unlock all', icon: IconUnlock, run: () => actions.setLocked(false, []) });
+    if (anyLocked(p)) slots.push({ name: 'Unlock all', icon: IconUnlock, run: () => actions.setLocked(false, []) });
     slots.push({ name: 'Add projector', icon: IconPlus, run: () => actions.addProjector() });
   }
   slots.push({ name: 'More…', icon: IconMore, run: () => { contextMenu.value = { x: r.x, y: r.y, point: r.point, targetId: r.targetId, projectorId: r.projectorId, planId: r.planId }; } });

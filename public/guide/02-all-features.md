@@ -42,6 +42,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Select every item of a type](05-selecting.md#select-every-item-of-a-type) | Changing all projectors at once, or picking a projector that stands behind a wall |
 | [The Scene list](05-selecting.md#the-scene-list) | Finding, grouping, hiding and locking anything in the project |
 | [The action ring](05-selecting.md#the-action-ring) | The most common actions, right where your mouse is |
+| [Insert with a right-click](05-selecting.md#insert-with-a-right-click) | Adding something new without going to the bars |
 | [Solo a projector](05-selecting.md#solo-a-projector) | Checking one projector's light on its own, without switching the others off one by one |
 | [Move](06-moving.md#move) | Placing anything by eye, or by an exact distance |
 | [Rotate](06-moving.md#rotate) | Turning an item around its anchor point |
@@ -231,6 +232,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [The same on every device](28-settings.md#the-same-on-every-device) | Your settings on the web, the desktop app and the iPad, set once |
 | [Interface size](28-settings.md#interface-size) | Making text, buttons and panels bigger on a 4K screen |
 | [Window style](28-settings.md#window-style) | The desktop app arranged like a Mac or a Windows 11 app |
+| [Modern on an iPad](28-settings.md#modern-on-an-ipad) | The stage on the whole iPad screen, with a lens ring under your thumb |
 | [Units and view](28-settings.md#units-and-view) | Working in the unit of your drawings, and the accent colour of the app |
 | [Coverage look](28-settings.md#coverage-look) | The colours that Coverage paints the light in |
 | [Scene background](28-settings.md#scene-background) | A darker or brighter 3D view |

@@ -1,7 +1,7 @@
 // The Add tab of the left panel: new things as tiles, then the library. Surface and Structure open their list, one at a time.
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import { app } from './app-parts';
+import { app, overlay } from './app-parts';
 import { looking } from '../drive/config';
 import { pickFiles, IMPORT_ACCEPT } from '../actions';
 import type { SurfaceKind } from '../model/types';
@@ -15,6 +15,13 @@ export const KINDS: Record<'Surface' | 'Structure', [SurfaceKind, string][]> = {
 };
 
 export const importModel = async () => { const fs = await pickFiles(IMPORT_ACCEPT, true); if (fs.length) app.actions.importFiles(fs); };
+
+// The same in a list that closes once something was added: Insert in Modern, and a right-click on an empty part of the stage.
+export function InsertItems({ close }: { close: () => void }) {
+  const p = app.store.project.value, was = useRef(p);
+  useEffect(() => { if (p !== was.current || overlay.value) close(); }, [p, overlay.value]);
+  return <AddPanel />;
+}
 
 export function AddPanel() {
   const { actions } = app;

@@ -55,11 +55,36 @@ for (const [platform, look] of [['MacIntel', 'mac'], ['Win32', 'win']] as const)
 
   // Show stays open for more than one switch; the maps are one click
   const tools = page.getByRole('toolbar', { name: 'Tools' });
-  await tools.getByRole('button', { name: 'Show', exact: true }).click();
-  const shadows = page.getByRole('menuitemcheckbox', { name: 'Shadows' }), blend = page.getByRole('menuitemcheckbox', { name: 'Blend' }), was = (await settings(page)).blend;
-  await shadows.click(); await expect(shadows).toHaveAttribute('aria-checked', 'true');
-  await blend.click(); expect((await settings(page)).blend).toBe(!was);
-  await page.keyboard.press('Escape');
+  const was = (await settings(page)).blend;
+  if (look === 'win') {
+    await tools.getByRole('button', { name: 'Show', exact: true }).click();
+    const shadows = page.getByRole('menuitemcheckbox', { name: 'Shadows' }), blend = page.getByRole('menuitemcheckbox', { name: 'Blend' });
+    await shadows.click(); await expect(shadows).toHaveAttribute('aria-checked', 'true');
+    await blend.click(); expect((await settings(page)).blend).toBe(!was);
+    await page.keyboard.press('Escape');
+  } else { // on a Mac nothing of every day is only in a menu
+    for (const name of ['Home', 'Open', 'Save', 'Undo', 'Redo', 'Report', 'Share', 'Settings']) await expect(tools.getByRole('button', { name, exact: true })).toBeVisible();
+    for (const name of ['Grid', 'Ruler', 'Beams', 'X-ray', 'Boxy', 'Simplify', 'Shadows']) await expect(page.locator('.centre').getByRole('button', { name, exact: true })).toBeVisible();
+    await expect(page.locator('.centre').getByRole('button', { name: 'Check clearance' })).toBeVisible();
+    const pill = page.getByRole('toolbar', { name: 'Selection' }), names = pill.getByRole('button'), COPY = ['Line', 'Circle', 'Symmetry', 'Duplicate']; // what the selection can do, only while there is one
+    const act = (f: string) => page.evaluate((x) => { const a = (window as any).__pjx.app, p = a.store.project.value; new Function('a', 'p', x)(a, p); }, f);
+    await act('a.actions.select([])'); await expect(pill).toHaveCount(0);
+    await act('a.actions.select([p.projectors[0].id])'); await expect(names).toHaveText(['Through lens', 'Solo', 'Lock aim', ...COPY]); expect(await missing(page)).toEqual([]);
+    await pill.getByRole('button', { name: 'Solo' }).click(); await expect(pill.getByRole('button', { name: 'Solo' })).toHaveAttribute('aria-pressed', 'true'); await pill.getByRole('button', { name: 'Solo' }).click();
+    await pill.getByRole('button', { name: 'Line' }).click(); await expect(page.getByRole('dialog', { name: 'Array spread' })).toBeVisible(); await page.getByRole('button', { name: 'Cancel' }).click();
+    await act('a.actions.select([p.projectors[0].id, p.surfaces[0].id])'); await expect(names).toHaveText(['Group', 'Anchor', 'Component', ...COPY]);
+    await pill.getByRole('button', { name: 'Group' }).click(); await expect(names).toHaveText(['Ungroup', 'Component', ...COPY]);
+    await pill.getByRole('button', { name: 'Component' }).click(); await expect(names).toHaveText(['Place a copy', 'Explode', ...COPY]); expect(await missing(page)).toEqual([]);
+    await pill.getByRole('button', { name: 'Place a copy' }).click(); await expect(names.filter({ hasText: 'Make unique' })).toBeVisible();
+    await act("a.store.undo(); a.store.undo(); a.store.undo(); a.actions.select([a.store.project.value.projectors[0].id]); a.actions.addEffector('line', 'x', 'start')"); await expect(names).toHaveText(['Bake', ...COPY]); expect(await missing(page)).toEqual([]);
+    await act('a.store.undo()');
+    await page.getByRole('tab', { name: 'Assets' }).click(); await page.locator('.left .tiles').getByRole('button', { name: 'Seat', exact: true }).click(); await expect.poll(() => count(page, 'Seats')).toBe(seats + 1); // new things have a tab beside Scene and Layers
+    expect(await missing(page)).toEqual([]); await page.getByRole('tab', { name: 'Scene' }).click();
+    await page.getByRole('button', { name: 'Simulate blend' }).click(); expect((await settings(page)).blend).toBe(!was);
+    await page.keyboard.press('ControlOrMeta+,'); await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible(); await page.getByRole('button', { name: 'Close settings' }).click();
+    await page.setViewportSize({ width: 1280, height: 800 }); // one row each in a small window
+    for (const [bar, most] of [['.mtools', 60], ['.viewbar', 40], ['.toolbar', 42]] as const) { const b = (await page.locator(bar).boundingBox())!; expect(b.height, bar).toBeLessThanOrEqual(most); expect(b.x + b.width, bar).toBeLessThanOrEqual(1280); }
+  }
   await page.setViewportSize({ width: 1700, height: 900 });
   await tools.getByRole('radio', { name: 'Brightness' }).click(); expect((await settings(page)).mode).toBe('brightness');
 
@@ -70,14 +95,14 @@ for (const [platform, look] of [['MacIntel', 'mac'], ['Win32', 'win']] as const)
 
   await page.reload();
   await expect(page.locator(`.app.modern.${look}`)).toBeVisible(); // kept
-  await menu(page, look === 'mac' ? 'PJxSim' : 'File').click(); await page.getByRole('menuitem', { name: 'Settings' }).click();
+  if (look === 'mac') await page.getByRole('toolbar', { name: 'Tools' }).getByRole('button', { name: 'Settings' }).click(); else { await menu(page, 'File').click(); await page.getByRole('menuitem', { name: 'Settings' }).click(); }
   await settingsRow(page, 'Window style'); await page.getByRole('radio', { name: 'Classic' }).click();
   await expect(page.locator('.modern')).toHaveCount(0);
   await expect(page.getByRole('navigation', { name: 'Tools' })).toBeVisible();
 });
 
-for (const [where, more] of [['a computer', {}], ['a tablet', { hasTouch: true, isMobile: true }]] as const) test(`the web on ${where} is always Classic, also with an account that chose Modern on the desktop`, async ({ browser }) => {
-  const page = await (await browser.newContext({ ...more, viewport: { width: 1180, height: 820 }, storageState: undefined })).newPage();
+test(`the web on a computer is always Classic, also with an account that chose Modern on the desktop`, async ({ browser }) => {
+  const page = await (await browser.newContext({ viewport: { width: 1180, height: 820 }, storageState: undefined })).newPage();
   await page.addInitScript(() => localStorage.setItem('pjx:defaults', JSON.stringify({ windowStyle: 'modern' })));
   await freshPreset(page);
   await page.evaluate(() => { (window as any).__pjx.overlay.value = 'defaults'; });

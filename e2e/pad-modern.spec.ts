@@ -1,0 +1,69 @@
+import { test, expect, type Page } from '@playwright/test';
+import { freshPreset, settingsRow } from './helpers';
+
+test.use({ hasTouch: true, isMobile: true, viewport: { width: 1376, height: 1032 } });
+const missing = (page: Page) => page.evaluate(() => {
+  const { controlName, helpFor } = (window as any).__pjx;
+  return [...document.querySelectorAll('[data-help],button,select,input,textarea,label.f,label.check,[role=menuitem],[role=tab],[role=radio],[role=slider]')]
+    .filter((e) => e.getClientRects().length && !helpFor(e)?.known).map((e) => controlName(e).id ?? controlName(e).name);
+});
+const first = (page: Page) => page.evaluate(() => { const p = (window as any).__pjx.app.store.project.value.projectors[0]; return { throwRatio: p.throwRatio, shiftV: p.shiftV, pan: p.pan, max: p.limits.throwMax }; });
+const modern = (page: Page) => page.evaluate(() => { const { app, overlay } = (window as any).__pjx; overlay.value = null; app.actions.select([app.store.project.value.projectors[0].id]); });
+const slide = async (page: Page, by: number) => { const r = (await page.locator('.ring').boundingBox())!, x = r.x + r.width / 2, y = r.y + 30; await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x - by, y, { steps: 4 }); await page.mouse.up(); };
+
+test('Modern on a tablet: Classic until chosen there, every control has help, the menus reach Settings and Classic comes back', async ({ page }) => {
+  await page.addInitScript(() => { if (!localStorage.getItem('pjx:defaults')) localStorage.setItem('pjx:defaults', JSON.stringify({ windowStyle: 'modern' })); }); // the desktop's choice leaves the tablet alone
+  await freshPreset(page);
+  await expect(page.locator('.modern')).toHaveCount(0);
+  await page.evaluate(() => { (window as any).__pjx.overlay.value = 'defaults'; });
+  await settingsRow(page, 'Window style'); await page.getByRole('radio', { name: 'Modern' }).tap();
+  await expect(page.locator('.app.modern.ipad')).toBeVisible(); expect(await missing(page)).toEqual([]);
+  await modern(page); await expect(page.locator('.lens-ring')).toBeVisible(); expect(await missing(page)).toEqual([]);
+  expect((await page.locator('.viewport canvas').boundingBox())!.width).toBe(1376); // the stage fills the screen
+  const tools = page.getByRole('toolbar', { name: 'Tools' });
+  for (const name of ['Project', 'Analysis', '3D', 'Show', 'Arrange']) {
+    const b = tools.getByRole('button', { name, exact: true }); await b.tap(); await expect(b).toHaveAttribute('aria-expanded', 'true');
+    expect(await missing(page), name).toEqual([]);
+    const list = (await page.locator('.mtools .menu-list').boundingBox())!; expect(list.y + list.height, name).toBeLessThanOrEqual(1032); expect(list.x + list.width, name).toBeLessThanOrEqual(1376);
+    await page.keyboard.press('Escape');
+  }
+  await page.getByRole('tab', { name: 'Assets' }).tap(); expect(await missing(page)).toEqual([]);
+  const things = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces.length), was = await things();
+  await page.locator('.tiles').getByRole('button', { name: 'Surface', exact: true }).tap(); await page.getByRole('group', { name: 'Surface', exact: true }).getByRole('button').first().tap();
+  expect(await things()).toBe(was + 1);
+  await tools.getByRole('button', { name: 'Project', exact: true }).tap(); await page.getByRole('menuitem', { name: 'Settings' }).tap();
+  await settingsRow(page, 'Window style'); await page.getByRole('radio', { name: 'Classic' }).tap();
+  await expect(page.locator('.modern')).toHaveCount(0);
+});
+
+test('the lens ring zooms, stops where the lens stops, is one undo step, and leaves a locked aim alone', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pjx:defaults', JSON.stringify({ padStyle: 'modern' })));
+  await freshPreset(page); await modern(page);
+  const was = await first(page);
+  await page.getByRole('tab', { name: 'Shift V' }).tap(); await slide(page, 90);
+  expect((await first(page)).shiftV).toBeCloseTo(was.shiftV + 10, 0);
+  await page.getByRole('button', { name: 'Undo', exact: true }).tap(); expect((await first(page)).shiftV).toBeCloseTo(was.shiftV, 5);
+  await page.getByRole('tab', { name: 'Zoom' }).tap(); for (let i = 0; i < 12 && (await first(page)).throwRatio < was.max; i++) await slide(page, 230);
+  expect((await first(page)).throwRatio).toBeCloseTo(was.max, 5);
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('Lock', (d: any) => { d.projectors[0].aimLock = [0, 1, 0]; }));
+  await expect(page.getByRole('tab', { name: 'Pan' })).toBeDisabled();
+});
+
+for (const [w, h] of [[1376, 1032], [1194, 834], [1032, 1376], [820, 1180], [744, 1133]]) test(`Modern at ${w} x ${h}: no bar lies on another`, async ({ page }) => {
+  await page.setViewportSize({ width: w, height: h });
+  await page.addInitScript(() => localStorage.setItem('pjx:defaults', JSON.stringify({ padStyle: 'modern' })));
+  await freshPreset(page); await modern(page); await expect(page.locator('.lens-ring')).toBeVisible();
+  const hits = () => page.evaluate(() => {
+    const all = [...document.querySelectorAll('.mtools > *, .history, .lens-ring, .toolbar, .legend, .cube-stage, .cube-rail, .report-strip, .pane > .field, .pane-look, aside')].map((e) => [e.className, e.getBoundingClientRect()] as const).filter(([, r]) => r.width && r.height), out: string[] = [];
+    all.forEach(([a, x], i) => { if (x.left < -1 || x.right > innerWidth + 1 || x.bottom > innerHeight + 1) out.push(`${a} outside`); all.slice(i + 1).forEach(([b, y]) => { if (Math.min(x.right, y.right) - Math.max(x.left, y.left) > 2 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 2) out.push(`${a} / ${b}`); }); });
+    return out;
+  });
+  await expect.poll(hits).toEqual([]);
+  for (const mode of ['pixels', 'brightness']) { await page.evaluate((m) => (window as any).__pjx.app.store.commit('Map', (d: any) => { d.settings.mode = m; }), mode); await expect.poll(hits, mode).toEqual([]); }
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('Map', (d: any) => { d.settings.mode = 'coverage'; }));
+  await page.locator('.toolbar').getByRole('radio', { name: 'Measure', exact: true }).tap(); await expect.poll(hits, 'measuring').toEqual([]);
+  await page.locator('.toolbar').getByRole('radio', { name: 'Move', exact: true }).tap();
+  await page.evaluate(() => { (window as any).__pjx.RUN.report(); }); await expect(page.locator('.report-strip')).toBeVisible(); await expect.poll(hits, 'report').toEqual([]);
+  await page.getByRole('button', { name: 'Close the report' }).tap();
+  await page.evaluate(() => { (window as any).__pjx.app.vp.layout.value = 'two'; }); await expect.poll(hits, 'split view').toEqual([]);
+});
