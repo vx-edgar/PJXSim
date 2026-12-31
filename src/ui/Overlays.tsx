@@ -169,7 +169,7 @@ export function ContextMenu() {
 // Messages at the bottom centre, work with a progress bar in the bottom left corner (Edgar).
 export function Toasts() {
   const all = toasts.value;
-  return <><div class="toasts" role="status" aria-live="polite">{all.map((t) => t.at === undefined && <div key={t.id} class="toast">{t.text}</div>)}</div>
+  return <><div class="toasts" role="status" aria-live="polite">{all.map((t) => t.at === undefined && <div key={t.id} class="toast">{t.text}{t.act && <button onClick={() => { toasts.value = toasts.value.filter((x) => x !== t); t.act!.run(); }}>{t.act.label}</button>}</div>)}</div>
     <div class="toasts works" role="status" aria-live="polite">{all.map((t) => t.at !== undefined && <div key={t.id} class="toast work"><span>{t.text}</span>
       {t.at !== null && <b aria-hidden="true">{Math.round(t.at * 100)}%</b>}<Bar at={t.at} name={t.text} /></div>)}</div></>;
 }

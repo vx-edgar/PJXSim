@@ -17,6 +17,8 @@ import { createActions, toast, isDesktop } from './actions';
 import { createInteraction } from './scene/interact';
 import { startAutosave, recoverLeft, listRecent, openRecent, loadHistory } from './store/autosave';
 import { loadCustomModels, findModel, loadLibrary } from './library/library';
+import { loadBrands, downloadBrand } from './library/brands';
+import { watchBrands } from './ui/Brands';
 import { setApp, overlay, app, settingsRow, settingsTab, upright } from './ui/app-parts';
 import { App } from './ui/App';
 import { libVersion } from './ui/Library';
@@ -35,7 +37,7 @@ async function boot() {
   }
   if (location.hash === '#home') { installHelp(); return (await import('./ui/home-window')).bootHomeWindow(document.getElementById('app')!); } // desktop: the Home window
   if (document.querySelector('meta[name=pjx-access]')) await (await import('./ui/AccessLock')).unlock(document.getElementById('app')!); // builds with access codes
-  await loadLibrary();
+  await Promise.all([loadLibrary(), loadBrands().catch(() => {})]);
   const store = createStore(emptyProject(), applyAimLocks);
   let told = 0;
   store.guard = { on: () => looking.value, refused: () => {
@@ -67,8 +69,8 @@ async function boot() {
   if (last) { try { const p = await openRecent(last.id); store.load(p, await loadHistory(p)); vp.sync.whenLoaded().then(() => vp.frameAll()); if (p.id === settingsOver) { settingsTab.value = 'about'; settingsRow.value = 'version'; overlay.value = 'defaults'; } } catch { /* stays on Home */ } }
   loadCustomModels().then(() => { libVersion.value++; }).catch(() => {});
 
-  if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug') || navigator.webdriver) (window as any).__pjx = { app, KEY_GROUPS, RUN, THREE, handles: interaction.handles, computeStats, eachSurface: (...a: Parameters<typeof import('./report/each-surface').eachSurface>) => import('./report/each-surface').then((m) => m.eachSurface(...a)), ring, stick, helpFor, controlName, overlay, findModel, SECTIONS, connector: { handlers: async () => (await import('./connector/handlers')).HANDLERS, connectorOn, connectorKey, connectorState } };
-  installHelp(); installShortcuts();
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug') || navigator.webdriver) (window as any).__pjx = { app, KEY_GROUPS, RUN, THREE, handles: interaction.handles, computeStats, eachSurface: (...a: Parameters<typeof import('./report/each-surface').eachSurface>) => import('./report/each-surface').then((m) => m.eachSurface(...a)), ring, stick, helpFor, controlName, overlay, findModel, downloadBrand, SECTIONS, connector: { handlers: async () => (await import('./connector/handlers')).HANDLERS, connectorOn, connectorKey, connectorState } };
+  installHelp(); installShortcuts(); watchBrands();
   render(<App viewportHost={host} />, document.getElementById('app')!);
   effect(() => { if (driveConfig.value) void import('./drive/drive').then((m) => m.start()); }); // Settings → Shared folder
   if (document.querySelector('meta[name=pjx-access]')) void import('./ui/AccessLock').then((m) => m.keepChecking(autosave.flush));

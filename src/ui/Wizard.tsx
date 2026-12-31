@@ -3,7 +3,7 @@ import { useMemo, useState } from 'preact/hooks';
 import { app, overlay } from './app-parts';
 import { PRESET_DIMS, buildPreset, presetAnchor, type PresetKind } from '../presets/presets';
 import { placeProjectors } from '../presets/placement';
-import { allModels, findModel } from '../library/library';
+import { onDeviceModels, findModel } from '../library/library';
 import { newProject } from '../store/defaults';
 import { lenFactor, lenLabel } from '../core/length';
 
@@ -21,7 +21,7 @@ export function Wizard() {
   const [kind, setKind] = useState<PresetKind>('flat');
   const [dims, setDims] = useState<Record<string, number>>(PRESET_DIMS.flat);
   const [withPj, setWithPj] = useState(true);
-  const models = allModels();
+  const models = onDeviceModels();
   const [modelId, setModelId] = useState(models[0]?.id ?? '');
   const model = findModel(modelId);
   const [lensId, setLensId] = useState(model?.lenses[0]?.id ?? '');

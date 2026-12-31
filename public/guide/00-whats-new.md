@@ -2,6 +2,7 @@
 
 ## 31 December 2026
 
+- **A smaller app, brands on demand:** only Panasonic comes with PJxSim. Barco, Christie, Epson and Digital Projection are downloads of 2 to 5 MB in the library, kept on your device. Until then their projectors are boxes of their true size. If you had them before this update, download each brand you use once. See [Download a brand](13-adding-projectors.md#download-a-brand).
 - **Nothing hidden in the Modern look on a Mac:** **Settings**, **Home**, **Open**, **Undo**, **Redo**, **Report** and **Share** are buttons with their names in one tool bar, and the views, **Grid**, **Beams**, **Blend** and the other switches are back over the stage. See [Window style](28-settings.md#window-style).
 - **Assets on a Mac:** in Modern, everything you add is in the **Assets** tab beside **Scene** and **Layers**, as on the iPad.
 - **The Mac look follows your selection:** in Modern, a second bar under the views shows what the selected item can do, such as **Through lens**, **Group**, **Line** or **Duplicate**. Nothing selected, no bar.

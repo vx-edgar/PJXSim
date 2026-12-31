@@ -7,16 +7,16 @@ export function stored<T extends object>(key: string, start: T): T {
   try { const v = JSON.parse(localStorage.getItem(key) ?? 'null'); return v && typeof v === 'object' && Array.isArray(v) === Array.isArray(start) ? v : start; } catch { return start; }
 }
 
-export interface Toast { id: number; text: string; at?: number | null } // at: it has a progress bar, 0 to 1; null: how far can't be told
+export interface Toast { id: number; text: string; at?: number | null; act?: { label: string; run: () => void } } // act: a button in it; at: it has a progress bar, 0 to 1; null: how far can't be told
 export const toasts = signal<Toast[]>([]);
 let toastId = 0;
 // A part of the app that won't load: an update of the web version removed it while this page stayed open. Chrome and Firefox / Safari wording.
 const PART = /[^:]*(dynamically imported module|Importing a module script failed).*/;
 // ms 0 keeps the toast until the returned function is called.
-export function toast(text: string, ms = 4000) {
+export function toast(text: string, ms = 4000, act?: Toast['act']) {
   const id = toastId++;
   if (PART.test(text)) { text = text.replace(PART, navigator.onLine ? ' PJxSim was updated. Reload this page to go on; your project is kept on this device' : ' this needs internet'); ms = 15_000; }
-  toasts.value = [...toasts.value, { id, text }];
+  toasts.value = [...toasts.value, { id, text, act }];
   const close = () => { toasts.value = toasts.value.filter((t) => t.id !== id); };
   if (ms > 0) setTimeout(close, ms);
   return close;

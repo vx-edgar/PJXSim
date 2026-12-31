@@ -6,18 +6,27 @@ import { Brush, Evaluator, INTERSECTION } from 'three-bvh-csg';
 import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Hardware, Outline } from '../model/types';
 import { bodyOutlines, bodyToBeam, lensFront, NO_FIT } from '../model/hardware';
-import { meshGeometry } from '../library/meshes';
+import { meshesIn, meshGeometry, sizeOf } from '../library/meshes';
 
 const shape = (o: Outline) => new THREE.Shape(o.map(([x, y]) => new THREE.Vector2(x, y)));
 // An outline pushed straight through `len`, centred on its own plane: local x, y = outline, z = through.
 const prism = (o: Outline, len: number) => new THREE.ExtrudeGeometry(shape(o), { depth: len, bevelEnabled: false }).translate(0, 0, -len / 2);
 
+// Stands in for a maker's shape that is not on this device (or still being read): a box or cylinder of its true size, as Boxy draws it.
+function standIn(key: string, round = false) {
+  const s = sizeOf(key);
+  if (!s) return null;
+  const g = round ? new THREE.CylinderGeometry(0.5, 0.5, 1, 24).rotateX(Math.PI / 2) : new THREE.BoxGeometry(1, 1, 1);
+  g.deleteAttribute('uv');
+  return g.scale(s[3] - s[0], s[4] - s[1], s[5] - s[2]).translate((s[0] + s[3]) / 2, (s[1] + s[4]) / 2, (s[2] + s[5]) / 2).toNonIndexed();
+}
+
 const cache = new Map<string, { body: THREE.BufferGeometry; lens: THREE.BufferGeometry | null }>();
 
 // Body frame geometry: case (with feet) and lens. See model/hardware.ts for the frames.
 function buildInBodyFrame(h: Hardware) {
-  const b = h.body, cad = b.mesh ? meshGeometry(b.mesh) : null;
-  const lensCad = h.lens?.mesh ? meshGeometry(h.lens.mesh) : null;
+  const b = h.body, cad = b.mesh ? meshGeometry(b.mesh) ?? standIn(b.mesh) : null;
+  const lensCad = h.lens?.mesh ? meshGeometry(h.lens.mesh) ?? standIn(h.lens.mesh, true) : null;
   const lens = lensCad ? lensCad.clone().rotateZ(((h.lens!.meshRoll ?? 0) * Math.PI) / 180).translate(...lensFront(b, h.fit ?? NO_FIT)) : lensFromShape(h);
   if (cad) return { body: cad.clone(), lens };
   const o = bodyOutlines(b), m = 0.01;
@@ -64,7 +73,8 @@ function lensFromShape(h: Hardware) {
 
 // In the projector's frame, centred on the case centre (the gizmo adds the `body` offset). Cached by shape.
 export function hardwareGeometry(h: Hardware) {
-  const key = JSON.stringify(h);
+  const waiting = (h.body.mesh && !meshGeometry(h.body.mesh)) || (h.lens?.mesh && !meshGeometry(h.lens.mesh));
+  const key = (waiting ? meshesIn.peek() : '') + JSON.stringify(h); // a shape that isn't here yet: build again once more are read
   let g = cache.get(key);
   if (g) return g;
   const t = bodyToBeam(h.body, h.fit ?? NO_FIT), [r, u, f] = t.rows;
@@ -75,8 +85,7 @@ export function hardwareGeometry(h: Hardware) {
   // (in mm while at it: toCreasedNormals takes corners on the same 1/100 of a unit for one, which in metres is 1 cm)
   const shade = (geo: THREE.BufferGeometry, mesh?: string) => (mesh ? toCreasedNormals(geo.scale(1000, 1000, 1000), Math.PI / 6).scale(0.001, 0.001, 0.001) : (geo.computeVertexNormals(), geo));
   g = { body: shade(g.body, h.body.mesh), lens: g.lens && shade(g.lens, h.lens?.mesh) };
-  const waiting = (h.body.mesh && !meshGeometry(h.body.mesh)) || (h.lens?.mesh && !meshGeometry(h.lens.mesh));
-  if (!waiting) cache.set(key, g); // a CAD mesh not loaded yet: build again once it is
+  cache.set(key, g);
   return g;
 }
 

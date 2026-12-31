@@ -14,7 +14,7 @@ import { parseProject } from '../model/file';
 import { modelTotals, countUnits, totalLumens } from '../model/stack';
 import { structureReport } from '../model/structures';
 import { screenById } from '../library/data/screens';
-import { addMeshes } from '../library/meshes';
+import { addMeshes, loadSizes } from '../library/meshes';
 import { createViewport, createRenderer } from '../scene/viewport';
 import { personFiles, useFiles } from '../scene/people';
 import type { PersonId } from '../model/people';
@@ -49,7 +49,7 @@ async function boot() {
   }
   for (const [name, v] of parts) addVideo(name, new Blob(v.b, { type: v.type }));
   const videos: VideoRef[] = [...parts.keys()].map((name) => ({ name }));
-  addMeshes(d.meshes); useFiles(d.files);
+  await loadSizes(); addMeshes(d.meshes); useFiles(d.files);
   defaults.value = { ...defaults.value, units: d.units, measureColor: d.measureColor, look: d.coverageLook, backdrop: d.backdrop, ramp: d.ramp, renderer: 'webgl', fastView: false, quickBodies: false, moveSpeed: 1, uiSize: 'tight' };
   solo.value = d.solo;
   const projects = d.shows.map((s) => parseProject(JSON.stringify({ ...s.project, assets: d.assets }))), option = signal(0);
