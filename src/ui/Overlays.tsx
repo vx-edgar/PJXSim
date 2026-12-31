@@ -15,7 +15,7 @@ import { ActiveLayer } from './Outliner';
 import { useRows } from './rows';
 import { Menu } from './Menu';
 import { copied, toast, toasts } from '../actions';
-import { componentName, findPosed, resolveScene } from '../model/scene';
+import { canOpen, componentName, componentOf, findPosed, groupAround, resolveScene } from '../model/scene';
 import { defaults, toggleBeamInfo } from '../store/defaults';
 import { soloed } from '../model/project';
 import { beamInfo, shadowsOn, solo } from '../core/view-prefs';
@@ -29,7 +29,7 @@ import { dot, sub } from '../core/vec';
 import { blurOf, sharpnessAt } from '../model/focus';
 import { gainOf } from '../library/data/screens';
 import { shineOf } from '../library/data/shine';
-import type { Project, SurfaceKind, Vec3 } from '../model/types';
+import type { Project, SceneNode, SurfaceKind, Vec3 } from '../model/types';
 
 export function Readout() {
   const h = hover.value;
@@ -127,6 +127,7 @@ export function ContextMenu() {
   const cam = sel.length === 1 ? store.project.value.cameras.find((x) => x.id === sel[0]) : undefined;
   const prj = sel.length === 1 ? store.project.value.projectors.find((x) => x.id === sel[0]) : undefined;
   const alone = soloed(store.project.value, m.projectorId); // the projector that was clicked
+  const inside = sel.length === 1 && canOpen(store.project.value, sel[0]) ? sel[0] : null; // a group or component copy, to go into
   const locked = !!findPosed(store.project.value, m.targetId && sel.includes(m.targetId) ? m.targetId : sel[0])?.locked; // the item that was clicked decides for the whole selection
   const close = () => { contextMenu.value = null; };
   const item = (label: string, fn: () => void, hint?: string, disabled = false) => (
@@ -149,13 +150,16 @@ export function ContextMenu() {
         {item('Cut', actions.cutSelection, hintOf('cut'))}
         {item('Duplicate', () => actions.duplicateSelection(), hintOf('duplicate'))}
         <div class="menu-row"><span class="muted small">1 m</span><DuplicateButtons after={() => { close(); refreshHandles(); }} /></div>
+        {inside && item(`Edit ${componentOf(store.project.value, inside) ? 'component' : 'group'}`, () => actions.openComponent(inside), '↵')}
         {item('Group', () => actions.addNode('group'), hintOf('group'))}
+        {inside && item('Ungroup', actions.ungroup, hintOf('ungroup'))}
         {item('Switch on / off', () => actions.toggleEnabled(), hintOf('enabled'))}
         {item(locked ? 'Unlock' : 'Lock', () => actions.setLocked(!locked))}
         {item('Delete', actions.deleteSelection, hintOf('delete'))}
         <hr />
       </>}
       {item('Paste', actions.paste, hintOf('paste'))}
+      {store.open.value && item('Close group', actions.closeComponent, 'Esc')}
       {m.point && item('Aim selected here', () => actions.aimSelectedAt(m.point!), '⌥ click', !canAim)}
       {!m.list && <>
         {item('Add projector', () => actions.addProjector())}
@@ -268,9 +272,13 @@ export function TypeBox() {
 export function ComponentBanner() {
   const p = app.store.project.value, id = app.store.open.value, c = id && p.nodes.find((n) => n.id === id);
   if (!c) return null;
+  const up: SceneNode[] = []; // the groups it stands in, outermost first
+  for (let g = groupAround(p, c); g; g = groupAround(p, up[0])) up.unshift(p.nodes.find((x) => x.id === g)!);
+  const nameOf = (x: SceneNode) => (x.component ? componentName(x) : x.name);
+  const backTo = (id: string) => { while (app.store.open.value && app.store.open.value !== id) app.actions.closeComponent(); app.refreshHandles(); };
   const what = c.component ? 'component' : 'group', n = 1 + p.instances.filter((i) => i.componentId === c.id).length;
   return <div class="comp-banner" role="status">
-    <span>Editing <b>{c.component ? componentName(c) : c.name}</b>{n > 1 ? `: all ${n} copies change` : c.component ? '' : ': click a part to select it'}</span>
+    <span>Editing {up.map((x) => <><button class="to-level" data-help="group.level" onClick={() => backTo(x.id)}>{nameOf(x)}</button> › </>)}<b>{nameOf(c)}</b>{n > 1 ? `: all ${n} copies change` : c.component ? '' : ': click a part to select it'}</span>
     <button class="btn small primary" onClick={() => { app.actions.closeComponent(); app.refreshHandles(); }}>Close {what} <kbd>Esc</kbd></button>
   </div>;
 }
