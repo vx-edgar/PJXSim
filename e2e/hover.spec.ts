@@ -66,7 +66,14 @@ test('the border shows what a click picks, one level of groups at a time, and is
   const r = await go(page, 1.5, 1.4);
   await expect.poll(() => lit(page)).toEqual({ id: 'right', locked: true, inside: false }); await shot(page, '4-locked');
   const dashes = await border(page, 1.5, 3); expect(dashes).toBeGreaterThan(0.35); expect(dashes).toBeLessThan(0.8);
-  await page.mouse.click(r.x, r.y); expect(await picked(page)).toEqual([]);
+  await page.mouse.click(r.x, r.y); expect(await picked(page)).toEqual(['right']); await expect.poll(() => lit(page)).toBeNull();
+  // the whole group locked: a click on a part selects the group, in the Scene list too, and it stays locked
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('lock', (d: any) => { delete d.surfaces.find((x: any) => x.id === 'right').locked; d.nodes.find((x: any) => x.id === 'Street').locked = true; }); app.actions.select([]); });
+  await page.mouse.click(r.x, r.y); expect(await picked(page)).toEqual(['Street']); await page.waitForTimeout(300); await shot(page, '5-locked-group');
+  await expect(page.getByRole('treeitem', { name: /Street/ }).first()).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('Delete'); expect(await page.evaluate(() => (window as any).__pjx.app.store.project.value.nodes.find((x: any) => x.id === 'Street')?.locked)).toBe(true);
+  await page.waitForTimeout(600); await page.mouse.dblclick(r.x, r.y); await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.store.open.value)).toBe('Street');
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.open.value = null; app.actions.select([]); });
   await go(page, 1.5, 3.4); await expect.poll(() => lit(page)).toBeNull();
   await go(page, 1.5, 1.4); await expect.poll(() => lit(page)).not.toBeNull();
   await page.keyboard.press('m'); await expect.poll(() => lit(page)).toBeNull(); // only with the Select tool

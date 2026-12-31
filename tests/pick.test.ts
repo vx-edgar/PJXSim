@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { headOf, pickKind, allOfKind } from '../src/model/pick';
+import { headOf, pickKind, pickLocked, allOfKind } from '../src/model/pick';
 import { emptyProject, createSurface } from '../src/model/project';
 import { createProjector } from '../src/model/projector';
 
@@ -31,6 +31,20 @@ describe('selection filter', () => {
     expect(pickKind(p, ['a', 'b'], 'projector')).toBe('b');
     expect(pickKind(p, ['a', 'b'], 'instance')).toBe('g');
     expect(pickKind(p, ['a', 'b'], 'projector', 'g')).toBe('a'); // open for editing
+  });
+  it('picks what holds the lock: the whole locked group, or the locked thing inside a free one', () => {
+    const p = scene(), [g] = p.nodes as any[], a = p.projectors[0] as any;
+    g.locked = true;
+    expect(pickLocked(p, ['a', 'b'], 'all')).toBe('g');
+    expect(pickLocked(p, ['a'], 'all', 'g')).toBe('a'); // gone into: its parts
+    expect(pickLocked(p, ['b', 'a'], 'projector')).toBe('b');
+    delete g.locked; a.locked = true;
+    expect(pickLocked(p, ['a'], 'all')).toBe('a');
+    g.component = true;
+    expect(pickLocked(p, ['a'], 'all')).toBeUndefined(); // never a part of a closed component
+    delete g.component; p.viewLayers = [{ id: 'l', name: 'l', color: '#fff', visible: true, locked: true }]; g.viewLayerId = 'l';
+    expect(pickLocked(p, ['a'], 'all')).toBeUndefined();
+    expect(pickLocked(p, [], 'all')).toBeUndefined();
   });
   it('selects every shown, unlocked item of a type', () => {
     const p = scene();

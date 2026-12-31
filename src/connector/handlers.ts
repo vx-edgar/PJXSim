@@ -10,6 +10,7 @@ import { findModel, searchModels } from '../library/library';
 import { changeModel, clampToLens } from '../model/projector';
 import { setOutput } from '../model/output';
 import { aimCentreAt } from '../model/frustum';
+import { isLocked } from '../model/scene';
 import { fromBase64, projectText, readProject } from '../model/file';
 import { newProject } from '../store/defaults';
 import { computeStats } from '../ui/StatsPanel';
@@ -173,6 +174,8 @@ export const HANDLERS: Record<string, (a: Args) => unknown> = {
   delete_items(a) {
     const all = new Set(app.actions.allItems().map((x) => x.id)), missing = a.ids.filter((id: string) => !all.has(id));
     if (missing.length) throw new Error(`no element ${missing.join(', ')}`);
+    const held = a.ids.filter((id: string) => isLocked(project(), id));
+    if (held.length) throw new Error(`locked, unlock first: ${held.join(', ')}`);
     app.actions.select(a.ids);
     mayEdit();
     app.actions.deleteSelection();

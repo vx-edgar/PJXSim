@@ -26,7 +26,7 @@ import { moveNode, moveItems, pickTarget, isInside, untieEnd, effectorOfCopy, ca
 export type Tool = 'select' | 'move' | 'rotate' | 'scale' | 'pivot' | 'measure' | 'tape'; // pivot: move the anchor point, not the element
 import type { Posed } from '../model/scene';
 import { partAt } from './join-parts';
-import { pickKind, type Kind } from '../model/pick';
+import { pickKind, pickLocked, type Kind } from '../model/pick';
 export const tool = signal<Tool>('move');
 export const crossSnap = signal<[number, number] | null>(null); // where Measure or Tape has snapped, on screen: the ruler's crosshair (ui/Ruler.tsx) goes there too
 export const dragging = signal(false); // a handle is held: what follows the selection steps aside
@@ -96,7 +96,9 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     raycaster.far = Infinity;
     return raycaster;
   }
-  function pickId(e: { clientX: number; clientY: number }, anyLock = false) { return pickFrom(idsUnder(e), anyLock); }
+  function pickId(e: { clientX: number; clientY: number }) { return clicked(idsUnder(e)); }
+  // What a click picks: what isn't locked first, else what holds the lock. It stays locked: no handles, no delete.
+  const clicked = (under: string[], open = store.open.value) => pickFrom(under, false, open) ?? pickLocked(store.project.value, under, pickFilter.value, open);
   function idsUnder(e: { clientX: number; clientY: number }) {
     ray(e).layers.enableAll();
     return raycaster.intersectObjects(vp.sync.pickables(), true).map((h) => vp.sync.idFor(h.object)).filter((x) => !!x) as string[];
@@ -105,22 +107,21 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (pickFilter.value !== 'all') return pickKind(store.project.value, under, pickFilter.value, open, anyLock);
     const id = under[0];
     const t = id && pickTarget(store.project.value, id, open); // grouped elements pick their group (inside an open component, its parts)
-    return t && (anyLock || (!isLocked(store.project.value, t) && !isLocked(store.project.value, id!))) ? t : undefined; // locked items can't be clicked in the view
+    return t && (anyLock || (!isLocked(store.project.value, t) && !isLocked(store.project.value, id!))) ? t : undefined;
   }
   // Where the ray of the last pick meets a model of very many parts that is one item; nothing for any other item.
   function joinedHit(id: string) {
     const of = store.project.value.surfaces.find((x) => x.id === id), hit = of?.model && !of.model.part && raycaster.intersectObject(vp.sync.objectFor(id)!, true)[0];
     return hit && (hit.object as THREE.Mesh).geometry.userData.parts ? hit : undefined;
   }
-  // What a click here would pick, found the way pointerdown does; or the locked thing that keeps it from picking.
+  // What a click here would pick, found the way pointerdown does; or what is there on a locked layer, which can't be clicked.
   function targetAt(e: { clientX: number; clientY: number }): HoverTarget | null {
     const p = store.project.value, under = idsUnder(e), parts = pickFilter.value === 'part';
-    let open = store.open.value, id = pickFrom(under, false, open);
-    while (open && id && !parts && !selectMany.value && !isInside(p, id, open)) id = pickFrom(under, false, open = groupAround(p, findPosed(p, open)));
-    const locked = !id;
-    if (!id) { id = pickFrom(under, true, open); if (id && !isLocked(p, id)) id = under[0]; } // locked by itself in a group that isn't
+    let open = store.open.value, id = clicked(under, open);
+    while (open && id && !parts && !selectMany.value && !isInside(p, id, open)) id = clicked(under, open = groupAround(p, findPosed(p, open)));
+    if (!id) { id = pickFrom(under, true, open); if (id && !isLocked(p, id)) id = under[0]; }
     if (!id) return null;
-    const hit = (parts || open) && joinedHit(id);
+    const locked = isLocked(p, id), hit = !locked && (parts || open) && joinedHit(id);
     return { id, locked, inside: parts || !!open, ...(hit && { part: partAt(hit) }) };
   }
   // With the Select tool, what a click would pick lights up under the mouse (a finger has nothing to hover with).
@@ -128,7 +129,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   function look() {
     due = 0;
     const t = over && tool.value === 'select' && !aimHover && !aimPop.value ? targetAt(over) : null;
-    const h = t && !t.locked && store.selection.value.includes(t.id) && !t.part ? null : t; // what is selected shows that already
+    const h = t && store.selection.value.includes(t.id) && !t.part ? null : t; // what is selected shows that already
     const key = h ? JSON.stringify(h) : '';
     if (key === lit) return;
     lit = key; vp.sync.showHover(h); vp.touchUp();
@@ -141,7 +142,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   function togglePart(e: PointerEvent, more = e.shiftKey || e.ctrlKey || e.metaKey || e.pointerType === 'touch') {
     const id = pickId(e), s = more ? store.selection.value : [];
     if (!id) { if ((!more || e.pointerType === 'touch') && !selectMany.value) actions.select([]); return; }
-    const hit = joinedHit(id);
+    const hit = !isLocked(store.project.value, id) && joinedHit(id);
     if (hit) { const own = actions.takeOutPart(id, partAt(hit)); if (own) actions.select([...s, own]); return; }
     actions.select(s.includes(id) ? s.filter((x) => x !== id) : [...s, id]);
   }
@@ -604,7 +605,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     vp.orbit.target.copy(pt); vp.camera.lookAt(pt); vp.orbit.update(); vp.invalidate();
   }
   function openRing(e: PointerEvent) {
-    const id = pickId(e, true); // locked items too, so they can be unlocked here
+    const id = pickId(e) ?? pickFrom(idsUnder(e), true); // on a locked layer too
     if (id && !store.selection.value.includes(id)) { actions.select(selectMany.value ? [...store.selection.value, id] : [id]); reHandles(); }
     if (!id && store.selection.value.length && !selectMany.value) { actions.select([]); reHandles(); }
     if (looking()) return;
