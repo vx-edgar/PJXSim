@@ -362,7 +362,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       if (e) { dispose(e.root); dropMetal(s.id); }
       const root = new THREE.Group();
       if (isMetal(s)) metals.set(s.id, { root, light: () => lights.get(root)?.mesh, u: nodeAnalysis?.mirror() ?? mirrorUniforms() });
-      root.userData.pickId = effectorOfCopy(s.id) ?? s.id; // a click on a live copy picks its effector
+      root.userData.pickId = effectorOfCopy(s.id) ?? s.id; root.userData.itemId = s.id; // a click on a live copy picks its effector, a double-click needs the copy
       scene.add(root);
       e = { root, key };
       surfaces.set(s.id, e);
@@ -962,6 +962,10 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     idFor(o: THREE.Object3D | null): string | undefined {
       while (o && !o.userData.pickId) o = o.parent;
       return o?.userData.pickId;
+    },
+    itemFor(o: THREE.Object3D | null): string | undefined { // the very item, a single copy too
+      while (o && !o.userData.pickId) o = o.parent;
+      return o?.userData.itemId ?? o?.userData.pickId;
     },
     onRedraw: (fn: () => void) => { onRedraw = fn; }, // something changed outside a commit (an image loaded): draw again
     setModeOverride: (m: Project['settings']['mode'] | null, unit?: ShotUnit, stripes = true) => {

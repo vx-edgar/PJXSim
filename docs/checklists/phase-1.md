@@ -1091,3 +1091,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] The same with the Pencil, with your hand resting on the glass. On an iPad that feels the Pencil above the glass, the crosshair shows before you touch.
 - [ ] Press **Guide**, pull from an edge, lift, and type the distance on the number pad.
 - [ ] Two fingers move and zoom the view while measuring, and leave no point. Press **Measure** again: one finger turns the view.
+
+## Double-click a copy to select its original (31 December)
+
+- [ ] Make a **Line** of four projectors. Click the third: the line is selected. Double-click it: **PJ 1**, the original, is selected, in the view and in the Scene list.
+- [ ] The same in a **Circle** and a **Symmetry**, and with a surface, a seat and a camera.
+- [ ] With a group in the line: a double-click on a copy selects the group, and **Enter** goes inside it.
