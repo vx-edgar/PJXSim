@@ -339,7 +339,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   for (const ev of ['pointerdown', 'pointerup', 'wheel'] as const) pad.addEventListener(ev, invalidate, { passive: true });
   pad.addEventListener('pointermove', (e) => { if (e.buttons) viewMoved(); }, { passive: true }); // just passing over changes nothing; what lights up under the mouse asks for its own redraw
   pad.addEventListener('pointerdown', () => { held.value = true; }, { capture: true });
-  for (const ev of ['pointerup', 'pointercancel', 'blur'] as const) window.addEventListener(ev, () => { held.value = false; }, { capture: true });
+  for (const ev of ['pointerup', 'pointercancel', 'blur'] as const) window.addEventListener(ev, (e) => { if (e.type !== 'blur' || e.target === window) held.value = false; }, { capture: true }); // not when a button loses the focus to the stage
   // While figures are read back from the graphics card, videos and moving patterns on the stage wait: each read stands in line behind every
   // picture they ask for, and on a slow card a share preview took minutes instead of seconds. Whatever the person does is still drawn.
   let resting = 0;

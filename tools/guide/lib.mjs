@@ -18,6 +18,7 @@ export class Shots {
     const page = await ctx.newPage();
     page.on('pageerror', (e) => console.log('  page error:', e.message));
     if (panes) await page.addInitScript((p) => localStorage.setItem('pjx:panes', JSON.stringify(p)), panes); // side panels wide = the bars wrap
+    if (touch) await page.addInitScript(() => localStorage.getItem('pjx:defaults') ?? localStorage.setItem('pjx:defaults', '{"padStyle":"classic"}')); // the chapters show Classic
     if (init) await page.addInitScript(init);
     page.setDefaultTimeout(8000);
     await page.goto(URL_);
