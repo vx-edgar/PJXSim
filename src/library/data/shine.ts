@@ -20,3 +20,5 @@ export function shineOf(s: Lit): Shine | null {
   if (half > 0 && isFrosted(s)) return { rest: 0, extra: gainOf(s) / spreadOf(half), half };
   return half > 0 ? { rest: hot ? hot.rest : 0, extra: hot ? hot.extra : gainOf(s), half } : null;
 }
+// The share of light a metal sends on as a (blurred) mirror: what its hot spot adds up to over all directions. 0 = not a metal.
+export const mirrorOf = (s: Lit) => { const hot = materialOf(s.fabric)?.hot, half = (halfOf(s) * Math.PI) / 180; return hot && half > 0 ? Math.min(0.9, hot.extra * spreadOf(half)) : 0; };

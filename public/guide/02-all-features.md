@@ -66,6 +66,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Surface settings](08-surfaces.md#surface-settings) | The name, size and use of one surface |
 | [Front or rear projection](08-surfaces.md#front-or-rear-projection) | A wall or roll-up screen with the projector behind it, so nobody walks through the beam |
 | [Shiny surfaces from a seat](08-surfaces.md#shiny-surfaces-from-a-seat) | How a silver or metallic surface, and the blend on it, looks from each seat |
+| [How metal reflects the light](08-surfaces.md#how-metal-reflects-the-light) | Seeing the hot spot and the blurred mirror image on metal walls, columns and models |
 | [Gain](08-surfaces.md#gain) | How bright the image looks on each surface: a slider of usual materials, and the maker's gain on roll-up screens |
 | [Glass](08-surfaces.md#glass) | Projecting on a shop window or glass façade: clear, frosted or with a perforated sticker |
 | [How frosted glass spreads the light](08-surfaces.md#how-frosted-glass-spreads-the-light) | Seeing the blur behind frosted glass and the hot spot of a rear projection on it |
