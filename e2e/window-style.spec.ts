@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { count, freshPreset, openSettings, settingsRow } from './helpers';
+import { count, freshPreset, openSettings, settingsRow, snapOpens } from './helpers';
 
 const missing = (page: Page) => page.evaluate(() => {
   const { controlName, helpFor } = (window as any).__pjx;
@@ -52,6 +52,8 @@ for (const [platform, look] of [['MacIntel', 'mac'], ['Win32', 'win']] as const)
   await page.keyboard.press('ArrowDown'); await expect(page.getByRole('menuitemradio', { name: '3D', exact: true })).toBeFocused();
   await page.keyboard.press('Escape'); expect(await at()).toEqual(before);
   await expect(page.locator('.inspector [data-section=Lens]')).toBeVisible();
+
+  await snapOpens(page);
 
   // Show stays open for more than one switch; the maps are one click
   const tools = page.getByRole('toolbar', { name: 'Tools' });

@@ -87,3 +87,15 @@ export async function analysis(page: Page, name: 'Coverage' | 'Overlap' | 'Pixel
   if (await button.isVisible()) return button.click();
   await page.getByRole('button', { name: 'Analysis', exact: true }).click(); await page.getByRole('menuitem', { name: new RegExp(`${name}$`) }).click();
 }
+
+// The Snap button of the bottom bar opens its list whole inside the window with nothing over it, and its tick works.
+export async function snapOpens(page: Page) {
+  await page.getByRole('group', { name: 'Snapping' }).getByRole('button').first().click();
+  const covered = () => page.evaluate(() => {
+    const r = document.querySelector('.toolbar .menu-list')!.getBoundingClientRect(), xs = [0.05, 0.5, 0.95].map((k) => r.left + r.width * k), ys = [0.1, 0.5, 0.9].map((k) => r.top + r.height * k);
+    return xs.flatMap((x) => ys.filter((y) => !document.elementFromPoint(x, y)?.closest('.toolbar .menu-list')));
+  });
+  await expect.poll(covered).toEqual([]);
+  const tick = page.locator('.toolbar .menu-list input[type=checkbox]'), was = await tick.isChecked();
+  await tick.click(); await expect(tick).toBeChecked({ checked: !was }); await tick.click(); await page.keyboard.press('Escape');
+}

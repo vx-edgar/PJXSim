@@ -40,7 +40,7 @@
 .modern.ipad .mtitle { grid-template-columns: minmax(0, auto) auto; justify-content: start; } .modern.ipad .mtitle .project-name { width: 100%; min-width: 0; } .modern.ipad .mtitle .unsaved-dot { align-self: center; }
 .modern.ipad .mode-pick .btn.on { background: none; }
 /* upright: the tools stand down the left edge, undo and redo under them */
-.modern.ipad.upright:not(.measuring) .toolbar { left: 12px; bottom: calc(50vh - 60px); transform: translateY(50%); flex-flow: column nowrap; width: 54px; row-gap: 11px; } .modern.ipad.upright:not(.measuring) .toolbar .seg { flex-direction: column; } .modern.ipad.upright:not(.measuring) .toolbar .seg::before { left: 9px !important; right: 9px; top: -6px !important; bottom: auto !important; width: auto !important; height: 1px !important; }
+.modern.ipad.upright:not(.measuring) .toolbar { inset: calc(100% - 100vh + 60px) auto -60px 12px; height: max-content; /* centred by its auto margins, never a transform (modern.css) */ flex-flow: column nowrap; width: 54px; row-gap: 11px; } .modern.ipad.upright:not(.measuring) .toolbar .seg { flex-direction: column; } .modern.ipad.upright:not(.measuring) .toolbar .seg::before { left: 9px !important; right: 9px; top: -6px !important; bottom: auto !important; width: auto !important; height: 1px !important; }
 .modern.ipad.upright:not(.measuring) .toolbar [aria-label=Snapping] .btn { font-size: 0; } .modern.ipad.upright:not(.measuring) .toolbar [aria-label=Snapping] .btn > svg:last-child { display: none; }
 .modern.ipad.upright .history { left: 12px; } .modern.ipad.upright .lens-ring { bottom: 18px; left: calc(50% + 62px); width: min(500px, calc(100% - 148px)); }
 .modern.ipad.upright:not(.side-shut) aside.left { border-radius: 26px 26px 0 0; } .modern.ipad.upright aside.right { border-radius: 0 0 26px 26px; } .modern.ipad.upright .splitter.list { margin-right: 12px; z-index: 5; background: var(--glass); backdrop-filter: blur(30px) saturate(.35); }
@@ -56,7 +56,7 @@
 .modern.ipad.measuring .history { bottom: 160px; } .modern.ipad.measuring.upright .history { bottom: 200px; } .modern.ipad.reporting .history { bottom: 160px; } .modern.ipad.split .history { bottom: 3px; } .modern.ipad.split .toolbar { bottom: 1px; }
 .modern.ipad.split .legend.legend.legend.legend { top: auto; bottom: 58px; left: 12px; }
 .modern.ipad.split.upright .history { bottom: 52px; } .modern.ipad.split.upright .legend.legend.legend.legend { bottom: 112px; }
-@container page (max-width: 900px) { .modern.ipad.upright:not(.measuring, .split) .toolbar.toolbar { bottom: calc(100vh - 290px); } }
+@container page (max-width: 900px) { .modern.ipad.upright:not(.measuring, .split) .toolbar.toolbar { top: calc(100% - 150vh + 290px); bottom: calc(50vh - 290px); } }
 @container page (max-width: 900px) { .modern.ipad.upright.measuring .history { bottom: 270px; } .modern.ipad.upright.upright.upright.measuring .legend.legend { bottom: 334px; } }
 @container page (max-width: 900px) { .modern.ipad.upright.upright.upright.reporting .legend.legend { bottom: 224px; } }
 .modern.ipad .add-panel .tile { background: var(--soft); border-radius: 14px; } .modern.ipad .add-panel input { background: var(--soft); border-color: transparent; border-radius: 20px; padding-inline: 14px; } /* the Assets tab */

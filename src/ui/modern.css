@@ -38,7 +38,7 @@
 .modern .mtitle .menu span { overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
 
 /* ---------- shared: the stage and the tools floating on it */
-.modern .toolbar { position: absolute; z-index: 4; left: 50%; bottom: 12px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); justify-content: center; border: 0; padding: 4px; column-gap: 11px; background: none; font-size: inherit; border-radius: var(--r-bar); }
+.modern .toolbar { position: absolute; z-index: 4; inset: auto 0 12px; margin: auto; /* no transform here: the Snap list is position: fixed and would count from the bar */ width: max-content; max-width: calc(100% - 24px); justify-content: center; border: 0; padding: 4px; column-gap: 11px; background: none; font-size: inherit; border-radius: var(--r-bar); } .modern .toolbar:has(.menu-list) { z-index: 8; } /* its open list over the lens ring and the buttons of the selection */
 .modern .toolbar.toolbar :is(.seg > button, .menu > button) { min-width: 34px; height: 32px; justify-content: center; padding: 0 9px; border-radius: var(--r-tool); font-size: inherit; } .modern .toolbar .hint.idle { display: none; } .modern .toolbar .hint { display: block; padding-right: 8px; }
 .modern .toolbar > .seg::before { left: -6px; top: 7px; bottom: 7px; }
 .modern:is(.win, .ipad) .toolbar .seg[aria-label=Light] { display: none; } /* Blend, Shadows and Clearance: under Show */

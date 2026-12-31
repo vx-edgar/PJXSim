@@ -10,6 +10,7 @@
 - **Right-click an empty part of the stage to insert:** new items and the library open at the mouse, with **Paste** and **Lock all** below. See [Insert with a right-click](05-selecting.md#insert-with-a-right-click).
 - **Settings has a shortcut:** Ctrl/⌘ comma. See [Keyboard shortcuts](29-shortcuts.md).
 - **Barco UDX, true to size:** the UDX-4K40 FLEX now has its real case and TLD+ lenses, and the W40 FLEX, U40, 4K32, W32 and U32 are new in the library. In a saved project, pick the model again. See [The projector library](13-adding-projectors.md#the-projector-library).
+- **Snap works again in the Modern look:** the button opened its list outside the screen, on the iPad and in the desktop app. See [Snap](06-moving.md#snap).
 
 ## 30 December 2026
 
