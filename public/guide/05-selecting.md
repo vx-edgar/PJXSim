@@ -12,7 +12,7 @@ Pick what you want to work on, in the view or in the list.
 2. In the Scene list, **Shift-click** selects a range and **Ctrl/⌘-click** adds or removes one item.
 3. Press **Esc** to select nothing.
 
-A click on a member of a **group** picks the whole group, and a **double-click** goes [inside it](21-groups-and-anchors.md#edit-inside-a-group); a member of an **anchor** can be picked on its own. On a copy made by **Line**, **Circle** or **Symmetry**, a click picks the array and a double-click [the original](23-live-copies.md#find-the-original). A click on something **locked** selects it too, or the locked group it is part of, and marks it in the Scene list. It stays locked: no handles, and it can't be deleted until you unlock it.
+A click on a member of a **group** picks the whole group, and a **double-click** goes [inside it](21-groups-and-anchors.md#edit-inside-a-group); a member of an **anchor** can be picked on its own. On a copy made by **Line**, **Circle** or **Symmetry**, a click picks the array and a double-click [the original](23-live-copies.md#find-the-original). A click on something **locked** selects it too, or the locked group it is part of, and marks it in the Scene list; if its folder is closed there, the folder lights up. It gets a thin border but no colour over it, and nothing can change it: no handles, no drags, no typed numbers, no delete. Press **Unlock** at the top of the inspector to work on it.
 
 ## See what a click will pick
 
@@ -96,7 +96,7 @@ The list is grouped by type, with the number of items beside each heading. A mod
 - The **arrow** (3) opens or closes a group or an effector. The list remembers it, also after you open another tab or restart PJxSim.
 - The **dot** (4), beside the item's icon, puts the item on a [display layer](24-layers-and-options.md#display-layers).
 - The **eye** (5) switches it on or off, like **H**. An item that is off gives no light, casts no shadow and is left out of the figures and the report.
-- The **lock** (6) stops an item from being moved in the view or deleted. A click still selects it. It is coloured while the item is locked; click it again to unlock.
+- The **lock** (6) keeps an item as it is: it can't be moved, turned, scaled, edited or deleted. A click still selects it. It is coloured while the item is locked; click it again to unlock.
 - The **crosshair with a padlock**, on every projector, locks its [aim](14-projector-settings.md#aim). It is coloured while the aim is locked; click it again to unlock.
 
 ## The action ring

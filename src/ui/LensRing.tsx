@@ -3,8 +3,7 @@ import { useRef, useState } from 'preact/hooks';
 import { app, deg, rad } from './app-parts';
 import { increment } from './fields';
 import { clampToLens, startThrow } from '../model/projector';
-import { findPosed, isLocked, turnAboutPivot } from '../model/scene';
-import { toast } from '../core/platform';
+import { isLocked, turnAboutPivot } from '../model/scene';
 import { IconLock, IconUnlock } from './icons';
 import type { Projector } from '../model/types';
 import './lens-ring.css';
@@ -60,15 +59,9 @@ export function LensRing() {
     clearTimeout(w.rest); w.rest = window.setTimeout(() => app.store.endMerge(), 500); // one turn of the wheel is one step for Undo
   };
   const turnLock = () => {
-    const d = app.store.project.value, { setLocked, editViewLayer, select } = app.actions;
+    const { setLocked, select } = app.actions;
     if (!fixed) { setLocked(true, [p.id]); select([p.id]); return; } // locking drops the selection, and the ring with it
-    const ids: string[] = [], by: string[] = [], layers = new Set<string>();
-    for (let x = findPosed(d, p.id); x; x = x.parentId ? findPosed(d, x.parentId) : undefined) {
-      if ((x as { locked?: boolean }).locked) { ids.push(x.id); if (x.id !== p.id) by.push('name' in x ? x.name : 'its folder'); }
-      const l = d.viewLayers?.find((q) => q.id === x!.viewLayerId); if (l?.locked && !layers.has(l.id)) { layers.add(l.id); by.push(l.name); }
-    }
-    app.store.withMerge('ring:lock', () => { if (ids.length) setLocked(false, ids); for (const l of layers) editViewLayer(l, { locked: false }); }); app.store.endMerge();
-    if (by.length) toast(`Unlocked ${by.join(' and ')} too: ${p.name} was locked with it`);
+    app.actions.unlock([p.id]);
   };
   return <section class={`lens-ring${fixed ? ' locked' : ''}`} aria-label="Lens ring" onWheel={scroll} onPointerDown={(e) => { Object.assign(tap.current, { x: e.clientX, y: e.clientY, down: e.timeStamp }); }} onPointerUp={tapped}
     onContextMenu={(e) => { e.preventDefault(); const id = under(e); if (id && (e as unknown as PointerEvent).pointerType !== 'touch') reset(id); /* a long press is not a right-click */ }}>

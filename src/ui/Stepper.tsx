@@ -10,7 +10,8 @@ const input = signal<HTMLInputElement | null>(null);
 const STEPS = [1, 0.1, 10]; // the same as plain, Ctrl and Shift on the keyboard (increment() in fields.tsx)
 const step = signal(1); // tablets only: no Shift or Ctrl there
 const WIDTH = 100; // room for -12.35 at the big size, without hiding the number next to it
-const NUMBER = 'input.field:is([type=number], [data-number])', tablet = () => document.documentElement.classList.contains('touch');
+// :enabled is false too where a whole panel is off (a locked item)
+const NUMBER = 'input.field:is([type=number], [data-number]):enabled', tablet = () => document.documentElement.classList.contains('touch');
 let macMenu = false;
 type Keys = { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean };
 
@@ -19,7 +20,7 @@ addEventListener('focusout', () => shrink());
 document.addEventListener('pointerdown', (e) => { macMenu = false;
   if (input.value && e.target !== input.value && document.activeElement !== input.value && !(e.target as Element).closest?.('.stepper')) shrink(); // tapped elsewhere
   const at = e.target as HTMLElement, name = at.closest?.('.scrub'), t = (name ? name.closest('label')?.control : at) as HTMLInputElement | null;
-  if (t?.matches?.(NUMBER) && !t.disabled) { if (name) e.preventDefault(); press(t, 0, e, at); } });
+  if (t?.matches?.(NUMBER)) { if (name) e.preventDefault(); press(t, 0, e, at); } });
 addEventListener('dragstart', (e) => { if ((e.target as Element).matches?.(NUMBER)) e.preventDefault(); }); // selected digits would be dragged as text
 // Right-click (on the field or its label) brings the default back (Edgar): data-reset, in the unit on show. On a tablet a button between the arrows does it: there a long press starts a drag.
 function toDefault(el: HTMLInputElement) {
@@ -29,7 +30,7 @@ function toDefault(el: HTMLInputElement) {
 }
 document.addEventListener('contextmenu', (e) => {
   const at = e.target as Element, t = (at.matches?.(NUMBER) ? at : at.closest?.('label')?.control) as HTMLInputElement | null | undefined;
-  if (!t?.matches(NUMBER) || t.disabled || t.dataset.reset == null || (e as PointerEvent).pointerType === 'touch') return;
+  if (!t?.matches(NUMBER) || t.dataset.reset == null || (e as PointerEvent).pointerType === 'touch') return;
   e.preventDefault(); toDefault(t);
 });
 addEventListener('contextmenu', (e) => { if (macMenu) { e.preventDefault(); e.stopPropagation(); } }, true); // Ctrl + click on a Mac asks for the menu: here Ctrl is fine steps
@@ -43,7 +44,7 @@ function lockScroll(el: Element) { // also stops a scroll that Safari has alread
   const was = box.style.overflowY; box.style.overflowY = 'hidden';
   return () => { box.style.overflowY = was; };
 }
-document.addEventListener('touchstart', (e) => { tap?.free?.(); const t = e.target as HTMLInputElement, p = e.touches[0]; tap = t.matches?.(NUMBER) && !t.disabled && e.touches.length === 1 ? { el: t, x: p.clientX, y: p.clientY, at: e.timeStamp, moved: false } : null; }, { passive: true });
+document.addEventListener('touchstart', (e) => { tap?.free?.(); const t = e.target as HTMLInputElement, p = e.touches[0]; tap = t.matches?.(NUMBER) && e.touches.length === 1 ? { el: t, x: p.clientX, y: p.clientY, at: e.timeStamp, moved: false } : null; }, { passive: true });
 document.addEventListener('touchmove', (e) => {
   if (!tap) return;
   const p = e.touches[0], dx = Math.abs(p.clientX - tap.x), dy = Math.abs(p.clientY - tap.y);

@@ -55,9 +55,11 @@ function describeProjector(p: Projector) {
 const describeSurface = (s: Surface) => ({ id: s.id, name: s.name, kind: s.kind, on: s.visible, position: up(s.position), rotation: rotToUp(s.rotation).map((r) => r3(deg(r))),
   size: s.params, scale: s.scale, gain: gainOf(s), screen_fabric: s.kind === 'screen' ? fabricOf(s)?.name : undefined, model_file: s.model ? project().assets[s.model.assetId]?.fileName : undefined, group_id: s.parentId });
 
+const mayChange = (id: string) => { if (isLocked(project(), id)) throw new Error(`${id} is locked in the app: ask the person to unlock it first`); };
 // Projector edits in the order the inspector applies them: model / lens, then position and aim, then lens values (kept in range).
 function editProjector(id: string, a: Args, label: string, amend = false) {
   if (!project().projectors.some((x) => x.id === id)) throw new Error(`no projector ${id}`);
+  mayChange(id);
   const model = a.model_id != null ? findModel(a.model_id) : undefined;
   if (a.model_id != null && !model) throw new Error(`no library model ${a.model_id}: use search_library`);
   let clamped: string[] = [];
@@ -91,6 +93,7 @@ function editProjector(id: string, a: Args, label: string, amend = false) {
 const SIZE: Record<string, string> = { width: 'width', height: 'height', depth: 'depth', radius: 'radius', angle_deg: 'angleDeg' };
 function editSurface(id: string, a: Args, label: string, amend = false) {
   if (!project().surfaces.some((x) => x.id === id)) throw new Error(`no surface ${id}`);
+  mayChange(id);
   commit(label, (d) => {
     const s = d.surfaces.find((y) => y.id === id)!;
     if (a.name != null) s.name = String(a.name);

@@ -190,7 +190,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] After a drag, type a number and Enter: it moves or turns exactly that far, in the direction you dragged (a positive number). Click an arrow or ring without dragging: a box opens there to type into; a negative number goes the other way.
 - [ ] Select a projector: width, height and throw-ratio labels are half the old size.
 - [ ] Right-click in the view: round action buttons around the cursor (Lock / Unlock, Frame, Duplicate, Delete, More…; on a projector also View from projector, Lock aim, Aim point…). On empty space: Lock all / Unlock all.
-- [ ] A locked item can't be moved, re-aimed or deleted in the view; a lock icon in the Scene list unlocks it.
+- [x] A locked item can't be moved, turned, scaled, edited (typed numbers too), re-aimed or deleted. A click finds it in the Scene list, with a border but no colour over it; the lock icon there, or **Unlock** at the top of the inspector, unlocks it.
 - [ ] Click a projector's "+": the same ring opens, with the aim lock in it.
 - [ ] The tool strip and the bottom bar are 1.25x bigger.
 
