@@ -85,6 +85,7 @@ export const bump = () => { libVersion.value++; };
 const throwText = (l: LensSpec) => (l.throwMin === l.throwMax ? `${l.throwMin}` : `${l.throwMin}–${l.throwMax}`);
 
 function ProjectorList({ q = '', mine }: { q?: string; mine?: boolean }) {
+  libVersion.value; // read here too: with the same props, a parent's redraw does not reach this list
   const [brand, setBrand] = useState('');
   const found = searchModels(q, { brand: brand || undefined }).filter((m) => !mine || m.custom), list = found.filter((m) => !missingFor(m)), more = missingBrands(found);
   return <>
