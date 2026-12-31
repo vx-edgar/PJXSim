@@ -14,7 +14,7 @@ test('a selected surface is amber in Coverage; a map keeps the colours of its le
   const look = () => page.evaluate(() => { const { app } = (window as any).__pjx, c = app.vp.renderer.domElement as HTMLCanvasElement; app.vp.render?.();
     const d = document.createElement('canvas'); d.width = c.width; d.height = c.height; const g = d.getContext('2d')!; g.drawImage(c, 0, 0); const p = g.getImageData(0, 0, c.width, c.height).data; let amber = 0;
     for (let i = 0; i < p.length; i += 4) if (Math.abs(p[i] - 198) + Math.abs(p[i + 1] - 139) + Math.abs(p[i + 2] - 31) < 30) amber++; return amber; });
-  const on = await look(); await page.evaluate(() => (window as any).__pjx.app.actions.select([])); await expect.poll(async () => on - await look()).toBeGreaterThan(500);
+  const on = await look(); await page.evaluate(() => (window as any).__pjx.app.actions.select([])); await expect.poll(async () => on - await look()).toBeGreaterThan(200);
 });
 
 test('an empty project offers the first step on the stage and shows its totals', async ({ page }) => {

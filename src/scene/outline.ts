@@ -24,7 +24,7 @@ export function createOutline(layer: number, colour: number, tint: number, stren
         vec2 here = texture2D(uShape, (gl_FragCoord.xy - uView.xy) / uView.zw).rg; float inside = here.r, line = 0.0, halo = 0.0; vec2 to = vec2(0.0);
         for (int i = 0; i < 8; i++) {
           float a = float(i) * 0.7853982; vec2 d = vec2(cos(a), sin(a));
-          float s = at(d * 1.5); line = max(line, s); to += d * s; halo = max(halo, at(d * 2.4));
+          float s = at(d * 1.0); line = max(line, s); to += d * s; halo = max(halo, at(d * 2.0));
         }
         // dashes run along x or y, whichever the edge follows more, so a line at any angle keeps its gaps
         float along = (abs(to.x) > abs(to.y) ? gl_FragCoord.y : gl_FragCoord.x) / uPx, on = uDash ? step(mod(along, 14.0), 8.0) : 1.0;
