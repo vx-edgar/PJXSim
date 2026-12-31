@@ -532,3 +532,62 @@ test('several items move by the same distance, each once, with what hangs from t
   close(p.measurements[0].a, [7, 2, 3]); close(p.measurements[0].b, [10, 2, 3]);
   expect(hung.aimLock).toEqual([1, 0, 5]); // stays on its spot in the room, as when the truss is moved alone
 });
+
+// ---- groups and components inside each other ----
+const box = (id: string, parentId: string, x: number) => createSurface('box', { id, parentId, position: [x, 0, 0] });
+const inst = (id: string, componentId: string, x: number, f = {}) => ({ id, name: id, componentId, position: [x, 0, 0] as Vec3, rotation: [0, 0, 0] as Vec3, visible: true, ...f });
+const xs = (p: ReturnType<typeof emptyProject>) => resolveScene({ ...p }).surfaces.filter((s) => s.visible).map((s) => Math.round(s.position[0] * 1e6) / 1e6).sort((a, b) => a - b);
+// Booth (at 0, copy at 100) holds a Lamp component (parts at 1) and a second Lamp 10 further on.
+const nested = () => {
+  const p = emptyProject();
+  p.nodes.push(node({ id: 'booth', type: 'group', component: true }), node({ id: 'lamp', type: 'group', component: true, parentId: 'booth' }));
+  p.surfaces.push(box('bulb', 'lamp', 1));
+  p.instances.push(inst('lamp2', 'lamp', 10, { parentId: 'booth' }), inst('booth2', 'booth', 100));
+  return p;
+};
+
+test('a component inside a component shows in every copy, also when its parts are held elsewhere', async () => {
+  const { makeMaster } = await import('../src/model/scene');
+  const p = nested();
+  expect(xs(p)).toEqual([1, 11, 101, 111]);
+  p.instances.push(inst('loose', 'lamp', 50));
+  makeMaster(p, 'loose'); // edited there: the parts move out of the booth, and nothing on the stage changes
+  expect(xs(p)).toEqual([1, 11, 51, 101, 111]);
+  p.effectors.push(eff({ id: 'row', effect: 'line', count: 2, step: [0, 0, 5], sourceIds: ['booth'] }));
+  expect(xs(p)).toHaveLength(7); // the booth's row repeats both lamps
+  p.instances.find((i) => i.id === 'lamp2')!.visible = false;
+  p.effectors = [];
+  expect(xs(p)).toEqual([1, 51, 101]); // hidden inside: hidden in every copy
+});
+
+test('scaling a component scales the copies of others inside it', async () => {
+  const { setCopyScale } = await import('../src/model/scene');
+  const p = nested();
+  setCopyScale(p, 'booth', [2, 2, 2]);
+  expect(xs(p)).toEqual([2, 22, 101, 111]);
+  setCopyScale(p, 'booth', [1, 1, 1]);
+  expect(xs(p)).toEqual([1, 11, 101, 111]);
+  expect(p.nodes[1].scale).toBeUndefined();
+});
+
+test('make unique and explode keep the groups and linked components inside', async () => {
+  const { makeUnique, explodeCopy, copiesOf } = await import('../src/model/scene');
+  const p = nested();
+  p.nodes.push(node({ id: 'shelf', name: 'Shelf', type: 'group', parentId: 'booth' })); p.surfaces.push(box('book', 'shelf', 3));
+  const all = xs(p), u = makeUnique(p, 'booth2', nid)!;
+  expect(xs(p)).toEqual(all);
+  expect(p.nodes.filter((n) => n.name === 'Shelf')).toHaveLength(2);
+  expect(copiesOf(p, 'lamp')).toHaveLength(4);
+  const loose = explodeCopy(p, u, nid);
+  expect(xs(p)).toEqual(all);
+  expect(loose).toHaveLength(3); // the shelf and two lamps, not their parts
+});
+
+test('a component never goes inside itself, however deep', async () => {
+  const { nestsInItself } = await import('../src/model/scene');
+  const p = nested();
+  expect(nestsInItself(p, ['booth2'], 'lamp')).toBe(true); // the booth holds lamps
+  expect(nestsInItself(p, ['lamp2'], 'booth')).toBe(false);
+  p.instances.push(inst('bad', 'booth', 7, { parentId: 'lamp' })); // a file that has it anyway still opens
+  expect(resolveScene({ ...p }).surfaces.length).toBeLessThan(50);
+});

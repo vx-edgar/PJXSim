@@ -58,6 +58,7 @@ test('Modern on a Mac: chosen in Settings, everything works from its menus, and 
   await page.keyboard.press('ArrowDown'); await expect(page.getByRole('menuitemradio', { name: '3D', exact: true })).toBeFocused();
   await page.keyboard.press('Escape'); expect(await at()).toEqual(before);
   await expect(page.locator('.inspector [data-section=Lens]')).toBeVisible();
+  for (const name of ['Throw ratio', 'Shift horizontal', 'Shift vertical']) { const row = page.locator('.inspector [data-section=Lens] .slider').filter({ hasText: name }); await expect(row.getByRole('slider')).toBeVisible(); await expect(row.locator('output')).toBeVisible(); }
 
   const lists = await listsOpen(page);
   for (const name of ['Layout: One view', 'Through lens', 'From seat', 'Saved views', 'Options and zones']) expect(lists).toContain(name);
@@ -74,8 +75,8 @@ test('Modern on a Mac: chosen in Settings, everything works from its menus, and 
   await pill.getByRole('button', { name: 'Solo' }).click(); await expect(pill.getByRole('button', { name: 'Solo' })).toHaveAttribute('aria-pressed', 'true'); await pill.getByRole('button', { name: 'Solo' }).click();
   await pill.getByRole('button', { name: 'Line' }).click(); await expect(page.getByRole('dialog', { name: 'Array spread' })).toBeVisible(); await page.getByRole('button', { name: 'Cancel' }).click();
   await act(page, 'a.actions.select([p.projectors[0].id, p.surfaces[0].id])'); await expect(names).toHaveText(['Group', 'Anchor', 'Component', ...COPY]);
-  await pill.getByRole('button', { name: 'Group' }).click(); await expect(names).toHaveText(['Ungroup', 'Component', ...COPY]);
-  await pill.getByRole('button', { name: 'Component' }).click(); await expect(names).toHaveText(['Place a copy', 'Explode', ...COPY]); expect(await missing(page)).toEqual([]);
+  await pill.getByRole('button', { name: 'Group' }).click(); await expect(names).toHaveText(['Edit group', 'Ungroup', 'Component', ...COPY]);
+  await pill.getByRole('button', { name: 'Component' }).click(); await expect(names).toHaveText(['Edit component', 'Place a copy', 'Explode', ...COPY]); expect(await missing(page)).toEqual([]);
   await pill.getByRole('button', { name: 'Place a copy' }).click(); await expect(names.filter({ hasText: 'Make unique' })).toBeVisible();
   await act(page, "a.store.undo(); a.store.undo(); a.store.undo(); a.actions.select([a.store.project.value.projectors[0].id]); a.actions.addEffector('line', 'x', 'start')"); await expect(names).toHaveText(['Bake', ...COPY]); expect(await missing(page)).toEqual([]);
   await act(page, 'a.store.undo()');

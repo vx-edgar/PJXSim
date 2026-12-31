@@ -153,6 +153,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 |---|---|
 | [Group](21-groups-and-anchors.md#group) | Moving or turning several items as one |
 | [Edit inside a group](21-groups-and-anchors.md#edit-inside-a-group) | Changing one item of a group, or one part of an imported model, without taking the group apart |
+| [Groups inside groups](21-groups-and-anchors.md#groups-inside-groups) | Building big things from small ones, such as shelves in a booth in a hall, as in SketchUp |
 | [Anchor](21-groups-and-anchors.md#anchor) | A point that carries its members while each one can still be clicked and changed on its own |
 | [Add into an anchor](21-groups-and-anchors.md#add-into-an-anchor) | Building a rig around a known point, with positions that count from there |
 | [Make a component](22-components.md#make-a-component) | The same rig in many places |

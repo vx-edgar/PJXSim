@@ -18,10 +18,10 @@ import { cameraAspect, cameraLens } from '../model/camera';
 import { cameraFigures } from '../ui/camera-figures';
 import { toUp } from '../core/axes';
 import { GOOD_FIRST_CSS, SHARP, SHARP_CSS } from '../model/focus';
-import { bandShares, fitRange, sharpSpan, stretchShares, type SurfaceStats } from '../analysis/stats';
+import { bandShares, stepShares, fitRange, sharpSpan, stretchShares, type SurfaceStats } from '../analysis/stats';
 import { histogramSvg } from '../analysis/histogram';
 import { lookCss } from '../analysis/looks';
-import { bandCss, rampBand } from '../analysis/shader';
+import { bandCss, overCss, rampBand } from '../analysis/shader';
 import { add, scale, sub } from '../core/vec';
 import { projectorFacts } from './facts';
 import { imageOutside } from '../model/frustum';
@@ -109,17 +109,19 @@ ${r ? `<p><b>${r.good.toFixed(0)} %</b> of the lit surface is ${100 * SHARP} % s
   const unit = pix ? s.pixelUnit : s.brightnessUnit;
   const value = (x: { lux: number; pix: number }) => valueOf(s, mode, x);
   const [lo, hi] = (!con && s.autoRange !== false && fit && fitRange(fit.lit.map((x) => ({ v: value(x), area: x.area })))) || (con ? rangeFor(s, mode) : s.ranges[mode]);
-  const shares = stats ? bandShares(stats.lit.map((x) => ({ v: value(x), area: x.area })), lo, hi, steps) : new Array(steps).fill(0);
+  const values = stats?.lit.map((x) => ({ v: value(x), area: x.area })) ?? [], { shares, over } = con ? { shares: bandShares(values, lo, hi, steps), over: 0 } : stepShares(values, lo, hi, steps);
   const lab = (v: number) => con ? `${+v.toFixed(1)}:1` : (Math.abs(hi - lo) >= 20 ? Math.round(v).toLocaleString() : (+v.toFixed(2)).toString());
   const edge = (i: number) => lo + ((hi - lo) * i) / steps;
-  const top = Math.max(1, ...shares);
-  const rows = Array.from({ length: steps }, (_, i) => steps - 1 - i).map((i) => {
-    const r = i === steps - 1 ? `≥ ${lab(edge(i))}` : i === 0 ? `< ${lab(edge(1))}` : `${lab(edge(i))} – ${lab(edge(i + 1))}`;
-    const c = bandCss(i, steps);
-    return `<tr><td><i class="sq" style="background:${c}"></i></td><td class="n b">${r}</td><td class="barc"><span class="bar" style="width:${(100 * shares[i]) / top}%;background:${c}"></span></td><td class="n">${shares[i].toFixed(0)} %</td></tr>`;
+  const top = Math.max(1, over, ...shares);
+  const row = (css: string, r: string, share: number) => `<tr><td><i class="sq" style="background:${css}"></i></td><td class="n b">${r}</td><td class="barc"><span class="bar" style="width:${(100 * share) / top}%;background:${css}"></span></td><td class="n">${share.toFixed(0)} %</td></tr>`;
+  const above = con ? '' : row(overCss(), `&gt; ${lab(hi)}`, over); // dotted in the pictures
+  const rows = above + Array.from({ length: steps }, (_, i) => steps - 1 - i).map((i) => {
+    const r = i === steps - 1 && con ? `≥ ${lab(edge(i))}` : i === 0 ? `< ${lab(edge(1))}` : `${lab(edge(i))} – ${lab(edge(i + 1))}`;
+    return row(bandCss(i, steps), r, shares[i]);
   }).join('');
-  const curve = stats?.lit.length ? `<div class="hist">${histogramSvg(stats.lit.map((x) => ({ v: value(x), area: x.area })), lo, hi, ink)}</div>` : '';
+  const curve = stats?.lit.length ? `<div class="hist">${histogramSvg(values, lo, hi, ink)}</div>` : '';
   if (pix) return `${smooth(`${s.pixelUnit === 'mm' ? 'Pixel size' : 'Pixel density'} · ${unit}`, rampBand(), [lab(lo), lab((lo + hi) / 2), `${lab(hi)} ${unit}`], curve)}
+<table class="scale">${above}</table>
 <p class="note">Curve: how much of the lit surface has each value. ${s.pixelUnit === 'mm' ? 'Smaller' : 'Higher'} is sharper.</p>`;
   const hist = curve && `${curve}<div class="hist-ticks"><span>${lab(lo)}</span><span>${lab((lo + hi) / 2)}</span><span>${lab(hi)}${con ? '' : ` ${unit}`}</span></div><p class="note">Histogram: share of the lit surface at each value.</p>`;
   return `${hist}<table class="scale"><caption>${con ? `Contrast in ${s.ambient ?? 0} lx ambient` : `Brightness · ${unit}`} · estimate</caption>${rows}</table>
@@ -130,7 +132,7 @@ ${r ? `<p><b>${r.good.toFixed(0)} %</b> of the lit surface is ${100 * SHARP} % s
 export function legendRow(p: Project, mode: AnalysisMode, unit: ShotUnit = mode === 'pixels' ? p.settings.pixelUnit : p.settings.brightnessUnit) {
   const row = (name: string, ...keys: string[]) => `<span class="key"><b>${name}</b>${keys.join('')}</span>`, k = (css: string, words: string) => `<span><i style="background:${css}"></i>${words}</span>`;
   if (mode === 'overlap') return row('Overlap', k('#3ccf6e', '1 projector'), k('#f2d43a', '2'), k('#e8452c', '3 or more'));
-  const smooth = (name: string, from: string, css: string, to: string) => row(name, `<span>${from}<i class="scale" style="background:${css}"></i>${to}</span>`);
+  const smooth = (name: string, from: string, css: string, to: string, above = '') => row(name, `<span>${from}<i class="scale" style="background:${css}"></i>${to}</span>`, above);
   if (mode === 'acuity') return smooth(MODE_NAME.acuity, 'pixels can’t be seen', GOOD_FIRST_CSS, 'visible');
   if (mode === 'pixels' && unit === 'stretch') return smooth('Pixel stretch', '1', GOOD_FIRST_CSS, '2 or more');
   if (mode === 'pixels' && unit === 'sharp') return smooth('Sharpness (estimate)', '0 %', SHARP_CSS, '100 %');
@@ -142,7 +144,7 @@ export function legendRow(p: Project, mode: AnalysisMode, unit: ShotUnit = mode 
   const con = mode === 'brightness' && unit === 'contrast', s = con ? inContrast(p).settings : { ...p.settings, ...(mode === 'pixels' ? { pixelUnit: unit as Settings['pixelUnit'] } : { brightnessUnit: unit as Settings['brightnessUnit'] }) };
   const [lo, hi] = rangeFor(s, mode as 'pixels' | 'brightness'), n = mode === 'pixels' ? 0 : s.steps ?? 8, v = (x: number) => (con ? `${+x.toFixed(1)}:1` : hi - lo >= 20 ? Math.round(x).toLocaleString() : `${+x.toFixed(2)}`);
   const bar = n ? `linear-gradient(90deg,${Array.from({ length: n }, (_, i) => `${bandCss(i, n)} ${(100 * i) / n}% ${(100 * (i + 1)) / n}%`).join(',')})` : rampBand();
-  return smooth(mode === 'pixels' ? (unit === 'mm' ? 'Pixel size' : 'Pixel density') : con ? 'Contrast (estimate)' : 'Brightness (estimate)', v(lo), bar, `${v(hi)}${con ? '' : ` ${unit}`}`);
+  return smooth(mode === 'pixels' ? (unit === 'mm' ? 'Pixel size' : 'Pixel density') : con ? 'Contrast (estimate)' : 'Brightness (estimate)', v(lo), bar, `${v(hi)}${con ? '' : ` ${unit}`}`, con ? '' : k(overCss(), 'above'));
 }
 
 // The 3D view's auto range is fitted by the legend only for the mode on screen: fit both here, so every snapshot's colours match the report's scales.

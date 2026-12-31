@@ -14,12 +14,14 @@ interface Look {
 }
 // The scale of Pixels (size, density) and Brightness, low to high, evenly spread: sRGB, blended in sRGB. Seven stops each, as the shaders take them.
 export type RampId = 'rainbow' | 'ember';
-export const RAMPS: Record<RampId, { name: string; hex: string[] }> = {
-  rainbow: { name: 'Rainbow', hex: ['#3a2fbf', '#1e7bff', '#00c8d7', '#2fc84a', '#f2e01c', '#ff8c00', '#e8202a'] }, // strong, clearly different hues so stepped bands read apart
-  ember: { name: 'Ember', hex: ['#4a1020', '#891928', '#bd302c', '#e8552b', '#f28a2f', '#fabf66', '#fff2cf'] }, // one warm family, always lighter with a higher value
+// dots: over the top colour, where a value is above the scale's maximum; they have to stand out from it.
+export const RAMPS: Record<RampId, { name: string; hex: string[]; dots: string }> = {
+  rainbow: { name: 'Rainbow', hex: ['#3a2fbf', '#1e7bff', '#00c8d7', '#2fc84a', '#f2e01c', '#ff8c00', '#e8202a'], dots: '#ffffff' }, // strong, clearly different hues so stepped bands read apart
+  ember: { name: 'Ember', hex: ['#4a1020', '#891928', '#bd302c', '#e8552b', '#f28a2f', '#fabf66', '#fff2cf'], dots: '#4a1020' }, // one warm family, always lighter with a higher value
 };
 export const RAMP_NAMES = Object.entries(RAMPS).map(([k, r]) => [k as RampId, r.name] as const);
 export const rampHex = (id: RampId) => (RAMPS[id] ?? RAMPS.rainbow).hex; // an id this version doesn't know: the default
+export const rampDots = (id: RampId) => (RAMPS[id] ?? RAMPS.rainbow).dots;
 export const rampBar = (id: RampId) => `linear-gradient(90deg, ${rampHex(id).join(', ')})`;
 const UP: [number, number] = [0, 1];
 export const LOOKS: Record<Exclude<LookId, 'projector'>, Look> = {
