@@ -689,6 +689,19 @@ body.section-drag, body.section-drag * { cursor: grabbing !important; user-selec
 .toolbar button .badge { margin-left: 5px; padding: 0 5px; border-radius: 8px; background: #ff3030; color: #fff; font-size: 11px; }
 
 /* Model search box with its live list */
+/* The lens list (LensSelect.tsx): name, bar on a common scale, throw ratio */
+.lens-select, .lens-select > select { cursor: pointer; } .lens-select > select { pointer-events: none; }
+.inspector .lens-list { position: fixed; inset: 0 auto auto 0; z-index: 50; margin: 0 !important; /* over the indent of a section */ display: grid; grid-template-columns: max-content minmax(110px, 230px) max-content; align-content: start; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow: hidden auto; overscroll-behavior: contain; padding: 0 0 4px; background: #1e1e1e; color: var(--text); border: 1px solid #3a3a3a; border-radius: 8px; box-shadow: 0 12px 34px rgba(0, 0, 0, .5); font-size: 12.5px; outline: none; }
+.lens-head, .lens-row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; height: 28px; padding: 0 14px; column-gap: 20px; }
+.lens-head { position: sticky; top: 0; z-index: 1; height: 30px; margin-bottom: 4px; background: inherit; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+.lens-row { cursor: pointer; } .lens-row.hi { background: rgba(255, 255, 255, .08); } .lens-row.on { background: var(--on-fill); } .lens-row.on.hi { background: linear-gradient(rgba(255, 255, 255, .06), rgba(255, 255, 255, .06)), var(--on-fill); }
+.lens-name { max-width: 290px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lens-throw { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; } .lens-row.on :is(.lens-name, .lens-name > .muted) { color: var(--on); } .lens-row:is(.on, .hi) .lens-throw { color: var(--text); }
+.lens-list .track { position: relative; align-self: stretch; } .lens-row:not(:last-child) > .track::before { content: ''; position: absolute; inset: calc(50% - .5px) 0 auto; height: 1px; background: var(--line); }
+.lens-list .track > i { position: absolute; font-style: normal; } .lens-head .track > i { top: 50%; translate: -50% -50%; }
+.lens-list .bar, .lens-list .dot { top: 50%; height: 6px; border-radius: 3px; translate: 0 -50%; background: #9a9a9a; } .lens-list .dot { width: 8px; height: 8px; border-radius: 50%; translate: -50% -50%; } .lens-row.hi :is(.bar, .dot) { background: var(--text); } .lens-row.on :is(.bar, .dot) { background: var(--on); }
+.lens-list .now { inset-block: 0; border-left: 1px dashed var(--on); opacity: .7; } .lens-row:last-child:not(:nth-child(1)) { margin-top: 4px; border-top: 1px solid var(--line); }
+.modern .inspector .lens-list { background: var(--menu); border-color: transparent; border-radius: var(--r-menu); box-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 10px 34px rgba(0, 0, 0, .5); }
+.touch .lens-list { font-size: 15px; } .touch .lens-row { height: 44px; } .touch .lens-head { font-size: 13px; }
 .combo { position: relative; }
 .combo-list { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 2px); max-height: 260px; overflow: auto; margin: 0; padding: 4px 0; list-style: none; background: #1e1e1e; border: 1px solid #3a3a3a; border-radius: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
 .combo-list li { display: flex; justify-content: space-between; gap: 8px; padding: 5px 10px; cursor: pointer; }

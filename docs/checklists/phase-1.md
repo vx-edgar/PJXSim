@@ -34,6 +34,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Click a model in the library. Expect a projector added in front of the view, with its first lens.
 - Open "Lenses" under a model and click a lens. Expect a projector with that lens.
 - Change a projector's lens in the inspector to one with a different zoom range. Expect the zoom kept inside the new lens, with an amber note if it had to change.
+- Click Lens in the inspector. Expect the shortest throw first, a bar (or a dot, without zoom) for the range of each lens, and a dashed line at the throw ratio now.
 - Type a throw ratio outside the lens range. Expect it set to the nearest limit with an amber note.
 - Move the zoom and shift sliders. Expect the beam to change live; one ⌘Z undoes the whole slide.
 - Select a projector, hold Alt (⌥) and click a surface. Expect the projector to aim there.
@@ -1005,7 +1006,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] iPad: it opens in Modern, the 3D view fills the screen. **Settings**, **Look**, **Window style**, **Classic** brings the old layout back, and it stays after a restart.
 - [ ] Select a projector and slide the lens ring: Zoom, Shift H, Shift V, Pan and Tilt follow your thumb. **Undo** takes the whole slide back.
 - [ ] Select nothing: the inspector and the move tools step aside. Select a projector, two items, a person: each brings its own buttons over the tools.
-- [ ] Drag on the stage: the bars fade until you lift your finger.
+- [ ] Orbit and pan on the stage: the bars and all panels fade, Scene and the inspector too, until you lift your finger. Drag a handle: the panels stay.
 - [ ] Scene, Layers, Assets: only the open tab shows its name.
 - [ ] Tap **Assets**, beside Scene and Layers, and add a projector or a surface from it.
 - [ ] Turn the iPad upright: the tools stand down the left edge, the list and the inspector share one column.
