@@ -1,7 +1,6 @@
 /* Settings › Window style › Modern (ui/Modern.tsx). Loaded with it, so nothing here touches Classic; every rule starts at .modern.
    Neutral greys only: the projectors' colours are the only colour, the accent stays for the current view, map and tool. */
 .modern { --hair: rgba(255, 255, 255, .09); --soft: rgba(255, 255, 255, .08); --muted: #a6a6a6; --off: #c4c4c4; font-size: 13px; }
-.modern > .overlay .home-frame { --muted: #8f8f8f; --off: #a0a2a8; font: 12.5px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; } /* Home keeps its look */
 .modern .small { font-size: 12px; }
 .modern:not(.win) .grab { display: none; } .modern .splitter:not(:hover, :active) { background: none; border: 0; }
 

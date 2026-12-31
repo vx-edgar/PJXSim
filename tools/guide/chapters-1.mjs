@@ -37,6 +37,9 @@ export default {
     await s.page.keyboard.press('Escape'); await s.page.locator('.continue').getByRole('button', { name: 'Open' }).click().catch(() => {}); await s.wait();
     await s.tool('Save').hover(); await s.wait(1200); const save = await s.box(s.tool('Save')); await s.shot('03-save-menu', { clip: ['.seg.file', '.hold-menu .menu-list'], pad: 10, mouse: [save.x + 8, save.y + 8] }); await s.page.mouse.move(800, 600); await s.wait();
     await (await s.file('Versions')).click(); await s.wait(); await s.shot('03-versions', { clip: DIALOG });
+    const m = await Shots.open(s.page.context().browser(), { width: 1376, height: 1032, touch: true, init: `localStorage.setItem('pjx:defaults', '{"padStyle":"modern"}')` }), home = () => m.run(({ pjx, app }) => app.flushAutosave().then(() => { pjx.overlay.value = 'start'; }));
+    for (const kind of ['Room', 'Curved screen', 'Building', 'Dome']) { await m.preset(kind); await m.run(({ commit }, name) => commit((d) => { d.name = name; }), kind === 'Dome' ? 'Planetarium dome' : kind); await m.wait(1500); await home(); await m.wait(); }
+    await m.open(here('town-hall.pjx')); await m.run(({ commit }) => commit((d) => { d.name = 'Old Town Hall'; })); await m.cam([-15, -23, 6.2], [1.2, -3, 3]); await home(); await m.wait(1500); await m.shot('03-home-modern'); await m.page.close();
   },
   '04': async () => {
     let s = await town(bars);

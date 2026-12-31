@@ -29,6 +29,14 @@ The **Home** button in the tool strip brings it back at any time. It keeps your 
 
 In the desktop app Home is a window of its own, and the main window is hidden while it is open. Closing Home without picking a project quits the app at start-up; later it brings the main window back.
 
+### Home in the Modern look
+
+With [Window style](28-settings.md#window-style) on **Modern**, which is how the iPad starts, Home has the same parts in the same places. The picture of your latest project fills the top of the window, with **Rename**, **Duplicate** and **Open** on it, and your other projects have the lower half. Press **…** on a project to rename it, duplicate it or take it off the list. On an iPad Home fills the screen.
+
+![Home in the Modern look on an iPad](img/03-home-modern.jpg)
+
+The big picture is taken the next time you change a project; until then Home shows the small one.
+
 ## Start from a preset
 
 **What it is for:** a finished first layout in seconds, with projectors placed and blended for you.
@@ -125,7 +133,7 @@ It saves only when there are changes, and never asks anything. If the file was c
 
 **How to use it**
 
-1. On Home, press the copy button on the big card (2 in the picture of Home). For another project, point at it under **Recent** and press its copy button, also in the [shared folder](34-shared-folder.md#duplicate-a-shared-project).
+1. On Home, press the copy button on the big card (2 in the picture of Home). For another project, point at it under **Recent** and press its copy button (in Modern: **…**, then **Duplicate**), also in the [shared folder](34-shared-folder.md#duplicate-a-shared-project).
 2. Open the copy, named "… copy", and change it freely.
 
 Undo steps and earlier versions stay with the original. To compare layouts inside one project, use [design options](24-layers-and-options.md#design-options) instead.
@@ -136,7 +144,7 @@ Undo steps and earlier versions stay with the original. To compare layouts insid
 
 **How to use it**
 
-1. On Home, press the pencil on the big card. For another project, point at it, as a thumbnail or in the list, and press its pencil (on an iPad it is always there).
+1. On Home, press the pencil on the big card. For another project, point at it, as a thumbnail or in the list, and press its pencil (on an iPad it is always there; in Modern: **…**, then **Rename**).
 2. Type the name and press **Enter**, or click elsewhere. **Escape** keeps the old one.
 
 ![A project being renamed on Home](img/03-rename.jpg)

@@ -1123,3 +1123,10 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 ## Dimension size in Settings (31 December)
 
 - [ ] **Settings › Look › Dimensions**: set **Text size** to 20. Every dimension without a size of its own gets bigger at once, and stays so after a restart.
+
+## Home in the Modern look (31 December)
+
+- [ ] On the iPad, press **Home**: the picture of your latest project fills the top of the screen, and the others are below it. Turn the iPad: everything still fits.
+- [ ] The first time the big picture is a little soft; change something in that project, press **Home** again: it is sharp and as wide as the screen.
+- [ ] Press **…** on a project: **Rename**, **Duplicate** and **Remove from list** do what they say. Under **Shared folder** the last one is **Delete**, only on your own projects.
+- [ ] Desktop app, **Window style** on Modern: the same on the Mac and on the Windows PC. On Classic, Home is as it was.

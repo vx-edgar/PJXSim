@@ -90,11 +90,15 @@ let asked = false;
 const askToKeep = async () => { if (asked) return; asked = true; await navigator.storage?.persist?.().catch(() => false); };
 
 // The picture on Home, on its own: drawing it costs a full-quality frame, so it waits for a quiet moment.
-async function saveThumb(id: string, thumb: string) {
+// wide: the one for Home's big card in the Modern look (vp.widePicture), apart from the list, which is read and written whole.
+const wideKey = (id: string) => `wide:${id}`;
+export const wideOf = async (id: string) => (await get<string>(wideKey(id))) ?? '';
+async function saveThumb(id: string, thumb: string, wide = '') {
+  await (wide ? set(wideKey(id), wide) : del(wideKey(id))); // an old one would show another state than the list
   await set(RECENT, (await listRecent()).map((r) => (r.id === id ? { ...r, thumb } : r)));
 }
 
-export function startAutosave(store: Store, thumbnail?: () => string | undefined, onError: (msg: string) => void = () => {}) {
+export function startAutosave(store: Store, thumbnail?: () => string | undefined, onError: (msg: string) => void = () => {}, wide?: () => string) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let pending: { p: Project; label: string } | null = null, writing: { p: Project; label: string } | null = null;
   let queue = Promise.resolve();
@@ -102,9 +106,9 @@ export function startAutosave(store: Store, thumbnail?: () => string | undefined
   let pictureTimer: ReturnType<typeof setTimeout> | undefined, pictureOf: string | null = null; // project with edits its picture doesn't show yet
   const picture = () => {
     clearTimeout(pictureTimer);
-    const id = pictureOf, thumb = id && thumbnail?.();
+    const id = pictureOf, thumb = id && thumbnail?.(), big = thumb ? wide?.() : '';
     pictureOf = null;
-    if (id && thumb) queue = queue.then(() => saveThumb(id, thumb)).catch(() => {}); // the project itself is saved: a missing picture is no news
+    if (id && thumb) queue = queue.then(() => saveThumb(id, thumb, big)).catch(() => {}); // the project itself is saved: a missing picture is no news
   };
   const write = () => {
     clearTimeout(timer);
@@ -222,7 +226,7 @@ export async function duplicateRecent(id: string) {
   const copy: Project = { ...p, id: newId('prj'), name };
   await save(copy, 'Duplicate project');
   const thumb = recent.find((r) => r.id === id)?.thumb;
-  if (thumb) await saveThumb(copy.id, thumb);
+  if (thumb) await saveThumb(copy.id, thumb, await wideOf(id));
 }
 
 // A new name for a project that isn't open, written into its latest save: it keeps its place and date in the list. No undo step, as with any rename (store.rename).
@@ -250,6 +254,7 @@ export async function forgetRecent(id: string) {
   await Promise.all((await listHistory(id)).map((v) => del(verKey(id, v.at))));
   await del(`versions:${id}`);
   await del(`undo:${id}`);
+  await del(wideKey(id));
   await Promise.all([del(snapsKey(id)), ...((await get<SnapInfo[]>(snapsKey(id))) ?? []).map((x) => del(snapKey(id, x.id)))]);
   index.delete(id);
   await set(RECENT, (await listRecent()).filter((r) => r.id !== id));
