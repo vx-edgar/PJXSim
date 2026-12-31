@@ -868,7 +868,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 ## Go inside a group (30 December)
 
-- [ ] Open Brightness and click a surface: a blue line goes round it and its colours do not change.
+- [ ] Open Brightness and click a surface: an amber line goes round it and its colours do not change.
 - [ ] Double-click an imported model: a blue box and a bar with **Close group** show. Click a part: only that part is selected; Shift-click adds another.
 - [ ] Press **Esc** twice, or click outside the model: the model is one again.
 - [ ] Double-click a group in a group: each double-click goes one deeper, each **Esc** one back.
@@ -1052,3 +1052,12 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Press the arrow (**Select only**) and drag the Pencil over a few items, to the right: only what is all inside is selected, and the view stands still.
 - [ ] Drag to the left: the line is dashed and whatever it touches is selected. The same with a finger.
 - [ ] Two fingers still move and zoom the view. Press the arrow again: one finger turns the view as before.
+
+## White border under the mouse (31 December)
+
+- [ ] Press **V** and move the mouse over a surface, a projector and a person: each gets a white border before you click.
+- [ ] Lock one: its border is dashed, and a click does not select it.
+- [ ] Point at a group: the border goes round the whole group. Double-click it: now only the part under the mouse has the border.
+- [ ] The same inside an imported model with many parts: click, and exactly the part with the border is selected.
+- [ ] Click a part: it turns amber. Move the mouse to another part: that one has the white border.
+- [ ] Press **M**: no white border.

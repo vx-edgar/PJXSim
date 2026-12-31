@@ -94,6 +94,14 @@ async function shopFront(s) {
   await s.run(({ commit, A }, t) => { commit((d) => { d.surfaces = []; }); return A.importFiles([new File([t], 'shop-front.obj')]); }, out.join('\n')); await s.wait(1200);
   await s.page.getByRole('button', { name: 'Confirm size' }).click();
 }
+// Chapter 05: the part under the mouse inside an open model.
+export async function hoverShot(name = '05-hover', state = 'clicked') {
+  const s = await flat({ width: 1900, height: 860 }, { place: false }); await shopFront(s); await s.cam([4, -13, 5], [0, 0, 3.2]);
+  await s.run(({ A, P, commit }, state) => { A.select([]); if (state !== 'whole' && state !== 'locked') A.openComponent(P().nodes[0].id); if (state === 'locked') commit((d) => { d.nodes[0].locked = true; }); }, state);
+  await s.page.keyboard.press('v'); await s.wait(1500);
+  const q = await s.page.evaluate(() => { const { app } = window.__pjx, v = app.vp.scene.position.clone().set(1.2, 1.9, 0.2).project(app.vp.camera), r = app.vp.pad.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; });
+  await s.page.mouse.move(q.x, q.y); await s.wait(800); if (state === 'clicked') { await s.page.mouse.click(q.x, q.y); await s.wait(400); const r = await s.page.evaluate(() => { const { app } = window.__pjx, v = app.vp.scene.position.clone().set(-1.2, 1.9, 0.2).project(app.vp.camera), r = app.vp.pad.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; }); await s.page.mouse.move(r.x, r.y); await s.wait(600); } await s.shot(name, { clip: '.centre', mouse: null }); await s.page.close();
+}
 async function partsShot(inside) {
   const s = await flat({ width: 1900, height: 860 }, { place: false }); await shopFront(s);
   if (!inside) await s.page.getByLabel('What clicks select').selectOption('part'); await s.cam([4, -13, 5], [0, 0, 3.2]); await s.wait(2000);

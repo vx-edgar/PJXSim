@@ -8,7 +8,7 @@ import type { Viewport } from './viewport';
 import { duplicateAsk, toast, type Actions } from '../actions';
 import type { MeasureAnchor, Measurement, Projector, Surface, Vec3 } from '../model/types';
 import { moveSpeed } from '../core/view-prefs';
-import { toSample } from './sync';
+import { toSample, type HoverTarget } from './sync';
 import { snapValue, dragPlaneNormal } from './snap';
 import { nearestVertex, nearestOnSegments, nearestSegment, closestOnAxis, closestOnLine, boxSnapPoints, tapeEnd, atLength } from './measure-math';
 import { createGuideGizmo } from './gizmos';
@@ -21,7 +21,7 @@ import { caught, type Rect } from './marquee';
 import { rotToUp } from '../core/axes';
 import { collectClip, pasteClip, holdersOf, release } from '../model/clipboard';
 import { isStructure } from '../model/structures';
-import { moveNode, moveItems, pickTarget, isInside, effectorOfCopy, canOpen, isLocked, findPosed, canScale, scaleSurface, setPivotWorld, pivotWorld, originForPivot, matrixOf, onActiveLayer } from '../model/scene';
+import { moveNode, moveItems, pickTarget, isInside, effectorOfCopy, canOpen, groupAround, isLocked, findPosed, canScale, scaleSurface, setPivotWorld, pivotWorld, originForPivot, matrixOf, onActiveLayer } from '../model/scene';
 
 export type Tool = 'select' | 'move' | 'rotate' | 'scale' | 'pivot' | 'measure' | 'tape'; // pivot: move the anchor point, not the element
 import type { Posed } from '../model/scene';
@@ -90,15 +90,15 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     raycaster.far = Infinity;
     return raycaster;
   }
-  function pickId(e: PointerEvent | MouseEvent, anyLock = false) {
+  function pickId(e: { clientX: number; clientY: number }, anyLock = false) { return pickFrom(idsUnder(e), anyLock); }
+  function idsUnder(e: { clientX: number; clientY: number }) {
     ray(e).layers.enableAll();
-    return targetOf(raycaster.intersectObjects(vp.sync.pickables(), true).map((h) => vp.sync.idFor(h.object)).filter((x) => !!x) as string[], anyLock);
+    return raycaster.intersectObjects(vp.sync.pickables(), true).map((h) => vp.sync.idFor(h.object)).filter((x) => !!x) as string[];
   }
-  // What a click on these (nearest first) selects.
-  function targetOf(under: string[], anyLock = false) {
-    if (pickFilter.value !== 'all') return pickKind(store.project.value, under, pickFilter.value, store.open.value, anyLock);
+  function pickFrom(under: string[], anyLock = false, open = store.open.value) {
+    if (pickFilter.value !== 'all') return pickKind(store.project.value, under, pickFilter.value, open, anyLock);
     const id = under[0];
-    const t = id && pickTarget(store.project.value, id, store.open.value); // grouped elements pick their group (inside an open component, its parts)
+    const t = id && pickTarget(store.project.value, id, open); // grouped elements pick their group (inside an open component, its parts)
     return t && (anyLock || (!isLocked(store.project.value, t) && !isLocked(store.project.value, id!))) ? t : undefined; // locked items can't be clicked in the view
   }
   // Where the ray of the last pick meets a model of very many parts that is one item; nothing for any other item.
@@ -106,6 +106,31 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const of = store.project.value.surfaces.find((x) => x.id === id), hit = of?.model && !of.model.part && raycaster.intersectObject(vp.sync.objectFor(id)!, true)[0];
     return hit && (hit.object as THREE.Mesh).geometry.userData.parts ? hit : undefined;
   }
+  // What a click here would pick, found the way pointerdown does; or the locked thing that keeps it from picking.
+  function targetAt(e: { clientX: number; clientY: number }): HoverTarget | null {
+    const p = store.project.value, under = idsUnder(e), parts = pickFilter.value === 'part';
+    let open = store.open.value, id = pickFrom(under, false, open);
+    while (open && id && !parts && !selectMany.value && !isInside(p, id, open)) id = pickFrom(under, false, open = groupAround(p, findPosed(p, open)));
+    const locked = !id;
+    if (!id) { id = pickFrom(under, true, open); if (id && !isLocked(p, id)) id = under[0]; } // locked by itself in a group that isn't
+    if (!id) return null;
+    const hit = (parts || open) && joinedHit(id);
+    return { id, locked, inside: parts || !!open, ...(hit && { part: partAt(hit) }) };
+  }
+  // With the Select tool, what a click would pick lights up under the mouse (a finger has nothing to hover with).
+  let over: { clientX: number; clientY: number } | null = null, lit = '', due = 0;
+  function look() {
+    due = 0;
+    const t = over && tool.value === 'select' && !aimHover && !aimPop.value ? targetAt(over) : null;
+    const h = t && !t.locked && store.selection.value.includes(t.id) && !t.part ? null : t; // what is selected shows that already
+    const key = h ? JSON.stringify(h) : '';
+    if (key === lit) return;
+    lit = key; vp.sync.showHover(h); vp.touchUp();
+  }
+  const lookSoon = () => { due ||= requestAnimationFrame(look); }; // once a frame, however fast the mouse reports
+  dom.addEventListener('pointermove', (e) => { over = e.pointerType === 'touch' || e.buttons ? null : { clientX: e.clientX, clientY: e.clientY }; lookSoon(); });
+  dom.addEventListener('pointerleave', () => { over = null; lookSoon(); });
+  effect(() => { void store.project.value; void store.open.value; void store.selection.value; void tool.value; void pickFilter.value; void aimPop.value; if (lit) lit = 'again'; lookSoon(); }); // what is there may have changed under a still mouse
   // Model parts: a click picks the part under it; with `more` (Shift, Ctrl / Cmd, or a tap on an iPad) it adds that part or lets go of it. A model of very many parts is one item: the part is first taken out of it.
   function togglePart(e: PointerEvent, more = e.shiftKey || e.ctrlKey || e.metaKey || e.pointerType === 'touch') {
     const id = pickId(e), s = more ? store.selection.value : [];
@@ -464,7 +489,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const r: Rect = [X(Math.min(x0, x1)), Y(Math.max(y0, y1)), X(Math.max(x0, x1)), Y(Math.min(y0, y1))];
     const p = store.project.value, open = store.open.value, touching = x1 < x0, got = new Map<string, boolean>(); // a group: any of it touched, or all of it inside
     for (const root of vp.sync.pickables()) {
-      const at = vp.sync.idFor(root), id = at && (effectorOfCopy(at) ?? at), t = id && targetOf([id]);
+      const at = vp.sync.idFor(root), id = at && (effectorOfCopy(at) ?? at), t = id && pickFrom([id]);
       if (!t || got.get(t) === touching || (open && (t === open || !isInside(p, t, open)))) continue;
       if (pickFilter.value === 'part') { let joined = false; root.traverse((o: THREE.Object3D) => { joined ||= !!(o as THREE.Mesh).geometry?.userData.parts; }); if (joined) continue; } // one item: its parts come out of it one tap at a time
       const c = caught(root, vp.camera, r);

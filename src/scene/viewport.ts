@@ -141,6 +141,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   // onlyActive: nothing changed but the active pane's camera, so the other panes keep the picture they have
   let dirty = true, onlyActive = false, drawing = false, lastChange = 0;
   const invalidate = () => { if (drawing) return; dirty = true; onlyActive = false; lastChange = performance.now(); };
+  const touchUp = () => { if (!drawing) { dirty = true; onlyActive = false; } }; // one more picture as sharp as the last: nothing moved, so no light copies and no lower resolution
   const viewMoved = () => { if (drawing) return; if (!dirty) onlyActive = true; dirty = true; lastChange = performance.now(); };
   const sync = createSync(store, scene, renderer, onError);
   const scaleRefs = createScaleReference(scene, store, (ids) => {
@@ -556,7 +557,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }
 
   return {
-    scene, renderer, sync, view, setView, leaveSeat: () => setView(P.beforeSeat), turnSeat, showGrid, scaleRef, keepReach, invalidate, rest, currentView, orbitView, applyView, snapshot, warpShot, frame, frameAll, pad, layout, setLayout, activePane, paneViews, setPaneView, paneLooks, setPaneLook, paneRects: rects, screenshot, thumbnail, orbit, eye,
+    scene, renderer, sync, view, setView, leaveSeat: () => setView(P.beforeSeat), turnSeat, showGrid, scaleRef, keepReach, invalidate, touchUp, rest, currentView, orbitView, applyView, snapshot, warpShot, frame, frameAll, pad, layout, setLayout, activePane, paneViews, setPaneView, paneLooks, setPaneLook, paneRects: rects, screenshot, thumbnail, orbit, eye,
     get camera() { return camera; },
     get shotCamera() { return shotCamera; },
     halfTan,

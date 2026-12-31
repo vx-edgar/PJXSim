@@ -4,7 +4,7 @@ Pick what you want to work on, in the view or in the list.
 
 ## Select in the view
 
-**What it is for:** telling the app which item you want to change. Its settings then fill the inspector, and it is tinted blue. In the analysis maps it has a blue outline instead, so the colours of the map stay true.
+**What it is for:** telling the app which item you want to change. Its settings then fill the inspector, and it turns amber in the view. In the analysis maps only its border is amber, so the colours of the map stay true.
 
 **How to use it**
 
@@ -13,6 +13,21 @@ Pick what you want to work on, in the view or in the list.
 3. Press **Esc** to select nothing.
 
 A click on a member of a **group** picks the whole group, and a **double-click** goes [inside it](21-groups-and-anchors.md#edit-inside-a-group); a member of an **anchor** can be picked on its own. Locked items can only be picked in the Scene list.
+
+## See what a click will pick
+
+**What it is for:** being sure you are on the right item before you click, above all inside a group or a model with many parts.
+
+**How to use it**
+
+1. Choose the **Select** tool (**V**).
+2. Move the mouse over the stage, without clicking. What a click would pick gets a **white border**: a single item, or a whole group or model.
+3. A **dashed** border means the item is locked: a click does not pick it. Right-click it to unlock.
+4. Double-click a group or model to go [inside it](21-groups-and-anchors.md#edit-inside-a-group). Now each part gets the border on its own, and is a little lighter too.
+
+White is what you point at, **amber** is what you clicked. The iPad has no mouse pointer, so there is no border with a finger.
+
+![Inside an open model: the clicked part is amber, the one under the mouse has a white border](img/05-hover.jpg)
 
 ## Draw a marquee on an iPad
 

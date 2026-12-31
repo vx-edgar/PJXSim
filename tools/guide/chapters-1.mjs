@@ -82,6 +82,7 @@ export default {
     const cdp = await s.page.context().newCDPSession(s.page), pad = await s.page.locator('.view-pad').boundingBox(), stroke = async (type, fx, fy) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: fx == null ? [] : [{ x: pad.x + pad.width * fx, y: pad.y + pad.height * fy }] });
     await stroke('touchStart', 0.72, 0.66); await stroke('touchMove', 0.6, 0.5); await stroke('touchMove', 0.34, 0.24); await s.wait(600);
     await s.shot('05-marquee', { marks: [[s.page.getByRole('radio', { name: 'Select only' })]], mouse: null }); await stroke('touchEnd');
+    await (await import('./chapters-2.mjs')).hoverShot();
   },
   '06': async () => {
     let s = await flat(bars);

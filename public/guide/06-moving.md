@@ -30,7 +30,7 @@ The Move handles point the way each axis counts up: X red, Y green, Z blue. Whil
 
 With **several items** selected the handles stand in the middle of them and move them all by the same distance. Locked items stay where they are. Turning and scaling work on one item at a time; [group](21-groups-and-anchors.md) them to turn them together.
 
-The blue highlight goes away while you drag, so you see the item itself, and comes back when you let go. The same goes for Rotate and Scale. A dashed line shows where the item came from.
+The amber highlight goes away while you drag, so you see the item itself, and comes back when you let go. The same goes for Rotate and Scale. A dashed line shows where the item came from.
 
 ![The Move handles](img/06-move.jpg)
 
