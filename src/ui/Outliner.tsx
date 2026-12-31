@@ -12,7 +12,7 @@ import { signal } from '@preact/signals';
 import { rem } from '../core/view-prefs';
 import { AddPanel } from './AddPanel';
 import { contextMenu, eatClick, selectMany, toggled } from '../scene/interact';
-import { copied } from '../actions';
+import { copied, isDesktop } from '../actions';
 import { IconPaste, IconLock, IconUnlock, IconAimLock, IconAimUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, IconPerson, IconCamera, SurfaceGlyph, IconRuler, IconTape, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers, IconChevron, IconTree } from './icons';
 import { IconFilter } from './section-icons';
 import { formatDistance } from '../scene/measure-math';
@@ -60,7 +60,7 @@ export const leftTab = signal<LeftTab>('scene');
 const closedFolders = signal(new Set(stored<string[]>('pjx:sceneClosed', [])));
 
 export function Outliner() {
-  const tab = leftTab.value, assets = document.documentElement.classList.contains('touch') && defaults.value.padStyle === 'modern'; // Modern on the iPad
+  const tab = leftTab.value, assets = document.documentElement.classList.contains('touch') ? defaults.value.padStyle === 'modern' : isDesktop && defaults.value.windowStyle === 'modern' && /Mac/.test(navigator.platform); // Modern on the iPad and the Mac
   const T = ({ k, n, Icon }: { k: LeftTab; n: string; Icon: typeof IconPlus }) => <button role="tab" aria-label={n} aria-selected={tab === k} class={tab === k ? 'on' : ''} onClick={() => { leftTab.value = k; }}><Icon size={14} /><span>{n}</span></button>;
   return (
     <section class="panel outliner" aria-label="Scene">

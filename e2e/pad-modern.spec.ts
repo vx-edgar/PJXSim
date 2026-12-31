@@ -67,7 +67,7 @@ for (const [w, h] of [[1376, 1032], [1194, 834], [1032, 1376], [820, 1180], [744
   await page.addInitScript(() => localStorage.setItem('pjx:defaults', JSON.stringify({ padStyle: 'modern' })));
   await freshPreset(page); await modern(page); await expect(page.locator('.lens-ring')).toBeVisible();
   const hits = () => page.evaluate(() => {
-    const all = [...document.querySelectorAll('.mtools > *, .history, .lens-ring, .follow, .toolbar, .legend, .cube-stage, .cube-rail, .report-strip, .pane > .field, .pane-look, aside')].map((e) => [e.className, e.getBoundingClientRect()] as const).filter(([, r]) => r.width && r.height), out: string[] = [];
+    const all = [...document.querySelectorAll('.mtools > *, .history, .lens-ring, .pad-follow, .toolbar, .legend, .cube-stage, .cube-rail, .report-strip, .pane > .field, .pane-look, aside')].map((e) => [e.className, e.getBoundingClientRect()] as const).filter(([, r]) => r.width && r.height), out: string[] = [];
     all.forEach(([a, x], i) => { if (x.left < -1 || x.right > innerWidth + 1 || x.bottom > innerHeight + 1) out.push(`${a} outside`); all.slice(i + 1).forEach(([b, y]) => { if (Math.min(x.right, y.right) - Math.max(x.left, y.left) > 2 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 2) out.push(`${a} / ${b}`); }); });
     return out;
   });

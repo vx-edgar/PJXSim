@@ -59,6 +59,7 @@ On a Mac, use **⌘** for Ctrl and **⌥** for Alt.
 | Key | Action |
 |---|---|
 | F1 | User guide |
+| Ctrl/⌘ , | Settings |
 | Ctrl/⌘ S | Save project file |
 | Ctrl/⌘ ⇧ S | Save as a new file |
 | Alt/⌥ ↑, ↓ | Move the focused inspector section up or down |

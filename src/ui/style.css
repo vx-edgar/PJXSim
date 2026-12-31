@@ -149,6 +149,7 @@ select.field { padding-right: 4px; }
 .btn.solo-btn { height: 32px; padding: 0 13px; font-size: 14px; font-weight: 700; letter-spacing: .04em; }
 /* Solo stays white: it warns that the other projectors are dark (Edgar) */ .solo-btn.on { background: var(--lamp); color: var(--lamp-ink); border-color: var(--lamp); }
 .menu-list.context { position: fixed; top: auto; }
+.menu-list.insert { width: 312px; max-height: calc(100vh - 16px); overflow-y: auto; } .insert .add-panel { flex: none; overflow: visible; padding: 0 6px 6px; border: 0; } .insert .tile:not(.on) { background: var(--hover); } .menu-list.insert > * { flex: none; } /* new things, in a list that closes itself */
 .menu-item { display: flex; align-items: center; gap: 10px; text-align: left; height: 28px; padding: 0 9px; border: 0; border-radius: var(--r-s); background: transparent; cursor: pointer; white-space: nowrap; }
 .menu-item:hover:not(:disabled) { background: var(--hover); } .menu-item:disabled { opacity: .4; cursor: default; }
 .menu-empty { margin: 6px 9px; color: var(--muted); }

@@ -63,7 +63,7 @@ function Follow() {
   const { own, copies } = selectionCommands();
   if (!own.length && !copies.length) return null;
   const row = (list: typeof own) => list.map((c) => <button key={c.key} class={c.on ? 'on' : ''} data-help={c.help} aria-label={c.name} aria-pressed={c.on} onClick={() => { void c.run(); app.refreshHandles(); }}><c.icon size={20} />{c.name}</button>);
-  return <div class="follow" role="group" aria-label="For the selection" key={app.store.selection.value.join()}>{row(own)}{own.length > 0 && copies.length > 0 && <i class="line" />}{row(copies)}</div>;
+  return <div class="pad-follow" role="group" aria-label="For the selection" key={app.store.selection.value.join()}>{row(own)}{own.length > 0 && copies.length > 0 && <i class="line" />}{row(copies)}</div>;
 }
 
 // The inspector comes with a selection and goes with it. Closed by hand while something is selected, it stays closed until it is opened by hand.

@@ -23,7 +23,7 @@
 .modern .sw { flex: none; position: relative; width: 32px; height: 18px; margin-left: auto; border-radius: 9px; background: rgba(255, 255, 255, .2); } .modern kbd + .sw { margin-left: 0; }
 .modern .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: transform .12s; }
 .modern [aria-checked=true] > .sw { background: #cfcfcf; } .modern [aria-checked=true] > .sw::after { background: #1b1b1b; transform: translateX(14px); }
-.modern .menu-list.insert { width: 312px; } .modern .insert .add-panel { flex: none; overflow: visible; padding: 0 6px 6px; } .modern .insert .tile { background: var(--soft); } .modern .insert .tile:hover { background: rgba(255, 255, 255, .14); } .modern .insert .add-panel > h4 { padding-left: 2px; }
+.modern .insert .tile { background: var(--soft); } .modern .insert .tile:hover { background: rgba(255, 255, 255, .14); } .modern .insert .add-panel > h4 { padding-left: 2px; }
 
 /* ---------- shared: the bars */
 .modern .mtop { grid-area: top; position: relative; z-index: 9; display: flex; align-items: center; } .modern .notes { display: flex; align-items: center; gap: 6px; margin-left: auto; padding: 0 10px; }
@@ -41,7 +41,7 @@
 .modern .toolbar { position: absolute; z-index: 4; left: 50%; bottom: 12px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); justify-content: center; border: 0; padding: 4px; column-gap: 11px; background: none; font-size: inherit; border-radius: var(--r-bar); }
 .modern .toolbar.toolbar :is(.seg > button, .menu > button) { min-width: 34px; height: 32px; justify-content: center; padding: 0 9px; border-radius: var(--r-tool); font-size: inherit; } .modern .toolbar .hint.idle { display: none; } .modern .toolbar .hint { display: block; padding-right: 8px; }
 .modern .toolbar > .seg::before { left: -6px; top: 7px; bottom: 7px; }
-.modern .toolbar .seg[aria-label=Light] { display: none; } /* Blend, Shadows and Clearance: under Show */
+.modern:is(.win, .ipad) .toolbar .seg[aria-label=Light] { display: none; } /* Blend, Shadows and Clearance: under Show */
 .modern .centre-foot { position: relative; flex: none; } .modern .centre-foot:has(.report-strip) .toolbar { bottom: calc(100% + 12px); }
 .modern .viewport-wrap { --foot: 12px; } .modern .viewport-wrap > :is(.legend, .clearance-panel) { bottom: calc(var(--foot) + var(--strip)); } .modern .viewport-wrap > .import-check { bottom: calc(66px + var(--strip)); }
 .modern .viewport-wrap:has(> .pane) ~ .centre-foot:not(:has(.report-strip)) { height: 56px; } /* split view: the tools have a row of their own */
@@ -49,12 +49,13 @@
 .modern .legend { flex-direction: column; align-items: stretch; gap: 6px; min-width: 220px; padding: 10px 13px; border: 0; border-radius: var(--r-card); } .modern .legend.folded { min-width: 0; } .modern .legend:not(.scale) > .legend-fold { position: absolute; top: 5px; right: 6px; } .modern .legend.folded > .legend-fold { position: static; } .modern .legend .key i { width: 26px; height: 11px; }
 @container (max-width: 1060px) { .modern .viewport-wrap { --foot: 66px; } }
 @container (max-width: 1400px) { .modern .viewport-wrap:has(> .legend.scale), .modern.left-shut .viewport-wrap { --foot: 66px; } }
-.modern .centre:has(.toolbar [aria-label="Measure snapping"]) .viewport-wrap { --foot: 66px; }
+.modern .centre:has(.toolbar [aria-label="Measure snapping"]) .viewport-wrap { --foot: 66px; } .modern.mac:not(.ipad) .centre:has(.toolbar [aria-label="Measure snapping"]) .viewport-wrap { --foot: 100px; } /* two rows, with Light */
 .modern .toasts:not(.works) { bottom: 72px; } .modern .toast { border-radius: var(--r-card); }
 
 /* ---------- shared: the panels */
 .modern .panel { border: 0; } .modern aside { min-width: 0; }
-.modern:not(.ipad) .tabs [role=tab]:last-child { display: none; } /* new things are under Insert */
+.modern.win .tabs [role=tab]:last-child { display: none; } /* Windows: new things are under Insert */
+.modern.mac .add-panel .tile:not(.on) { background: var(--soft); } .modern.mac:not(.ipad) .add-panel input { background: var(--soft); border-color: transparent; border-radius: 9px; }
 .modern .left-foot { padding: 7px 10px; background: none; border-top: 1px solid var(--hair); }
 .modern .tree-head { padding: 12px 10px 4px; font-size: 11.5px; letter-spacing: 0; text-transform: none; }
 .modern .tree-head > :last-child { display: none; }
@@ -85,20 +86,37 @@
 
 /* ================= macOS ================= */
 .modern.mac { --r-c: 7px; --r-menu: 13px; --pad-menu: 6px; --h-item: 27px; --menu: #2e2e2e; --r-tool: 15px; --h-tool: 30px; --r-bar: 21px; --r-card: 14px; --r-field: 6px; --field: rgba(255, 255, 255, .08); --glass: rgba(43, 43, 43, .8);
-  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif; grid-template: "top top top" 30px "left centre right" 1fr / var(--left) 1fr var(--right); background: #1b1b1b;
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif; grid-template: "top top top" 30px "tools tools tools" 58px "left centre right" 1fr / var(--left) 1fr var(--right); background: #1b1b1b;
   --left: calc(var(--lw) + 8px); --right: calc(var(--rw) + 8px); }
 .modern.mac.left-shut { --left: 0px; } .modern.mac.right-shut { --right: 0px; }
 .modern.mac svg[viewBox="0 0 16 16"] { stroke-width: 1.4; }
 .modern.mac .mtop { background: #181818; padding: 0 6px; } .modern.mac .mb > button { height: 24px; } .modern.mac .mb:first-child > button { font-weight: 700; }
 /* glass on a layer of its own: a blur on the panel itself would hold the lists that open from it */
-.modern.mac :is(aside, .mtools .cap:not(.plain), .toolbar)::after { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none; background: var(--glass); -webkit-backdrop-filter: blur(30px) saturate(.35); backdrop-filter: blur(30px) saturate(.35); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), inset 0 1px 0 rgba(255, 255, 255, .08), 0 6px 24px rgba(0, 0, 0, .28); }
+.modern.mac :is(aside, .mtools .cap:not(.plain), .viewbar, .follow-pill, .toolbar)::after { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none; background: var(--glass); -webkit-backdrop-filter: blur(30px) saturate(.35); backdrop-filter: blur(30px) saturate(.35); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), inset 0 1px 0 rgba(255, 255, 255, .08), 0 6px 24px rgba(0, 0, 0, .28); }
 .modern.mac aside { position: relative; z-index: 4; border: 0; background: none; border-radius: 16px; margin: 8px 0; } .modern.mac aside.left { margin-left: 8px; } .modern.mac aside.right { margin-right: 8px; }
-.modern.mac .mtools { grid-area: centre; align-self: start; position: relative; gap: 8px; height: 60px; padding: 0 10px; } .modern.mac .mtools .cap { position: relative; z-index: 0; flex: none; display: flex; align-items: center; gap: 1px; height: 38px; padding: 0 4px; border-radius: 19px; } .modern.mac .mtools .cap:has([aria-expanded=true]) { z-index: 1; } .modern.mac .mtools .cap.plain { padding: 0; }
-.modern.mac .mtools .msegs svg, .modern.mac .mtools .cap .menu:not(:first-child) .word { display: none; } .modern.mac .mode-pick .word { display: inline; } .modern.mac .mtools .cap .views, .modern.mac .mtools .cap > .menu:first-child > .btn > svg:first-child:not(:only-child) { display: none; } .modern.mac .mtools .cap .menu-list.views { display: flex; } .modern.mac .mtools .cap .menu:not(:first-child) > .btn > svg:last-child { display: none; }
-.modern.mac .mtitle { flex: 0 1 auto; display: grid; grid-template-columns: auto auto; justify-items: start; line-height: 1.15; } .modern.mac .mtitle .unsaved-dot { grid-row: 1; grid-column: 2; margin-left: 4px; } .modern.mac .mtitle .project-name { grid-row: 1; grid-column: 1; max-width: 190px; font-size: 14px; font-weight: 700; padding: 0 5px; height: 20px; } .modern.mac .mtitle > :is(.menu, .layer-rename) { grid-row: 2; grid-column: 1 / 3; } .modern.mac .mtitle .menu > .btn { height: 18px; padding: 0 5px; font-size: 11.5px; }
-.modern.mac .centre { padding-top: 60px; } .modern.mac .viewport-wrap { margin-bottom: 0; }
-.modern.mac.wide .viewport { inset: -60px calc(-1 * var(--right)) 0 calc(-1 * var(--left)); }
-.modern.mac.wide .viewcube { top: 4px; }
+/* the iPad: round groups of tools over the stage (more in pad.css) */
+.modern.ipad .mtools { grid-area: centre; align-self: start; position: relative; gap: 8px; height: 60px; padding: 0 10px; } .modern.ipad .mtools .cap { position: relative; z-index: 0; flex: none; display: flex; align-items: center; gap: 1px; height: 38px; padding: 0 4px; border-radius: 19px; } .modern.ipad .mtools .cap:has([aria-expanded=true]) { z-index: 1; } .modern.ipad .mtools .cap.plain { padding: 0; }
+.modern.ipad .mtools .msegs svg, .modern.ipad .mtools .cap .menu:not(:first-child) .word { display: none; } .modern.ipad .mode-pick .word { display: inline; } .modern.ipad .mtools .cap .views, .modern.ipad .mtools .cap > .menu:first-child > .btn > svg:first-child:not(:only-child) { display: none; } .modern.ipad .mtools .cap .menu-list.views { display: flex; } .modern.ipad .mtools .cap .menu:not(:first-child) > .btn > svg:last-child { display: none; }
+.modern.ipad .mtitle .menu > .btn { height: 18px; padding: 0 5px; font-size: 11.5px; }
+/* the tool bar of a Mac app: a picture with its name under it */
+.modern.mac:not(.ipad) .mtools { grid-area: tools; gap: 2px; padding: 0 8px; background: #262626; border-bottom: 1px solid #111; } .modern.mac:not(.ipad) .mtools .line { flex: none; width: 1px; height: 30px; margin: 0 6px; background: var(--hair); }
+.modern.mac:not(.ipad) .mtools :is(.btn:not(.panel-btn), .msegs button) { position: relative; flex-direction: column; justify-content: center; gap: 4px; height: 48px; min-width: 50px; padding: 0 6px; border-radius: 9px; font-size: 11px; line-height: 1; } .modern.mac:not(.ipad) .mtools :is(.btn, .msegs button) > svg:first-child { width: 19px; height: 19px; } .modern.mac:not(.ipad) .mtools .btn .saving { width: 19px; height: 19px; }
+.modern.mac:not(.ipad) .mtools > .menu > .btn > svg:last-child { position: absolute; right: 3px; top: 12px; width: 9px; height: 9px; } .modern.mac:not(.ipad) .mtools .mode-pick .btn { flex-direction: row; font-size: 13px; } .modern.mac:not(.ipad) .mtools .mode-pick .btn > svg { width: 11px; height: 11px; } /* a narrow window: the maps as a list */
+.modern.mac .mtitle { flex: 0 1 auto; display: grid; grid-template-columns: auto auto; justify-items: start; line-height: 1.15; } .modern.mac .mtitle .unsaved-dot { grid-row: 1; grid-column: 2; margin-left: 4px; } .modern.mac .mtitle .project-name { grid-row: 1; grid-column: 1; max-width: 190px; font-size: 14px; font-weight: 700; padding: 0 5px; height: 20px; } .modern.mac .mtitle > :is(.menu, .layer-rename) { grid-row: 2; grid-column: 1 / 3; } .modern.mac:not(.ipad) .mtools .mtitle .menu > .btn { flex-direction: row; min-width: 0; height: 18px; padding: 0 5px; font-size: 11.5px; } .modern.mac:not(.ipad) .mtools .mtitle .btn > svg { position: static; width: 10px; height: 10px; }
+/* the view bar: what is shown and from where, over the stage. The five maps are in the tool bar. */
+.modern.mac .centre { padding-top: 54px; } .modern.mac .viewport-wrap { margin-bottom: 0; } .modern .viewbar :is(.modes, .mode-list) { display: none; }
+.modern.mac .viewbar { position: absolute; z-index: 6; top: 8px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 16px); flex-wrap: nowrap; padding: 4px; column-gap: 11px; border: 0; border-radius: var(--r-bar); background: none; } .modern.mac .viewbar .seg { flex-wrap: nowrap; } .modern.mac .viewbar :is(.seg > button, .menu > button) { height: 30px; border-radius: var(--r-tool); } .modern.mac .viewbar > .seg::before { left: -6px; }
+.modern.mac.wide .viewport { inset: -54px calc(-1 * var(--right)) 0 calc(-1 * var(--left)); }
+.modern.mac.wide .viewcube { top: 4px; } .modern.mac:not(.ipad) .viewcube { top: 44px; } /* always clear of the second pill, so it does not jump with the selection */
+/* what the selection can do: a second pill under the view bar, there only with a selection. What else stands there moves down. */
+.modern .follow { grid-area: centre; align-self: start; position: relative; z-index: 6; margin-top: 52px; display: flex; justify-content: center; container-type: inline-size; pointer-events: none; transition: opacity .12s; } .modern .follow.away { opacity: 0; }
+.modern .follow-pill { position: relative; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: var(--r-bar); pointer-events: auto; animation: follow-in .16s ease-out; } .modern .follow.away .follow-pill { pointer-events: none; } @keyframes follow-in { from { opacity: 0; transform: translateY(-8px); } }
+.modern .follow-pill .copies { display: flex; gap: 2px; } .modern .follow-pill > .line { width: 1px; height: 18px; margin: 0 4px; background: var(--line); }
+.modern .follow-pill .btn { height: 30px; gap: 6px; padding: 0 9px; border: 0; border-radius: var(--r-tool); background: none; font-weight: 500; white-space: nowrap; } .modern .follow-pill .btn:hover { background: var(--soft); } .modern .follow-pill .btn.on { background: var(--on-fill); color: var(--on); }
+.modern:has(.viewport-wrap.ruled) > .follow { margin-top: 78px; } .modern:has(> .follow) .comp-banner { top: 46px; } .modern:has(> .follow) .comp-banner + .solo-banner { top: 90px; }
+@container (max-width: 700px) { .modern .follow-pill > .line ~ .copies .word { display: none; } }
+@container (max-width: 670px) { .modern.mac .viewbar .menu:not(:first-child) > .btn > svg:last-child { display: none; } }
+@container (max-width: 730px) { .modern.mac .toolbar .seg[aria-label=Light] .tname { display: none; } } /* one row still at 1280 */
 .modern.mac .legend { background: var(--glass); backdrop-filter: blur(30px) saturate(.35); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 6px 24px rgba(0, 0, 0, .28); }
 .modern.mac .tabs { margin: 10px 12px 10px; padding: 2px; border-radius: 9px; background: rgba(255, 255, 255, .07); } .modern.mac .tabs button { flex: 1; height: 26px; padding: 0; border-radius: 7px; } .modern.mac .tabs button svg { display: none; } .modern.mac .tabs button.on { background: rgba(255, 255, 255, .13); }
 .modern.mac .find-row .filter { border-radius: 9px; background: rgba(255, 255, 255, .07); }
