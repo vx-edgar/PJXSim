@@ -3,12 +3,12 @@
 ## 31 December 2026
 
 - **A smaller app, brands on demand:** only Panasonic comes with PJxSim. Barco, Christie, Epson and Digital Projection are downloads of 2 to 5 MB in the library, kept on your device. Until then their projectors are boxes of their true size. If you had them before this update, download each brand you use once. See [Download a brand](13-adding-projectors.md#download-a-brand).
+- **Modern on the iPad:** the iPad now opens with a new look. The 3D view fills the screen, and the tools follow what you select: a projector brings a **lens ring** for zoom, shift, pan and tilt. For the old layout pick **Classic** under **Settings › Look › Window style**. See [Modern on an iPad](28-settings.md#modern-on-an-ipad).
 - **Nothing hidden in the Modern look on a Mac:** **Settings**, **Home**, **Open**, **Undo**, **Redo**, **Report** and **Share** are buttons with their names in one tool bar, and the views, **Grid**, **Beams**, **Blend** and the other switches are back over the stage. See [Window style](28-settings.md#window-style).
 - **Assets on a Mac:** in Modern, everything you add is in the **Assets** tab beside **Scene** and **Layers**, as on the iPad.
 - **The Mac look follows your selection:** in Modern, a second bar under the views shows what the selected item can do, such as **Through lens**, **Group**, **Line** or **Duplicate**. Nothing selected, no bar.
 - **Right-click an empty part of the stage to insert:** new items and the library open at the mouse, with **Paste** and **Lock all** below. See [Insert with a right-click](05-selecting.md#insert-with-a-right-click).
 - **Settings has a shortcut:** Ctrl/⌘ comma. See [Keyboard shortcuts](29-shortcuts.md).
-- **Modern on the iPad:** pick **Modern** under **Settings › Look › Window style**. The 3D view fills the screen, the panels and tools float on it, and a selected projector gets a **lens ring** for zoom, shift, pan and tilt. **Classic** stays as it was. See [Modern on an iPad](28-settings.md#modern-on-an-ipad).
 
 ## 30 December 2026
 

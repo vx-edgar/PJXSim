@@ -35,7 +35,7 @@ export function BoxNote({ mesh }: { mesh?: string }) {
 // Says once per project, when it is on screen, which of its brands are boxes for now.
 export function watchBrands() {
   const missing = computed(() => {
-    const files = new Set(everyStage(app.store.project.value).flatMap((s) => s.projectors.map((p) => brandOf(p.hardware?.body.mesh))));
+    const files = new Set(everyStage(app.store.project.value).flatMap((s) => (s.projectors ?? []).map((p) => brandOf(p.hardware?.body.mesh))));
     return [...files].filter((f) => f !== undefined && !onDevice.value.has(f)).sort().join();
   });
   const project = computed(() => app.store.project.value.id), told = new Set<string>();

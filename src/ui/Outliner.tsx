@@ -61,7 +61,7 @@ const closedFolders = signal(new Set(stored<string[]>('pjx:sceneClosed', [])));
 
 export function Outliner() {
   const tab = leftTab.value, assets = document.documentElement.classList.contains('touch') ? defaults.value.padStyle === 'modern' : isDesktop && defaults.value.windowStyle === 'modern' && /Mac/.test(navigator.platform); // Modern on the iPad and the Mac
-  const T = ({ k, n, Icon }: { k: LeftTab; n: string; Icon: typeof IconPlus }) => <button role="tab" aria-selected={tab === k} class={tab === k ? 'on' : ''} onClick={() => { leftTab.value = k; }}><Icon size={14} />{n}</button>;
+  const T = ({ k, n, Icon }: { k: LeftTab; n: string; Icon: typeof IconPlus }) => <button role="tab" aria-label={n} aria-selected={tab === k} class={tab === k ? 'on' : ''} onClick={() => { leftTab.value = k; }}><Icon size={14} /><span>{n}</span></button>;
   return (
     <section class="panel outliner" aria-label="Scene">
       <div class="tabs" role="tablist"><T k="scene" n="Scene" Icon={IconTree} /><T k="layers" n="Layers" Icon={IconLayers} /><T k="add" n={assets ? 'Assets' : 'Add'} Icon={IconPlus} /></div>
