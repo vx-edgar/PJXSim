@@ -3,7 +3,7 @@ import { inOption, inZone } from '../model/options';
 import type { Project, Settings } from '../model/types';
 
 // What each person chooses for their own screen: the analysis, its scale, blend and ambient light. The other settings belong to the project.
-const OWN = ['mode', 'pixelUnit', 'brightnessUnit', 'ranges', 'steps', 'autoRange', 'blend', 'ambient'] as const satisfies readonly (keyof Settings)[];
+const OWN = ['mode', 'pixelUnit', 'brightnessUnit', 'ranges', 'steps', 'blend', 'ambient'] as const satisfies readonly (keyof Settings)[];
 const text = (p: Project) => JSON.stringify({ ...p, assets: 0 });
 
 // An edit that only looks at the project another way (another analysis, another option or zone) gives the project to show; any other edit gives null.

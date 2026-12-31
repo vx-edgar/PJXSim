@@ -57,7 +57,7 @@ test('Map colours: Ember paints Brightness, its legend and the histogram, alike 
     const page = await (await browser.newContext()).newPage();
     await page.addInitScript((r) => { localStorage.setItem('pjx:forceWebGL', '1'); if (!localStorage.getItem('pjx:defaults')) localStorage.setItem('pjx:defaults', JSON.stringify({ renderer: r })); }, renderer);
     await freshPreset(page);
-    await page.evaluate(() => (window as any).__pjx.app.store.commit('m', (d: any) => { d.settings.mode = 'brightness'; d.settings.autoRange = false; d.settings.ranges.brightness = [0, 1e6]; }));
+    await page.evaluate(() => (window as any).__pjx.app.store.commit('m', (d: any) => { d.settings.mode = 'brightness'; d.settings.ranges.brightness = [0, 1e6]; }));
     const cold = await patch(page, 'brightness'); // everything at the low end: blue
     await openSettings(page, 'Map colours');
     const group = page.getByRole('radiogroup', { name: 'Map colours' });

@@ -84,11 +84,14 @@ test('without models the file is JSON as before, and older files with models as 
   expect(await bytes(back.assets.a.data)).toEqual(RAW); expect(back.assets.pic.data).toBe('AAAA');
 });
 
-test('brightness scales of an older file: a typed one stays with its unit, one that fitted itself becomes the set maximum', () => {
+test('colour scales of an older file: a typed one stays with its unit, one that fitted itself becomes the set maximum', () => {
   const open = (settings: object) => parseProject(JSON.stringify({ ...emptyProject(), settings: { ...emptyProject().settings, ...settings } })).settings.ranges;
-  expect(open({ ranges: { pixels: [0, 4], brightness: [525.5, 528] } })).toEqual({ pixels: [0, 4], brightness: [0, 500], contrast: [0, 16] });
+  expect(open({ ranges: { pixels: [0, 4], brightness: [525.5, 528] } })).toEqual({ pixels: [0, 10], density: [0, 500], brightness: [0, 500], contrast: [0, 16] });
   expect(open({ autoRange: false, ranges: { pixels: [0, 6], brightness: [0, 1000] } }).brightness).toEqual([0, 1000]);
   expect(open({ autoRange: false, ranges: { pixels: [0, 6], brightness: [0, 1500] } }).brightness).toEqual([0, 500]); // the old default, never typed
   expect(open({ autoRange: false, brightnessUnit: 'nits', ranges: { pixels: [0, 6], brightness: [0, 300] } })).toMatchObject({ brightness: [0, 300 * Math.PI] });
-  expect(open({ ranges: { pixels: [0, 6], brightness: [0, 900], contrast: [0, 50] } })).toEqual({ pixels: [0, 6], brightness: [0, 900], contrast: [0, 50] });
+  expect(open({ autoRange: false, ranges: { pixels: [0, 4], brightness: [0, 900] } })).toMatchObject({ pixels: [0, 4], density: [0, 500] });
+  expect(open({ autoRange: false, pixelUnit: 'px/m', ranges: { pixels: [0, 300], brightness: [0, 900] } })).toMatchObject({ pixels: [0, 10], density: [0, 300] });
+  const now = { pixels: [0, 6], density: [0, 1000], brightness: [0, 900], contrast: [0, 50] };
+  expect(open({ ranges: now })).toEqual(now);
 });

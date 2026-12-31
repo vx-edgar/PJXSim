@@ -4,7 +4,6 @@ import { app } from '../ui/app-parts';
 import { litSamples, type LitSample } from '../analysis/lit-samples';
 import { valueOf } from '../ui/Legend';
 import { reportHtml } from '../report/report';
-import { fitRange } from '../analysis/stats';
 import { solo, measureColor, coverageLook, backdrop, gridCell, gridSize, mapRamp } from '../core/view-prefs';
 import { lengthUnit } from '../core/length';
 import { download, progress, toast, type Step } from '../core/platform';
@@ -44,16 +43,12 @@ async function packVideo({ name, ref }: { name: string; ref: VideoRef }, onProgr
 
 const asset = async (path: string) => { const r = await fetch(`${import.meta.env.BASE_URL}${path}`); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r; };
 
-// The client sees the brightness scales as set here, and pixels in mm, fitted to what is lit now, so it opens right without measuring anything there.
+// The client sees the brightness scales as set here, and pixels in mm, so it opens right without measuring anything there.
 async function litNow(p: Project, blend: boolean): Promise<LitSample[]> {
   const roots = resolveScene(p).surfaces.filter((x) => x.visible && takesLight(x)).map((x) => app.vp.sync.objectFor(x.id)).filter((o) => !!o);
   return thinLit(await litSamples(app.vp.renderer, app.vp.scene, app.actions.litProjectors(), new Set(roots), p.settings.efficiency, 256, blend));
 }
-function fixedRanges(p: Project, lit: LitSample[]): Project['settings'] {
-  const s = p.settings, out = { ...s, pixelUnit: 'mm' as const, brightnessUnit: 'lux' as const, autoRange: false }, mm = s.pixelUnit === 'mm'; // a range typed in another unit can't be carried over
-  const pixels = mm && s.autoRange === false ? s.ranges.pixels : fitRange(lit.map((x) => ({ v: x.pix, area: x.area }))) ?? (mm ? s.ranges.pixels : [0, 6] as [number, number]);
-  return { ...out, ranges: { ...s.ranges, pixels } };
-}
+const inUnits = (s: Project['settings']): Project['settings'] => ({ ...s, pixelUnit: 'mm', brightnessUnit: 'lux' });
 
 // A picture at most `side` pixels wide or high, as WebP (JPEG where the browser can't write that). Never bigger than it was.
 async function smaller(url: string, side: number, quality: number): Promise<string> {
@@ -121,10 +116,10 @@ async function makePage({ pin = '', options = [], hidden, live, count }: ShareWh
   const look = vp.orbitView().look!, only = solo.value, now = store.project.value;
   // the opening picture and the report go without them too
   const taken = await (hidden?.length ? borrow(leaveOut(now, hidden), () => { solo.value = only; return takeEach(ids, step); }) : takeEach(ids, step)), { view } = taken[0];
-  const lit = taken.flatMap((x) => (p.settings.blend ? x.lit.blend : x.lit.plain)), ranges = fixedRanges(p, lit); // one scale for all options, so their colours compare
+  const lit = taken.flatMap((x) => (p.settings.blend ? x.lit.blend : x.lit.plain)); // one scale for all options, so their colours compare
   const all: Project['assets'] = Object.assign({}, ...projects.map((x) => x.assets)), at = new Map<string, number>(), surfaces = projects.flatMap((x) => x.surfaces);
   const shows = taken.map((x, i) => ({ name: x.name, zone: x.zone, view: x.view, lit: x.lit, report: takePictures(x.report, at).report,
-    project: { ...projects[i], assets: {}, settings: { ...ranges, blend: view.look?.blend ?? p.settings.blend, mode: view.mode } } }));
+    project: { ...projects[i], assets: {}, settings: { ...inUnits(p.settings), blend: view.look?.blend ?? p.settings.blend, mode: view.mode } } }));
 
   const bodies = projects.flatMap((x) => x.projectors).flatMap((x) => [x.hardware?.body.mesh, x.hardware?.lens?.mesh]).filter((k) => k !== undefined);
   const files: Record<string, string> = {};

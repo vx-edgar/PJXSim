@@ -282,7 +282,7 @@ export default {
     await s.page.getByRole('button', { name: 'Save projector' }).click(); await s.wait(); await s.shot('17-mine', { clip: { x: 0, y: 78, width: 268, height: 330 } });
   },
   '18': async () => {
-    const s = await plainTown({ width: 1700, height: 900 }); await s.run(({ commit }) => commit((d) => { d.settings.autoRange = true; d.settings.ranges.brightness = [0, 500]; }));
+    const s = await plainTown({ width: 1700, height: 900 }); await s.run(({ commit }) => commit((d) => { d.settings.ranges.brightness = [0, 500]; }));
     for (const [m, f] of [['Coverage', 'coverage'], ['Overlap', 'overlap'], ['Brightness', 'brightness']]) { await s.mode(m); if (m === 'Brightness') await s.pan(5); await s.wait(1800); await s.shot(`18-${f}`, { clip: VIEW }); }
     await s.tool('Settings').click(); await s.page.locator('#set-top-coverage').click(); await s.wait(); await s.shot('18-looks', { clip: '.dialog .looks', pad: 10 }); await s.page.getByRole('button', { name: 'Close settings' }).click();
     await s.tool('Settings').click(); await s.page.locator('#set-top-ramp').click(); await s.page.getByRole('radio', { name: 'Ember' }).click(); await s.page.getByRole('button', { name: 'Close settings' }).click(); await s.mode('Brightness'); await s.wait(1800); await s.shot('18-ember', { clip: VIEW });

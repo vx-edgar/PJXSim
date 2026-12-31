@@ -11,10 +11,8 @@ export const uiScale = signal(1); // Settings › Interface size
 export const rem = (px: number) => `${px / ROOT_PX}rem`; // a size set in code that grows with the interface, as the lengths in style.css do (tools/css-rem.ts)
 export const showBeams = signal(true); // off: only the selected projector's beam lines are drawn
 export const beamInfo = signal(true); // off: a selected projector's beam shows no values (sizes, throw, lux)
-// Auto range of the pixel maps, fitted to the lit surfaces by the legend (not saved: it follows the scene)
-export const autoFit = signal<[number, number] | null>(null);
-export const rangeFor = (s: Pick<Settings, 'ranges' | 'autoRange' | 'brightnessUnit'>, key: 'pixels' | 'brightness'): [number, number] => {
-  if (key === 'pixels') return (s.autoRange !== false && autoFit.value) || s.ranges.pixels;
+export const rangeFor = (s: Pick<Settings, 'ranges' | 'pixelUnit' | 'brightnessUnit'>, key: 'pixels' | 'brightness'): [number, number] => {
+  if (key === 'pixels') return s.ranges[s.pixelUnit === 'px/m' ? 'density' : 'pixels'];
   const [lo, hi] = s.ranges[s.brightnessUnit === 'contrast' ? 'contrast' : 'brightness'];
   return s.brightnessUnit === 'nits' ? [nitsFromLux(lo), nitsFromLux(hi)] : [lo, hi];
 };
