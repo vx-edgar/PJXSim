@@ -43,3 +43,10 @@ test('Barco: lenses drawn from a 3D file stand out as far as in it; pixel-shifti
   const uhd = barco.filter((m) => 'outputs' in m).map((m) => m.model);
   expect(uhd).toEqual(barco.map((m) => m.model).filter((n) => /4K/.test(n) && !n.startsWith('QDX-N4K')));
 });
+
+test("Barco TLD+: throw distances follow the calculator, constant included (width x ratio + constant)", () => {
+  const throwAt = (name: string, width: number) => { const l = lens('QDX-W45', name); return l.throwMin * width - l.fit!.nodal; };
+  expect(throwAt('tld-750', 5)).toBeCloseTo(6.92 * 5 + 0.58, 6);
+  expect(throwAt('tld-200', 5)).toBeCloseTo(1.89 * 5 + 0.11, 6);
+  expect(lens('QDX-W45', 'tld-065').fit!.nodal).toBe(0.14); // behind the lens front, as on most lenses
+});

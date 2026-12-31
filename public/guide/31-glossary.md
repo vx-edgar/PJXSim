@@ -23,7 +23,7 @@
 | **NDI** | A way to send live video over a normal network. NDI® is a registered trademark of Vizrt NDI AB. |
 | **Half-gain angle** | How far to the side of its brightest direction a shiny surface is half as bright. |
 | **Nits** | Light coming off a surface (luminance): lux × gain ÷ π. |
-| **Nodal point** | Where the beam starts, behind the lens front. |
+| **Nodal point** | Where the beam starts, usually behind the lens front. On some long lenses the maker's throw formula puts it ahead of the lens. |
 | **Optical efficiency** | The share of a projector's lumens that reaches the surface in the estimate. |
 | **Perforated sticker** | A window film with small holes: white in front for the image, see-through from inside. Also called one-way vision. |
 | **Pixel size** | The size of one projector pixel on the surface, in millimetres. |

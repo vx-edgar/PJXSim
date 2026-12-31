@@ -968,6 +968,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 ## Barco projectors (30 December)
 
 - [ ] In the library choose **Barco**: 67 projectors in series, from G50 to QDX.
+- [ ] Add a **QDX-W45** with the **TLD+ 7.5-11.2**: at 7:1 and an image 3 m wide, the throw distance reads 21.58 m (7 × 3 m plus the 0.58 m of Barco's calculator).
 - [ ] Search **UDX**: 7 projectors, the 4K40 FLEX, W40 FLEX and U40 among them, each with the real case and its TLD+ lens.
 - [ ] Add an **I600-4K15** and try its lenses: each has its own shape, and with **ILD 0.37 UST 90°** the beam leaves on the right, seen from behind.
 - [ ] Add a **QDX-4K45**: the lens sits left of the middle, seen from behind, and no maker's logo is on the case.
@@ -1018,6 +1019,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Select one projector: the lens ring stands at the foot of the 3D view, in Classic and in Modern, on the Mac and on the PC.
 - [ ] Click **Zoom** and scroll over the ring: up is more. **Ctrl** is fine, **Shift** is coarse. The same with Shift H, Shift V, Pan and Tilt.
 - [ ] Press the lock on the ring: it fades and nothing moves the projector. Press it again: it works again. The same on the iPad.
+- [ ] Right-click a value on the ring, or tap it twice on the iPad: Shift, Pan and Tilt go to 0, Zoom to 1.5:1 or the nearest the lens can do. Two quick slides don't reset.
 - [ ] **Undo** takes one whole turn of the wheel back.
 - [ ] On the Mac, try it with a mouse and with the trackpad: the steps feel right.
 - [ ] Open Brightness and Pixels: the legend and the ring don't lie on each other.
