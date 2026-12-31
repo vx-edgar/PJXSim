@@ -53,6 +53,7 @@
 - **Short names for copies:** copies made by an array count on from their original: **PJ 2**, **PJ 2.2**, **PJ 2.3**. An array inside an array goes on with the same count, so names no longer run into each other on the wall. See [Names of the copies](23-live-copies.md#names-of-the-copies).
 - **Beam values stay with their beam:** the sizes, throw ratio, distance and lux of the selected projector now go along when you drag it beside a flat wall. Before, they could stay where the beam was. See [Distance and labels](14-projector-settings.md#distance-and-labels).
 - **Collapse all:** a button with two arrows beside the Scene list's filter closes every group, array and structure at once, or opens them all. The inspector's button has the same icon and folds its sections. See [The Scene list](05-selecting.md#the-scene-list).
+- **No more jumps when you move something on the iPad:** a floor plan, or anything else, now stays under your finger or the Pencil when you drag its handles. See [Move](06-moving.md#move).
 
 ## 30 December 2026
 

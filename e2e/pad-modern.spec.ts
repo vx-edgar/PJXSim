@@ -123,3 +123,33 @@ for (const [w, h] of [[1690, 1230], [1376, 1032], [1194, 834], [1032, 1376], [82
   await page.keyboard.press('Escape'); await put(null); await expect.poll(bad).toEqual([]);
   if (w === 1690) await expect(page.getByRole('radiogroup', { name: 'Analysis' })).toBeVisible();
 });
+
+test('a finger or the Pencil on a handle: the stage keeps its size and the item stays under it, also on another handle than the last one', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'real touches need Chromium');
+  await freshPreset(page);
+  await page.evaluate(() => { const { app, overlay } = (window as any).__pjx; overlay.value = null;
+    app.store.commit('set', (d: any) => { d.projectors = []; d.surfaces = []; d.settings.snap.on = false; });
+    app.actions.addSurface('floor', { name: 'Floor plan', params: { width: 20, depth: 10 } }); app.store.commit('set', (d: any) => { d.surfaces[0].position = [0, 0, 0]; });
+    app.vp.applyView({ id: 'v', name: 'v', kind: 'persp', position: [0, 20, 0.01], target: [0, 0, 0], up: [0, 1, 0], zoom: 1, mode: 'coverage' }); });
+  await page.waitForTimeout(800);
+  const cdp = await page.context().newCDPSession(page), canvas = page.locator('.viewport canvas'), size = await canvas.boundingBox();
+  const finger = (type: 'Start' | 'Move' | 'End', ...p: number[]) => cdp.send('Input.dispatchTouchEvent', { type: `touch${type}`, touchPoints: type === 'End' ? [] : [{ x: p[0], y: p[1] }] });
+  const pen = (type: 'Start' | 'Move' | 'End', x: number, y: number) => cdp.send('Input.dispatchMouseEvent', { type: ({ Start: 'mousePressed', Move: 'mouseMoved', End: 'mouseReleased' } as const)[type], x, y, button: 'left', buttons: type === 'End' ? 0 : 1, clickCount: 1, pointerType: 'pen' });
+  for (const use of [finger, pen]) {
+    // on the square of the floor's plane, after the up arrow was the last handle held
+    const g = await page.evaluate(async () => { const { app, handles, THREE } = (window as any).__pjx, r = app.vp.pad.getBoundingClientRect(), frame = () => new Promise((f) => setTimeout(f, 200));
+      app.store.commit('set', (d: any) => { d.surfaces[0].position = [0, 0, 0]; }); await frame();
+      const at = [];
+      const v = new THREE.Vector3().project(app.vp.camera), x = r.left + (v.x + 1) / 2 * r.width, y = r.top + (1 - v.y) / 2 * r.height;
+      for (let d = 20; d < 160; d += 4) for (let a = 0; a < 360; a += 5) { const px = x + d * Math.cos(a * Math.PI / 180), py = y + d * Math.sin(a * Math.PI / 180);
+        handles.pointerHover({ x: (px - r.left) / r.width * 2 - 1, y: 1 - (py - r.top) / r.height * 2, button: 0 }); if (handles.axis === 'XZ') at.push([px, py]); }
+      handles.axis = 'Y'; app.vp.invalidate(); await frame(); handles.axis = null; app.vp.invalidate(); await frame();
+      return at[at.length >> 1]; });
+    await use('Start', g[0], g[1]); for (let i = 1; i <= 5; i++) { await use('Move', g[0] + i * 12, g[1] + i * 6); await page.waitForTimeout(60); }
+    expect(await canvas.boundingBox()).toEqual(size);
+    const off = await page.evaluate(([dx, dy]) => { const { app, THREE } = (window as any).__pjx, r = app.vp.pad.getBoundingClientRect(), o = new THREE.Vector3().project(app.vp.camera), v = new THREE.Vector3(...app.store.project.value.surfaces[0].position).project(app.vp.camera);
+      return Math.hypot((v.x - o.x) / 2 * r.width - dx, (o.y - v.y) / 2 * r.height - dy); }, [60, 30]);
+    await use('End', g[0] + 60, g[1] + 30);
+    expect(off).toBeLessThan(2); // pixels between the finger's way and the floor's
+  }
+});

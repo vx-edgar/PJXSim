@@ -170,6 +170,10 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   handles.getRaycaster().layers.enable(HELPER_LAYER); // its picker now lives on the helper layer: without this the handles never feel the mouse
   vp.scene.add(helper);
   handles.addEventListener('change', vp.invalidate); // a handle lights up under the mouse
+  // three.js measures a drag on a plane it only turns to the held handle at the next picture. A finger or the Pencil (or a quick mouse)
+  // starts before that, on the plane of the handle or view before it, and the item jumped: turn it first.
+  const startDrag = handles.pointerDown.bind(handles);
+  handles.pointerDown = (p) => { helper.updateMatrixWorld(true); startDrag(p); };
   handles.addEventListener('dragging-changed', (e: any) => { dragging.value = e.value; vp.sync.showTint(!e.value); vp.orbit.enabled = !e.value && typeof vp.view.value !== 'object'; if (!e.value) { store.endMerge(); syncHandles(); } });
   // ---- live value by the cursor, and typed values (from where the drag started, in the drag's direction) ----
   let cursor = { x: 0, y: 0 }, shift = false;
