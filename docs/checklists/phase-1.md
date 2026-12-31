@@ -1130,3 +1130,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] The first time the big picture is a little soft; change something in that project, press **Home** again: it is sharp and as wide as the screen.
 - [ ] Press **…** on a project: **Rename**, **Duplicate** and **Remove from list** do what they say. Under **Shared folder** the last one is **Delete**, only on your own projects.
 - [ ] Desktop app, **Window style** on Modern: the same on the Mac and on the Windows PC. On Classic, Home is as it was.
+
+## Map button in the Modern look (31 December)
+
+- [ ] On the Mac: **Map** is in the tool bar, before the project's name. Press it: the project map opens.
+- [ ] On the iPad: the map icon is at the top left, beside the Home arrow, on its side and upright.

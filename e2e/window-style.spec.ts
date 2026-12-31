@@ -66,9 +66,10 @@ test('Modern on a Mac: chosen in Settings, everything works from its menus, and 
   // nothing of every day is only in a menu; the maps are one click
   const tools = page.getByRole('toolbar', { name: 'Tools' });
   const was = (await settings(page)).blend;
-  for (const name of ['Home', 'Open', 'Save', 'Undo', 'Redo', 'Report', 'Share', 'Settings']) await expect(tools.getByRole('button', { name, exact: true })).toBeVisible();
+  for (const name of ['Home', 'Open', 'Save', 'Undo', 'Redo', 'Map', 'Report', 'Share', 'Settings']) await expect(tools.getByRole('button', { name, exact: true })).toBeVisible();
   for (const name of ['Grid', 'Ruler', 'Beams', 'X-ray', 'Boxy', 'Simplify', 'Shadows']) await expect(page.locator('.centre').getByRole('button', { name, exact: true })).toBeVisible();
   await expect(page.locator('.centre').getByRole('button', { name: 'Check clearance' })).toBeVisible();
+  await tools.getByRole('button', { name: 'Map', exact: true }).click(); await expect(page.getByRole('dialog', { name: 'Project map' })).toBeVisible(); await page.getByRole('button', { name: 'Close the map' }).click();
   const pill = page.getByRole('toolbar', { name: 'Selection' }), names = pill.getByRole('button'), COPY = ['Line', 'Circle', 'Symmetry', 'Duplicate']; // what the selection can do, only while there is one
   await act(page, 'a.actions.select([])'); await expect(pill).toHaveCount(0);
   await act(page, 'a.actions.select([p.projectors[0].id])'); await expect(names).toHaveText(['Through lens', 'Solo', 'Lock aim', ...COPY]); expect(await missing(page)).toEqual([]);

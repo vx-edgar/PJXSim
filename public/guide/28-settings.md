@@ -67,7 +67,7 @@ Modern has the look of the device you are on:
 | Views, lens and seat views, saved views, split view | The bar over the stage, and the **View** menu |
 | Anchor, Group, Component | The bar of the selection, and the **Arrange** menu |
 | Line, Circle, Symmetry | The same bar, while the selection can be copied |
-| Layers, options, zones and the project map | The arrow by the project's name; display layers stay beside **Scene** |
+| Layers, options, zones and the project map | The arrow by the project's name, with the **Map** button before it; display layers stay beside **Scene** |
 | Undo, Redo | The tool bar |
 | Cut, Copy, Paste | The **Edit** menu, and their keys |
 
@@ -92,7 +92,7 @@ The web version on a computer is always Classic and does not have this setting. 
 
 ![Modern on an iPad](img/28-window-ipad.jpg)
 
-- **The arrow** at the top left goes to Home. The button beside it shows or hides the Scene list, and the one at the top right the inspector. On an 11-inch iPad on its side, one of the two is open at a time.
+- **The arrow** at the top left goes to Home. The button beside it shows or hides the Scene list, and the one at the top right the inspector. The map icon beside them opens the [project map](24-layers-and-options.md#project-map). On an 11-inch iPad on its side, one of the two is open at a time.
 - **The line under the project's name** opens everything about the project: save, open, report, share preview, 3D export, options, zones, the project map, the user guide and Settings.
 - **At the top:** the analysis map, the view, **Show** (the eye), **Arrange**.
 - **A shared project** has a dot beside its name: green is saved in the shared folder, amber is waiting or view only. Its words stand beside it when there is room, and always under the project's name. **Release edit** or **Ask to edit** is next to it, and with a live share link also **Live**: green while a client is watching, amber while it waits or is off, grey when paused. Tap it to pause or resume.
