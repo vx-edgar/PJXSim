@@ -11,6 +11,8 @@
 .ring-top { display: grid; grid-template-columns: minmax(0, 1fr) 40px; } .ring-lock { display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--r-tool, 4px); background: none; color: var(--muted); } .ring-lock:hover { color: var(--text); } .ring-lock[aria-pressed=true] { background: var(--on-fill); color: var(--on); }
 .lens-ring :is(.ring-tabs, .ring) { transition: opacity .15s; } .lens-ring.locked :is(.ring-tabs, .ring) { opacity: .3; } .lens-ring.locked .ring { cursor: default; }
 .modern.ipad .ring-top { grid-template-columns: minmax(0, 1fr) 48px; } .modern.ipad .ring-lock { border-radius: 23px; } .modern.ipad .ring-lock svg { width: 20px; height: 20px; }
+/* Classic on an iPad: as big as the thumb wants it */
+.touch .viewport-wrap > .lens-ring .ring-tabs button { height: 48px; font-size: 12px; } .touch .viewport-wrap > .lens-ring .ring-tabs b { font-size: 16px; } .touch .viewport-wrap > .lens-ring .ring { height: 58px; } .touch .viewport-wrap > .lens-ring .ring-top { grid-template-columns: minmax(0, 1fr) 48px; } .touch .viewport-wrap > .lens-ring .ring-lock svg { width: 20px; height: 20px; }
 /* Modern: over the floating tool bar, in the look of that bar; on Windows the tool bar has its own place, as in Classic */
 .modern .viewport-wrap > .lens-ring { bottom: 64px; border-radius: var(--r-bar); } .modern .viewport-wrap > .lens-ring .ring-tabs button { border-radius: var(--r-tool); }
 .modern.mac .viewport-wrap > .lens-ring { background: var(--glass); backdrop-filter: blur(30px) saturate(.35); border-color: rgba(255, 255, 255, .08); box-shadow: 0 6px 24px rgba(0, 0, 0, .28); }
@@ -19,8 +21,10 @@
 @container (max-width: 1230px) { .viewport-wrap:has(> .legend:not(.folded)) > .lens-ring { left: 12px; translate: none; } }
 @container (max-width: 1480px) { .viewport-wrap:has(> .legend.low:not(.folded)) > .lens-ring { left: 12px; translate: none; } }
 @container (min-width: 930px) { .modern .viewport-wrap:has(> .legend:not(.scale)) > .lens-ring { left: 50%; translate: -50% 0; } }
-.viewport-wrap:has(> .lens-ring) { --over: 118px; } .modern:not(.win) .viewport-wrap:has(> .lens-ring) { --over: 170px; }
+.viewport-wrap:has(> .lens-ring) { --over: 118px; } .modern:not(.win) .viewport-wrap:has(> .lens-ring) { --over: 170px; } .touch .viewport-wrap:has(> .lens-ring) { --over: 136px; }
 .app .viewport-wrap:has(> .lens-ring) > .clearance-panel { bottom: var(--over); }
 @container (max-width: 720px) { .app .viewport-wrap:has(> .lens-ring) > .legend { bottom: var(--over); } }
 @container (max-width: 856px) { .app .viewport-wrap:has(> .lens-ring) > .legend:not(.folded) { bottom: var(--over); } .app .viewport-wrap:has(> .legend) > .lens-ring { left: 50%; translate: -50% 0; } }
 @container (max-width: 960px) { .app .viewport-wrap:has(> .lens-ring) > .legend.low:not(.folded) { bottom: var(--over); } .app .viewport-wrap:has(> .legend.low) > .lens-ring { left: 50%; translate: -50% 0; } }
+/* A tablet held upright: the widths above are the whole page's there, so the legend always goes over the ring */
+.app.upright .viewport-wrap:has(> .lens-ring) > .legend { bottom: var(--over); } .app.upright .viewport-wrap:has(> .legend) > .lens-ring { left: 50%; translate: -50% 0; }
