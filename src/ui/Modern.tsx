@@ -24,7 +24,7 @@ import { OptionItems, OptionName } from './LayerMenu';
 import { ZoneItems, ZoneName } from './ZoneMenu';
 import { AppNotes, Export3D, FileMenu, TopBar, ProjectName, ProjectNotes, SaveIcon, UnsavedDot } from './TopBar';
 import { LensItems, MODES, MODE_ICONS, SavedViews, ScaleItems, SeatItems, setMode, shown } from './ViewBar';
-import { IconAnchor, IconBook, IconChevron, IconCircleArray, IconComponent, IconCopy, IconGroup, IconHome, IconMenu, IconMirror, IconOpen, IconRedo, IconRepeat, IconReport, IconUndo, IconWrench } from './icons';
+import { IconAnchor, IconBook, IconChevron, IconCircleArray, IconComponent, IconCopy, IconGroup, IconHome, IconMap, IconMenu, IconMirror, IconOpen, IconRedo, IconRepeat, IconReport, IconUndo, IconWrench } from './icons';
 import { IconShare } from './section-icons';
 import type { Projector } from '../model/types';
 
@@ -134,8 +134,8 @@ export function useTight(px: number) {
 }
 
 function Tools() {
-  const bar = useTight(1060);
-  return <div class="mtools" ref={bar} role="toolbar" aria-label="Tools"><Panel side="left" /><Do id="home" help="File › Home" icon={<IconHome />} word /><Do id="open" help="File › Open" icon={<IconOpen />} word /><Do id="save" help="File › Save" icon={<SaveIcon />} word /><i class="line" /><Do id="undo" icon={<IconUndo />} word /><Do id="redo" icon={<IconRedo />} word /><i class="line" /><Title />
+  const bar = useTight(1116);
+  return <div class="mtools" ref={bar} role="toolbar" aria-label="Tools"><Panel side="left" /><Do id="home" help="File › Home" icon={<IconHome />} word /><Do id="open" help="File › Open" icon={<IconOpen />} word /><Do id="save" help="File › Save" icon={<SaveIcon />} word /><i class="line" /><Do id="undo" icon={<IconUndo />} word /><Do id="redo" icon={<IconRedo />} word /><i class="line" /><Title /><Do id="map" name="Map" help="map.open" icon={<IconMap />} word />
     <div class="grow" /><Modes /><div class="grow" /><Do id="report" help="File › Report" icon={<IconReport />} word /><Do id="share" name="Share" help="File › Share preview" icon={<IconShare />} word /><Do id="settings" help="File › Settings" icon={<IconWrench />} word /><Panel side="right" /></div>;
 }
 

@@ -68,7 +68,7 @@ See [a report for every zone](25-reports.md#a-report-for-every-zone).
 
 **How to use it**
 
-1. Press **Map** at the top right, beside Zones.
+1. Press **Map** at the top right, beside Zones. In the Modern look it is beside the project's name on a Mac, and an icon at the top left on the iPad.
 2. Click an option to open it. Its zone opens with it.
 3. Press the page button on an option to make its report: the option opens with the [report panel](25-reports.md).
 

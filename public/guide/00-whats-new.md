@@ -2,6 +2,7 @@
 
 ## 31 December 2026
 
+- **Map is always in sight:** in the Modern look the project map has its own button, beside the project's name on a Mac and at the top left on the iPad. See [Project map](24-layers-and-options.md#project-map).
 - **Measure and set guides with a finger or the Pencil:** on the iPad, press on the start, slide to the end and lift. A magnifier shows the point under your finger, round grips correct the ends, and a number pad sets the exact distance of a guide. See [Measure](07-measuring.md#measure) and [Tape and guides](07-measuring.md#tape-and-guides).
 - **A clearer lens list:** **Lens** in the inspector now lists the shortest throw first and draws the zoom range of each lens on one scale, with a dashed line at your throw ratio. The library and the preset window use the same order. See [Model and lens](14-projector-settings.md#model-and-lens).
 - **A smaller app, brands on demand:** only Panasonic comes with PJxSim. Barco, Christie, Epson, Digital Projection, Sony and Sharp NEC are downloads of 1 to 5 MB in the library, kept on your device. Until then their projectors are boxes of their true size. If you had them before this update, download each brand you use once. See [Download a brand](13-adding-projectors.md#download-a-brand).
