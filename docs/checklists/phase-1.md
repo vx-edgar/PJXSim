@@ -1042,3 +1042,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Select a wall and press **M**, **R**, then **E**: the handles are a deep red, green and blue, not pastel. Drag one: it turns bright and the others fade.
 - [ ] The same on the iPad with the solid handles.
+
+## Upright grid in the side views (31 December)
+
+- [ ] Press **Front**, then **Back**, **Left** and **Right** on the view cube: the grid stands upright behind the scene, and its brighter line is the floor.
+- [ ] Press **Top**, **ISO** and **3D**: the grid lies on the floor as before. **G** hides it in every view.
