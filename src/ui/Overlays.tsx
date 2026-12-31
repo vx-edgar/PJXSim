@@ -185,18 +185,21 @@ const tablet = () => document.documentElement.classList.contains('touch');
 const TOOLS: [Tool, string, (p: { size?: number }) => any][] = [
   ['move', 'Move', IconMove], ['rotate', 'Rotate', IconRotate], ['scale', 'Scale', IconScale], ['pivot', 'Anchor point', IconAnchor], ['select', 'Select only', IconPointer], ['measure', 'Measure', IconRuler], ['tape', 'Tape', IconTape]];
 
-const SNAP_NAME = { lens: 'Lens centre', body: 'Projector body', centre: 'Image centre (+)', box: 'Bounding box', vertex: 'Corner', edge: 'Object edge', bounds: 'Image edge', axis: 'Straight line', guide: 'Guide', free: 'Free point', surface: 'Surface' };
+export const SNAP_NAME = { lens: 'Lens centre', body: 'Projector body', centre: 'Image centre (+)', box: 'Bounding box', vertex: 'Corner', edge: 'Object edge', bounds: 'Image edge', axis: 'Straight line', guide: 'Guide', free: 'Free point', surface: 'Surface' };
 const TAPE_STEP = ['click a start: an edge for a line beside it, a point for a dotted line', 'click the end, or type the length and press Enter'];
-function MeasureOptions() {
+function MeasureOptions({ menu }: { menu: boolean }) { // menu: the switches in a list, for the short bar on an iPad
   const o = measureSnap.value, set = (patch: Partial<typeof o>) => { measureSnap.value = { ...o, ...patch }; };
+  const kinds = [['vertex', 'Corners', '#4fd1ff'], ['edge', 'Object edges', '#7dff8a'], ['bounds', 'Image edges', '#ff9f43']] as const;
   return <>
+    {menu ? <div class="seg quiet"><Menu help="measure.snap" align="up" name="Snap to" on={kinds.some(([k]) => o[k])} label={<><IconMagnet size={14} />Snap to</>}>
+      {() => kinds.map(([k, n, c]) => <label key={k} class="menu-item check"><input type="checkbox" checked={o[k]} onChange={() => set({ [k]: !o[k] })} /><i class="dot" style={{ background: c }} />{n}</label>)}</Menu></div> :
     <div class="seg" role="group" aria-label="Measure snapping">
       <span class="unit">Snap to</span>
-      {([['vertex', 'Corners', '#4fd1ff'], ['edge', 'Object edges', '#7dff8a'], ['bounds', 'Image edges', '#ff9f43']] as const).map(([k, n, c]) =>
+      {kinds.map(([k, n, c]) =>
         <button key={k} class={o[k] ? 'on' : ''} aria-pressed={o[k]} onClick={() => set({ [k]: !o[k] })}><i class="dot" style={{ background: c }} />{n}</button>)}
-    </div>
+    </div>}
     <div class="seg" role="radiogroup" aria-label="Second point direction">
-      {(['free', 'x', 'y', 'z'] as const).map((k) => { const d = k === 'free' ? k : axisFromUp(k); return <button key={k} role="radio" aria-checked={o.axis === d} class={o.axis === d ? 'on' : ''}
+      {(['free', 'x', 'y', 'z'] as const).map((k) => { const d = k === 'free' ? k : axisFromUp(k); return <button key={k} role="radio" data-help={k === 'free' ? undefined : `axis.${k}`} aria-checked={o.axis === d} class={o.axis === d ? 'on' : ''}
         title={k === 'free' ? 'Second point anywhere' : `Second point straight along ${k.toUpperCase()} from the first`} onClick={() => set({ axis: d })}>{k === 'free' ? 'Free' : k.toUpperCase()}</button>; })}
     </div>
   </>;
@@ -207,13 +210,21 @@ export function ToolBar() {
   const { store, refreshHandles } = app;
   const snap = store.project.value.settings.snap;
   const setSnap = (fn: (s: typeof snap) => void) => store.commit('Snap', (d) => fn(d.settings.snap), { merge: 'snap' });
+  // Modern on an iPad: while measuring only what measuring needs. By hand, Measure and Tape are switches: pressed again they give one finger the view back.
+  const short = measuring() && tablet() && defaults.value.padStyle === 'modern';
+  const pick = (k: Tool) => {
+    const off = tablet() && tool.value === k && (measuring() || k === 'select');
+    tool.value = off ? 'move' : k; if (tool.value !== 'select') selectMany.value = false; measureStart.value = null; refreshHandles();
+    if (tablet() && measuring()) toast(k === 'tape' ? 'Press on an edge or a point, slide away and lift. Then type the distance. Two fingers move the view.' : 'Press on the start, slide to the end and lift. Two fingers move the view.');
+    else if (tablet() && tool.value === 'select') toast('Drag over what you want: to the right takes what is all inside, to the left whatever it touches. Press Select again to turn the view.');
+  };
   return (
-    <div class="toolbar" ref={useRows()}>
+    <div class={`toolbar${short ? ' short' : ''}`} ref={useRows()}>
       <div class="seg" role="radiogroup" aria-label="Tool">
-        {TOOLS.map(([k, n, Icon]) => <button key={k} role="radio" aria-label={n} aria-checked={tool.value === k} class={tool.value === k ? 'on' : ''} title={n}
-          onClick={() => { tool.value = k === 'select' && tool.value === k && tablet() ? 'move' : k; if (tool.value !== 'select') selectMany.value = false; else if (tablet()) toast('Drag over what you want: to the right takes what is all inside, to the left whatever it touches. Press Select again to turn the view.'); measureStart.value = null; refreshHandles(); }}><Icon size={14} /></button>)}
+        {TOOLS.filter(([k]) => !short || ['select', 'measure', 'tape'].includes(k)).map(([k, n, Icon]) => <button key={k} role="radio" aria-label={n} aria-checked={tool.value === k} class={tool.value === k ? 'on' : ''} title={n}
+          onClick={() => pick(k)}><Icon size={14} />{short && k !== 'select' && <span>{k === 'tape' ? 'Guide' : n}</span>}</button>)}
       </div>
-      {shut.value[listSide()] && <><SelectFilter /><ActiveLayer /></>}
+      {!short && <>{shut.value[listSide()] && <><SelectFilter /><ActiveLayer /></>}
       <div class="seg quiet" role="group" aria-label="Snapping">
         <Menu help="snap.menu" align="up" name="Snap" on={snap.on} label={<><IconMagnet size={14} />{snap.on ? `Snap ${+(snap.move * lenFactor()).toFixed(4)} ${lenLabel()}` : 'Snap off'}</>}>
           {() => <>
@@ -228,9 +239,9 @@ export function ToolBar() {
           onClick={() => store.commit('Blend', (d) => { d.settings.blend = !d.settings.blend; })}><IconBlend size={14} /><span class="tname">Blend</span></button>
         <button aria-label="Shadows" class={shadowsOn.value ? 'on' : ''} aria-pressed={shadowsOn.value} onClick={() => { shadowsOn.value = !shadowsOn.value; }}><IconShadow size={14} /><span class="tname">Shadows</span></button>
         <ClearanceButton />
-      </div>
-      {measuring() && <MeasureOptions />}
-      {measuring() && <span class="hint">{measureLive.value != null ? `${fmtLen(measureLive.value)} · ` : ''}{SNAP_NAME[measureSnapKind.value ?? 'surface']}{measureLevel.value ? ` · level with: ${SNAP_NAME[measureLevel.value]}` : ''}{tool.value === 'tape' ? ` · ${TAPE_STEP[measureStart.value ? 1 : 0]}` : measureStart.value ? ' · click the second point' : ' · click the first point'} · Esc to stop</span>}
+      </div></>}
+      {measuring() && <MeasureOptions menu={short} />}
+      {measuring() && !short && <span class="hint">{measureLive.value != null ? `${fmtLen(measureLive.value)} · ` : ''}{SNAP_NAME[measureSnapKind.value ?? 'surface']}{measureLevel.value ? ` · level with: ${SNAP_NAME[measureLevel.value]}` : ''}{tool.value === 'tape' ? ` · ${TAPE_STEP[measureStart.value ? 1 : 0]}` : measureStart.value ? ' · click the second point' : ' · click the first point'} · Esc to stop</span>}
       {!measuring() && <span class="hint idle">Drag handles to move (Alt: copy) · WASD fly · right-click for more · Alt-click aims</span>}
     </div>
   );

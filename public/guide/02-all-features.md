@@ -56,6 +56,8 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Measure](07-measuring.md#measure) | Dimensions that stay on the stage and in the report, and follow the objects they measure |
 | [Hide all dimensions](07-measuring.md#hide-all-dimensions) | A clean look at the stage with one key, Alt/⌥ D |
 | [Tape and guides](07-measuring.md#tape-and-guides) | Marking a distance with a dotted line you can snap to, for example "the truss goes 2.5 m from this edge" |
+| [Measure](07-measuring.md#measure) | Dimensions that stay on the stage and in the report, and follow the objects they measure. On an iPad: press, slide, lift |
+| [Tape and guides](07-measuring.md#tape-and-guides) | Marking a distance with a dotted line you can snap to, for example "the truss goes 2.5 m from this edge". On an iPad with a number pad |
 
 ## Build the stage
 

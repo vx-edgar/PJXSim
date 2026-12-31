@@ -1077,3 +1077,10 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Draw three dimensions and hide one with its eye in the Scene list. Press **Alt D** (⌥ D on the Mac): the other two go too. Press it again: those two are back, the hidden one is not.
 - [ ] **Dims** in the view bar does the same; on the iPad it is **Dimensions** in the **Show** list.
 - [ ] Hold **D** alone: the camera still flies. With **Alt D** it stays where it is.
+## Measure and guides by finger or Pencil on the iPad (31 December)
+
+- [ ] Press **Measure**, press on a corner, slide to another one and lift: the magnifier follows your finger, names what it has caught, and the dimension stays.
+- [ ] Drag the round grip on one end to another corner: only that end moves, and Undo puts it back.
+- [ ] The same with the Pencil, with your hand resting on the glass. On an iPad that feels the Pencil above the glass, the crosshair shows before you touch.
+- [ ] Press **Guide**, pull from an edge, lift, and type the distance on the number pad.
+- [ ] Two fingers move and zoom the view while measuring, and leave no point. Press **Measure** again: one finger turns the view.
