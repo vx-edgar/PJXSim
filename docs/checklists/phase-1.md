@@ -1009,6 +1009,15 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Tap the line under the project's name: save, report, share preview, options, zones and Settings are there.
 - [ ] Measure something, open the report and try a split view: no bar lies on another.
 
+## Lens ring on Mac and PC (31 December)
+
+- [ ] Select one projector: the lens ring stands at the foot of the 3D view, in Classic and in Modern, on the Mac and on the PC.
+- [ ] Click **Zoom** and scroll over the ring: up is more. **Ctrl** is fine, **Shift** is coarse. The same with Shift H, Shift V, Pan and Tilt.
+- [ ] Press the lock on the ring: it fades and nothing moves the projector. Press it again: it works again. The same on the iPad.
+- [ ] **Undo** takes one whole turn of the wheel back.
+- [ ] On the Mac, try it with a mouse and with the trackpad: the steps feel right.
+- [ ] Open Brightness and Pixels: the legend and the ring don't lie on each other.
+
 ## Sony and Sharp NEC projectors (31 December)
 
 - [ ] Download **Sony** and **Sharp NEC** at the end of the projector list, then add a Sony **VPL-GTZ380** and a Sharp NEC **NP-PV800UL**: each has its real case with its zoom lens on, and no logo.

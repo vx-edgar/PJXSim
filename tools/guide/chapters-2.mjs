@@ -213,6 +213,7 @@ export default {
     await s.sections('Aim / Rotation'); const lock = p('Aim / Rotation').getByRole('checkbox', { name: 'Lock aim' }); await lock.check(); await s.shot('14-aim', { clip: p('Aim / Rotation'), pad: 8 }); await lock.uncheck();
     s = await town({ width: 1600, height: 1100 }, null); await s.run(longLens); await s.select('PJ 1'); await s.sections('Lens'); await s.section('Lens').getByText('Focus on the image centre').scrollIntoViewIfNeeded(); await s.wait(); await s.shot('14-focus', { clip: s.page.getByRole('group', { name: 'Focus', exact: true }), pad: 10 });
     s = await flat(); await s.select('PJ 1'); await s.cam([5, -13, 4], [-1, -3, 1.8]); await s.shot('14-labels', { clip: VIEW });
+    await s.shot('14-ring', { clip: s.page.locator('.lens-ring'), pad: 14 });
     await s.run(({ commit }) => commit((d) => { d.projectors = [d.projectors[0]]; const q = d.projectors[0]; q.shiftV = 40; q.position[1] = 0.8; })); await s.wait(900); await s.shot('14-shift', { clip: VIEW });
     s = await empty({ width: 1600, height: 900 }); await s.run(({ A, commit, pjx }) => { // a portable far from a big wall: past its maker's 300 in
       A.addSurface('wall'); commit((d) => { const w = d.surfaces[0]; w.params = { ...w.params, width: 14, height: 9 }; w.position = [0, 4.5, 0]; });

@@ -98,7 +98,7 @@ The web version on a computer is always Classic and does not have this setting. 
 - **While a finger is on the stage,** the bars fade; they return when you lift it.
 - **Assets**, the tab beside Scene and Layers, adds things: models, projectors, surfaces, structures, seats and the library. In Classic this tab is called Add.
 - **At the bottom:** Undo and Redo at the left, the tools and Snap in the middle. Held upright, the tools stand down the left edge.
-- **The lens ring** shows when one projector is selected. Tap **Zoom**, **Shift H**, **Shift V**, **Pan** or **Tilt**, then slide the ring. It ends where the lens ends. One slide is one step for Undo. Pan and Tilt are off while the aim is locked, and the ring makes room while you measure, work on the report or split the view.
+- **The lens ring** shows when one projector is selected. Tap **Zoom**, **Shift H**, **Shift V**, **Pan** or **Tilt**, then slide the ring. It ends where the lens ends. One slide is one step for Undo. Pan and Tilt are off while the aim is locked. The **lock** at its right locks the projector and fades the ring; tap it again to unlock. The ring makes room while you measure, work on the report or split the view.
 
 ## Units and view
 
