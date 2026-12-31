@@ -85,6 +85,7 @@ for (const [w, h] of [[1376, 1032], [1194, 834], [1032, 1376], [820, 1180], [744
   });
   await expect.poll(hits).toEqual([]);
   await page.getByRole('button', { name: 'Map', exact: true }).tap(); await expect(page.getByRole('dialog', { name: 'Project map' })).toBeVisible(); await page.getByRole('button', { name: 'Close the map' }).tap();
+  await page.getByRole('toolbar', { name: 'Tools' }).getByRole('button', { name: 'Settings', exact: true }).tap(); await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible(); await page.evaluate(() => { (window as any).__pjx.overlay.value = null; });
   await listsOpen(page); await modern(page);
   for (const mode of ['pixels', 'brightness']) { await page.evaluate((m) => (window as any).__pjx.app.store.commit('Map', (d: any) => { d.settings.mode = m; }), mode); await expect.poll(hits, mode).toEqual([]); }
   await page.evaluate(() => (window as any).__pjx.app.store.commit('Map', (d: any) => { d.settings.mode = 'coverage'; }));

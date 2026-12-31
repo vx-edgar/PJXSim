@@ -54,6 +54,7 @@
 - **Beam values stay with their beam:** the sizes, throw ratio, distance and lux of the selected projector now go along when you drag it beside a flat wall. Before, they could stay where the beam was. See [Distance and labels](14-projector-settings.md#distance-and-labels).
 - **Collapse all:** a button with two arrows beside the Scene list's filter closes every group, array and structure at once, or opens them all. The inspector's button has the same icon and folds its sections. See [The Scene list](05-selecting.md#the-scene-list).
 - **No more jumps when you move something on the iPad:** a floor plan, or anything else, now stays under your finger or the Pencil when you drag its handles. See [Move](06-moving.md#move).
+- **Settings is always in sight on the iPad:** in the Modern look the wrench beside **Arrange** opens it. See [Modern on an iPad](28-settings.md#modern-on-an-ipad).
 
 ## 30 December 2026
 

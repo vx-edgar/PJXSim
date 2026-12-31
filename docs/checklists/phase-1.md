@@ -1144,3 +1144,6 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 ## No jumps while moving on the iPad (31 December)
 
 - [ ] On the iPad, select a floor plan and drag its handles with a finger, then with the Pencil: it follows, and the 3D view keeps its size.
+## Settings button on the iPad (31 December)
+
+- [ ] On the iPad: the wrench is at the top, right after **Arrange**, on its side and upright. Press it: Settings opens.
