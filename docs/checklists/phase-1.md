@@ -1196,3 +1196,12 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Add a projector and press again: it is measured too. Move one: its dimensions follow.
 - [ ] **From origin** gives X, Y and Z of every lens tip, in a folder for each projector.
 - [ ] The same from **Arrange** on the iPad.
+
+## Angle and Arc length (1 January)
+
+- [ ] **Angle**: click the corner where two walls meet, then the foot of each wall: the degrees stay, with a dotted guide.
+- [ ] Type the degrees and press Enter instead of the last click. The arrow keys turn the protractor, Ctrl leaves no guide, Esc starts over.
+- [ ] Move the angle with its handles: the arc slides along its sides. Move the guide, or type another **Measured angle**: the two stay linked.
+- [ ] **Arc length**: click both ends of a curved screen, then the curve between them.
+- [ ] Both colours change under **Settings › Look › Dimensions**.
+- [ ] The same on the iPad, with a finger and the Pencil.

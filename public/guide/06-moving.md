@@ -13,6 +13,8 @@ The tool bar under the view holds the tools. Each has a key.
 | **Select only** | V | Click without any handles in the way; on an iPad, [draw a marquee](05-selecting.md#draw-a-marquee-on-an-ipad) |
 | **Measure** | T | [Dimensions](07-measuring.md) |
 | **Tape** | ⇧ T | [Dotted guides](07-measuring.md#tape-and-guides) |
+| **Angle** | | [The degrees between two sides](07-measuring.md#angle) |
+| **Arc length** | | [The length along a curve](07-measuring.md#arc-length) |
 
 Pick **World** or **Object** above the view cube (on a tablet: the switch under the cube). **World** handles follow the world's X, Y and Z. **Object** handles follow the item's own directions, which is easier for a turned projector.
 

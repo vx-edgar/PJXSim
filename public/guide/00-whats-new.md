@@ -2,6 +2,8 @@
 
 ## 1 January 2027
 
+- **Angle, like the Protractor in SketchUp:** click the corner and both sides, or type the degrees. The angle stays on the stage with a dotted guide, and the two stay linked when you move them. See [Angle](07-measuring.md#angle).
+- **Arc length:** click both ends of a curve and a point between them for the length along it. Angles and arc lengths each have a colour of their own, set in Settings. See [Arc length](07-measuring.md#arc-length).
 - **Lighter on an iPad:** Safari could close PJxSim with "A problem repeatedly occurred". It now takes less memory, and after a crash your last project waits on the Dashboard instead of opening by itself. See [PJxSim on an iPad](28-settings.md#pjxsim-on-an-ipad).
 - **Home is now called Dashboard:** the same page under a new name, on the web, the desktop and the iPad. See [Dashboard](03-home-and-projects.md#dashboard).
 - **More room for your projects:** scroll down on the Dashboard and the big picture of your latest project fades away; back at the top it returns. The search row stays. See [Dashboard](03-home-and-projects.md#dashboard).

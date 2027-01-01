@@ -206,7 +206,7 @@ function MeasureOptions({ menu }: { menu: boolean }) { // menu: the switches in 
     {tool.value === 'angle' && <><div class="seg" role="radiogroup" aria-label="Plane of the protractor">
       {(['auto', 'x', 'y', 'z'] as const).map((k) => { const d = k === 'auto' ? k : axisFromUp(k); return <button key={k} role="radio" data-help={`plane.${k}`} aria-checked={o.plane === d} class={o.plane === d ? 'on' : ''} onClick={() => set({ plane: d })}>{k === 'auto' ? 'Auto' : k.toUpperCase()}</button>; })}
     </div>
-    <div class="seg"><button data-help="angle.guide" class={o.guide ? 'on' : ''} aria-pressed={o.guide} onClick={() => set({ guide: !o.guide })}>Guide</button></div></>}
+    <div class="seg"><button data-help="angle.guide" class={o.guide ? 'on' : ''} aria-pressed={o.guide} onClick={() => set({ guide: !o.guide })}>With guide</button></div></>}
     {(tool.value === 'measure' || tool.value === 'tape') && <div class="seg" role="radiogroup" aria-label="Second point direction">
       {(['free', 'x', 'y', 'z'] as const).map((k) => { const d = k === 'free' ? k : axisFromUp(k); return <button key={k} role="radio" data-help={k === 'free' ? undefined : `axis.${k}`} aria-checked={o.axis === d} class={o.axis === d ? 'on' : ''}
         title={k === 'free' ? 'Second point anywhere' : `Second point straight along ${k.toUpperCase()} from the first`} onClick={() => set({ axis: d })}>{k === 'free' ? 'Free' : k.toUpperCase()}</button>; })}

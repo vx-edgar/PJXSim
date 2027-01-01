@@ -153,5 +153,14 @@ export default {
     await row(); await s.cam([9, -15, 8], [0, -4, 1.5]); await auto('From origin'); await s.shot('07-auto-origin', { clip: ['aside.left', VIEW], mouse: null });
     s = await flat(undefined, { place: false }); await s.run(({ A, commit }) => { commit((d) => { d.surfaces = []; d.projectors = []; }); A.addSurface('curved'); commit((d) => { const c = d.surfaces[0]; c.name = 'Curved screen'; c.params = { radius: 6, angleDeg: 120, height: 3 }; c.position = [0, 0.6, 0]; c.rotation = [0, 0, 0]; }); });
     await s.cam([2, -9, 10], [0, 2, 1.5]); await auto('Relative dimension'); await s.shot('07-auto-curved', { clip: VIEW, mouse: null });
+    // Arc length on the same screen, then the angle between two walls; from the top, so the foot of both is in sight
+    const go = async (...p) => { const [x, y] = await s.at(p); await s.page.mouse.move(x, y, { steps: 4 }); await s.wait(250); }, press = async (...p) => { await go(...p); await s.page.mouse.down(); await s.page.mouse.up(); await s.wait(200); };
+    const tool = async (n) => { await s.run(({ A }) => A.select([])); await s.page.locator('.toolbar').getByRole('radio', { name: n, exact: true }).click(); await s.wait(400); };
+    await s.run(({ commit }) => commit((d) => { d.measurements = []; d.nodes = []; d.surfaces[0].position = [0, 0, 0]; d.surfaces[0].params = { radius: 5, angleDeg: 120, height: 3 }; })); await s.cam([-1, -6.5, 7], [0, 3.7, 0.8]);
+    await tool('Arc length'); await press(-4.3301, 2.5, 0); await press(4.3301, 2.5, 0); await press(0, 5, 0); await s.page.keyboard.press('Escape'); await s.page.mouse.move(5, 5); await s.wait(300); await s.shot('07-arc', { clip: VIEW, mouse: null });
+    await s.run(({ commit }) => commit((d) => { d.measurements = []; d.nodes = []; const w = d.surfaces[0]; Object.assign(w, { name: 'Wall left', kind: 'wall', params: { width: 6, height: 3 } });
+      d.surfaces.push({ ...JSON.parse(JSON.stringify(w)), id: 'w2', name: 'Wall right', params: { width: 4, height: 3 }, position: [4, 0, Math.sqrt(3)], rotation: [0, -Math.PI / 3, 0] }); })); await s.cam([-0.4, -7.6, 5.2], [2, -0.9, 0.55]);
+    await tool('Angle'); await press(3, 0, 0); await press(-3, 0, 0); await go(4.6, -1.6 * Math.sqrt(3) + 0, 0); await go(4.6, -1.6 * Math.sqrt(3), 0); await s.shot('07-angle', { clip: '.centre', mouse: null });
+    await press(4.6, -1.6 * Math.sqrt(3), 0); await s.page.keyboard.press('Escape'); await s.page.keyboard.press('Escape'); await s.page.mouse.move(5, 5); await s.wait(300); await s.shot('07-angle-done', { clip: ['aside.left', VIEW], mouse: null });
   },
 };
