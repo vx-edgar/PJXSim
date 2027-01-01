@@ -11,13 +11,15 @@ import { NeedSignIn, Offline, me, setMe } from './auth';
 
 const ARCHIVE = 'Archive'; // the subfolder deleted projects go to
 export const PICTURES = '_pjxsim'; // the subfolder with Home's pictures, <file id>.jpg
-export interface Holder { session: string; at: number; device: string; name: string }
+export interface Holder { session: string; at: number; device: string; name: string; who?: string } // who: the Google account; none from older versions
 export interface DriveEntry { id: string; name: string; at: number; by: string; author?: string; rev?: string; holder?: Holder; thumb?: string; mine?: boolean; options?: number }
 export const drive = { entries: signal<DriveEntry[] | null>(null), state: signal<'idle' | 'loading' | 'ok' | 'offline' | 'signin' | 'error'>('idle'), listedAt: signal(0), error: signal('') };
 
 // ---- who has it open: a note in the file's own properties, renewed while it is open ----
 export const STALE = 5 * 60_000;
 export const NOTE = 'pjxOpen', ASK = 'pjxAsk'; // ASK: the same note, of someone who asks to edit
+export const HAND = 'pjxHand'; // how far the editor's device is with its release, for the device that waits: that one's session|0 to 1, or -1 when it can't
+const WHO = 'Who'; // beside each note, the account: session|account, so one left behind by an earlier note doesn't count
 const bytes = (s: string) => new TextEncoder().encode(s).length;
 // Drive allows 124 bytes for the key and the text together.
 export function holderNote(h: Holder): string {
@@ -26,9 +28,11 @@ export function holderNote(h: Holder): string {
   while (bytes(NOTE) + bytes(text()) > 124 && name.length) name = name.slice(0, -1);
   return text();
 }
+export const signed = (h: Holder, key = NOTE) => ({ [key]: holderNote(h), [key + WHO]: `${h.session}|${h.who ?? ''}` });
 export function readHolder(f: { properties?: Record<string, string> }, now = Date.now(), key = NOTE): Holder | undefined {
   const [session, at, device, name] = (f.properties?.[key] ?? '').split('|'), t = parseInt(at, 36);
-  return session && t > now - STALE ? { session, at: t, device: device ?? '', name: name ?? '' } : undefined;
+  const [of, who] = (f.properties?.[key + WHO] ?? '').split('|');
+  return session && t > now - STALE ? { session, at: t, device: device ?? '', name: name ?? '', ...(of === session && who ? { who } : {}) } : undefined;
 }
 
 // ---- author names ----

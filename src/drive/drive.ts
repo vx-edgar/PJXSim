@@ -13,8 +13,9 @@ import { ask, driveAsk, driveConfig, driveNote, turnAsk, type DriveRef } from '.
 import * as api from './api';
 import { NeedSignIn, Offline, me, signedIn } from './auth';
 import { keepSnapshot } from './snapshots';
+import { held as staged } from '../share/on-stage';
 import { ROOM, follow, late, newRoom, roomOf, stopFollow } from './follow';
-import { ASK, STALE, byMe, editWaiting, fileName, freeName, gone, holderNote, loadWaiting, putPicture, readHolder, refresh, savedBy, stem, waiting, type Holder, type Waiting } from './list';
+import { ASK, HAND, NOTE, STALE, byMe, editWaiting, fileName, freeName, gone, loadWaiting, putPicture, readHolder, refresh, savedBy, signed, stem, waiting, type Holder, type Waiting } from './list';
 
 const session = (() => { const k = 'pjx:drive:session', s = sessionStorage.getItem(k) ?? newId('s').slice(-8); sessionStorage.setItem(k, s); return s; })();
 const device = /iPad|iPhone/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1) ? 'iPad' : /Mac/.test(navigator.platform) ? 'Mac' : /Win/.test(navigator.platform) ? 'Windows' : 'browser';
@@ -22,21 +23,21 @@ const files = () => app.actions.file;
 const refOf = (p: Project): DriveRef | undefined => files().entry(p.id)?.drive;
 const clock = (t: number) => new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
 const other = (f: api.DriveFile): Holder | undefined => { const h = readHolder(f); return h && h.session !== session ? h : undefined; };
-const mine = (h: Holder) => h.name === (me.value?.name ?? '');
+const mine = (h: Holder) => (h.who && me.value?.id ? h.who === me.value.id : h.name === (me.value?.name ?? ''));
 const who = (h: Holder) => (mine(h) ? `You (on ${h.device})` : h.name || 'Someone');
 const cut = (e: unknown) => e instanceof Offline || e instanceof NeedSignIn; // not now, but later
 
 // ---- who has it open ----
-let held: string | null = null, looking: { id: string; by: string; asked?: boolean } | null = null; // by '': nobody has it now; asked: waiting for them to let us edit
+let held: string | null = null, looking: { id: string; by: string; own?: boolean; idle?: boolean; asked?: boolean } | null = null; // by '': nobody has it now; own: we have it, on another device; idle: this device let go of it by itself; asked: waiting for them to let us edit
+const theirs = (id: string, h: Holder) => ({ id, by: who(h), own: mine(h) });
 // The database room where a colleague who looks on sees this project live (live.ts sends, follow.ts listens); '' unless we edit it.
 export const teamRoom = signal('');
 let room = '';
-const mineNote = (at = Date.now()) => holderNote({ session, at, device, name: me.value?.name ?? '' });
-const note = (at: number) => ({ properties: { pjxOpen: mineNote(at) } });
+const sign = (key: string) => signed({ session, at: Date.now(), device, name: me.value?.name ?? '', who: me.value?.id }, key);
 async function hold(f: api.DriveFile) {
   if (held && held !== f.id) release();
-  const to = roomOf(f) || newRoom(f.id), { properties } = note(Date.now());
-  await api.patch(f.id, { properties: { ...properties, ...(roomOf(f) ? {} : { [ROOM]: to }) }, modifiedTime: f.modifiedTime }); // opening it is not a change
+  const to = roomOf(f) || newRoom(f.id);
+  await api.patch(f.id, { properties: { ...sign(NOTE), ...(roomOf(f) ? {} : { [ROOM]: to }) }, modifiedTime: f.modifiedTime }); // opening it is not a change
   held = f.id; room = to; looking = null;
 }
 function release(leaving = false) {
@@ -56,7 +57,7 @@ async function askTurn(on: boolean) {
   if (!l) return;
   try {
     const f = await api.meta(l.id);
-    await api.patch(l.id, { properties: { [ASK]: on ? mineNote() : null }, modifiedTime: f.modifiedTime });
+    await api.patch(l.id, { properties: on ? sign(ASK) : { [ASK]: null }, modifiedTime: f.modifiedTime });
     if (looking === l) { looking = { ...l, asked: on }; status(); }
   } catch (e) { toast(`Could not ask: ${e instanceof Offline ? 'no internet' : (e as Error).message}`, 7000); }
 }
@@ -71,18 +72,29 @@ async function take(id: string) {
 // Release edit: everything goes up first, so the next person starts from it, and a snapshot is kept of where we left off.
 let going = false, stay = false, releasing = false, handing: Promise<void> = Promise.resolve(); // stay: opened again while the upload ran, so it is not released after all; releasing: too late for that
 let handBar: ReturnType<typeof progress> | null = null; // the upload is most of it
-function letGo() {
+// ask: our own other device wants it. idle: nobody used it for a while. Nobody may be here for either, so nothing is asked.
+interface Why { ask?: Holder; idle?: boolean }
+function letGo(why: Why = {}) {
   stay = false;
   if (going) return;
   going = true; releasing = false; status();
   upBar?.close(); upBar = null; handBar = progress('Releasing: saving…'); // one bar for all of it
-  handing = handOver(turnAsk.value?.name).catch(notReleased).finally(() => { going = false; handBar?.close(); status(); });
+  caller = why.ask?.session ?? ''; toldAt = 0; tell(0);
+  handing = handOver(why, turnAsk.value?.name).catch(notReleased).finally(() => { if (held) tell(-1); caller = ''; going = false; handBar?.close(); status(); });
+}
+// Tells our other device how far this one is.
+let caller = '', toldAt = 0, telling: Promise<unknown> = Promise.resolve();
+function tell(at: number) {
+  if (!caller || !held || (at >= 0 && Date.now() - toldAt < 1500)) return;
+  const id = held, properties = { [HAND]: `${caller}|${at.toFixed(2)}` };
+  toldAt = Date.now();
+  telling = telling.then(() => api.patch(id, { properties })).catch(() => {}); // it waits a while without news too
 }
 const notReleased = (e: unknown) => { toast(`Not released: ${e instanceof Offline ? 'no internet' : e instanceof NeedSignIn ? 'sign in to Google' : (e as Error).message}`, 7000); };
 // The editor goes to Home: the same, and then the project closes. A save that has to wait does so once it is up (work()).
 let away = false;
 export function goHome() { if (held) { away = true; letGo(); } return !!held; } // false: nothing to release here
-async function handOver(asked?: string) {
+async function handOver({ ask: own, idle }: Why, asked?: string) {
   turnAsk.value = null;
   const id = held, { project } = app.store;
   let p = project.value;
@@ -90,27 +102,39 @@ async function handOver(asked?: string) {
   const up = () => { const e = files().entry(p.id); return !!e?.saved && !e.drive?.waiting; };
   while (!up()) {
     p = project.value;
-    if (!files().entry(p.id)?.saved || !coming(id)) await app.actions.saveProjectFile(); // a clash asks here, as any Save does
+    if (!files().entry(p.id)?.saved || !coming(id)) await app.actions.saveProjectFile(false, !!own || !!idle); // a clash asks here, as any Save does
     await upload();
     if (held !== id || stay) return;
     if (!up() && project.value === p) { toast('Not released: your changes are not in the shared folder yet', 7000); return; } // else they worked on meanwhile: once more
   }
   releasing = true;
-  void handBar?.step(0.95, 'Releasing: snapshot…');
+  void handBar?.step(0.95, 'Releasing: snapshot…'); tell(0.95);
   await beating;
   await keepSnapshot(await api.meta(id)).catch((e) => { toast(`No snapshot was kept: ${(e as Error).message || 'no internet'}`, 9000); });
+  await telling;
   if (held !== id) return;
   held = null;
-  try { await api.patch(id, { properties: { pjxOpen: null, [ASK]: null } }); } catch (e) { held = id; notReleased(e); return; }
+  try { await api.patch(id, { properties: { [NOTE]: null, [ASK]: null, [HAND]: null } }); } catch (e) { held = id; notReleased(e); return; }
   const close = away && (isDesktop || overlay.value === 'start' || overlay.value === 'home-settings'); // Home is still up
-  away = false; looking = { id, by: '' }; status(); if (overlay.value === 'start') void refresh(); // its card no longer says we have it
-  toast(asked ? `Released to ${asked}` : 'Released. The other editor can press Edit now', 5000);
+  away = false; looking = { id, by: '', idle }; status(); if (overlay.value === 'start') void refresh(); // its card no longer says we have it
+  toast(own ? `Saved and released to your ${own.device}` : idle ? `Saved and released: not used for ${IDLE / 60_000} minutes` : asked ? `Released to ${asked}` : 'Released. The other editor can press Edit now', 5000);
   if (close && await app.flushAutosave() && app.store.project.value.id === p.id) app.store.close(newProject());
 }
 // Looking only: say when it is free, or who has it now.
 const look = (f: api.DriveFile, free: boolean) => follow(f, free, () => void watch(), wrote).catch(() => {}); // the next look tries again
+// Nobody touched PJxSim for a while: the project is saved and free for whoever comes next.
+const IDLE = 30 * 60_000;
+let used = Date.now();
+const use = () => { used = Date.now(); };
+function unused() {
+  if (Date.now() - used < IDLE || going || staged() || !signedIn.value || !navigator.onLine || refOf(app.store.project.value)?.id !== held) return false;
+  used = Date.now() - IDLE + 5 * 60_000; // when it can't, once more in five minutes
+  letGo({ idle: true });
+  return true;
+}
 async function watch() {
-  if (held) return heed(held);
+  if (held) return unused() ? undefined : heed(held);
+  if (fetching) return;
   if (!looking) return check();
   const l = looking;
   if (document.visibilityState !== 'visible') return;
@@ -120,9 +144,9 @@ async function watch() {
     void look(f, !h);
     if (l.asked && !by) { looking = { id: l.id, by }; status(); await take(l.id); return; }
     if (l.asked && (!mark || mark.session !== session)) { looking = { id: l.id, by }; status(); toast(mark ? `${mark.name || 'Someone'} asked to edit too, after you` : `${by} ${by.startsWith('You') ? 'are' : 'is'} still editing. You can ask again later`, 7000); return; }
-    if (mark && mark.at < Date.now() - STALE * 0.4) await api.patch(l.id, { properties: { [ASK]: mineNote() }, modifiedTime: f.modifiedTime }); // still here
+    if (mark && mark.at < Date.now() - STALE * 0.4) await api.patch(l.id, { properties: sign(ASK), modifiedTime: f.modifiedTime }); // still here
     if (by === l.by) return;
-    looking = { ...l, by }; status();
+    looking = { ...l, by, own: !!h && mine(h), idle: false }; status();
     if (!by) toast(`“${app.store.project.value.name}” is free now. Press Edit to work on it`, 9000);
   } catch { /* the next look tries again */ }
 }
@@ -134,16 +158,18 @@ async function check() {
   try {
     const f = await api.meta(id), h = other(f);
     if (!h || held || looking || opening || app.store.project.value.id !== p.id) return;
-    looking = { id, by: who(h) }; status(); void look(f, false);
+    looking = theirs(id, h); status(); void look(f, false);
   } catch { /* the next look tries again */ }
 }
 // Editing: does someone ask for it?
+let answered = 0; // the request of our own other device that was tried last
 async function heed(id: string) {
   try {
     const a = readHolder(await api.meta(id), Date.now(), ASK);
     if (held !== id || going) return;
     if (!a || a.session === session) { turnAsk.value = null; return; }
-    if (turnAsk.value?.name !== who(a)) turnAsk.value = { name: who(a), yes: letGo, no: () => void refuse(id) };
+    if (a.who && a.who === me.value?.id) { if (a.at !== answered && !staged()) { answered = a.at; letGo({ ask: a }); } return; }
+    if (turnAsk.value?.name !== who(a)) turnAsk.value = { name: who(a), yes: () => letGo(), no: () => void refuse(id) };
   } catch { /* the next look tries again */ }
 }
 let beating: Promise<void> = Promise.resolve();
@@ -153,7 +179,7 @@ async function beat() {
   try {
     const f = await api.meta(id), h = other(f);
     if (held !== id) return;
-    if (h) { held = null; looking = { id, by: who(h) }; status(); toast(`${who(h)} took over this project. Save as makes a copy of yours`, 9000); return; }
+    if (h) { held = null; looking = theirs(id, h); status(); toast(`${who(h)} took over this project. Save as makes a copy of yours`, 9000); return; }
     await hold(f);
   } catch (e) { if (e instanceof api.Gone && held === id) { held = null; gone.value = id; } } // offline: the note lapses, and Save checks again
 }
@@ -165,12 +191,12 @@ function status() {
   const p = app.store.project.value, r = refOf(p);
   teamRoom.value = held && held === r?.id ? room : '';
   if (!looking || looking.id !== r?.id) stopFollow();
-  const turn = r?.id && r.id === held ? { label: 'Release edit', help: 'drive.release', go: letGo } : undefined;
+  const turn = r?.id && r.id === held ? { label: 'Release edit', help: 'drive.release', go: () => letGo() } : undefined;
   driveNote.value = !r ? null
     : r.id && r.id === gone.value ? { text: 'Not in the shared folder any more. Save asks where to keep it', tone: 'wait' }
-    : looking && looking.id === r.id && !looking.by ? { text: 'Free to edit', tone: 'look', turn: { label: 'Edit', help: 'drive.edit', go: () => void take(looking!.id) } }
+    : looking && looking.id === r.id && !looking.by ? { text: looking.idle ? `Released: not used for ${IDLE / 60_000} min` : 'Free to edit', tone: 'look', turn: { label: 'Edit', help: 'drive.edit', go: () => void take(looking!.id) } }
     : looking && looking.id === r.id && looking.asked ? { text: `Asked ${looking.by} to let you edit`, tone: 'look', turn: { label: 'Cancel', help: 'drive.unask', go: () => void askTurn(false) } }
-    : looking && looking.id === r.id ? { text: late.value ? 'Looking only: new models show after the next Save' : `Looking only: ${looking.by} ${looking.by.startsWith('You') ? 'have' : 'has'} it open`, tone: 'look', turn: { label: 'Ask to edit', help: 'drive.ask', go: () => void askTurn(true) } }
+    : looking && looking.id === r.id ? { text: late.value ? 'Looking only: new models show after the next Save' : `Looking only: ${looking.by} ${looking.by.startsWith('You') ? 'have' : 'has'} it open`, tone: 'look', turn: looking.own ? { label: 'Edit here', help: 'drive.here', go: () => void take(looking!.id) } : { label: 'Ask to edit', help: 'drive.ask', go: () => void askTurn(true) } }
       : r.waiting && goingUp() && !waiting.value.some((w) => w.project === p.id && w.clash) ? { text: going ? 'Uploading, then released' : 'Uploading to Shared folder…', tone: 'wait', turn }
       : r.waiting ? { text: signedIn.value || !navigator.onLine ? 'Waiting to upload' : 'Waiting: sign in to upload', tone: 'wait', turn }
         : { text: `Saved to Shared folder${r.at ? ` ${clock(r.at)}` : ''}`, tone: 'ok', turn };
@@ -197,14 +223,14 @@ async function queue(p: Project, { to, auto }: { to?: string; auto?: boolean } =
 async function put(w: Waiting, name: string): Promise<api.DriveFile> {
   const p: Project = JSON.parse(w.data), open = app.store.project.value;
   await fillAssets(p, open.assets);
-  return api.upload(w.id, { name: fileName(name), ...(w.id ? {} : { parents: [driveConfig.value!.folder] }), properties: { ...note(Date.now()).properties, ...byMe(), pjxAt: w.at.toString(36), pjxOptions: String(everyOption(p).length) } }, projectBlob(p), (at) => uploaded(name, at));
+  return api.upload(w.id, { name: fileName(name), ...(w.id ? {} : { parents: [driveConfig.value!.folder] }), properties: { ...sign(NOTE), ...byMe(), pjxAt: w.at.toString(36), pjxOptions: String(everyOption(p).length) } }, projectBlob(p), (at) => uploaded(name, at));
 }
 let upBar: ReturnType<typeof progress> | null = null;
 let moved = 0; // when the upload last got further
 let rest: Promise<unknown> = Promise.resolve(); // the small things after an upload: the note who has it, Home's picture
 const also = (x: Promise<unknown>) => { rest = Promise.all([rest, x.catch(() => {})]); };
 const KEEP = isDesktop ? '' : ' Don’t close this page yet'; // a closed page can't go on, and an iPad asks nothing when it is closed
-const uploaded = (name: string, at: number) => { moved = Date.now(); void (going ? handBar?.step(at * 0.9, `Releasing: uploading…${KEEP}`) : (upBar ??= progress(`Uploading ${name}…${KEEP}`, at)).step(at)); };
+const uploaded = (name: string, at: number) => { moved = Date.now(); if (going) tell(at * 0.9); void (going ? handBar?.step(at * 0.9, `Releasing: uploading…${KEEP}`) : (upBar ??= progress(`Uploading ${name}…${KEEP}`, at)).step(at)); };
 const pictures = new Map<string, string>(); // Home's picture of a copy that was saved and never opened, by its project
 // f: the file with this save in it.
 function sent(w: Waiting, f: api.DriveFile): { held: boolean; kept: Promise<unknown> } {
@@ -309,7 +335,7 @@ export async function save(p: Project, as: boolean, auto = false): Promise<'here
       f = back;
     }
     const h = other(f);
-    if (h) { looking = { id: f.id, by: who(h) }; status(); toast(`Not saved: ${who(h)} ${mine(h) ? 'have' : 'has'} “${r.name}” open. Save as makes your own copy`, 9000); return 'done'; }
+    if (h) { looking = theirs(f.id, h); status(); toast(`Not saved: ${who(h)} ${mine(h) ? 'have' : 'has'} “${r.name}” open. ${mine(h) ? 'Press Edit here to take over' : 'Save as makes your own copy'}`, 9000); return 'done'; }
     if (f.headRevisionId !== r.rev) {
       if (auto) return 'ask';
       const side = await choose(r.name, f);
@@ -384,6 +410,30 @@ async function fetchOpen(f: api.DriveFile) {
     await editWaiting((l) => l.filter((w) => w.project !== p.id));
   } finally { bar.close(); }
 }
+// We have it open on another device: that one saves and releases by itself (heed), and this one shows how far it is. Gives the file as it is then: still
+// held when that device says it can't, or gives no sign (asleep, offline). Null: another project was opened here meanwhile.
+const SILENT = 75_000; // a browser lets a window in the background work once a minute
+let fetching = 0, asks = 0;
+async function comeOver(f: api.DriveFile, h: Holder): Promise<api.DriveFile | null> {
+  const n = ++asks, p = app.store.project.value.id, { id } = f, bar = progress(`Asking your ${h.device} to save and release ${stem(f.name)}…`);
+  let heard = Date.now(), last = '', free = false;
+  fetching++;
+  try {
+    await api.patch(id, { properties: { ...sign(ASK), [HAND]: null }, modifiedTime: f.modifiedTime });
+    for (;;) {
+      await pause(2000);
+      if (n !== asks || app.store.project.value.id !== p) return null;
+      f = await api.meta(id);
+      const o = other(f), [to, at] = (f.properties?.[HAND] ?? '').split('|');
+      if (!o || !mine(o)) { free = true; return f; }
+      if (to === session && at !== last) { last = at; heard = Date.now(); if (+at >= 0) void bar.step(+at, `Your ${h.device} is saving and releasing ${stem(f.name)}…`); }
+      if (+last < 0 || Date.now() - heard > SILENT) return f;
+    }
+  } finally {
+    fetching--; bar.close();
+    if (!free && n === asks) await api.patch(id, { properties: { [ASK]: null, [HAND]: null }, modifiedTime: f.modifiedTime }).catch(() => {}); // or it would let go later, for nobody
+  }
+}
 export async function openDrive(id: string, project = files().ofDrive(id)): Promise<void> {
   if (refOf(app.store.project.value)?.id === id) { // back from Home while it is still being saved and released
     if (going && held === id && !releasing) { stay = true; away = false; handBar?.close(); overlay.value = null; status(); return; }
@@ -402,17 +452,30 @@ export async function openDrive(id: string, project = files().ofDrive(id)): Prom
       toast(e instanceof api.Gone ? 'This project is no longer in the shared folder. This is the copy on this device' : e instanceof NeedSignIn ? 'Opened the copy on this device. Sign in to Google on Home to get the latest' : 'No internet: this is the copy on this device', 7000);
       return;
     }
-    const name = stem(f.name), h = other(f);
-    let look = false;
-    if (h) {
-      const a = await ask({ title: `${who(h)} ${mine(h) ? 'have' : 'has'} “${name}” open`, text: 'If it is edited in two places, one of them would lose work. Choose how to open it.', options: [
-        { id: 'look', label: 'Open to look', note: 'See everything. Save stays off until they release it.' },
+    let h = other(f), look = false;
+    while (h) {
+      const own = mine(h);
+      if (own) {
+        const g = await comeOver(f, h);
+        if (!g) return;
+        f = g; h = other(f);
+        if (!h) break;
+        if (!mine(h)) continue; // someone else was faster
+      }
+      const name = stem(f.name), at = parseInt(f.properties?.pjxAt ?? '', 36);
+      const a = await ask({ title: own ? `Your ${h.device} did not release “${name}”` : `${who(h)} has “${name}” open`, text: own ? `It may be asleep, offline or unable to save. The shared folder has the last save${at ? `, from ${clock(at)}` : ''}. Anything changed on your ${h.device} after that is still only there.` : 'If it is edited in two places, one of them would lose work. Choose how to open it.', options: [
+        ...(own ? [{ id: 'wait', label: 'Try again', note: `Wake your ${h.device} and open PJxSim there first.` }] : []),
+        { id: 'look', label: 'Open to look', note: 'See everything. Save stays off until it is released.' },
         { id: 'copy', label: 'Open a copy', note: `Makes “${name} copy” in the shared folder for you to edit.` },
-        ...(mine(h) ? [{ id: 'take', label: 'Edit here', note: `Takes over from ${h.device}. Save there first.` }] : [])] });
+        ...(own ? [{ id: 'take', label: 'Edit here', note: `Go on from the last save. What is unsaved on your ${h.device} stays there, and PJxSim asks there which one to keep.` }] : [])] });
       if (!a.id) return;
+      if (a.id !== 'copy') f = await latest(id, local); // it may have been saved while the question was open
+      if (a.id === 'wait') { h = other(f); continue; }
       if (a.id === 'copy') { await app.flushAutosave(); const bar = progress(`Copying ${name}…`), p = await api.read(f, bar.step).then(readProject).finally(bar.close); await beside(p, `${name} copy`); overlay.value = null; app.vp.frameAll(); return; }
-      look = a.id === 'look';
+      look = a.id === 'look'; h = other(f);
+      break;
     }
+    const name = stem(f.name);
     if (looking) { looking = null; status(); } // shows the file's own project again
     const r = local ? files().entry(local)?.drive : undefined, changed = !!local && (!files().entry(local)!.saved || !!r?.waiting);
     if (local && r?.rev === f.headRevisionId) { await openLocal(); followName(f); }
@@ -427,7 +490,7 @@ export async function openDrive(id: string, project = files().ofDrive(id)): Prom
         files().link(p.id, { ...refOf(p)!, rev: f.headRevisionId, name: stem(f.name) }); await queue(p);
       }
     } else await fetchOpen(f);
-    if (look) { if (held) release(); looking = { id, by: who(h!) }; } else await hold(await api.meta(id));
+    if (look) { if (held) release(); looking = h ? theirs(id, h) : { id, by: '' }; } else await hold(await api.meta(id));
     status();
     if (look) void watch();
   } catch (e) { if (was && !looking && !held && refOf(app.store.project.value)?.id === was.id) { looking = was; status(); } toast(`Could not open it: ${e instanceof Offline ? 'this project needs internet' : (e as Error).message}`, 8000); }
@@ -442,15 +505,16 @@ export async function start() {
   let id = app.store.project.value.id;
   app.store.subscribe((p, label) => {
     if (p.id !== id) { id = p.id; const r = refOf(p); if (held && held !== r?.id) release(); if (looking && looking.id !== r?.id) looking = null; status(); }
-    else if (label !== 'load') { if (label !== 'look') away = false; void claim(p); }
+    else if (label !== 'load') { if (label !== 'look') { away = false; use(); } void claim(p); }
   });
   setInterval(() => { beating = beat(); void flush(); }, STALE * 0.4);
   setInterval(() => void watch(), 8000);
+  for (const e of ['pointerdown', 'pointermove', 'keydown', 'wheel']) window.addEventListener(e, use, { capture: true, passive: true });
   window.addEventListener('online', () => { void flush(); status(); });
   window.addEventListener('offline', status);
   window.addEventListener('pagehide', () => release(true));
   window.addEventListener('beforeunload', (e) => { if (goingUp()) e.preventDefault(); }); // the browser asks: leave, or stay until it is up. The desktop: ui/close-window.ts
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { beating = beat(); void flush(); void watch(); } }); // an iPad stops the page while another app is up
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') { if (device === 'iPad' && held) void app.actions.autosaveFile(); } else { use(); beating = beat(); void flush(); void watch(); } }); // an iPad stops the page while another app is up, so it can't release later: it saves now
   effect(() => { void signedIn.value; void gone.value; void late.value; untracked(status); });
   signedIn.subscribe((on) => { if (on) void flush(); }); // wherever they signed in: Home, Settings, a share link
   void flush();
@@ -464,7 +528,7 @@ async function claim(p: Project) {
   claiming = r.id;
   try {
     const f = await api.meta(r.id), h = other(f);
-    if (h) { looking = { id: r.id, by: who(h) }; toast(`${who(h)} ${mine(h) ? 'have' : 'has'} this project open. Save as makes your own copy`, 9000); }
+    if (h) { looking = theirs(r.id, h); toast(`${who(h)} ${mine(h) ? 'have' : 'has'} this project open. ${mine(h) ? 'Press Edit here to take over' : 'Save as makes your own copy'}`, 9000); }
     else { if (f.headRevisionId !== r.rev) toast('The shared folder has a newer version of this project. Save asks which one to keep', 9000); await hold(f); }
     status();
   } catch { /* offline: Save checks again */ }

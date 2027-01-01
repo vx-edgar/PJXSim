@@ -572,8 +572,9 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Confirm size': { tip: 'Keep this size and remove the references' },
 
   // ---------- Home page
-  'drive.release': { name: 'Release edit', tip: 'Let the other editor work on this project', desc: 'Saves your changes to the shared folder, keeps a snapshot of where you left off under Versions, then lets go of the project. Whoever has it open to look can then press Edit, and so can you. Going to Home does the same.' },
+  'drive.release': { name: 'Release edit', tip: 'Let the other editor work on this project', desc: 'Saves your changes to the shared folder, keeps a snapshot of where you left off under Versions, then lets go of the project. Whoever has it open to look can then press Edit, and so can you. Going to Home does the same, and so does leaving PJxSim unused for 30 minutes.' },
   'drive.edit': { name: 'Edit', tip: 'Work on this project now', desc: 'Nobody is editing this project. Press it to get the latest version and edit it; the others only look until you press Release edit.' },
+  'drive.here': { name: 'Edit here', tip: 'Go on with this project on this device', desc: 'You have this project open on another device. That device saves and releases it by itself, a bar shows how far it is, and then you edit here.' },
   'drive.ask': { name: 'Ask to edit', tip: 'Ask the person who edits to let you in', desc: 'They see your request within about ten seconds. When they approve, their work is saved and you can edit by yourself, from their latest version.' },
   'drive.unask': { name: 'Cancel', tip: 'Take your request back', desc: 'You go on looking only.' },
   'drive.approve': { name: 'Approve', tip: 'Let this person edit', desc: 'Saves your changes to the shared folder, keeps a snapshot of where you left off under Versions, then hands the project over. You can look on, and ask for it back.' },

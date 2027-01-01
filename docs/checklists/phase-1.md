@@ -1154,3 +1154,10 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] With the Pencil, tap a row in the Scene list once: it is selected, in the accent colour. Tap menus and buttons once: each one works at the first tap.
 - [ ] Tap the empty part of the Scene list: nothing is selected.
 - [ ] Double-tap with the Pencil on the bars and panels: the page does not zoom. A pinch with two fingers on a panel still zooms it, and the lists still scroll.
+
+## Switch device, and release after 30 minutes (31 December)
+
+- [ ] Open a shared project on the Mac, change something without saving, then open it on the iPad: no question, a bar while the Mac saves and releases, then you edit on the iPad with that change in it. The Mac shows **Edit here**.
+- [ ] Press **Edit here** on the Mac: the same, the other way round.
+- [ ] Put the iPad to sleep with the project open and open it on the Mac right away: after a little over a minute it says the iPad did not release it, and you choose.
+- [ ] Leave a shared project open and unused for 30 minutes: the note says it was released, and the other person can press **Edit**.

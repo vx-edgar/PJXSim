@@ -226,6 +226,8 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Stay signed in on the web and the iPad](34-shared-folder.md#stay-signed-in-on-the-web-and-the-ipad) | Sign in to Google once per device, not every hour |
 | [Delete a project](34-shared-folder.md#delete-a-project) | Move your own projects to the Archive folder, from Home |
 | [When someone has it open](34-shared-folder.md#when-someone-has-it-open) | Two people never overwrite each other's work; **Release edit** hands the project over |
+| [Switch to another device](34-shared-folder.md#switch-to-another-device) | Opening your project on the iPad while the Mac still has it: the Mac saves and releases by itself |
+| [Not used for 30 minutes](34-shared-folder.md#not-used-for-30-minutes) | A shared project left open is saved and released by itself |
 | [Looking only](34-shared-folder.md#looking-only) | Following someone's work live, with nothing you can change by mistake |
 | [Ask to edit](34-shared-folder.md#ask-to-edit) | Asking the person who edits to let you in; **Approve** saves and hands over |
 | [Snapshots](34-shared-folder.md#snapshots) | Going back to where someone left off when they released the project, or adding it as a design option |
