@@ -144,6 +144,8 @@ export interface Effector {
 export interface MeasureAnchor { id: string; f: Vec3; plus?: boolean; }
 // offset: how far the drawn line was moved off the points it measures, in the axes of the surface it is tied to (measureOffset() gives it in the world).
 export interface Measurement { id: string; a: Vec3; b: Vec3; aAt?: MeasureAnchor; bAt?: MeasureAnchor; offset?: Vec3; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; visible?: boolean; note?: string; label?: string; textSize?: number; color?: string; // textSize: letters in px on screen (fontSize, in metres, of older files is not read); color: none = the Settings default
+  auto?: { what: 'width' | 'depth' | 'height' | 'clear' | 'radius' | 'diameter' | 'arc' | 'angle' | 'throw' | 'lens' | 'gap' | 'x' | 'y' | 'z'; name: string; side?: number }; // made by Automatic dimension (scene/auto-dimensions.ts) of the items in aAt and bAt, which then only say what it measures. side: which face, or how many steps a line stands aside. x, y, z: from the origin, as the person names the axes (Z up)
+  arc?: { c: Vec3; u: Vec3; v: Vec3; deg: number; angle?: true }; // runs along a curve, c + u·cos + v·sin over deg, a and b its ends. angle: shows the degrees, not the length
   guide?: 'line' | 'point'; dir?: Vec3; } // left by the tape: 'line' runs endlessly through b along dir, 'point' is a dotted line from a to b. Its ends don't follow surfaces.
 // One share preview. snapshot: a link that never changes; live: a link renewed at every Save; file: saved on this device.
 // What a snapshot link shows (src/share/versions.ts). In a share: shows = the version its link shows now, none = the one it was made with; kept = the pages it showed before, closed, that no other link shows.

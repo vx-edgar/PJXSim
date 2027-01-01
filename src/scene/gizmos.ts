@@ -10,8 +10,9 @@ import { stackOffsets } from '../model/stack';
 import { add, scale } from '../core/vec';
 import { cornersAt } from '../model/frustum';
 import { HELPER_LAYER, BODY_LAYER, bodies } from '../analysis/shadowmaps';
-import { closestOnLine, formatDistance } from './measure-math';
-import { showBeams, beamInfo, measureColor, measureSize, GUIDE_COLOR, proxyBodies, structureWire, splitView, type PaneLook } from '../core/view-prefs';
+import { closestOnLine, colorOf, measureText } from './measure-math';
+import { arcPoint } from './auto-dimensions';
+import { showBeams, beamInfo, measureSize, GUIDE_COLOR, proxyBodies, structureWire, splitView, type PaneLook } from '../core/view-prefs';
 import { fmtDiag, fmtLen } from '../core/length';
 import { luxAt, pixelSizeAt } from '../model/photometry';
 import { meshesIn } from '../library/meshes';
@@ -355,13 +356,14 @@ function plusTexture() {
   return (plusMap = new THREE.CanvasTexture(c));
 }
 // Easy to click however far away: within a few pixels of the line.
-function easyToClick(line: THREE.Line, from: THREE.Vector3, to: THREE.Vector3) {
-  line.raycast = (rc, hits) => {
+function easyToClick(line: THREE.Line, path: THREE.Vector3[]) {
+  line.raycast = (rc, hits) => { for (let i = 1; i < path.length; i++) {
+    const from = path[i - 1], to = path[i];
     const on = new THREE.Vector3(), onRay = new THREE.Vector3(), cam = rc.camera as THREE.OrthographicCamera | undefined;
     const d = Math.sqrt(rc.ray.distanceSqToSegment(from, to, onRay, on)), distance = rc.ray.origin.distanceTo(onRay);
     const reach = 0.008 * (cam?.isOrthographicCamera ? (cam.top - cam.bottom) / cam.zoom : distance);
-    if (d < reach) hits.push({ distance: Math.max(0, distance - reach), point: on, object: line }); // ahead of the surface it lies on
-  };
+    if (d < reach) { hits.push({ distance: Math.max(0, distance - reach), point: on, object: line }); return; } // ahead of the surface it lies on
+  } };
 }
 export function createGuideGizmo(m: Measurement) {
   const g = new THREE.Group(), a = new THREE.Vector3(...m.a), b = new THREE.Vector3(...m.b), endless = m.guide === 'line' && !!m.dir;
@@ -382,7 +384,7 @@ export function createGuideGizmo(m: Measurement) {
     const px = Math.max(1e-4, Math.abs(perPixel(renderer, camera, at)));
     mat.dashSize = 6 * px; mat.gapSize = 4 * px;
   };
-  easyToClick(dashes, pts[0], pts[pts.length - 1]);
+  easyToClick(dashes, [pts[0], pts[pts.length - 1]]);
   under.raycast = () => {};
   const picked = new THREE.Line(geo, new THREE.LineBasicMaterial({ transparent: true, depthTest: false })); picked.material.color = PICKED; // solid while selected
   picked.name = 'measure-shaft'; picked.visible = false; picked.raycast = () => {};
@@ -401,18 +403,21 @@ export function createGuideGizmo(m: Measurement) {
 // A measurement: line, arrowheads and text, the text and arrowheads the same size on screen at any zoom (Edgar).
 export function createMeasureGizmo(m: Measurement) {
   if (m.guide) return createGuideGizmo(m);
-  const g = new THREE.Group(), A = new THREE.Vector3(...m.a), B = new THREE.Vector3(...m.b), len = A.distanceTo(B), color = m.color ?? measureColor.value;
-  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([A, B]), new THREE.LineBasicMaterial({ color, depthTest: false }));
+  const g = new THREE.Group(), A = new THREE.Vector3(...m.a), B = new THREE.Vector3(...m.b), len = A.distanceTo(B), color = colorOf(m);
+  const arc = m.arc, curve = arc ? Array.from({ length: 65 }, (_, i) => new THREE.Vector3(...arcPoint(arc, i / 64 - 0.5))) : [A, B], path = curve.slice();
+  if (arc?.angle) { const c = new THREE.Vector3(...arc.c), leg = (p: THREE.Vector3) => p.clone().sub(c).multiplyScalar(1.2).add(c); path.unshift(c, leg(A)); path.push(leg(B), c.clone()); } // the two legs of the angle
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(path), new THREE.LineBasicMaterial({ color, depthTest: false }));
   line.renderOrder = 9;
-  easyToClick(line, A, B);
-  const px = onScreen(m.textSize ?? measureSize.value), tag = label(m.label || formatDistance(m.a, m.b), m.note ?? '', 1, color), tall = (tag.material.map!.image as HTMLCanvasElement).height;
-  tag.position.copy(A).add(B).multiplyScalar(0.5);
-  tag.center.y = 0.5 - 51 / tall; // clear of the line: its middle 1.5 letters above it
+  easyToClick(line, path);
+  const px = onScreen(m.textSize ?? measureSize.value), tag = label(m.label || measureText(m), m.note ?? '', 1, color), tall = (tag.material.map!.image as HTMLCanvasElement).height;
+  if (arc) tag.position.copy(curve[32]); else tag.position.copy(A).add(B).multiplyScalar(0.5);
+  tag.center.y = 0.5 - (m.auto?.what === 'x' || m.auto?.what === 'z' ? -51 : 51) / tall; // clear of the line: its middle 1.5 letters above it; X and Z from the origin as far below, clear of each other and of the lens height
   g.add(line, screenSized(tag, px, tall));
   const sized: THREE.Object3D[] = [tag];
   if (len > 1e-6) {
     const dir = B.clone().sub(A).normalize(), up = new THREE.Vector3(0, 1, 0), at = new THREE.Vector3(), mat = new THREE.MeshBasicMaterial({ color, depthTest: false });
-    for (const [tip, d] of [[A, dir.clone().negate()], [B, dir]] as const) { // arrowheads, tips on the points
+    const ends = [A.clone().sub(curve[1]).normalize(), B.clone().sub(curve.at(-2)!).normalize()]; // which way each arrow points
+    for (const [tip, d] of [[A, ends[0]], [B, ends[1]]] as const) { // arrowheads, tips on the points
       const cone = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1, 16).translate(0, -0.5, 0), mat);
       cone.quaternion.setFromUnitVectors(up, d);
       cone.position.copy(tip);

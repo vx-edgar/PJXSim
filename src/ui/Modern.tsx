@@ -18,6 +18,7 @@ import { dragging } from '../scene/interact';
 import { selectionCommands, type Command } from './selection-commands';
 import { InsertItems } from './AddPanel';
 import { clearanceOn } from './Clearance';
+import { AutoDimItems } from './AutoDimItems';
 import { LayoutItems } from './Panes';
 import { Menu } from './Menu';
 import { OptionItems, OptionName } from './LayerMenu';
@@ -63,7 +64,7 @@ export const ShowItems = ({ close }: Close) => { const d = defaults.value, one =
     <hr />
     <Fold name="Scale figure" help="view.scale"><ScaleItems close={close} /></Fold></>; };
 
-export const ArrangeItems = ({ close }: Close) => <><List group="Organise" ids={['anchor', 'group', 'ungroup', 'component']} close={close} /><h5>Copies</h5><List group="Copies" ids={['line', 'circle', 'symmetry']} close={close} /></>;
+export const ArrangeItems = ({ close }: Close) => <><List group="Organise" ids={['anchor', 'group', 'ungroup', 'component']} close={close} /><h5>Copies</h5><List group="Copies" ids={['line', 'circle', 'symmetry']} close={close} /><h5>Automatic dimension</h5><AutoDimItems close={close} /></>;
 const AnalysisItems = ({ close }: Close) => <>{MODES.map(([k, n]) => <button key={k} class="menu-item" role="menuitemradio" aria-checked={shown(app.store.project.value.settings.mode) === k} data-help={n} onClick={() => { close(); setMode(k); }}>{n}{hintOf(k) && <kbd>{hintOf(k)}</kbd>}</button>)}</>;
 
 const MENUS: [string, (p: Close) => ComponentChildren][] = [

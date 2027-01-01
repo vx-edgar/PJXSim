@@ -6,13 +6,14 @@ import * as THREE from 'three';
 import { signal } from '@preact/signals';
 import type { Store } from './store/store';
 import type { Viewport } from './scene/viewport';
-import type { Asset, Effector, Instance, Project, Projector, SceneNode, Surface, SurfaceKind, Vec3, ViewLayer } from './model/types';
+import type { Asset, Effector, Instance, Measurement, Project, Projector, SceneNode, Surface, SurfaceKind, Vec3, ViewLayer } from './model/types';
 import { ancestors, canOpen, children, descendants, groupAround, nestsInItself, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, makeUnique, explodeCopy, componentOf, componentName, copiesOf, pivotWorld, sortedChildren, isLocked, untieEnd, anchorForNew, nestNew, onActiveLayer, withContents } from './model/scene';
 import { collectClip, pasteClip, pasteInto, putIn, holdersOf, itemsOf, type Clip } from './model/clipboard';
 import { everyStage, inOption, switchOption } from './model/options';
 import { switchZone } from './model/zones';
 import type { ProjectorModel } from './library/types';
-import { lastView, solo } from './core/view-prefs';
+import { dimensionsOn, lastView, solo } from './core/view-prefs';
+import { AUTO_FOLDER, AUTO_SETS, autoWanted, setOf, type AutoSet } from './scene/auto-dimensions';
 import { EFFECT_START, createSurface, createSeat, activeProjectors, litProjectors, nextViewName } from './model/project';
 import { createProjector, aimAt, applyModel, PALETTE } from './model/projector';
 import { createCamera, aimCamera } from './model/camera';
@@ -150,6 +151,9 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       }
       // removed nodes and structures hand their members to their own parent; effectors lose deleted sources
       for (const n of [...d.nodes, ...d.effectors, ...d.surfaces.filter((s) => isStructure(s.kind))].filter((x) => ids.has(x.id))) for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.cameras, ...d.nodes, ...d.effectors, ...d.instances, ...d.measurements]) if (x.parentId === n.id) x.parentId = n.parentId;
+      const lost = d.measurements.filter((m) => m.auto && [m.aAt, m.bAt].some((t) => t && ids.has(t.id))); // an automatic one goes with what it measures, and the folder it leaves empty
+      d.measurements = d.measurements.filter((m) => !lost.includes(m));
+      for (const id of new Set(lost.map((m) => m.parentId))) if (id && !children(d, id).length) ids.add(id);
       for (const m of d.measurements) for (const k of ['aAt', 'bAt'] as const) if (m[k] && ids.has(m[k].id)) untieEnd(d, m, k);
       d.surfaces = d.surfaces.filter((x) => !ids.has(x.id));
       d.projectors = d.projectors.filter((x) => !ids.has(x.id));
@@ -351,6 +355,36 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       });
     },
     // A new anchor or group. With take = false it starts empty, at the view's centre (a blank anchor).
+    // Measures the screens and the projectors (relative), or every lens from the origin. Pressed again, it adds what is new and drops what is gone; the others keep their colour, text and place.
+    async autoDimensions(set: AutoSet) {
+      await vp.sync.whenLoaded();
+      const p = store.project.value, name = AUTO_SETS[set], top = p.nodes.find((n) => n.name === AUTO_FOLDER && n.type === 'anchor'), folder = top && p.nodes.find((n) => n.name === name && n.parentId === top.id);
+      if (stays([top, folder].flatMap((n) => n?.id ?? []))) return;
+      const key = (m: Pick<Measurement, 'auto' | 'aAt' | 'bAt'>) => [m.auto!.what, m.aAt?.id, m.bAt?.id, m.auto!.side ?? 0].join();
+      const mine = (m: Measurement) => !!m.auto && setOf(m.auto.what) === set, had = new Map(p.measurements.filter(mine).map((m) => [key(m), m]));
+      const topId = top?.id ?? newId('anc'), fid = folder?.id ?? newId('anc'), want = autoWanted(p, vp.sync.seen, set);
+      if (!want.length && !had.size) return toast(set === 'origin' ? 'Nothing to measure yet: add a projector' : 'Nothing to measure yet: add a screen or a projector');
+      dimensionsOn.value = true;
+      let fresh = 0, renamed = false;
+      // From origin: a folder for each projector (Edgar), found again by the lines it holds.
+      const own = new Map<string, string>(), names = new Map(activeProjectors(p).map((x) => [x.id, x.name])), inside = new Set(p.nodes.filter((n) => n.parentId === fid).map((n) => n.id));
+      const home = (id: string) => { if (set !== 'origin') return fid; if (!own.has(id)) own.set(id, p.measurements.find((m) => mine(m) && m.aAt?.id === id && inside.has(m.parentId ?? ''))?.parentId ?? newId('anc')); return own.get(id)!; };
+      const next = want.map(({ from, to, ...line }): Measurement => {
+        const at = { aAt: { id: from, f: [0, 0, 0] as Vec3 }, bAt: { id: to, f: [0, 0, 0] as Vec3 } }, old = had.get(key({ ...line, ...at }));
+        if (!old) { fresh++; return { id: newId('msr'), ...line, ...at, parentId: home(from) }; }
+        home(from);
+        had.delete(key(old)); renamed ||= old.auto!.name !== line.auto.name;
+        return { ...old, auto: line.auto };
+      }), gone = had.size;
+      if (fresh || gone || renamed) commit(name, (d) => {
+        const add = (id: string, called: string, parentId?: string) => { if (!d.nodes.some((n) => n.id === id)) d.nodes.push({ id, name: called, type: 'anchor', position: [0, 0, 0], rotation: [0, 0, 0], visible: true, parentId }); };
+        add(topId, AUTO_FOLDER); add(fid, name, topId); for (const [id, node] of own) { add(node, names.get(id)!, fid); d.nodes.find((n) => n.id === node)!.name = names.get(id)!; }
+        const known = new Set(d.measurements.map((m) => m.id));
+        d.measurements = [...d.measurements.filter((m) => !mine(m)), ...next.map((m) => (known.has(m.id) ? m : onActiveLayer(d, m)))];
+        if (set === 'origin') d.nodes = d.nodes.filter((n) => n.parentId !== fid || children(d, n.id).length); // of a projector that is gone
+      });
+      toast(!fresh && !gone ? `${name}: already up to date` : `${name}: ${[fresh && `${fresh} added`, gone && `${gone} removed`].filter(Boolean).join(', ')}`);
+    },
     addNode(type: SceneNode['type'], take = true) {
       const p = store.project.value, chosen = sel(), ids = take ? chosen.filter((id) => { const x = findPosed(p, id); return x && !ancestors(p, x).some((n) => chosen.includes(n.id)); }) : []; // what is in a chosen group stays in it
       const items = ids.map((id) => findPosed(p, id)!);

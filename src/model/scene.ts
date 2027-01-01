@@ -30,6 +30,7 @@ export function setPose(x: Posed, m: Matrix4) {
   if (isMeasurement(x)) { // both ends follow the move
     const d = m.clone().multiply(matrixOf(x).invert());
     x.a = new Vector3(...x.a).applyMatrix4(d).toArray() as Vec3; x.b = new Vector3(...x.b).applyMatrix4(d).toArray() as Vec3;
+    if (x.arc) { const turn = (v: Vec3) => new Vector3(...v).applyMatrix4(new Matrix4().extractRotation(d)).toArray() as Vec3; x.arc = { ...x.arc, c: new Vector3(...x.arc.c).applyMatrix4(d).toArray() as Vec3, u: turn(x.arc.u), v: turn(x.arc.v) }; }
     if (x.dir) x.dir = new Vector3(...x.dir).transformDirection(d).toArray() as Vec3;
     return;
   }
@@ -520,8 +521,8 @@ export function explodeCopy(p: Project, id: string, newId: (prefix: string) => s
 }
 
 // ---- items nested in an anchor: the anchor is their origin ----
-// The Measurements and Guides folders are anchors too, but only hold lines.
-const isOrigin = (p: Project, n: object): n is SceneNode => isNode(n) && n.type === 'anchor' && !(['Measurements', 'Guides'].includes(n.name) && children(p, n.id).every(isMeasurement));
+// The Measurements, Guides and Automatic dimension folders are anchors too, but only hold lines.
+const isOrigin = (p: Project, n: object): n is SceneNode => isNode(n) && n.type === 'anchor' && !([n, ...ancestors(p, n)].some((x) => ['Measurements', 'Guides', 'Automatic dimension'].includes(x.name)) && descendants(p, n.id).every((x) => isMeasurement(x) || isNode(x)));
 export const originAnchor = (p: Project, x: { parentId?: string }) => ancestors(p, x).find((n): n is SceneNode => isOrigin(p, n));
 // Where an anchor stands (at its anchor point) and how it is turned.
 const anchorFrame = (n: SceneNode) => new Matrix4().extractRotation(matrixOf(n)).setPosition(...pivotWorld(n));

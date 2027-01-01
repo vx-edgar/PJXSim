@@ -20,6 +20,7 @@ export const rangeFor = (s: Pick<Settings, 'ranges' | 'pixelUnit' | 'brightnessU
 export const solo = signal<string | null>(null); // id of the only projector that shines (an effector copy has its own id): a viewing aid: not saved, and the report ignores it
 export const GUIDE_COLOR = '#f2f2f2'; // tape guides with no colour of their own
 export const measureColor = signal('#c6ff00'); // dimensions with no colour of their own
+export const ORIGIN_COLOR = '#ff4fd8', originColor = signal(ORIGIN_COLOR); // the same for From origin (Automatic dimension): fuchsia pink (Edgar)
 export const measureSize = signal(13); // px on screen: dimensions with no text size of their own
 export const coverageLook = signal<LookId>('aurora'); // how Coverage paints the light (analysis/looks.ts)
 export const gridCell = signal(1), gridSize = signal(60); // floor grid: one square and the whole, in metres (model/floor-grid.ts)
