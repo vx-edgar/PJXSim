@@ -100,6 +100,16 @@ test('Scene background: the slider makes the view darker or brighter, the pictur
   expect(Math.abs(await corner() - 26)).toBeLessThan(3);
 });
 
+test('the grid keeps in sight on a black and on a white background', async ({ page }) => {
+  await freshPreset(page); await openSettings(page, 'Scene background');
+  const slider = page.getByRole('slider', { name: 'Scene background' });
+  const line = () => page.evaluate(() => { let c: any; (window as any).__pjx.app.vp.scene.traverse((o: any) => { if (o.type === 'GridHelper') c = o.geometry.attributes.color; }); return Math.round(255 * (1.055 * c.getX(0) ** (1 / 2.4) - 0.055)); }); // the first line, as grey on screen
+  expect(await line()).toBe(39);
+  await slider.fill('0'); expect(await line()).toBe(39);
+  await slider.fill('50'); expect(await line()).toBe(115);
+  await slider.fill('100'); expect(await line()).toBe(216);
+});
+
 test('Floor grid: the squares and the whole grid take the size typed, in the chosen unit, and stay', async ({ page }) => {
   await freshPreset(page);
   const grid = () => page.evaluate(() => { const g = (window as any).__pjx.app.vp.scene.children.find((o: any) => o.type === 'GridHelper').geometry; g.computeBoundingBox(); return [g.boundingBox.max.x - g.boundingBox.min.x, g.attributes.position.count / 4 - 1]; });
