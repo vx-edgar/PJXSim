@@ -1182,3 +1182,4 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] **Open in 3D** makes a project with the same distance, lens and image.
 - [ ] Compare a few of your usual set-ups with Panasonic's own calculator.
 - [ ] The same on the iPad, lying and upright, and in the desktop app.
+- [ ] **Beams** on, on the iPad: the lines show over the coverage colours and with **Scene background** at 0, 50 and 100 %.

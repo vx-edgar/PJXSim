@@ -34,6 +34,7 @@ export function createProjectorGizmo(p: Projector) {
   // the throw: a line from the lens to the "+" where the image centre lands, with its length
   const centre = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineDashedMaterial({ color: 0xffd166, dashSize: 0.15, gapSize: 0.1, depthTest: false }));
   centre.renderOrder = 9;
+  darkEdge(lines); darkEdge(centre);
   group.add(body, lines, centre);
   const edges = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x111111, transparent: true, opacity: 0.5 }));
   edges.raycast = () => {}; // outline only; an empty geometry's sphere (radius -1) passes the ray test and crashes Line.raycast near the lens
@@ -52,9 +53,9 @@ export function updateProjectorGizmo(g: THREE.Group, p: Projector, depth: number
   body.position.fromArray(p.body ?? [0, 0, 0]).applyEuler(body.rotation).add(new THREE.Vector3(...p.position)); // the beam starts at position (the nodal point)
   box.material.color.set(p.bodyColor ?? p.color);
   box.material.wireframe = g.userData.lens.material.wireframe = structureWire.value; // X-ray in the view bar: bodies too
-  // grey whatever the projector colour (Edgar): faint, more prominent when selected; orange: a library lens at its zoom limit
-  lines.material.color.set(atLimit && selected ? '#ff9f43' : selected ? '#d6d6d6' : '#8a8a8a');
-  lines.material.opacity = selected ? 0.95 : 0.35;
+  // grey whatever the projector colour (Edgar), more prominent when selected, each with a dark edge (darkEdge); orange: a library lens at its zoom limit
+  lines.material.color.set(atLimit && selected ? '#ff9f43' : selected ? '#ffffff' : '#d6d6d6');
+  lines.material.opacity = selected ? 0.95 : 0.6;
   const c = cornersAt(f, depth), pts: number[] = [];
   const pl = f.fold, on = pl ? beamOnPlate(p, pl) : null;
   const at = (h: { s: number; t: number } | null) => (h ? add(pl!.c, add(scale(pl!.u, h.s), scale(pl!.v, h.t))) : pl!.c);
@@ -255,6 +256,7 @@ export function createCameraGizmo(c: CalCamera) {
   body.userData.pickId = c.id;
   const lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ transparent: true }));
   lines.raycast = () => {};
+  darkEdge(lines);
   group.add(body, lines);
   group.userData = { body, box, lines };
   return onHelperLayer(group) as THREE.Group;
@@ -263,7 +265,7 @@ export function updateCameraGizmo(g: THREE.Group, c: CalCamera, corners: Vec3[],
   const { body, box, lines } = g.userData;
   body.position.fromArray(c.position); body.rotation.set(...c.rotation);
   box.material.color.set(c.color); lines.material.color.set(c.color);
-  lines.material.opacity = selected ? 0.95 : 0.4;
+  lines.material.opacity = selected ? 0.95 : 0.6;
   g.userData.beam = selected || undefined;
   lines.visible = selected || showBeams.value;
   lines.geometry.setFromPoints(corners.flatMap((q, i) => [c.position, q, q, corners[(i + 1) % 4]]).map((v) => new THREE.Vector3(...v)));
@@ -294,6 +296,23 @@ export function label(text: string, note = '', size = 0.12, color = '#ffd166', b
 // Letters of beam labels (measurements: Settings, 13 too): the same size on screen however big the image is or however far you zoom, on the iPad 75% of it (Edgar).
 const TEXT_SIZE = 13;
 const onScreen = (px: number) => px * (document.documentElement.classList.contains('touch') ? 0.75 : 1);
+
+// A dark line one drawn pixel to the right of a beam's line and one below it: the light line shows on dark things, the dark ones on light things,
+// so a beam is seen over any background and any colour of the maps. They share the line's shape and go on and off with it.
+function darkEdge(line: THREE.Line) {
+  line.renderOrder ||= 0.5; // over its own dark edge
+  for (const [right, down] of [[1, 0], [0, 1]]) {
+    const mat = (line.material as THREE.LineBasicMaterial).clone(); mat.color.set(0x000000); mat.opacity = 0.6; mat.transparent = true; mat.depthWrite = false;
+    const o = new (line.constructor as typeof THREE.Line)(line.geometry, mat), move = new THREE.Matrix4();
+    o.name = 'beam-edge'; o.renderOrder = line.renderOrder - 0.5; o.frustumCulled = false; o.raycast = () => {};
+    o.onBeforeRender = (renderer: any, _s, camera) => { // a step sideways that grows with the distance is the same step on screen everywhere
+      const P = camera.projectionMatrix.elements, px = 2 / ((camera.userData.height || renderer.domElement.clientHeight || 1) * renderer.getPixelRatio() * P[5]), e = move.identity().elements, at = P[11] ? 8 : 12;
+      e[at] = px * right * (P[11] ? -1 : 1); e[at + 1] = px * down * (P[11] ? 1 : -1);
+      o.matrixWorld.multiplyMatrices(camera.matrixWorld, move).multiply(camera.matrixWorldInverse).multiply(line.matrixWorld);
+    };
+    line.add(o);
+  }
+}
 
 // Metres per screen pixel at a place in the scene (`at` is overwritten).
 function perPixel(renderer: any, camera: THREE.Camera, at: THREE.Vector3) {
