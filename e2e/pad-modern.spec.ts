@@ -47,7 +47,9 @@ test('the lens ring zooms, stops where the lens stops, is one undo step, and lea
   await page.waitForTimeout(450); await shiftV.tap(); expect((await first(page)).shiftV).toBe(moved);
   await page.locator('.ring').evaluate((el) => { for (let i = 0; i < 2; i++) for (const [type, x] of [['pointerdown', 500], ['pointermove', 460], ['pointerup', 460]] as const) el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'touch', clientX: x, clientY: 500 })); });
   expect((await first(page)).shiftV).not.toBe(0);
-  await page.waitForTimeout(450); await shiftV.tap(); await shiftV.tap(); await expect.poll(async () => (await first(page)).shiftV).toBe(0);
+  await page.waitForTimeout(450); // both taps in one go: a slow machine needs more than the 0.4 s of a double tap between two real ones
+  await shiftV.evaluate((el) => { for (let i = 0; i < 2; i++) for (const type of ['pointerdown', 'pointerup']) el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'touch' })); });
+  await expect.poll(async () => (await first(page)).shiftV).toBe(0);
   await page.evaluate(() => (window as any).__pjx.app.store.commit('Lock', (d: any) => { d.projectors[0].aimLock = [0, 1, 0]; }));
   await expect(page.getByRole('tab', { name: 'Pan' })).toBeDisabled();
 });

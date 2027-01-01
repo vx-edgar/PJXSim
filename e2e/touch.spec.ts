@@ -363,7 +363,8 @@ test('Select several: taps add items in the view and the Scene list, a second ta
     return [to(0), to(1)];
   }, ids);
   const up = grip[1][1] - grip[0][1] < 0 ? -1 : 1, gx = grip[0][0], gy = grip[0][1] + up * 60;
-  await touch('Start', [gx, gy]); for (let i = 1; i <= 6; i++) await touch('Move', [gx, gy + up * i * 12]); await touch('End');
+  // the first move right behind the press: on a slow machine waiting in between makes it a press and hold
+  await Promise.all([touch('Start', [gx, gy]), touch('Move', [gx, gy + up * 12])]); for (let i = 2; i <= 6; i++) await touch('Move', [gx, gy + up * i * 12]); await touch('End');
   const now = await where(), d = now.map((n: number[], i: number) => n.map((v, k) => +(v - was[i][k]).toFixed(4)));
   expect(d[0][1]).toBeGreaterThan(0.1); expect(d[1]).toEqual(d[0]); expect(d[2]).toEqual(d[0]);
   await page.keyboard.press('Control+z'); expect(await where()).toEqual(was); // one step back
