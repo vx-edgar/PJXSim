@@ -255,7 +255,7 @@ function sent(w: Waiting, f: api.DriveFile): { held: boolean; kept: Promise<unkn
   }
   return { held: held === f.id, kept };
 }
-const later = (e: unknown) => toast(e instanceof NeedSignIn ? 'Saved on this device. Sign in to Google on Home to upload it' : 'No internet: saved on this device. It uploads when you are back online', 7000);
+const later = (e: unknown) => toast(e instanceof NeedSignIn ? 'Saved on this device. Sign in to Google on the Dashboard to upload it' : 'No internet: saved on this device. It uploads when you are back online', 7000);
 // Save asks Google first whether the file changed, but doesn't wait long for the answer: the upload looks again.
 const soon = <T,>(x: Promise<T>) => Promise.race([x, new Promise<never>((_, no) => { setTimeout(() => no(new Offline()), 6000); })]);
 
@@ -449,7 +449,7 @@ export async function openDrive(id: string, project = files().ofDrive(id)): Prom
     try { f = await latest(id, local); } catch (e) {
       if (!local || !(cut(e) || e instanceof api.Gone)) throw e;
       await openLocal(); if (looking?.id === id && !looking.by) looking = null; status(); // nobody had it: work goes on here
-      toast(e instanceof api.Gone ? 'This project is no longer in the shared folder. This is the copy on this device' : e instanceof NeedSignIn ? 'Opened the copy on this device. Sign in to Google on Home to get the latest' : 'No internet: this is the copy on this device', 7000);
+      toast(e instanceof api.Gone ? 'This project is no longer in the shared folder. This is the copy on this device' : e instanceof NeedSignIn ? 'Opened the copy on this device. Sign in to Google on the Dashboard to get the latest' : 'No internet: this is the copy on this device', 7000);
       return;
     }
     let h = other(f), look = false;

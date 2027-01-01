@@ -135,7 +135,7 @@ export function useTight(px: number) {
 
 function Tools() {
   const bar = useTight(1116);
-  return <div class="mtools" ref={bar} role="toolbar" aria-label="Tools"><Panel side="left" /><Do id="home" help="File › Home" icon={<IconHome />} word /><Do id="open" help="File › Open" icon={<IconOpen />} word /><Do id="save" help="File › Save" icon={<SaveIcon />} word /><i class="line" /><Do id="undo" icon={<IconUndo />} word /><Do id="redo" icon={<IconRedo />} word /><i class="line" /><Do id="map" name="Map" help="map.open" icon={<IconMap />} word /><Title />
+  return <div class="mtools" ref={bar} role="toolbar" aria-label="Tools"><Panel side="left" /><Do id="home" help="File › Dashboard" icon={<IconHome />} word /><Do id="open" help="File › Open" icon={<IconOpen />} word /><Do id="save" help="File › Save" icon={<SaveIcon />} word /><i class="line" /><Do id="undo" icon={<IconUndo />} word /><Do id="redo" icon={<IconRedo />} word /><i class="line" /><Do id="map" name="Map" help="map.open" icon={<IconMap />} word /><Title />
     <div class="grow" /><Modes /><div class="grow" /><Do id="report" help="File › Report" icon={<IconReport />} word /><Do id="share" name="Share" help="File › Share preview" icon={<IconShare />} word /><Do id="settings" help="File › Settings" icon={<IconWrench />} word /><Panel side="right" /></div>;
 }
 
@@ -145,7 +145,7 @@ function CommandBar() {
   const C = ({ id, help, icon: I, idle }: { id: string; help: string; icon: Command['icon']; idle?: boolean }) => <button class="btn" data-help={help} aria-label={keyName(id)} disabled={off(id) || idle} onClick={() => void RUN[id]()}><I /><span class="word">{keyName(id)}</span></button>;
   return <div class="mtools" role="toolbar" aria-label="Tools">
     <div><Menu help="file.menu" name="File" cls="drawer" label={<><IconMenu /><span class="word">File</span></>}>{(close) => <FileMenu close={close} />}</Menu>
-    <Do id="home" help="File › Home" icon={<IconHome />} word /><Do id="open" help="File › Open" icon={<IconOpen />} word /><Do id="save" help="File › Save" icon={<SaveIcon />} word /><Do id="settings" help="File › Settings" icon={<IconWrench />} word /></div>
+    <Do id="home" help="File › Dashboard" icon={<IconHome />} word /><Do id="open" help="File › Open" icon={<IconOpen />} word /><Do id="save" help="File › Save" icon={<SaveIcon />} word /><Do id="settings" help="File › Settings" icon={<IconWrench />} word /></div>
     <div><C id="anchor" help="Organise › Anchor" icon={IconAnchor} /><C id="group" help="Organise › Group" icon={IconGroup} idle={none} /><C id="component" help="Organise › Component" icon={IconComponent} idle={none} /><i class="line" />
     <C id="line" help="Copies › Line" icon={IconRepeat} idle={!copies.length} /><C id="circle" help="Copies › Circle" icon={IconCircleArray} idle={!copies.length} /><C id="symmetry" help="Copies › Symmetry" icon={IconMirror} idle={!copies.length} /><C id="duplicate" help="Duplicate" icon={IconCopy} idle={!copies.length} />
     {!!more.length && <><i class="line" /><div class="with-sel" key={app.store.selection.value.join()} role="group" aria-label="Selection">{more.map((c) => <button key={c.key} class={`btn${c.on ? ' on' : ''}`} data-help={c.help} aria-label={c.name} aria-pressed={c.on} onClick={() => { void c.run(); app.refreshHandles(); }}><c.icon /><span class="word">{c.name}</span></button>)}</div></>}</div>

@@ -61,7 +61,7 @@ export function DriveSettings({ Card }: { Card: (p: { title?: string; note?: Com
 
 for (const [id, name, tip, desc] of [
   ['drive.guide', 'How to set up', 'Open the guide at the steps', undefined],
-  ['drive.folder', 'Folder link', 'The link of the Google Drive folder', 'In Google Drive, right-click the folder and choose Share → Copy link. Projects directly in this folder show on Home; folders inside it do not.'],
+  ['drive.folder', 'Folder link', 'The link of the Google Drive folder', 'In Google Drive, right-click the folder and choose Share → Copy link. Projects directly in this folder show on the Dashboard; folders inside it do not.'],
   ['drive.webId', 'Web client ID', 'For the web version and the iPad', 'From your own Google registration. The guide shows where to find it.'],
   ['drive.webSecret', 'Web client secret', 'Stay signed in on the web and the iPad', 'Google gives it together with the web client ID. With it, the web version stays signed in until you sign out, and keeps a key to your Google Drive in the browser of each device: lock those devices with a passcode. Without it, Google asks again after an hour.'],
   ['drive.desktopId', 'Desktop client ID', 'For the Mac and Windows app', 'From your own Google registration. The guide shows where to find it.'],
@@ -73,7 +73,7 @@ for (const [id, name, tip, desc] of [
   ['drive.code', 'Setup code', 'From the device that is set up already', 'One line that holds the folder and the IDs, so you type them only once.'], ['drive.usecode', 'Use this code', 'Set up this device', undefined],
   ['drive.copycode', 'Copy the setup code', 'To set up another device', 'Paste it in Settings → Sharing → Shared folder there, then sign in. Send it only to the person who shares the folder with you.'],
   ['drive.change', 'Change the folder or IDs', 'Open the fields again', undefined],
-  ['drive.author', 'Author name', 'The name others see', 'Shows as the author on Home, when you have a project open, on snapshots and beside your live cursor, for everyone who uses the shared folder and on all your devices. It covers projects you saved before too. Clear it to go back to the name of your Google account.'],
+  ['drive.author', 'Author name', 'The name others see', 'Shows as the author on the Dashboard, when you have a project open, on snapshots and beside your live cursor, for everyone who uses the shared folder and on all your devices. It covers projects you saved before too. Clear it to go back to the name of your Google account.'],
   ['drive.signout', 'Sign out on this device', 'Take PJxSim’s access back here', 'Projects you opened stay on this device. The shared folder shows again after you sign in.'],
   ['drive.off', 'Stop using the shared folder here', 'Forget the folder on this device', 'Signs out and forgets the folder and the IDs here. Nothing on Google Drive changes.'],
 ] as const) registerHelp(id, { name, tip, desc });

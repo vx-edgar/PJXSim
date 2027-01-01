@@ -63,7 +63,7 @@ async function boot() {
   await recoverLeft().catch(() => {}); // the edit made just before the page was closed
   // The app opens on Home; the last project loads behind it, so "Back to …" is one click.
   // On the desktop Home is its own window and this one stays hidden until a project is picked.
-  const fromFile = isDesktop && await import('./ui/home-window').then((m) => m.startHomeWindow()).catch(async (e) => { toast(`Home window: ${(e as Error).message}`); (await import('@tauri-apps/api/window')).getCurrentWindow().show(); return false; });
+  const fromFile = isDesktop && await import('./ui/home-window').then((m) => m.startHomeWindow()).catch(async (e) => { toast(`Dashboard window: ${(e as Error).message}`); (await import('@tauri-apps/api/window')).getCurrentWindow().show(); return false; });
   const resumed = isDesktop && !fromFile && await (await import('./ui/home-window')).resumePlace(); // restarted by an update: straight back to the project, no Home
   if (!fromFile && !resumed) overlay.value = 'start';
   // <html data-start="new"> (the browser preview link): start on a new, empty job every time; Home still lists recent ones

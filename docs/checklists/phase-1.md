@@ -1161,3 +1161,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Press **Edit here** on the Mac: the same, the other way round.
 - [ ] Put the iPad to sleep with the project open and open it on the Mac right away: after a little over a minute it says the iPad did not release it, and you choose.
 - [ ] Leave a shared project open and unused for 30 minutes: the note says it was released, and the other person can press **Edit**.
+
+## Dashboard (1 January)
+
+- [ ] Home is called **Dashboard** everywhere: the button, the File menu, Settings › Shortcuts and the guide.
+- [ ] On the iPad, the Mac, the Windows PC and the web: scroll down the projects. The big picture fades away and the projects fill the height; the **Search** row stays. Back at the top the picture is there again.

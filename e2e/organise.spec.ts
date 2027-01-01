@@ -232,7 +232,7 @@ test('snap defaults apply to new projects', async ({ page }) => {
   const move = page.getByLabel('Default move snap');
   await move.fill('0.25'); await move.press('Tab');
   await closeSettings(page);
-  await toolBtn(page, 'Home').click();
+  await toolBtn(page, 'Dashboard').click();
   await page.getByRole('button', { name: 'Empty project' }).click();
   expect((await P(page)).settings.snap.move).toBe(0.25);
 });

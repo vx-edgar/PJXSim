@@ -1,8 +1,8 @@
-# Home and projects
+# Dashboard and projects
 
 Starting, opening, copying and saving your work.
 
-## Home
+## Dashboard
 
 **What it is for:** picking up a project or starting a new one. The app opens on it.
 
@@ -13,29 +13,29 @@ Starting, opening, copying and saving your work.
 3. Or press one of the four buttons under **Start** in the side menu (5): an empty project, a preset, a 3D model or a project file.
 4. Under **Projects** (7) you see where the projects come from: **On this device** and, once it is set up, the [shared folder](34-shared-folder.md).
 
-![The Home page](img/03-home.jpg)
+![The Dashboard](img/03-home.jpg)
 
-Only the projects scroll; the big card and the side menu stay in place. In a very low window the card scrolls too. In a narrow window the menu moves to the top.
+Scroll down and the big card fades away, so your projects get the whole height; scroll back to the top and it returns. The side menu and the row with **Search** stay in place. In a narrow window the menu is at the top and scrolls away too.
 
-Drag an edge or the bottom right corner to make Home bigger or smaller. What is inside follows its size, and the device remembers it. In the browser, double-click an edge to go back to the usual size.
+Drag an edge or the bottom right corner to make the Dashboard bigger or smaller. What is inside follows its size, and the device remembers it. In the browser, double-click an edge to go back to the usual size.
 
 The details of a project say how many projectors, surfaces and options it has. For projects in the shared folder they show the options only; one saved before this was added shows them after its next save.
 
 The two small buttons after **Search** show projects as **Thumbnails** or as a **List**, with the date and hour each was last saved. The device remembers which one you chose. Under the name PJxSim is the version you are using; on the web it also has the day of its last update.
 
-The lists beside **Search** are filters; in the shared folder they are one line lower: the **Date** each was last saved (today, the last 7 or 30 days, or a day you pick), the **Year** and, in the shared folder, the **Author**. They offer only the years and authors you have, and work together with **Search**. **Clear** shows everything again; the filters are also off the next time Home opens.
+The lists beside **Search** are filters; in the shared folder they are one line lower: the **Date** each was last saved (today, the last 7 or 30 days, or a day you pick), the **Year** and, in the shared folder, the **Author**. They offer only the years and authors you have, and work together with **Search**. **Clear** shows everything again; the filters are also off the next time the Dashboard opens.
 
-The **Home** button in the tool strip brings it back at any time. It keeps your last state and closes the project; **Open** on the big card takes you back to it, with its undo steps. At the bottom of the side menu, **What's new** (6) lists the changes in recent builds, **Check for updates** gets you the latest version ([Updates](28-settings.md#updates)), **Settings** (8) opens [Settings](28-settings.md) and brings you back to Home when you close it, and **User guide** opens this guide. The **×** on a project removes it from this browser's storage; files you saved are not touched. You can also drop a 3D model or a project file anywhere on the window.
+The **Dashboard** button in the tool strip brings it back at any time. It keeps your last state and closes the project; **Open** on the big card takes you back to it, with its undo steps. At the bottom of the side menu, **What's new** (6) lists the changes in recent builds, **Check for updates** gets you the latest version ([Updates](28-settings.md#updates)), **Settings** (8) opens [Settings](28-settings.md) and brings you back to the Dashboard when you close it, and **User guide** opens this guide. The **×** on a project removes it from this browser's storage; files you saved are not touched. You can also drop a 3D model or a project file anywhere on the window.
 
-In the desktop app Home is a window of its own, and the main window is hidden while it is open. Closing Home without picking a project quits the app at start-up; later it brings the main window back.
+In the desktop app the Dashboard is a window of its own, and the main window is hidden while it is open. Closing the Dashboard without picking a project quits the app at start-up; later it brings the main window back.
 
-### Home in the Modern look
+### Dashboard in the Modern look
 
-With [Window style](28-settings.md#window-style) on **Modern**, which is how the iPad starts, Home has the same parts in the same places. The picture of your latest project fills the top of the window, with **Rename**, **Duplicate** and **Open** on it, and your other projects have the lower half. Press **…** on a project to rename it, duplicate it or take it off the list. On an iPad Home fills the screen.
+With [Window style](28-settings.md#window-style) on **Modern**, which is how the iPad starts, the Dashboard has the same parts in the same places. The picture of your latest project fills the top of the window, with **Rename**, **Duplicate** and **Open** on it, and your other projects have the lower half, and all of it once you scroll down. Press **…** on a project to rename it, duplicate it or take it off the list. On an iPad the Dashboard fills the screen.
 
-![Home in the Modern look on an iPad](img/03-home-modern.jpg)
+![The Dashboard in the Modern look on an iPad](img/03-home-modern.jpg)
 
-The big picture is taken the next time you change a project; until then Home shows the small one.
+The big picture is taken the next time you change a project; until then the Dashboard shows the small one.
 
 ## Start from a preset
 
@@ -43,7 +43,7 @@ The big picture is taken the next time you change a project; until then Home sho
 
 **How to use it**
 
-1. On Home, press **From a preset** and choose a shape.
+1. On the Dashboard, press **From a preset** and choose a shape.
 2. Type its sizes.
 3. With **Place projectors for me** ticked, choose the **Projector**, **Lens**, **How many** and the **Blend overlap** in percent.
 4. Press **Create project**.
@@ -133,7 +133,7 @@ It saves only when there are changes, and never asks anything. If the file was c
 
 **How to use it**
 
-1. On Home, press the copy button on the big card (2 in the picture of Home). For another project, point at it under **Recent** and press its copy button (in Modern: **…**, then **Duplicate**), also in the [shared folder](34-shared-folder.md#duplicate-a-shared-project).
+1. On the Dashboard, press the copy button on the big card (2 in the picture of the Dashboard). For another project, point at it under **Recent** and press its copy button (in Modern: **…**, then **Duplicate**), also in the [shared folder](34-shared-folder.md#duplicate-a-shared-project).
 2. Open the copy, named "… copy", and change it freely.
 
 Undo steps and earlier versions stay with the original. To compare layouts inside one project, use [design options](24-layers-and-options.md#design-options) instead.
@@ -144,10 +144,10 @@ Undo steps and earlier versions stay with the original. To compare layouts insid
 
 **How to use it**
 
-1. On Home, press the pencil on the big card. For another project, point at it, as a thumbnail or in the list, and press its pencil (on an iPad it is always there; in Modern: **…**, then **Rename**).
+1. On the Dashboard, press the pencil on the big card. For another project, point at it, as a thumbnail or in the list, and press its pencil (on an iPad it is always there; in Modern: **…**, then **Rename**).
 2. Type the name and press **Enter**, or click elsewhere. **Escape** keeps the old one.
 
-![A project being renamed on Home](img/03-rename.jpg)
+![A project being renamed on the Dashboard](img/03-rename.jpg)
 
 Inside a project, click the name at the top left of the title bar, type, and press **Enter**. Projects in the shared folder can be renamed too: see [Rename a shared project](34-shared-folder.md#rename-a-shared-project).
 

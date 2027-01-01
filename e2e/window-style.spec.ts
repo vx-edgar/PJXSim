@@ -66,7 +66,7 @@ test('Modern on a Mac: chosen in Settings, everything works from its menus, and 
   // nothing of every day is only in a menu; the maps are one click
   const tools = page.getByRole('toolbar', { name: 'Tools' });
   const was = (await settings(page)).blend;
-  for (const name of ['Home', 'Open', 'Save', 'Undo', 'Redo', 'Map', 'Report', 'Share', 'Settings']) await expect(tools.getByRole('button', { name, exact: true })).toBeVisible();
+  for (const name of ['Dashboard', 'Open', 'Save', 'Undo', 'Redo', 'Map', 'Report', 'Share', 'Settings']) await expect(tools.getByRole('button', { name, exact: true })).toBeVisible();
   for (const name of ['Grid', 'Ruler', 'Beams', 'X-ray', 'Boxy', 'Simplify', 'Shadows']) await expect(page.locator('.centre').getByRole('button', { name, exact: true })).toBeVisible();
   await expect(page.locator('.centre').getByRole('button', { name: 'Check clearance' })).toBeVisible();
   await tools.getByRole('button', { name: 'Map', exact: true }).click(); await expect(page.getByRole('dialog', { name: 'Project map' })).toBeVisible(); await page.getByRole('button', { name: 'Close the map' }).click();
@@ -106,7 +106,7 @@ test('Modern on a Mac: chosen in Settings, everything works from its menus, and 
 test('Modern on Windows: Classic\'s places, named buttons that follow the selection, and Classic comes back', async ({ page }) => {
   await modern(page, 'Win32', 'win'); await page.setViewportSize({ width: 1600, height: 900 });
   const tools = page.getByRole('toolbar', { name: 'Tools' }), b = (name: string) => tools.getByRole('button', { name, exact: true }), words = tools.locator('.btn .word');
-  const LEFT = ['File', 'Home', 'Open', 'Save', 'Settings'], MIDDLE = ['Anchor', 'Group', 'Component', 'Line', 'Circle', 'Symmetry', 'Duplicate'], RIGHT = ['Report', 'Share', 'Guide'];
+  const LEFT = ['File', 'Dashboard', 'Open', 'Save', 'Settings'], MIDDLE = ['Anchor', 'Group', 'Component', 'Line', 'Circle', 'Symmetry', 'Duplicate'], RIGHT = ['Report', 'Share', 'Guide'];
 
   // nothing selected: what needs a selection is grey, and stands in the middle of the window
   await act(page, 'a.actions.select([])'); await expect(words).toHaveText([...LEFT, ...MIDDLE, ...RIGHT]);

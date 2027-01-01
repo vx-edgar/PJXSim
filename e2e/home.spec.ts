@@ -1,4 +1,4 @@
-// Home: a side menu, and beside it the Continue card and the projects. Only the projects scroll.
+// Home (Dashboard on screen): a side menu, and beside it the Continue card and the projects. The card leaves while the projects scroll.
 import { test, expect, type Page } from '@playwright/test';
 import { closeSettings, freshPreset, toolBtn } from './helpers';
 
@@ -11,28 +11,35 @@ const seed = async (page: Page, n: number) => {
   }), n);
   await page.reload();
 };
-for (const [name, view] of [['computer', { width: 1920, height: 1080 }], ['tablet, upright', { width: 1024, height: 1366 }]] as const) test(`only the projects scroll (${name})`, async ({ page }) => {
+for (const [name, view] of [['computer', { width: 1920, height: 1080 }], ['tablet, upright', { width: 1024, height: 1366 }]] as const) test(`the big card leaves with the first scroll and is back at the top; menu and search stay (${name})`, async ({ page }) => {
   await page.setViewportSize(view); await seed(page, 30);
-  const card = page.locator('.continue'), list = page.locator('.home .recent'), last = page.getByText('Show 30', { exact: true });
+  const card = page.locator('.continue'), menu = page.locator('.home-side'), search = page.locator('.home-search'), last = page.getByText('Show 30', { exact: true });
   for (const way of ['Thumbnails', 'List']) {
     await page.getByRole('radio', { name: way }).click();
     const top = await card.boundingBox(); expect(top!.height).toBeGreaterThan(385);
     await expect(last).not.toBeInViewport();
-    await list.hover(); await page.mouse.wheel(0, 9000);
-    await expect(last).toBeInViewport(); expect(await card.boundingBox()).toEqual(top);
-    await list.evaluate((e) => { e.scrollTop = 0; });
+    const side = await menu.boundingBox(); await expect(card).toHaveCSS('opacity', '1');
+    await page.locator('.home-head').hover(); await page.mouse.wheel(0, 200); await expect.poll(() => card.evaluate((e) => +getComputedStyle(e).opacity)).toBeLessThan(0.8); // fades on its way out
+    await page.mouse.wheel(0, 9000); await expect(last).toBeInViewport(); await expect(card).not.toBeInViewport(); await expect(search).toBeInViewport({ ratio: 1 }); expect(await menu.boundingBox()).toEqual(side);
+    await page.mouse.wheel(0, -9000); await expect.poll(() => card.boundingBox()).toEqual(top); await expect(card).toHaveCSS('opacity', '1');
   }
 });
 test('in a low window all beside the menu scrolls, so the projects stay reachable', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 560 }); await seed(page, 30);
   await page.locator('.home-head').hover(); await page.mouse.wheel(0, 9000);
-  await expect(page.locator('.home .recent')).toBeInViewport({ ratio: 0.9 });
+  await expect(page.getByText('Show 30', { exact: true })).toBeInViewport();
+});
+test('the big card can leave when only one row is out of sight; with nothing out of sight nothing scrolls', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 }); await seed(page, 7); const card = page.locator('.continue');
+  await page.locator('.home-head').hover(); await page.mouse.wheel(0, 60); await expect(page.locator('.home-main')).toHaveClass(/scrolled/); await page.mouse.wheel(0, 2000); await expect(card).not.toBeInViewport();
+  await page.mouse.wheel(0, -4000); await expect(card).toBeInViewport({ ratio: 1 });
+  await seed(page, 3); await page.locator('.home-head').hover(); await page.mouse.wheel(0, 2000); await page.waitForTimeout(300); await expect(card).toBeInViewport({ ratio: 1 });
 });
 test('going to Home closes the project: nothing behind it, and Continue brings back the last state with its undo steps', async ({ page }) => {
   await freshPreset(page); const names = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces.map((s: any) => s.name));
   await page.evaluate(() => (window as any).__pjx.app.store.commit('Rename surface', (d: any) => { d.surfaces[0].name = 'Last state'; })); // not autosaved yet
-  await toolBtn(page, 'Home').click(); await expect.poll(names).toEqual([]); await expect(page.locator('.unsaved-dot.on')).toHaveCount(0);
-  await page.waitForTimeout(1200); await toolBtn(page, 'Home').dispatchEvent('click'); await expect(page.locator('.recent-open')).toHaveCount(0); // the empty one is not listed
+  await toolBtn(page, 'Dashboard').click(); await expect.poll(names).toEqual([]); await expect(page.locator('.unsaved-dot.on')).toHaveCount(0);
+  await page.waitForTimeout(1200); await toolBtn(page, 'Dashboard').dispatchEvent('click'); await expect(page.locator('.recent-open')).toHaveCount(0); // the empty one is not listed
   await page.locator('.continue').getByRole('button', { name: 'Open' }).click(); await expect.poll(names).toContain('Last state');
   await page.keyboard.press('Control+z'); expect(await names()).not.toContain('Last state');
 });
@@ -50,7 +57,7 @@ test('rename a project on Home: on the big card, as a thumbnail and in the list'
   await page.getByRole('button', { name: 'Rename Opera copy' }).click(); await field.fill('Mall');
   await names.last().click(); // clicking away keeps the name, and opens what was clicked
   await expect(page.locator('.home')).toHaveCount(0);
-  await toolBtn(page, 'Home').click(); await names.filter({ hasText: 'Mall' }).click(); await expect(page.getByLabel('Project name')).toHaveValue('Mall');
+  await toolBtn(page, 'Dashboard').click(); await names.filter({ hasText: 'Mall' }).click(); await expect(page.getByLabel('Project name')).toHaveValue('Mall');
 });
 for (const [name, view] of [['upright', { width: 1024, height: 1366 }], ['wide', { width: 1920, height: 800 }]] as const) test(`the picture on Home is cropped to fit, not stretched (${name})`, async ({ page }) => {
   await page.setViewportSize(view); await freshPreset(page);
@@ -91,13 +98,13 @@ test('what is inside Home follows its size: the menu on the left, on top when na
 test('Home says how many options a project has, also for one saved before that was kept', async ({ page }) => {
   await freshPreset(page);
   await page.evaluate(() => (window as any).__pjx.app.store.commit('Options', (d: any) => { d.layers.push({ id: 'b', name: 'B', stage: {} }, { id: 'c', name: 'C', stage: {} }); }));
-  await toolBtn(page, 'Home').click(); await expect(page.locator('.continue')).toContainText('3 options');
+  await toolBtn(page, 'Dashboard').click(); await expect(page.locator('.continue')).toContainText('3 options');
   await page.evaluate(() => new Promise<void>((ok) => { const o = indexedDB.open('keyval-store'); o.onsuccess = () => { const s = o.result.transaction('keyval', 'readwrite').objectStore('keyval'), g = s.get('recent');
     g.onsuccess = () => { for (const r of g.result) delete r.options; s.put(g.result, 'recent').onsuccess = () => ok(); }; }; }));
   await page.reload(); await expect(page.locator('.continue')).toContainText('3 options');
 });
 test('Settings on Home: opens over Home, and closing it (also after the guide) comes back to Home', async ({ page }) => {
-  await seed(page, 3); const home = page.getByRole('dialog', { name: 'Home' }), settings = page.getByRole('dialog', { name: 'Settings' });
+  await seed(page, 3); const home = page.getByRole('dialog', { name: 'Dashboard' }), settings = page.getByRole('dialog', { name: 'Settings' });
   const open = () => home.getByRole('button', { name: 'Settings' }).click();
   if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/home.png` });
   await open(); await expect(settings).toBeVisible(); await expect(home).toHaveCount(0);

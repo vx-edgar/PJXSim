@@ -66,7 +66,7 @@ Web version: `.github/workflows/web.yml` puts `dist/` on GitHub Pages (https://v
 
 - Every control has a tooltip and an Info panel text (bottom right) from `src/ui/help-text.ts`, found by the control's `data-help` id or its name (aria-label, field label, text, or `Group › Name`). A new button or field needs an entry; `e2e/help.spec.ts` fails on a visible control without one.
 - The user guide is Markdown in `public/guide/` (order in `index.json`), shown by `src/ui/Guide.tsx` (F1). One `##` per feature: **What it is for**, **How to use it**, a picture. When a feature changes, update its part, its line in `02-all-features.md` and its picture (`node tools/guide/shots.mjs 04 18` retakes chapters 04 and 18); `tests/guide.test.ts` checks links, pictures and that list.
-- The app opens on Home (`src/ui/StartScreen.tsx`); the last project loads behind it.
+- The app opens on the **Dashboard** (`src/ui/StartScreen.tsx`); the last project loads behind it. That is its name on screen (Edgar, 2027-01-01); the code, its ids and older notes say Home.
 
 ## Sprinkles
 

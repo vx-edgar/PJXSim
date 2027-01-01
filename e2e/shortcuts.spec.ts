@@ -35,7 +35,7 @@ test('a new key is checked: free, taken or kept by the browser; it works at once
   await closeSettings(page);
   await page.evaluate(() => (window as any).__pjx.app.flushAutosave());
 
-  await page.reload(); await page.locator('.continue').click(); await expect(page.getByRole('dialog', { name: 'Home' })).toHaveCount(0);
+  await page.reload(); await page.locator('.continue').click(); await expect(page.getByRole('dialog', { name: 'Dashboard' })).toHaveCount(0);
   await tool(page, 'Scale').click(); await page.locator('body').click({ position: { x: 720, y: 5 } });
   await page.keyboard.press('m'); await expect(tool(page, 'Scale')).toBeChecked();
   await page.keyboard.press('r'); await expect(tool(page, 'Move')).toBeChecked();

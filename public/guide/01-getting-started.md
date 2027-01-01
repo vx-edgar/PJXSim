@@ -16,9 +16,9 @@ Every chapter covers one job. Each feature in it says **what it is for**, then *
 
 ## Your first plan in five minutes
 
-**1. Start a project.** On **Home**, choose **From a preset**.
+**1. Start a project.** On the **Dashboard**, choose **From a preset**.
 
-![Home, with From a preset marked](img/01-home.jpg)
+![The Dashboard, with From a preset marked](img/01-home.jpg)
 
 **2. Pick a shape and its size.** Choose a shape (1) and type its size in mm (2). Leave **Place projectors for me** ticked (3), pick a projector and a lens (4) and how many (5), then press **Create project** (6). PJxSim puts each projector at the distance its lens needs, aimed at the surface.
 
@@ -45,7 +45,7 @@ Every chapter covers one job. Each feature in it says **what it is for**, then *
 | | Part | What it is for |
 |---|---|---|
 | 1 | **Title bar** | The project name (click to rename it), undo and redo, and the design **Option** menu |
-| 2 | **Tool strip** | On the left the **File** menu (Open, Save as, Versions, Report, Share preview, Export 3D, Guide), **Home**, **Save** and **Settings** (the wrench). In the middle, what organises and copies items |
+| 2 | **Tool strip** | On the left the **File** menu (Open, Save as, Versions, Report, Share preview, Export 3D, Guide), **Dashboard**, **Save** and **Settings** (the wrench). In the middle, what organises and copies items |
 | 3 | **Left panel** | **Scene**: a list of everything in the project. **Layers**: show, hide and lock sets of items. **Add**: models, projectors, surfaces, structures, seats, and the library. At its foot, what clicks select and the active layer |
 | 4 | **View bar** | Camera views on the left, analysis modes on the right |
 | 5 | **3D view** | The stage, with **World / Object** and the view cube at the top right and the legend at the bottom right |

@@ -28,7 +28,7 @@ test('the report stands beside the stage: orbit, add the view on screen, preview
 
   // Settings open over it, and it is still there after; Home closes it, and the inspector is back
   await toolBtn(page, 'Settings').click(); await closeSettings(page); await expect(panel(page)).toBeVisible();
-  await toolBtn(page, 'Home').click(); await expect(panel(page)).toHaveCount(0); await expect(strip(page)).toHaveCount(0);
+  await toolBtn(page, 'Dashboard').click(); await expect(panel(page)).toHaveCount(0); await expect(strip(page)).toHaveCount(0);
 });
 
 test('page pictures: one for each page, how many sheets there are, and they follow a tick and the paper', async ({ page }) => {

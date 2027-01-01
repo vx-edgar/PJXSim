@@ -69,7 +69,7 @@ export function ActionBar() {
     <nav class="actionbar" aria-label="Tools">
       <div class="seg file" role="group" aria-label="File">
         <Menu help="file.menu" name="File" cls="drawer" label={<><IconMenu /><span class="tname">File</span></>}>{(close) => <FileMenu close={close} />}</Menu>
-        <B icon={<IconHome />} label="Home" title="Home: recent projects and new" onClick={goHome} />
+        <B icon={<IconHome />} label="Dashboard" title="Dashboard: recent projects and new" onClick={goHome} />
         <HoldMenu icon={<SaveIcon />} label="Save" title="Save the project file" onClick={() => actions.saveProjectFile()}>{(close) => <SaveItems close={close} />}</HoldMenu>
         <B icon={<IconWrench />} label="Settings" title="Units, beams and snapping" onClick={() => { overlay.value = 'defaults'; }} />
       </div>
@@ -111,7 +111,7 @@ export function FileMenu({ close }: { close: () => void }) {
     <MenuItem hint={hint} disabled={off} onClick={() => { close(); go(); }}>{icon}{name}</MenuItem>;
   return <>
     <div class="col"><h5>Project</h5>
-      <I icon={<IconHome />} name="Home" hint={hintOf('home')} go={goHome} />
+      <I icon={<IconHome />} name="Dashboard" hint={hintOf('home')} go={goHome} />
       <I icon={<IconOpen />} name="Open" hint={hintOf('open')} go={async () => { const [f] = await pickFiles(OPEN_ACCEPT); if (f) actions.openProjectFile(f); }} />
       <I icon={<IconSave />} name="Save" hint={hintOf('save')} go={() => actions.saveProjectFile()} />
       <SaveItems close={close} />

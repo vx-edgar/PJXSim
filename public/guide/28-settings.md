@@ -1,6 +1,6 @@
 # Settings and the desktop app
 
-Press **Settings** (the wrench in the tool strip), the wrench beside **Arrange** on an iPad in Modern, or **Settings** in the side menu of [Home](03-home-and-projects.md#home). Settings are yours, not the project's: they apply to every project, and go with you to [every device](#the-same-on-every-device).
+Press **Settings** (the wrench in the tool strip), the wrench beside **Arrange** on an iPad in Modern, or **Settings** in the side menu of the [Dashboard](03-home-and-projects.md#dashboard). Settings are yours, not the project's: they apply to every project, and go with you to [every device](#the-same-on-every-device).
 
 There are six tabs. Each row shows its name and what it is set to; press it to open it in place, one at a time.
 
@@ -43,7 +43,7 @@ Two things stay on each device: the **Claude connector**, since its key belongs 
 
 **What it is for:** working in a window arranged like the other apps of your computer or iPad. In the desktop app and on an iPad.
 
-**How to use it:** open **Look › Window style** and pick **Classic** (how PJxSim comes on a computer) or **Modern** (how it comes on an iPad). The window changes at once, and back again just as easily. Your projects, reports and share previews are the same in both. [Home](03-home-and-projects.md#home-in-the-modern-look) follows the style.
+**How to use it:** open **Look › Window style** and pick **Classic** (how PJxSim comes on a computer) or **Modern** (how it comes on an iPad). The window changes at once, and back again just as easily. Your projects, reports and share previews are the same in both. [Dashboard](03-home-and-projects.md#dashboard-in-the-modern-look) follows the style.
 
 Modern has the look of the device you are on:
 
@@ -92,7 +92,7 @@ The web version on a computer is always Classic and does not have this setting. 
 
 ![Modern on an iPad](img/28-window-ipad.jpg)
 
-- **The arrow** at the top left goes to Home. The button beside it shows or hides the Scene list, and the one at the top right the inspector. The map icon beside them opens the [project map](24-layers-and-options.md#project-map). On an 11-inch iPad on its side, one of the two is open at a time.
+- **The arrow** at the top left goes to the Dashboard. The button beside it shows or hides the Scene list, and the one at the top right the inspector. The map icon beside them opens the [project map](24-layers-and-options.md#project-map). On an 11-inch iPad on its side, one of the two is open at a time.
 - **The line under the project's name** opens everything about the project: save, open, report, share preview, 3D export, options, zones, the project map, the user guide and Settings.
 - **At the top:** the analysis map, the view, **Show** (the eye), **Arrange**, **Settings** (the wrench).
 - **A shared project** has a dot beside its name: green is saved in the shared folder, amber is waiting or view only. Its words stand beside it when there is room, and always under the project's name. **Release edit** or **Ask to edit** is next to it, and with a live share link also **Live**: green while a client is watching, amber while it waits or is off, grey when paused. Tap it to pause or resume.
@@ -232,7 +232,7 @@ The browser version needs no install: see [PJxSim on an iPad](#pjxsim-on-an-ipad
 
 - Press and hold an item in the Scene list for its menu, with Delete.
 - For the right-click actions, press and hold an item or a spot in the 3D view until the round buttons appear. See [The action ring](05-selecting.md#the-action-ring).
-- The link always has the newest release. Press **Check for updates** on Home or in Settings to get it: your work is kept and the page reloads.
+- The link always has the newest release. Press **Check for updates** on the Dashboard or in Settings to get it: your work is kept and the page reloads.
 - It needs internet to open.
 - Anyone with the link can open the app, but not your projects: they stay on the device you made them on.
 - Clearing Safari's data can delete the projects kept there, so save a `.pjx` file of important work.
@@ -257,9 +257,9 @@ The browser version needs no install: see [PJxSim on an iPad](#pjxsim-on-an-ipad
 
 **How to use it**
 
-1. The desktop app looks for a new build when it starts and every four hours. When there is one, **Update to …** appears in the title bar, on Home and under **About › Version** in Settings. A test build says **(pre-release)**.
+1. The desktop app looks for a new build when it starts and every four hours. When there is one, **Update to …** appears in the title bar, on the Dashboard and under **About › Version** in Settings. A test build says **(pre-release)**.
 2. Press it once. It downloads the build, saves your work, installs it and restarts with the same project open, in the same view, with your undo steps. That works for a project you never saved to a file too.
 
-**Check for updates** on Home and in Settings looks right away. If your work can't be saved, the update stops and tells you.
+**Check for updates** on the Dashboard and in Settings looks right away. If your work can't be saved, the update stops and tells you.
 
-**In the browser and on an iPad,** press **Check for updates**. If you have the latest version it says so and nothing else changes. If there is a newer one, it keeps your work, reloads the page and comes back to where you pressed it, Settings or Home. Without internet nothing reloads.
+**In the browser and on an iPad,** press **Check for updates**. If you have the latest version it says so and nothing else changes. If there is a newer one, it keeps your work, reloads the page and comes back to where you pressed it, Settings or the Dashboard. Without internet nothing reloads.

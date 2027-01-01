@@ -24,7 +24,7 @@ export function SignIn() {
 const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || '?';
 async function remove(e: DriveEntry, forget: DriveListProps['forget']) {
   const a = await ask({ title: `Delete “${e.name}”?`, text: `${e.holder ? `${e.holder.name === me.value?.name ? 'You have' : `${e.holder.name || 'Someone'} has`} it open (${e.holder.device}). ` : ''}It leaves the shared folder for everyone. The file moves to the Archive folder inside it. Preview links you shared keep working.`,
-    options: [{ id: 'delete', label: 'Delete', note: 'It leaves Home on this device too, unless it has changes that are not in the shared folder.' }] });
+    options: [{ id: 'delete', label: 'Delete', note: 'It leaves the Dashboard on this device too, unless it has changes that are not in the shared folder.' }] });
   if (!a.id) return;
   const kept = here().get(e.id), forgets = !!kept && allSent(kept); // before archive() drops the waiting save
   try { await archive(e); } catch (x) { toast(`Could not delete it: ${(x as Error).message}`, 8000); return; }
@@ -49,7 +49,7 @@ export function DriveList({ q, f, setF, go, rename, forget, recent }: DriveListP
   const said = s === 'offline' ? `Offline${drive.listedAt.value ? ` · list from ${ago(drive.listedAt.value).toLowerCase()}` : ''}` : s === 'error' ? drive.error.value : s === 'signin' ? 'Not signed in' : all ? 'Up to date' : 'Loading…';
   return <div class="drive-list">
     <div class="drive-bar"><p class="drive-state muted small" role="status"><i class={`dot ${s === 'error' ? 'bad' : off ? 'off' : 'ok'}`} />{said}</p>{!!all?.length && <HomeFilters f={f} set={setF} times={all.map((e) => e.at)} authors={all.map((e) => e.author ?? e.by)} />}</div>
-    {s === 'signin' && <div class="drive-in"><b>See your Google Drive projects here</b><span class="muted">Home then lists every project in the folder you share.</span><SignIn /></div>}
+    {s === 'signin' && <div class="drive-in"><b>See your Google Drive projects here</b><span class="muted">The Dashboard then lists every project in the folder you share.</span><SignIn /></div>}
     {waits.length > 0 && <p class="drive-wait"><i class="dot wait" /><span><b>{waits.length === 1 ? `${waits[0].name} is not on Google Drive yet.` : `${waits.length} projects are not on Google Drive yet.`}</b> <span class="muted">Saved on this device; {waits.some((w) => w.clash) ? 'open it to choose which version to keep.' : 'uploads by itself while you are online and signed in.'}</span></span></p>}
     {shown && (shown.length ? <>{asList.value && <ListHead second="Author" />}<ul class={`recent${asList.value ? ' list' : ''}`}>
       {shown.map((e) => { const wait = waits.find((w) => w.id === e.id), far = off && !kept.has(e.id), edit = naming === e.id, options = e.options ?? recent?.find((r) => r.id === kept.get(e.id))?.options, Row = edit ? 'div' : 'button';
