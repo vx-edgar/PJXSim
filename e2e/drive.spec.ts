@@ -411,7 +411,7 @@ test('Home as thumbnails or a list, with author, date and hour; the choice is re
 });
 
 test('many shared projects scroll; the start buttons and the search stay', async ({ browser }) => {
-  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page, starts = page.locator('.home .starts');
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page, starts = page.locator('.home .starts').first();
   for (let i = 1; i <= 30; i++) drive.put(undefined, { name: `Show ${i}.pjx`, parents: [FOLDER], properties: { pjxAt: (1.79e12 - i * 9e7).toString(36), pjxBy: 'Ana Cruz' } }, Buffer.from('{}'), 'Ana Cruz');
   await signIn(page); await expect(card(page, 'Show 1').first()).toBeVisible();
   const top = await starts.boundingBox(), last = page.getByText('Show 30', { exact: true }); await expect(last).not.toBeInViewport();

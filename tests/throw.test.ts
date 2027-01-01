@@ -1,0 +1,54 @@
+import { beforeAll, expect, test } from 'vitest';
+import { allModels, loadLibrary } from '../src/library/library';
+import { bestLens, findProjectors, fitLens, fitLenses, level, luxOf, resize, sizeOf, stageOf, type Plan } from '../src/library/throw';
+import { litProjectors, emptyProject } from '../src/model/project';
+import { luxAt } from '../src/model/photometry';
+import { cornersAt } from '../src/model/frustum';
+
+beforeAll(loadLibrary);
+const model = (name: string) => allModels().find((m) => m.model === name)!;
+const plan = (name: string, more: Partial<Plan> = {}): Plan => ({ modelId: model(name).id, lensId: '', aspect: 1.6, width: 6, bottom: 1.2, distance: 11, lensHeight: 4.6, ceiling: false, ambient: 0, gain: 1, ...more });
+const lens = (name: string, l: string, p: Plan) => fitLenses(model(name), p).find((f) => f.name === l)!;
+
+test('a lens covers ratio x width, measured from the lens front', () => {
+  const p = plan('PT-RZ14K'), f = lens('PT-RZ14K', 'ET-D3LEW10', p);
+  expect(f.near).toBeCloseTo(1.52 * 6 - 0.0946, 4); expect(f.far).toBeCloseTo(2.07 * 6 - 0.0946, 4);
+  expect(f.ok).toBe(true); expect(f.shift).toBeCloseTo(-40.67, 1);
+  expect(lens('PT-RZ14K', 'ET-D3LES20', p).move).toBeCloseTo(0.9, 2); // further back
+  expect(fitLenses(model('PT-RZ14K'), p).filter((x) => x.name.startsWith('ET-D3LEU100'))).toHaveLength(1); // not once per beam direction
+});
+
+test('past the largest or smallest image it says so, and one press brings it back', () => {
+  for (const [width, size, diag] of [[15.8, 'big', 15.24], [2, 'small', 5.08]] as const) {
+    const m = model('PT-RQ35K2'), p = plan('PT-RQ35K2', { width, distance: 0.37 * width }), f = lens('PT-RQ35K2', 'ET-D3LEU100', p);
+    expect(f.size).toBe(size); expect(f.ok).toBe(false);
+    const q = resize(m, f, p), i = sizeOf(m, q), g = fitLens(m, f.lens, q);
+    expect(Math.hypot(i.width, i.height)).toBeCloseTo(diag, 4); expect(g.size).toBeNull(); expect(g.move).toBe(0);
+  }
+});
+
+test('lens shift: past its limit the height is put right, also on the ceiling and never under the floor', () => {
+  for (const ceiling of [false, true]) for (const lensHeight of [0, 12]) for (const m of allModels()) {
+    const p = plan('PT-RZ14K', { modelId: m.id, lensHeight, ceiling }), f = bestLens(fitLenses(m, p)), q = level(m, f, p), g = fitLens(m, f.lens, q);
+    expect(q.lensHeight).toBeGreaterThanOrEqual(0); expect(Math.abs(g.shift - g.shiftTo), m.id).toBeLessThan(0.5);
+  }
+});
+
+test('the finder lists only what fits and is bright enough, for every brand', () => {
+  const p = plan('PT-RZ14K'), found = findProjectors(allModels(), p, 500);
+  expect(found.length).toBeGreaterThan(50); expect(new Set(found.map((r) => r.model.brand)).size).toBeGreaterThanOrEqual(5);
+  for (const r of found) { expect(r.lux).toBeGreaterThanOrEqual(500); expect(r.lenses.every((f) => f.ok)).toBe(true); }
+  expect(found.map((r) => r.lux)).toEqual(found.map((r) => r.lux).sort((a, b) => a - b));
+});
+
+test('Open in 3D: the image lands on the screen with the same light, for every projector and mounting', () => {
+  for (const ceiling of [false, true]) for (const aspect of [1.6, 16 / 9, 4 / 3]) for (const m of allModels()) {
+    let p = plan('PT-RZ14K', { modelId: m.id, aspect, ceiling }), f = bestLens(fitLenses(m, p));
+    p = { ...level(m, f, p), lensId: f.lens.id }; p.distance = Math.min(f.far, Math.max(f.near, p.distance));
+    const s = stageOf(p), i = sizeOf(m, p), [x] = litProjectors({ ...emptyProject(), ...s }), c = cornersAt(x, p.distance + (f.lens.fit?.nodal ?? 0));
+    for (const [axis, lo, hi] of [[0, -i.width / 2, i.width / 2], [1, p.bottom, p.bottom + i.height]] as const) {
+      expect(Math.min(...c.map((q) => q[axis])), m.id).toBeCloseTo(lo, 1); expect(Math.max(...c.map((q) => q[axis])), m.id).toBeCloseTo(hi, 1);
+    }
+    expect(luxAt(x, [0, p.bottom + i.height / 2, 0], [0, 0, 1]) / luxOf(m, p), m.id).toBeCloseTo(1, 1);
+  }
+});

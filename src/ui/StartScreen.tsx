@@ -15,7 +15,9 @@ import { openGuide } from './guide-open';
 import { HomeFilters, NO_FILTER, filtering, passes, type HomeFilter } from './HomeFilter';
 import { UpdateButton, updateState, version } from './update';
 import { AppLogo } from './icons';
-import { IconBook, IconClose, IconCopy, IconCube, IconGrid, IconHistory, IconList, IconMore, IconOpen, IconPencil, IconPlus, IconPreset, IconSearch, IconSpark, IconWrench } from './icons';
+import type { ThrowCalc } from './ThrowCalc';
+import type { Plan } from '../library/throw';
+import { IconBook, IconClose, IconCopy, IconCube, IconGrid, IconHistory, IconList, IconMore, IconOpen, IconPencil, IconPlus, IconPreset, IconSearch, IconSpark, IconThrow, IconWrench } from './icons';
 
 export const ago = (t: number) => {
   const m = (Date.now() - t) / 60000;
@@ -57,7 +59,7 @@ export async function goHome() {
 }
 
 // What Home asks the app to do. On the desktop, Home is its own window and sends this to the main one (home-window.tsx).
-export type HomePick = { kind: 'recent' | 'drive'; id: string } | { kind: 'new' | 'preset' | 'import' | 'open' | 'settings' };
+export type HomePick = { kind: 'recent' | 'drive'; id: string } | { kind: 'throw'; plan: Plan } | { kind: 'new' | 'preset' | 'import' | 'open' | 'settings' };
 export async function runPick(pick: HomePick) {
   const { store, actions, vp } = app, close = () => { overlay.value = null; };
   const cur = store.project.value, work = hasWork(cur);
@@ -66,6 +68,9 @@ export async function runPick(pick: HomePick) {
   else if (pick.kind === 'recent') {
     if (pick.id === cur.id && work) return close();
     try { const p = await openRecent(pick.id); store.load(p, await loadHistory(p)); close(); vp.sync.whenLoaded().then(() => vp.frameAll()); } catch (e) { toast((e as Error).message); }
+  } else if (pick.kind === 'throw') {
+    const { stageOf } = await import('../library/throw'), p = newProject(), { ambient } = pick.plan, stage = stageOf(pick.plan), pj = stage.projectors[0].id;
+    store.load({ ...p, name: 'Throw calculation', ...stage, settings: { ...p.settings, ...(ambient > 0 && { ambient }) } }); close(); actions.select([pj]); vp.sync.whenLoaded().then(() => vp.frame([stage.surfaces[0].id, pj])); // selected: its beam shows
   } else if (pick.kind === 'new') { store.load(newProject()); close(); }
   else if (pick.kind === 'preset') overlay.value = 'wizard';
   else if (pick.kind === 'settings') overlay.value = 'home-settings';
@@ -143,6 +148,7 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
   const rest = last && !asList.value && !filtering(here) ? shown!.slice(1) : shown; // the list is complete
   const look = modernLook(), [wide, setWide] = useState<{ id: string; url: string }>(); // Modern: the picture behind the big card
   useEffect(() => { if (look && last) void wideOf(last.id).catch(() => '').then((url) => setWide({ id: last.id, url })); }, [last?.id, look]);
+  const [Calc, setCalc] = useState<null | typeof ThrowCalc>(null); // the throw calculator, in place of the page while it is open
   const hero = look && last ? wide?.id === last.id ? wide.url || last.thumb : undefined : last?.thumb;
   const starts: [string, ComponentChildren, string, string, () => void][] = [
     ['home.new', <IconPlus size={15} />, 'Empty project', 'A blank scene', () => go({ kind: 'new' })],
@@ -180,7 +186,7 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
   </>;
   // While scrolled, the list is at least a window tall, so the big card can leave even when only a row or two was out of sight.
   const scrolled = (e: Event) => { const el = e.currentTarget as HTMLElement; el.classList.toggle('scrolled', el.scrollTop > 0); };
-  const page = (
+  const page = Calc ? <Calc back={() => setCalc(null)} open={(plan) => void go({ kind: 'throw', plan })} /> : (
     <div class={`home${send ? ' standalone' : ''}`} role={send ? 'main' : 'dialog'} aria-label="Dashboard" onScroll={scrolled}>
       <div class="home-side">
         <header class="home-top"><span class="brand"><AppLogo />PJxSim</span>{version.value && <span class="muted small">Version {version.value}</span>}</header>
@@ -188,6 +194,9 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
           <h4>Start</h4>
           {starts.map(([help, icon, name, note, go]) => <button key={help} class="side-item start-tile" data-help={help} onClick={go}>
             {icon}<span><b>{name}</b><span class="muted small">{note}</span></span></button>)}
+        </div>
+        <div class="starts" role="group" aria-label="Tools"><h4>Tools</h4>
+          <button class="side-item start-tile" data-help="home.throw" onClick={() => void import('./ThrowCalc').then((m) => setCalc(() => m.ThrowCalc), (e) => toast(`Could not open the throw calculator: ${e.message}`))}><IconThrow size={15} /><span><b>Throw calculator</b><span class="muted small">Distance, image size and lens</span></span></button>
         </div>
         <div class={`home-tabs${tabs.length > 1 ? '' : ' one'}`}>
           <h4>Projects</h4>

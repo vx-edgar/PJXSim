@@ -1173,3 +1173,12 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] On the iPad: the page opens on the Dashboard, and a big project (Ajman building) opens and orbits without Safari closing the page.
 - [ ] The still picture on the iPad is sharp enough (at most 2560 × 1440 there now).
+
+## Throw calculator (1 January)
+
+- [ ] On the Dashboard, **Throw calculator** opens; drag the projector, the screen and the round handle: the figures and the lens bars follow.
+- [ ] Pick PT-RQ35K2 with ET-D3LEU100 and a 15.8 m wide image: it warns that the image is too big (600" at most) and one press puts it right.
+- [ ] **Any projector** lists every projector that can do the job; press one and it opens in the drawing.
+- [ ] **Open in 3D** makes a project with the same distance, lens and image.
+- [ ] Compare a few of your usual set-ups with Panasonic's own calculator.
+- [ ] The same on the iPad, lying and upright, and in the desktop app.

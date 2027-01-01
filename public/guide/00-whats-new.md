@@ -8,6 +8,7 @@
 - **Delete a snapshot:** every snapshot under **File › Versions** has a bin. It asks first, then the snapshot is gone for good. See [Snapshots](03-home-and-projects.md#snapshots).
 - **The perforated sticker is white now:** on glass it was drawn as dark as clear glass. It now looks like a white film and shows the image clearly; from behind it is black. The figures stay the same. See [Glass](08-surfaces.md#glass).
 - **Saved views glide:** going to a saved view now moves the camera there, starting and stopping softly, also in share previews. See [Saved views](04-moving-around.md#saved-views).
+- **Throw calculator on the Dashboard:** find the distance, the lens and the brightness for any projector in the library by dragging it in a drawing. It warns when an image is too big or too small for the lens, lists every projector that can do a job, and opens the result in 3D. See [Throw calculator](03-home-and-projects.md#throw-calculator).
 
 ## 31 December 2026
 
