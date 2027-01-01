@@ -13,6 +13,7 @@ const WIDTH = 100; // room for -12.35 at the big size, without hiding the number
 // :enabled is false too where a whole panel is off (a locked item)
 const NUMBER = 'input.field:is([type=number], [data-number]):enabled', tablet = () => document.documentElement.classList.contains('touch');
 let macMenu = false;
+const inOneStep = (fn: () => void) => (app ? app.store.withMerge('number', fn) : fn()); // no store in the desktop's Dashboard window
 type Keys = { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean };
 
 addEventListener('focusin', (e) => { const t = e.target as Element; if (t.matches?.(NUMBER) && t !== input.value) grow(t as HTMLInputElement); });
@@ -24,9 +25,9 @@ document.addEventListener('pointerdown', (e) => { macMenu = false;
 addEventListener('dragstart', (e) => { if ((e.target as Element).matches?.(NUMBER)) e.preventDefault(); }); // selected digits would be dragged as text
 // Right-click (on the field or its label) brings the default back (Edgar): data-reset, in the unit on show. On a tablet a button between the arrows does it: there a long press starts a drag.
 function toDefault(el: HTMLInputElement) {
-  app.store.endMerge(); el.value = el.dataset.reset!;
-  app.store.withMerge('number', () => { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); });
-  requestAnimationFrame(() => app.store.endMerge());
+  app?.store.endMerge(); el.value = el.dataset.reset!;
+  inOneStep(() => { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); });
+  requestAnimationFrame(() => app?.store.endMerge());
 }
 document.addEventListener('contextmenu', (e) => {
   const at = e.target as Element, t = (at.matches?.(NUMBER) ? at : at.closest?.('label')?.control) as HTMLInputElement | null | undefined;
@@ -97,7 +98,7 @@ function nudge(el: HTMLInputElement, dir: number, e: Keys) {
   if (!el.dispatchEvent(new KeyboardEvent('keydown', { key: dir > 0 ? 'ArrowUp' : 'ArrowDown', cancelable: true, shiftKey: s === 10, ctrlKey: s === 0.1 }))) return;
   const v = (parseFloat(el.value) || 0) + dir * s * (+el.dataset.steps! || +el.step || 1);
   el.value = String(+Math.min(el.max === '' ? Infinity : +el.max, Math.max(el.min === '' ? -Infinity : +el.min, v)).toFixed(4));
-  app.store.withMerge('number', () => { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }); // one undo step per drag
+  inOneStep(() => { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }); // one undo step per drag
 }
 // What a mouse drag shows at the top of the 3D view (Edgar): the pointer is held there, so it never runs out of screen. Esc, or a browser that can't hold it: the plain drag goes on.
 const held = signal<{ name: string; value: string; unit: string; across: boolean } | null>(null);
@@ -112,7 +113,7 @@ function show(el: HTMLInputElement, across: boolean) {
 }
 export function HeldValue() {
   const h = held.value; if (!h) return null;
-  const r = document.querySelector('.viewport-wrap')!.getBoundingClientRect();
+  const r = (document.querySelector('.throw-main') ?? document.querySelector('.viewport-wrap'))!.getBoundingClientRect();
   return <div class="held-value" aria-hidden="true" style={{ left: `${r.left + r.width / 2}px`, top: `${r.top + 14}px` }}>
     <svg viewBox="0 0 24 24" width={rem(24)} height={rem(24)} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path transform={h.across ? 'rotate(90 12 12)' : undefined} d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5" /></svg>
     <span>{h.name}</span><b>{h.value}{h.unit && <i> {h.unit}</i>}</b><small>Shift faster · Ctrl slower</small></div>;
@@ -163,7 +164,7 @@ function press(el: HTMLInputElement, dir: number, e: PointerEvent, b: HTMLElemen
     done?.(); held.value = null; pressed = false; if (document.pointerLockElement) document.exitPointerLock();
     el.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowUp' })); // ends the undo step
     if (el.classList.contains('sliding')) { el.classList.remove('sliding'); el.dispatchEvent(new Event('change', { bubbles: true })); } // shows the stored value
-    requestAnimationFrame(() => app.store.endMerge());
+    requestAnimationFrame(() => app?.store.endMerge());
     removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
   };
   addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up); // on the window: holding the pointer ends its capture by b

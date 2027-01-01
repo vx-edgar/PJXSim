@@ -86,6 +86,7 @@ export const IconCopy = I('M5 5h8.5v8.5H5zM3 11V2.5h8.5');
 export const IconPaste = I('M5.5 3.5h-2v10.5h9V3.5h-2M5.5 2h5v3h-5zM5.8 8.5h4.4M5.8 11h4.4');
 export const IconHome = I('M2 7.5 8 2.5l6 5M3.5 6.5v7.5h3.5v-4h2v4h3.5V6.5');
 export const IconPreset = I('M2.5 2.5h11v11h-11zM5.5 11V7.5M8 11V5M10.5 11V8.5');
+export const IconThrow = I('M2.5 2.5v11M2.5 3l9 5-9 5M11.5 6.2h3v3.6h-3z');
 export const IconPencil = I('M2.5 13.5l.8-3.3 7.7-7.7 2.5 2.5-7.7 7.7zM9.5 4l2.5 2.5');
 export const IconPicture = I('M2 3h12v10H2zM2 11l3.5-3.5 3 3 2-2L14 12M10.8 5.8v.01');
 export const IconSearch = I('M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM10.3 10.3 14 14');

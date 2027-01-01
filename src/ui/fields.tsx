@@ -36,7 +36,7 @@ function NumRaw({ label, value, mixed, onCommit, unit, step = unit === 'mm' ? 10
   // At most one edit per frame however fast the dragging, keys or typing go: each edit redraws the scene and shadows, which on a
   // big model can take longer than a mouse move. The first edit applies at once; those within that frame fold into one more.
   const pending = useRef<{ busy: boolean; v: number | null }>({ busy: false, v: null });
-  const apply = (v: number) => app.store.withMerge(key, () => onCommit(v));
+  const apply = (v: number) => (app ? app.store.withMerge(key, () => onCommit(v)) : onCommit(v)); // no store in the desktop's Dashboard window
   const live = (v: number) => {
     if (!Number.isFinite(v)) return;
     const q = pending.current;
@@ -45,7 +45,7 @@ function NumRaw({ label, value, mixed, onCommit, unit, step = unit === 'mm' ? 10
     requestAnimationFrame(() => { q.busy = false; if (q.v !== null) { const x = q.v; q.v = null; live(x); } });
   };
   // After the edit settles, show the stored value (it may have been clamped, e.g. to the lens range).
-  const done = () => requestAnimationFrame(() => { if (document.querySelector('.field.sliding')) return; const el = ref.current; app.store.endMerge(); if (el && document.activeElement !== el) el.value = String(latest.current); }); // after the pending edit; not at the blur a drag starts with (this field's or the last one's), which would cut the drag in two undo steps
+  const done = () => requestAnimationFrame(() => { if (document.querySelector('.field.sliding')) return; const el = ref.current; app?.store.endMerge(); if (el && document.activeElement !== el) el.value = String(latest.current); }); // after the pending edit; not at the blur a drag starts with (this field's or the last one's), which would cut the drag in two undo steps
   const stepBy = (el: HTMLInputElement, dir: number, e: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }) => {
     const cur = parseFloat(el.value);
     if (mixed && !Number.isFinite(cur)) return; // nothing to step from
@@ -63,7 +63,7 @@ function NumRaw({ label, value, mixed, onCommit, unit, step = unit === 'mm' ? 10
           if (e.key === 'Enter') { done(); e.currentTarget.blur(); return; }
           if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
           e.preventDefault(); stepBy(e.currentTarget, e.key === 'ArrowUp' ? 1 : -1, e);
-        }} onKeyUp={(e) => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') requestAnimationFrame(() => app.store.endMerge()); }} />
+        }} onKeyUp={(e) => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') requestAnimationFrame(() => app?.store.endMerge()); }} />
     </label>
   );
 }

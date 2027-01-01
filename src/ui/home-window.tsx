@@ -11,6 +11,7 @@ import { driveAsk, turnAsk } from '../drive/config';
 import { filePaths, stored } from '../core/platform';
 import { StartScreen, runPick, runRename, type HomePick, type HomeRename } from './StartScreen';
 import { Guide } from './Guide';
+import { HeldValue, Stepper } from './Stepper';
 import { Toasts } from './Overlays';
 import { openRecent, loadHistory } from '../store/autosave';
 import type { SavedView } from '../model/types';
@@ -178,5 +179,5 @@ export async function bootHomeWindow(el: HTMLElement) {
 }
 
 function HomeWindow({ send }: { send: (p: HomePick) => void }) {
-  return <>{overlay.value === 'guide' ? <Guide /> : <StartScreen send={send} />}<Toasts /></>;
+  return <>{overlay.value === 'guide' ? <Guide /> : <StartScreen send={send} />}<Stepper /><HeldValue /><Toasts /></>;
 }
