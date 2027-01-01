@@ -97,7 +97,7 @@ export function createFrost(renderer: AnyRenderer, u: Record<keyof typeof backUn
   // mirrors: does this view show what the metals mirror at all?
   return (camera: THREE.Camera, mirrors: boolean) => {
     if (busy) return;
-    const frosted = [...panes].filter((o) => o.visible && frostOn(o));
+    const frosted = [...panes].filter((o) => o.visible && frostOn(o) > 0);
     if (!frosted.length && !metals.size) return;
     frustum.setFromProjectionMatrix(m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem);
     const was = r.getRenderTarget();

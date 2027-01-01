@@ -29,7 +29,7 @@ import { basis } from '../model/projector';
 import { brightestLux } from '../model/photometry';
 import { gainOf } from '../library/data/screens';
 import { halfOf, mirrorOf, shineOf } from '../library/data/shine';
-import { isFrosted } from '../library/data/materials';
+import { isFrosted, isSticker } from '../library/data/materials';
 import { createFrost, type Metal } from './frost';
 import { createFade } from './fade';
 import { add, dot, scale, sub } from '../core/vec';
@@ -416,7 +416,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     const k = s.scale ?? [1, 1, 1], fl = s.flip ?? [1, 1, 1];
     e.root.scale.set(k[0] * fl[0], k[1] * fl[1], k[2] * fl[2]);
     e.root.visible = s.visible;
-    e.root.userData.gain = gainOf(s); e.root.userData.shine = shineOf(s); e.root.userData.frost = seeThrough(s) && isFrosted(s) ? Math.tan(Math.min(60, halfOf(s) || 60) * Math.PI / 180) : 0;
+    e.root.userData.gain = gainOf(s); e.root.userData.shine = shineOf(s); e.root.userData.frost = !seeThrough(s) ? 0 : isFrosted(s) ? Math.tan(Math.min(60, halfOf(s) || 60) * Math.PI / 180) : isSticker(s) ? -1 : 0;
     e.root.userData.metal = isMetal(s) ? mirrorOf(s) : 0; e.root.userData.spread = Math.tan(Math.min(60, halfOf(s)) * Math.PI / 180); e.root.userData.through = seeThrough(s); e.root.userData.rear = s.rear;
   }
 

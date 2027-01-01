@@ -5,7 +5,7 @@ import {
   Fn, Loop, If, Continue, Break, cameraViewMatrix, screenCoordinate, sin, cos, Discard, uniform, texture, textureLoad, positionWorld, normalWorldGeometry, faceDirection, cameraPosition, cross, dFdx, dFdy,
   int, float, vec2, vec3, vec4, ivec2, select, mix, clamp, smoothstep, exp, exp2, log2, ceil, length, dot, normalize, abs, step, floor, fract, pow, min, max, sqrt, atan, asin, acos, round, normalGeometry, varying, uv as meshUv,
 } from 'three/tsl';
-import { overDots, rampStops, SHARP_STOPS, PIXEL_UNIT, MODE_INDEX, ROW, REAR_BACK, PAPER, INK, gainFor, throughOn, frostOn, mirrorUniforms, seeThrough, writeProjectorRows } from './shader';
+import { overDots, rampStops, SHARP_STOPS, PIXEL_UNIT, MODE_INDEX, ROW, REAR_BACK, PAPER, INK, FILM_BACK, gainFor, throughOn, frostOn, mirrorUniforms, seeThrough, writeProjectorRows } from './shader';
 import type { Project, Projector, Vec3 } from '../model/types';
 import { rangeFor, coverageLook } from '../core/view-prefs';
 import { lookUniforms, STRIPE } from './looks';
@@ -136,13 +136,19 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture, webgpu: boolea
     if (skin) { const s = skin.sample(meshUv()).toVar(); If(s.a.lessThan(0.35), () => { Discard(); }); base.assign(s.rgb.mul(shade.add(0.3))); }
     const ink = float(1).toVar();
     if (plan) { const s = plan.sample(meshUv()), c = mix(vec3(1), s.rgb, s.a).toVar(); base.assign(c.mul(shade).mul(PAPER)); ink.assign(mix(INK, 1, dot(c, vec3(0.2126, 0.7152, 0.0722)))); }
-    if (pane) base.mulAssign(see.oneMinus().mul(select(frost.greaterThan(0), float(0.35), float(1))));
-    if (metal) If(u.mode.equal(0), () => { base.mulAssign(0.35); });
-    const wall = base.toVar(); // under the room's light (as shader.ts)
-    if (!skin && !plan) If(u.brightest.greaterThan(0), () => { base.mulAssign(mix(UNLIT, 1, u.ambient.div(u.ambient.add(u.brightest)))); });
     // light and shadow only on the side of a face that you see and the lens sees, from the true geometry (as shader.ts)
     const faceN = cross(dFdx(positionWorld), dFdy(positionWorld)).toVar();
     const viewSide = dot(faceN, cameraPosition.sub(positionWorld)).toVar();
+    const film = float(1).toVar(), behindIt = float(see).toVar();
+    if (pane) If(frost.greaterThan(0), () => { base.mulAssign(see.oneMinus().mul(0.35)); }).ElseIf(frost.lessThan(skin || plan ? -9 : 0), () => { // a sticker: white film, black behind (as shader.ts)
+      const front = u.count.equal(0).toVar();
+      Loop({ start: int(0), end: u.count, type: 'int', condition: '<' }, ({ i }: { i: any }) => { If(dot(faceN, px(0, i).xyz.sub(positionWorld)).mul(viewSide).greaterThan(0), () => { front.assign(true); Break(); }); });
+      If(front.and(u.mode.equal(0)), () => { film.assign(float(1).div(max(0.05, see.oneMinus()))); behindIt.assign(min(1, gain.x.mul(film)).oneMinus()); });
+      base.assign(vec3(select(front, min(PAPER, gain.x.mul(film)), FILM_BACK)).mul(shade));
+    }).Else(() => { base.mulAssign(see.oneMinus()); });
+    if (metal) If(u.mode.equal(0), () => { base.mulAssign(0.35); });
+    const wall = base.toVar(); // under the room's light (as shader.ts)
+    if (!skin && !plan) If(u.brightest.greaterThan(0), () => { base.mulAssign(mix(UNLIT, 1, u.ambient.div(u.ambient.add(u.brightest)))); });
     const outC = vec3(0).toVar(), outW = float(1).toVar(); // warp preview (uOut in shader.ts)
     const count = int(0).toVar(), shadowed = int(0).toVar(), patterns = int(0).toVar();
     const colorSum = vec3(0).toVar(), patternSum = vec3(0).toVar(), lux = float(0).toVar(), sent = float(0).toVar(), sentW = float(0).toVar(), pix = float(1e9).toVar(), stretch = float(1).toVar(), sharp = float(0).toVar(), sharpBy = float(0).toVar(), known = int(1).toVar(), cover = float(0).toVar();
@@ -222,7 +228,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture, webgpu: boolea
           sharp.addAssign(by.mul(select(blur.greaterThanEqual(2.44), float(0), max(left, 0)))); sharpBy.addAssign(by);
         }).Else(() => { known.assign(0); });
       });
-      pv.mulAssign(dimmed(l.mul(g))); patternSum.addAssign(pv); patternW.addAssign(pv.mul(w));
+      pv.mulAssign(dimmed(l.mul(g).mul(film))); patternSum.addAssign(pv); patternW.addAssign(pv.mul(w));
       If(onBorder, () => { rims.addAssign(vec4(pv, 1)); });
       const own = sqrt(area.div(r.w).mul(cosA).div(cosT)).mul(1000).toVar();
       If(own.lessThan(pix), () => {
@@ -270,7 +276,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture, webgpu: boolea
       col.assign(ramp(t).mul(shade.mul(0.25).add(0.75)));
       if (!skin) If(u.dots.w.greaterThan(0).and(v.greaterThan(u.range.y)), () => { const apart = max(u.dots.w, 1), r = apart.mul(0.1); col.assign(mix(col, u.dots.xyz, smoothstep(r.sub(0.5), r.add(0.5), length(fract(screenCoordinate.xy.div(apart)).mul(apart).sub(floor(apart.div(2))).sub(0.5))).oneMinus().mul(0.9))); }); // above the maximum (as shader.ts)
     }).ElseIf(shadowed.equal(1), () => { col.assign(base.mul(0.5)); });
-    If(u.mode.equal(0).and(count.greaterThan(0)), () => { col.mulAssign(dimmed(sent)); });
+    If(u.mode.equal(0).and(count.greaterThan(0)), () => { col.mulAssign(dimmed(sent.mul(film))); });
     const glare = pane || metal ? select((metal ? metal.uFrost : frost).greaterThan(0).and(u.mode.equal(0)).and(u.brightest.greaterThan(0)), exp(max(0, sent.div(max(u.brightest, 1e-6)).sub(1)).mul(-0.08)).oneMinus(), float(0)).toVar() : null; // the hot spot (as shader.ts)
     If(u.mode.equal(0).and(patterns.greaterThan(0)), () => { col.assign(mix(min(patternSum, vec3(1)).mul(shade.mul(0.15).add(0.85)), wall, u.ambient.div(max(u.ambient.add(lux), 1e-6)))); }); // a bright room washes the picture out (as shader.ts)
     if (plan) If(count.greaterThan(0).or(shadowed.equal(1).and(u.mode.equal(0))), () => { col.mulAssign(ink); }); // its lines show through the light (as shader.ts)
@@ -280,7 +286,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture, webgpu: boolea
     if (skin) col.assign(mix(base, col, 0.4)); // light tints a person (as shader.ts)
     // X-ray: what takes no light is left out (alphaTest, on only then); people stay, and a floor plan under the light
     const seen = vec4(col.mul(u.dim), skin ? 1 : select((plan ? u.xray.equal(1) : u.xray.greaterThan(0)).and(count.equal(0)), float(0), float(1))).toVar();
-    if (pane) seen.a.mulAssign(select(count.greaterThan(0).and(u.mode.greaterThan(0)).or(frost.greaterThan(0)), float(1), see.oneMinus())); // glass (as shader.ts)
+    if (pane) seen.a.mulAssign(select(count.greaterThan(0).and(u.mode.greaterThan(0)).or(frost.greaterThan(0)), float(1), behindIt.oneMinus())); // glass (as shader.ts)
     return select(u.out.greaterThanEqual(0), vec4(skin ? vec3(0) : outC.mul(select(blended.and(outRim.equal(0)), outW.div(max(wSum, 1e-6)), float(1))), 1), seen);
   });
 

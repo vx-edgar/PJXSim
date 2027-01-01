@@ -203,9 +203,11 @@ The maps, such as **Brightness**, leave the mirror image out, so their colours m
 |---|---|---|---|
 | **Clear** | 0.05 | 87 % | A ghost of the image. Most light lands on what is behind the glass. |
 | **Frosted** | 0.08 from the front, 0.75 from behind | 9 % | Faint from the projector's side, bright from the other: set **Projection** to **Rear**. |
-| **Perforated sticker** | 0.43 | 44 % | A clear image on the white side, about half as bright as on a white screen. The room behind stays visible through the holes. |
+| **Perforated sticker** | 0.43 | 44 % | A clear image on the white side, about half as bright as on a white screen. The film is white, with or without light on it, and the room behind shows faintly through the holes. |
 
 You see through the glass in the 3D view, and what stands behind it gets the light that is left. The figures, the Brightness map and the report count that too.
+
+**Coverage** draws the sticker as the eye sees it from the projector's side: by the white between the holes, so the image looks brighter there than its gain. The maps and the figures keep the average, 0.43. From behind it is black.
 
 ### How frosted glass spreads the light
 

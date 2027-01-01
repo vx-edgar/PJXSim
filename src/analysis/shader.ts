@@ -39,7 +39,8 @@ export const PIXEL_UNIT: Record<Project['settings']['pixelUnit'], number> = { mm
 export const ROW = 10; // texels per projector
 export const REAR_BACK = 0.15; // how strongly a rear-projection screen shows its image on the projector's own side (for the eye only, the figures don't use it)
 
-export const PAPER = 0.5, INK = 0.2; // a floor plan: how bright its white paper is without light, and how much light its black lines send back
+export const FILM_BACK = 0.05; // a sticker is black on the side no projector stands on
+export const PAPER = 0.5, INK = 0.2; // a floor plan: how bright its white paper is without light (a white sticker too), and how much light its black lines send back
 
 const vertexShader = /* glsl */ `
 invariant gl_Position; // tintOver() lies on the same points
@@ -81,7 +82,7 @@ uniform float uMirror;       // the share of light it sends on as a blurred mirr
 uniform vec3 uBackAt, uBackFwd; // the camera of that picture
 #endif
 #if defined(PANE) || defined(METAL) // frosted glass: what stands behind it; metal: what stands in front of it. Drawn first on its own (scene/frost.ts)
-uniform float uFrost;        // how far it spreads the light sideways per metre: the tangent of its half-gain angle; 0 = clear
+uniform float uFrost;        // how far it spreads the light sideways per metre: the tangent of its half-gain angle; 0 = clear, below 0 = a perforated sticker
 uniform sampler2D uBack, uBackDepth;
 uniform mat4 uBackView, uBackInv; // world to picture; picture to view
 uniform float uBackScale;    // picture points per metre, one metre away
@@ -141,7 +142,8 @@ float sharpOf(float blur) {
   return max(0.0, 1.0 - q / 2.0 * (1.0 - q / 6.0 * (1.0 - q / 12.0 * (1.0 - q / 20.0 * (1.0 - q / 30.0 * (1.0 - q / 42.0))))));
 }
 
-float dimmed(float sent) { return uBrightest > 0.0 ? clamp(sent / uBrightest, uThrough > 0.0 ? 0.0 : ${DIMMEST}, 1.0) : 1.0; } // in linear light, as the eye would get it; sent = lux × gain; on glass a ghost image stays a ghost
+float film = 1.0; // a perforated sticker in Coverage: how much brighter its white is than its average with the holes
+float dimmed(float sent) { return uBrightest > 0.0 ? clamp(sent * film / uBrightest, uThrough > 0.0 ? 0.0 : ${DIMMEST}, 1.0) : 1.0; } // in linear light, as the eye would get it; sent = lux × gain; on glass a ghost image stays a ghost
 
 // Long side ÷ short side of a pixel on the surface (model/photometry.ts, pixelShapeAt), from how fast its two coordinates change.
 float pixelStretch(vec3 a, vec3 b, vec3 n) {
@@ -284,14 +286,24 @@ void main() {
 #endif
   vec3 n = normalize(vNormal);
   if (!gl_FrontFacing) n = -n;
-  float shade = 0.55 + 0.45 * abs(dot(n, normalize(vec3(0.3, 0.8, 0.5))));
+  float shade = 0.55 + 0.45 * abs(dot(n, normalize(vec3(0.3, 0.8, 0.5)))), behindIt = uThrough; // behindIt: how much shows through glass
   vec3 base = vec3(0.34) * shade;
   if (uHasSkin == 1) { vec4 skin = texture(uSkin, vUv); if (skin.a < 0.35) discard; base = skin.rgb * (0.3 + shade); }
   float ink = 1.0;
   if (uHasSkin == 2) { vec4 plan = texture(uSkin, vUv); plan.rgb = mix(vec3(1.0), plan.rgb, plan.a); base = plan.rgb * shade * ${PAPER.toFixed(2)}; ink = mix(${INK.toFixed(2)}, 1.0, dot(plan.rgb, vec3(0.2126, 0.7152, 0.0722))); }
-  base *= 1.0 - uThrough;
+  // Light and shadow show only on the side of a face that you see AND the lens sees (from the face's true geometry,
+  // whatever way the model's normals point): the far side of a wall or the back of a model stays plain.
+  vec3 faceN = cross(dFdx(vWorld), dFdy(vWorld));
+  float viewSide = dot(faceN, cameraPosition - vWorld);
 #ifdef PANE
-  if (uFrost > 0.0) base *= 0.35; // little comes back from it: what you see is mostly the light from behind
+  if (uFrost > 0.0) base *= 0.35 * (1.0 - uThrough); // little comes back from it: what you see is mostly the light from behind
+  else if (uFrost < 0.0 && uHasSkin == 0) { // a sticker: white film, black behind
+    bool front = uCount == 0;
+    for (int i = 0; i < uCount && !front; i++) front = dot(faceN, px(0, i).xyz - vWorld) * viewSide > 0.0;
+    // Coverage is a picture: the eye goes by the white between the holes, so that is how bright the film is drawn, and the less shows through it. The maps and figures keep the average.
+    if (front && uMode == 0) { film = 1.0 / max(0.05, 1.0 - uThrough); behindIt = 1.0 - min(1.0, uShine.x * film); }
+    base = vec3(front ? min(${PAPER.toFixed(2)}, uShine.x * film) : ${FILM_BACK}) * shade;
+  } else base *= 1.0 - uThrough;
 #endif
 #ifdef METAL
   if (uMode == 0) base *= 0.35; // the same: mostly what it mirrors
@@ -299,10 +311,6 @@ void main() {
   vec3 wall = base; // under the room's light
   if (uBrightest > 0.0 && uHasSkin == 0) base *= mix(${UNLIT}, 1.0, uAmbient / (uAmbient + uBrightest));
 
-  // Light and shadow show only on the side of a face that you see AND the lens sees (from the face's true geometry,
-  // whatever way the model's normals point): the far side of a wall or the back of a model stays plain.
-  vec3 faceN = cross(dFdx(vWorld), dFdy(vWorld));
-  float viewSide = dot(faceN, cameraPosition - vWorld);
   int count = 0;
   vec3 outC = vec3(0.0); float outW = 1.0;
   float edge = 1e9, frame = 0.0, frameW = 0.0; vec2 uvW = vec2(0.0); // for the coverage look
@@ -458,7 +466,7 @@ void main() {
   fragColor = vec4(col * uDim, uOpacity);
   fragColor = linearToOutputTexel(fragColor);
   if (uThrough > 0.0) { // the light on glass adds to what is seen through it; a map covers it, so its colours match the legend
-    fragColor.a = count > 0 && uMode > 0 ? 1.0 : 1.0 - uThrough;
+    fragColor.a = count > 0 && uMode > 0 ? 1.0 : 1.0 - behindIt;
 #ifdef PANE
     if (uFrost > 0.0) fragColor.a = 1.0; // it has what is behind it already
 #endif
@@ -508,7 +516,7 @@ export const backUniforms = { uBack: { value: null as THREE.Texture | null }, uB
 // uShine for a mesh and the camera that draws it: a seat's or a person's eyes (userData.eyesOf) see the shine, every other view the gain from straight in front. Coverage shows the hot spot of frosted glass and metal from anywhere: it is a picture, not a figure.
 const seenBy = new THREE.Vector3();
 export function gainFor(o: THREE.Object3D, camera: THREE.Camera, coverage = false): THREE.Vector3 {
-  if (camera.userData.eyesOf || (coverage && (frostOn(o) || metalOn(o)) && !(camera as THREE.OrthographicCamera).isOrthographicCamera)) for (let x: THREE.Object3D | null = o; x; x = x.parent) {
+  if (camera.userData.eyesOf || (coverage && (frostOn(o) > 0 || metalOn(o)) && !(camera as THREE.OrthographicCamera).isOrthographicCamera)) for (let x: THREE.Object3D | null = o; x; x = x.parent) {
     const s = x.userData.shine as Shine | null | undefined;
     if (s) return seenBy.set(s.rest, s.extra, 1 / s.half);
   }

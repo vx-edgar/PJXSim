@@ -5,6 +5,7 @@
 - **Home is now called Dashboard:** the same page under a new name, on the web, the desktop and the iPad. See [Dashboard](03-home-and-projects.md#dashboard).
 - **More room for your projects:** scroll down on the Dashboard and the big picture of your latest project fades away; back at the top it returns. The search row stays. See [Dashboard](03-home-and-projects.md#dashboard).
 - **Delete a snapshot:** every snapshot under **File › Versions** has a bin. It asks first, then the snapshot is gone for good. See [Snapshots](03-home-and-projects.md#snapshots).
+- **The perforated sticker is white now:** on glass it was drawn as dark as clear glass. It now looks like a white film and shows the image clearly; from behind it is black. The figures stay the same. See [Glass](08-surfaces.md#glass).
 
 ## 31 December 2026
 

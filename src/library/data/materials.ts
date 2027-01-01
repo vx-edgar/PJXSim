@@ -31,9 +31,10 @@ export const MATERIALS: MaterialGroup[] = [
 export const nearestMaterial = (g: MaterialGroup, gain: number) => g.items.reduce((a, b) => (Math.abs(b.gain - gain) < Math.abs(a.gain - gain) ? b : a));
 export const gainFor = (m: Material, rear?: boolean) => (rear && m.rear) || m.gain;
 // The type of glass a see-through surface is: the one chosen; with typed figures, the type that lets about as much through.
-export const GLASS_TYPES = MATERIALS.find((g) => g.name === 'Glass')!.items, FROSTED = GLASS_TYPES[1];
+export const GLASS_TYPES = MATERIALS.find((g) => g.name === 'Glass')!.items, FROSTED = GLASS_TYPES[1], STICKER = GLASS_TYPES[2];
 export const glassType = (s: { fabric?: string; through?: number }) => GLASS_TYPES.find((t) => t.name === s.fabric) ?? GLASS_TYPES.reduce((a, b) => (Math.abs(b.through! - (s.through ?? 0)) < Math.abs(a.through! - (s.through ?? 0)) ? b : a));
 export const isFrosted = (s: { fabric?: string; through?: number }) => !!s.through && glassType(s) === FROSTED;
+export const isSticker = (s: { fabric?: string; through?: number }) => !!s.through && glassType(s) === STICKER;
 export function materialOf(name?: string) {
   for (const g of MATERIALS) { const item = g.items.find((x) => x.name === name); if (item) return { ...item, item, group: g }; }
 }
