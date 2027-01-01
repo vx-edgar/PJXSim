@@ -1,6 +1,6 @@
 import { beforeAll, expect, test } from 'vitest';
 import { allModels, loadLibrary } from '../src/library/library';
-import { bestLens, bodyOf, findProjectors, fitLens, fitLenses, heightsOf, level, luxOf, resize, sizeOf, stageOf, sidesOf, within, withLens, type Plan } from '../src/library/throw';
+import { bestLens, bodyOf, findProjectors, fitLens, fitLenses, gapsOf, heightsOf, level, luxOf, resize, sizeOf, stageOf, sidesOf, within, withLens, type Plan } from '../src/library/throw';
 import { basis } from '../src/model/projector';
 import { caseOffset } from '../src/model/hardware';
 import { litProjectors, emptyProject } from '../src/model/project';
@@ -61,6 +61,8 @@ test('the body is drawn as Open in 3D places it, with every lens: around for mir
   }
   const at = (name: string, l: string, ceiling = false) => { const m = model(name); return bodyOf(m, m.lenses.find((x) => x.name === l)!, ceiling); };
   expect(at('PT-RZ14K', 'ET-D3LEW10').case[0][2]).toBeGreaterThan(0); expect(at('PT-RZ14K', 'ET-D75LE95').case[1][2]).toBeLessThan(0); // behind the lens; between the lens and the screen
+  const m = model('PT-RZ14K'), le95 = m.lenses.find((l) => l.name === 'ET-D75LE95')!, p = within(m, plan('PT-RZ14K', { lensId: le95.id, lensHeight: 0.35 })), g = gapsOf(p, 3.75, at('PT-RZ14K', 'ET-D75LE95'))!;
+  expect(g.near).toBeCloseTo(p.distance - 0.863, 2); expect(g.edge![1]).toBe(1.2); expect(gapsOf(plan('PT-RZ14K'), 3.75, at('PT-RZ14K', 'ET-D3LEW10'))).toBeNull(); // the far end of the case is 863 mm in front of the mirror
   const elplx = (c: boolean) => bodyOf(allModels().find((m) => m.brand === 'Epson' && m.lenses.some((l) => l.name === 'ELPLX02'))!, allModels().flatMap((m) => m.lenses).find((l) => l.name === 'ELPLX02')!, c);
   expect(elplx(false).case[1][1]).toBeLessThan(0); expect(elplx(true).case[0][1]).toBeGreaterThan(0); // the beam leaves over the body, under it on the ceiling
 });

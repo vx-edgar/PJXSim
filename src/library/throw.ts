@@ -76,6 +76,13 @@ export function bodyOf(m: ProjectorModel, lens: LensSpec, ceiling: boolean) {
   return { size: Math.max(w, d), case: box(0, 0, 0, w / 2, h / 2, d / 2), feet: [-1, 1].flatMap((i) => [-1, 1].map((j) => box(i * w * 0.36, -h / 2 - foot / 2, j * d * 0.36, 0.03, foot / 2, 0.03))), lens: ([mount, [mount[0], mount[1], front[2]], front] as Vec3[]).map(at) };
 }
 
+// What is free around a body that stands between its lens and the screen (mirror lenses): from the screen to it, and from the nearest edge of the image to it, up or down. Null for the others, whose lens comes first.
+export function gapsOf(p: Plan, height: number, body: ReturnType<typeof bodyOf>) {
+  const near = p.distance + body.case[0][2]; if (body.case[0][2] > -0.01) return null;
+  const all = [body.case, ...body.feet].flat().concat(body.lens).map((v) => p.lensHeight + v[1]), low = Math.min(...all), high = Math.max(...all), top = p.bottom + height;
+  return { near, edge: high < p.bottom ? [high, p.bottom] : low > top ? [top, low] : null };
+}
+
 // The same set-up as a scene: a screen facing the front and the projector square to it.
 export function stageOf(p: Plan): { surfaces: Surface[]; projectors: Projector[] } {
   const m = findModel(p.modelId)!, f = fitLens(m, m.lenses.find((l) => l.id === p.lensId) ?? m.lenses[0], p), { width, height } = sizeOf(m, p), from = p.distance + (f.lens.fit?.nodal ?? 0);

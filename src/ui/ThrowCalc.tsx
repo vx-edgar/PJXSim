@@ -7,7 +7,7 @@ import { IconSearch } from './icons';
 import { toast } from '../core/platform';
 import { uiScale } from '../core/view-prefs';
 import { allModels, brands, findModel, loadCustomModels, loadLibrary, searchModels } from '../library/library';
-import { bestLens, bodyOf, findProjectors, fitLens, fitLenses, heightsOf, luxOf, moveInto, resize, shapeFor, sidesOf, sizeOf, within, withLens, type LensFitting, type Plan } from '../library/throw';
+import { bestLens, bodyOf, findProjectors, fitLens, fitLenses, gapsOf, heightsOf, luxOf, moveInto, resize, shapeFor, sidesOf, sizeOf, within, withLens, type LensFitting, type Plan } from '../library/throw';
 import type { ProjectorModel } from '../library/types';
 import { fmtDiag, fmtLen, lengthUnit } from '../core/length';
 import { outputsOf, shapeName, shapesOf } from '../model/output';
@@ -171,11 +171,11 @@ const Dim = ({ g, a, b, text, at, anchor = 'start' }: { g: Geometry; a: [number,
 // The projector from the side (axis 2: away from the screen) or from behind (axis 0), around the front of its lens. True to scale, but never smaller than can be seen and held.
 type Body = ReturnType<typeof bodyOf>;
 function shapeOn(g: Geometry, body: Body, axis: 0 | 2, k: number) {
-  const s = Math.max(k, (42 * g.u) / body.size), all = [body.case, ...body.feet].flat().concat(body.lens).map((v) => [v[axis] * s, -v[1] * s]), xs = all.map((v) => v[0]), ys = all.map((v) => v[1]);
+  const s = Math.max(k, (26 * g.u) / body.size), all = [body.case, ...body.feet].flat().concat(body.lens).map((v) => [v[axis] * s, -v[1] * s]), xs = all.map((v) => v[0]), ys = all.map((v) => v[1]);
   return { s, axis, body, left: Math.min(...xs, -8 * g.u), right: Math.max(...xs, 8 * g.u), top: Math.min(...ys, -8 * g.u), bottom: Math.max(...ys, 8 * g.u) };
 }
 function Box({ g, y, shape: { s, axis, body, left, right, top, bottom }, ceiling }: { g: Geometry; y: number; shape: ReturnType<typeof shapeOn>; ceiling: boolean }) {
-  const pad = 8 * g.u, rect = ([a, b]: [number[], number[]], r: number, fill: string) => <rect x={a[axis] * s} y={-b[1] * s} width={(b[axis] - a[axis]) * s} height={(b[1] - a[1]) * s} rx={r * g.u} fill={fill} stroke="#9a9da1" />;
+  const pad = 14 * g.u, rect = ([a, b]: [number[], number[]], r: number, fill: string) => <rect x={a[axis] * s} y={-b[1] * s} width={(b[axis] - a[axis]) * s} height={(b[1] - a[1]) * s} rx={r * g.u} fill={fill} stroke="#9a9da1" />;
   return <><rect x={left - pad} y={top - pad} width={right - left + 2 * pad} height={bottom - top + 2 * pad} fill="transparent" />
     {ceiling && <path d={`M${((body.case[0][axis] + body.case[1][axis]) / 2) * s} ${top}V${-y}`} stroke="#8f8f8f" />}
     {body.feet.map((f) => rect(f, 0, '#85898e'))}{rect(body.case, 3, '#5a5d61')}
@@ -187,7 +187,7 @@ const atEnd = ([a, b]: [number, number], v: number) => b - a > 1e-6 && Math.min(
 
 // Seen from the side, true to scale. Everything here can also be typed on the left.
 function Drawing({ g, p, height, behind, colour, name, body, heights, reach }: { g: Geometry; p: Plan; height: number; behind: number; colour: string; name: string; body: Body; heights?: [number, number]; reach?: [number, number] }) {
-  const { x0, k, u, floor } = g, X = (m: number) => x0 + m * k, Y = (m: number) => floor - m * k, top = p.bottom + height, x = X(p.distance), y = Y(p.lensHeight), left = X(0) - 12 * u, shape = shapeOn(g, body, 2, k), side = x + shape.right + 12 * u;
+  const { x0, k, u, floor } = g, X = (m: number) => x0 + m * k, Y = (m: number) => floor - m * k, top = p.bottom + height, x = X(p.distance), y = Y(p.lensHeight), left = X(0) - 12 * u, shape = shapeOn(g, body, 2, k), side = x + shape.right + 12 * u, gaps = heights && gapsOf(p, height, body), gapY = gaps ? y - ((body.case[0][1] + body.case[1][1]) / 2) * shape.s : 0;
   return <svg class="throw-draw" ref={g.svg} role="img" aria-label="Side view: screen and projector">{k > 0 && <>
     <line x1={0} x2={g.W} y1={floor} y2={floor} stroke="#4a4a4a" />
     <path d={`M${X(0)} ${Y(top)}L${X(p.distance + behind)} ${y}L${X(0)} ${Y(p.bottom)}`} fill={colour} fill-opacity={0.15} stroke={colour} stroke-width={1.2 * u} />
@@ -198,6 +198,8 @@ function Drawing({ g, p, height, behind, colour, name, body, heights, reach }: {
     {reach && <path class={`throw-reach${atEnd(reach, p.distance) ? ' edge' : ''}`} d={`M${X(reach[0])} ${floor}H${X(reach[1])}${reach.map((d) => `M${X(d)} ${floor - 5 * u}v${10 * u}`).join('')}`} />}
     <Dim g={g} a={[X(0), floor + 12 * u]} b={[x, floor + 12 * u]} text={fmtLen(p.distance)} at={[X(p.distance / 2), floor + 12 * u]} anchor="middle" />
     <Dim g={g} a={[side, y]} b={[side, floor]} text={fmtLen(p.lensHeight)} at={[side + 8 * u, Math.max(y + 10 * u, (y + floor) / 2)]} />
+    {gaps && <Dim g={g} a={[X(0), gapY]} b={[x + body.case[0][2] * shape.s, gapY]} text={fmtLen(gaps.near)} at={[(X(0) + x + body.case[0][2] * shape.s) / 2, gapY + (p.ceiling ? -9 : 10) * u]} anchor="middle" />}
+    {gaps?.edge && <Dim g={g} a={[X(0) + 10 * u, Y(gaps.edge[0])]} b={[X(0) + 10 * u, Y(gaps.edge[1])]} text={fmtLen(gaps.edge[1] - gaps.edge[0])} at={[X(0) + 17 * u, gaps.edge[1] === p.bottom ? Y(gaps.edge[0]) - 7 * u : Y(gaps.edge[1]) + 7 * u]} />}
     <g class="grab-it" data-help="throw.screen" onPointerDown={drag(g, k, (_, dy) => ({ bottom: p.bottom + dy }))}><line x1={X(0)} x2={X(0)} y1={Y(top)} y2={Y(p.bottom)} stroke="transparent" stroke-width={24 * u} /><line x1={X(0)} x2={X(0)} y1={Y(top)} y2={Y(p.bottom)} stroke="#f2f2f2" stroke-width={4 * u} /></g>
     <g class="grab-it" data-help="throw.size" onPointerDown={drag(g, k, (_, dy) => ({ width: (p.width * Math.max(0.05, height + dy)) / height }))}><circle cx={X(0)} cy={Y(top)} r={16 * u} fill="transparent" /><circle cx={X(0)} cy={Y(top)} r={6 * u} fill="#161616" stroke="#f2f2f2" stroke-width={2 * u} /></g>
     <g class="grab-it" data-help="throw.projector" onPointerDown={drag(g, k, (dx, dy) => ({ distance: p.distance + dx, lensHeight: p.lensHeight + dy }))} transform={`translate(${x} ${y})`}><Box g={g} y={y} shape={shape} ceiling={p.ceiling} /></g>

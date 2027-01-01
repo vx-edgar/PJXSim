@@ -56,7 +56,7 @@ The big picture is taken the next time you change a project; until then the Dash
 
 **The front view** (7), seen from behind the projector, fills the whole area where the lens can stand for this image; the dotted outlines are the other lenses. The figures beside the projector are its shift, vertical (V) and horizontal (H), and its distance from the middle of the image. They change while you drag. In the list, **Shift V, H** is what each lens can do.
 
-**Periscope and mirror lenses** turn the body, as in the 3D view: with the ET-D75LE95 or Epson's ELPLX02 the projector stands between the lens and the screen and the beam leaves back over it. On **Ceiling** every projector hangs upside down.
+**Periscope and mirror lenses** turn the body, as in the 3D view: with the ET-D75LE95 or Epson's ELPLX02 the projector stands between the lens and the screen and the beam leaves back over it. Two more measurements then show what is left free: from the screen to the projector, and from the edge of the image to it. On **Ceiling** every projector hangs upside down.
 
 ![A mirror lens on the ceiling: the body faces the other way](img/03-throw-mirror.jpg)
 
