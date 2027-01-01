@@ -156,8 +156,8 @@ test.describe('the file', () => {
     await drag(page, 150);
     const flat = await page.evaluate(() => { const { vp, THREE } = (window as any).__viewer; return { v: vp.view.value, down: vp.camera.getWorldDirection(new THREE.Vector3()).y }; });
     expect(flat.v).toBe('top'); expect(flat.down).toBeCloseTo(-1, 3);
-    await btn(page, 'Lux').click(); await btn(page, 'Reset view').click(); await page.waitForTimeout(300);
-    expect(far(await camera(page), start)).toBeLessThan(0.001);
+    await btn(page, 'Lux').click(); await btn(page, 'Reset view').click();
+    await expect.poll(async () => far(await camera(page), start)).toBeLessThan(0.001); // it glides there
     await expect(btn(page, 'Lux')).toHaveAttribute('aria-pressed', 'false');
     expect(bad).toEqual([]);
     await context.close();
@@ -267,7 +267,7 @@ test.describe('the file', () => {
     await expect(views).toHaveText(['Front ★', 'Plan', 'Lux look']);
     await views.nth(2).focus(); await page.keyboard.press('Enter');
     for (const n of ['Lux', 'Beams', 'X-ray']) await expect(btn(page, n)).toHaveAttribute('aria-pressed', 'true');
-    expect((await camera(page))[2]).toBeCloseTo(16, 6);
+    await expect.poll(async () => (await camera(page))[2]).toBeCloseTo(16, 6); // it glides there
 
     await btn(page, 'Equipment').click();
     const rows = await page.locator('.v-eq tr').allInnerTexts();
