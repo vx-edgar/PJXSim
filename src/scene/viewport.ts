@@ -381,9 +381,9 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     wasMoving = moving; playing = plays;
     if (!moving && !sharp && sync.nextShadow()) return;
     const want = moving ? movingRatio() : plays ? fullRatio() * player.scale : fullRatio();
-    if (renderer.getPixelRatio() !== want) { renderer.setPixelRatio(want); dirty = true; onlyActive = false; }
-    // also redraw when movement stops (to sharpen), and every 10 seconds as a safety net for changes nobody announced
     if (moving && now - lastDraw < pacer.gap || plays && sharp && now - lastDraw < player.gap) return; // at most ~60 redraws a second, ~30 where the machine can't keep up
+    if (renderer.getPixelRatio() !== want) { renderer.setPixelRatio(want); dirty = true; onlyActive = false; } // after the line above: it empties the canvas, so a picture must follow at once
+    // also redraw when movement stops (to sharpen), and every 10 seconds as a safety net for changes nobody announced
     if (dirty || (!moving && !sharp) || now - lastDraw > 10_000) {
       if (!moving || !dirty) onlyActive = false;
       if (moving && running && pacer.gap < 30) pacer.frame(now - lastDraw);
