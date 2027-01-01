@@ -1181,7 +1181,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] PT-RZ14K with ET-D3LEW10: drag the projector far up. It stops at 5550 mm, -66 %; in the front view it also stops left and right.
 - [ ] With a lens chosen the projector stays inside its throw distance. Press **Free** and drag: the lens changes by itself, and a line says when none fits.
 - [ ] Choose ET-D75LE95: the body stands between the lens and the screen. **Ceiling** hangs it upside down, and **Open in 3D** shows the same. Also with ELPLX02 on an Epson.
-- [ ] **Any projector** lists every projector that can do the job; press one and it opens in the drawing.
+- [ ] Every measurement in the drawing has a letter; point at a size in the list and its line lights up.
+- [ ] **Report** opens one page with the same drawing and letters; type a project name and save it as PDF.
+- [ ] **Find a projector** lists every projector that can do the job; press one and it opens in the drawing.
 - [ ] **Open in 3D** makes a project with the same distance, lens and image.
 - [ ] Compare a few of your usual set-ups with Panasonic's own calculator.
 - [ ] The same on the iPad, lying and upright, and in the desktop app.
