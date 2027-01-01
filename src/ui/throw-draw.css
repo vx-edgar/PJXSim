@@ -1,0 +1,10 @@
+/* The drawing of the throw calculator, on screen and on its report page (ThrowCalc.tsx), which gives the variables its own colours. */
+.throw-draw { --draw: #8b8b8b; --screen: #fff; --image: #1f1f1f; --hatch: #3a3a3a; --pj: #5a5e63; --pj-edge: #aab0b6; --eye: #f2f2f2; display: block; }
+.throw-draw text { fill: var(--text); font-size: 12px; } .throw-draw text.cap { fill: var(--muted); }
+.throw-ground { fill: none; stroke: var(--text); stroke-width: 1.5px; } .throw-hatch { stroke: var(--hatch); stroke-width: 1.5px; } .throw-screen { stroke: var(--screen); stroke-width: 5px; } .throw-grip { fill: var(--ground); stroke: var(--screen); stroke-width: 2px; } .throw-image { fill: var(--image); stroke: var(--screen); stroke-width: 2.5px; }
+.throw-lead, .throw-axis, .throw-pole { fill: none; stroke: var(--draw); } .throw-lead { stroke-dasharray: 2 4; } .throw-axis { stroke-dasharray: 8 4 2 4; stroke-opacity: .5; }
+.throw-dim path { fill: none; stroke: var(--draw); } .throw-dim circle { fill: var(--ground); stroke: var(--draw); } .throw-dim text { font-weight: 600; } .throw-dim.on path { stroke: var(--on); stroke-width: 2px; } .throw-dim.on circle { fill: var(--on); stroke: var(--on); } .throw-dim.on text { fill: var(--ground); }
+.throw-place { fill: var(--on); fill-opacity: .07; stroke: var(--on); stroke-opacity: .8; stroke-dasharray: 5 4; pointer-events: none; } .throw-place.edge { stroke-opacity: 1; stroke-width: 2px; }
+.throw-zone { fill: none; stroke: #5c5c5c; stroke-dasharray: 3 3; } .throw-zone.on { fill: var(--on); fill-opacity: .16; stroke: var(--on); stroke-width: 1.5px; stroke-dasharray: none; }
+.pj, .pj-feet { fill: var(--pj); stroke: var(--pj-edge); } .pj-feet { fill: var(--pj-edge); } .pj-lens { fill: none; stroke: var(--pj-edge); stroke-linejoin: round; } .pj-eye { fill: var(--eye); }
+.letter { display: inline-grid; place-items: center; width: 19px; height: 19px; border: 1px solid var(--muted); border-radius: 50%; font-size: 12px; font-weight: 600; line-height: 1; }

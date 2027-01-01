@@ -12,6 +12,7 @@
 - **The throw calculator holds to the lens:** the projector now stops where the throw or the shift of the chosen lens ends, and **Free** lets you put it anywhere and picks the lens for you. A front view shows how far each lens reaches, up, down and sideways, with measurements while you drag. With periscope and mirror lenses the body faces the other way, and on the ceiling it hangs upside down. See [Throw calculator](03-home-and-projects.md#throw-calculator).
 - **Beams you can always see:** the beam lines are brighter and have a dark edge, so they show over a dark or light background and over every coverage colour. See [Beams](04-moving-around.md#beams).
 - **The grid stays visible on a black background:** with **Scene background** near 0 % the floor grid no longer sinks into the dark, and near 100 % it no longer fades into the white. See [Scene background](28-settings.md#scene-background).
+- **A new look for the throw calculator, with a report:** one drawing over the whole window, with a letter for each measurement and the sizes in a list under it, where you type them. **Report** makes a page of it to print or save as PDF. See [Throw calculator](03-home-and-projects.md#throw-calculator).
 
 ## 31 December 2026
 

@@ -461,17 +461,21 @@ export async function openReport(opts?: ReportOptions, layout: 'technical' | 'pr
     return zonesPage(own.name, list);
   };
   const make = (step: Step) => asOnPaper(async () => { await step(0); return everyZone ? all(step) : one(step); });
+  const { name } = own;
+  await showReport(`${name}${page ? ' page' : ''}`, `${name.replace(/[^\w-]+/g, '_') || 'project'}-${page ? 'page' : 'report'}.html`, make);
+}
+// Makes the page while a bar runs and opens it in a tab; in the desktop app in the default browser (name); in the claude.ai preview as a saved file. The throw calculator's report comes here too: no project then.
+export async function showReport(name: string, file: string, make: (step: Step) => Promise<string>) {
   if (isDesktop) { // no pop-up tabs in the desktop app: the report opens in the default browser to print or save as PDF
     const bar = progress('Making the report…', 0);
     try {
       const { invoke } = await import('@tauri-apps/api/core');
-      await invoke('open_report', { name: `${app.store.project.value.name}${page ? ' page' : ''}`, html: await make(bar.step) });
+      await invoke('open_report', { name, html: await make(bar.step) });
     } catch (e) { toast(`Could not open the report: ${e}`); }
     finally { bar.close(); }
     return;
   }
   if ((globalThis as any).claude?.use) { // the claude.ai preview blocks pop-ups and printing
-    const file = `${app.store.project.value.name.replace(/[^\w-]+/g, '_') || 'project'}-${page ? 'page' : 'report'}.html`;
     const bar = progress('Making the report…', 0);
     try {
       // Installed as an app, and once the person allows it: a temporary file, opened in the default browser. Anywhere else: save the page.
