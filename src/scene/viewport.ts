@@ -2,6 +2,7 @@
 import { lengthUnit } from '../core/length';
 import { floorGrid } from '../model/floor-grid';
 import { held, moveSpeed, showBeams, measureColor, measureSize, coverageLook, backdrop, gridCell, gridSize, mapRamp, fastView, quickBodies, structureWire, proxyBodies, splitView, uiScale, type PaneLook } from '../core/view-prefs';
+import { appleTouch } from '../core/platform';
 import { defaults } from '../store/defaults';
 import * as THREE from 'three';
 import { anyVideoPlaying } from '../core/video';
@@ -294,7 +295,10 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     return seat ? eyesOf(p, seat.id)!.eye : camera.position.toArray() as Vec3;
   }
 
-  const fullRatio = () => stillRatio(size.value.w, size.value.h, fastView.value ? Math.min(1, window.devicePixelRatio) : window.devicePixelRatio);
+  // covered: the Dashboard is over the whole stage. It is drawn on, so a project opens at once, but tiny: full size it takes hundreds of MB for nothing.
+  let covered = false;
+  const cover = (on: boolean) => { if (on !== covered) { covered = on; invalidate(); } };
+  const fullRatio = () => covered ? 0.1 : stillRatio(size.value.w, size.value.h, fastView.value ? Math.min(1, window.devicePixelRatio) : window.devicePixelRatio, appleTouch());
   const rectOf = (i: number): PaneRect => rects().find((r) => r.i === i) ?? { i, x: 0, y: 0, ...size.value };
   const stage = el.closest('.viewport-wrap'); // Modern on a Mac: smaller than the view, which goes on under the panels and the tool bar
   function resize() {
@@ -626,7 +630,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }
 
   return {
-    scene, renderer, sync, view, setView, leaveSeat: () => setView(P.beforeSeat), turnSeat, showGrid, scaleRef, keepReach, invalidate, touchUp, rest, currentView, orbitView, applyView, glideTo, snapshot, warpShot, frame, frameAll, pad, layout, setLayout, activePane, paneViews, setPaneView, paneLooks, setPaneLook, paneRects: rects, screenshot, thumbnail, widePicture, picture, orbit, eye,
+    scene, renderer, sync, cover, view, setView, leaveSeat: () => setView(P.beforeSeat), turnSeat, showGrid, scaleRef, keepReach, invalidate, touchUp, rest, currentView, orbitView, applyView, glideTo, snapshot, warpShot, frame, frameAll, pad, layout, setLayout, activePane, paneViews, setPaneView, paneLooks, setPaneLook, paneRects: rects, screenshot, thumbnail, widePicture, picture, orbit, eye,
     get camera() { return shown(); },
     get shotCamera() { return shotCamera; },
     halfTan,

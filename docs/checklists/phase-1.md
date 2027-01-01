@@ -1169,6 +1169,11 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Home is called **Dashboard** everywhere: the button, the File menu, Settings › Shortcuts and the guide.
 - [ ] On the iPad, the Mac, the Windows PC and the web: scroll down the projects. The big picture fades away and the projects fill the height; the **Search** row stays. Back at the top the picture is there again.
 
+## Crash on the iPad (1 January)
+
+- [ ] On the iPad: the page opens on the Dashboard, and a big project (Ajman building) opens and orbits without Safari closing the page.
+- [ ] The still picture on the iPad is sharp enough (at most 2560 × 1440 there now).
+
 ## Throw calculator (1 January)
 
 - [ ] On the Dashboard, **Throw calculator** opens; drag the projector, the screen and the round handle: the figures and the lens bars follow.

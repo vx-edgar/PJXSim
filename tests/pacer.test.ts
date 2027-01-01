@@ -39,4 +39,5 @@ it('a still view is as sharp as the screen, up to the pixels of a 4K picture', (
   const r = stillRatio(3240, 2000, 2); // most of an 8K display
   expect(r).toBeGreaterThan(1.1); expect(3240 * r * 2000 * r).toBeLessThanOrEqual(3840 * 2160 + 1);
   const huge = stillRatio(5120, 2880, 1); expect(5120 * huge * 2880 * huge).toBeLessThanOrEqual(3840 * 2160 + 1); // 4K is the most, on any screen
+  const pad = stillRatio(1600, 1162, 2, true); expect(1600 * pad * 1162 * pad).toBeLessThanOrEqual(2560 * 1440 + 1); expect(pad).toBeGreaterThan(1.3); // an iPad: less, or Safari ends the page
 });

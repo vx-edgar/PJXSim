@@ -56,3 +56,27 @@ test("a painted model opens without unpacking its pictures", async ({ page }) =>
   });
   expect(seen).toEqual({ size: [5, 5, 0], unpacked: 0 });
 });
+
+const drawnAt = (page: Page) => page.evaluate(() => { const c = (window as any).__pjx.app.vp.renderer.domElement; return c.width / c.clientWidth; });
+test('behind the Dashboard the stage is drawn tiny, and whole again once it is gone', async ({ page }) => {
+  await page.goto('/'); await page.waitForFunction(() => (window as any).__pjx);
+  await expect.poll(() => drawnAt(page)).toBeLessThan(0.2);
+  await page.evaluate(() => { (window as any).__pjx.overlay.value = null; }); await expect.poll(() => drawnAt(page), { timeout: 15_000 }).toBe(1);
+  await page.evaluate(() => { (window as any).__pjx.overlay.value = 'start'; }); await expect.poll(() => drawnAt(page)).toBeLessThan(0.2);
+});
+
+test.describe('on an iPad', () => {
+  test.use({ hasTouch: true, viewport: { width: 1376, height: 1032 } });
+  test('after a crash the last project waits on the Dashboard instead of loading by itself', async ({ page }) => {
+    await page.addInitScript(() => { Object.defineProperty(navigator, 'platform', { get: () => 'MacIntel' }); Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 }); });
+    await start(page);
+    const id = await page.evaluate(async () => { const { app } = (window as any).__pjx; app.actions.addProjector(); await app.flushAutosave(); return app.store.project.value.id; });
+    const open = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.id), again = async () => { await page.reload(); await page.waitForFunction(() => (window as any).__pjx); };
+    await again(); expect(await open()).toBe(id); // closed and opened: as always
+    await page.evaluate(() => { const was = localStorage.removeItem.bind(localStorage); Storage.prototype.removeItem = (k: string) => { if (k !== 'pjx:running') was(k); }; }); // a crash: no time to take the mark away
+    await again(); expect(await open()).not.toBe(id);
+    await expect(page.getByText('stopped unexpectedly')).toBeVisible();
+    await page.locator('.continue').getByRole('button', { name: 'Open', exact: true }).click(); await expect.poll(open).toBe(id);
+    await again(); expect(await open()).toBe(id);
+  });
+});

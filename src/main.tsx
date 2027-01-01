@@ -28,6 +28,7 @@ import { installShortcuts, RUN } from './ui/run-keys';
 import { KEY_GROUPS } from './core/keys';
 import { ring, stick } from './scene/interact';
 import { installHelp, helpFor, controlName } from './ui/help';
+import { diedLastTime } from './core/left-open';
 import { installPencilTaps } from './ui/pencil-taps';
 
 async function boot() {
@@ -53,6 +54,7 @@ async function boot() {
   try { renderer = await createRenderer(defaults.value.renderer); }
   catch (e) { toast(`WebGPU could not start (${(e as Error).message}): using the classic renderer`, 12000); renderer = await createRenderer('webgl'); }
   const vp = createViewport(host, store, (msg) => toast(msg, 8000), renderer);
+  effect(() => vp.cover(overlay.value === 'start'));
   const autosave = startAutosave(store, () => vp.thumbnail(), (msg) => toast(msg, 12000), () => modernLook() ? vp.widePicture() : '');
   const actions = createActions(store, vp, autosave.flush);
   const interaction = createInteraction(store, vp, actions);
@@ -67,7 +69,10 @@ async function boot() {
   const resumed = isDesktop && !fromFile && await (await import('./ui/home-window')).resumePlace(); // restarted by an update: straight back to the project, no Home
   if (!fromFile && !resumed) overlay.value = 'start';
   // <html data-start="new"> (the browser preview link): start on a new, empty job every time; Home still lists recent ones
-  const [last] = fromFile || resumed || document.documentElement.dataset.start === 'new' ? [] : await listRecent().catch(() => []);
+  // After a crash on an iPad the last project is not loaded by itself: it may be what was too much, and the page would crash again and again.
+  const died = appleTouch() && diedLastTime();
+  if (died) toast('PJxSim stopped unexpectedly, so your last project was not opened by itself. Tap it here to open it', 12000);
+  const [last] = died || fromFile || resumed || document.documentElement.dataset.start === 'new' ? [] : await listRecent().catch(() => []);
   if (last) { try { const p = await openRecent(last.id); store.load(p, await loadHistory(p)); vp.sync.whenLoaded().then(() => vp.frameAll()); if (p.id === settingsOver) { settingsTab.value = 'about'; settingsRow.value = 'version'; overlay.value = 'defaults'; } } catch { /* stays on Home */ } }
   loadCustomModels().then(() => { libVersion.value++; }).catch(() => {});
 

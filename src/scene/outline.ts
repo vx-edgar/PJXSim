@@ -65,6 +65,7 @@ export function createOutline(layer: number, colour: THREE.Color, tint: number, 
   quad.onBeforeRender = (r, _s, camera) => {
     const was = r.getRenderTarget();
     r.getCurrentViewport(view);
+    target.samples = r.getPixelRatio() > 1 ? 0 : 4; // on a sharp screen the points are small enough; four samples of each took 115 MB on an iPad
     target.setSize(view.z, view.w);
     for (const { from, to, part } of twins) { to.matrixWorld.copy(from.matrixWorld); to.visible = inSight(from, camera.userData.eyesOf); if (!part) to.geometry = from.geometry; } // the shape itself can change: a person's with the distance, a big model's while the view moves
     material.uniforms.uColour.value.copy(colour).convertLinearToSRGB(); material.uniforms.uPx.value = r.getPixelRatio(); around(camera);
