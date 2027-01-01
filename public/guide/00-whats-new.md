@@ -2,11 +2,13 @@
 
 ## 1 January 2027
 
+- **Home is now called Dashboard:** the same page under a new name, on the web, the desktop and the iPad. See [Dashboard](03-home-and-projects.md#dashboard).
+- **More room for your projects:** scroll down on the Dashboard and the big picture of your latest project fades away; back at the top it returns. The search row stays. See [Dashboard](03-home-and-projects.md#dashboard).
 - **Delete a snapshot:** every snapshot under **File › Versions** has a bin. It asks first, then the snapshot is gone for good. See [Snapshots](03-home-and-projects.md#snapshots).
 
 ## 31 December 2026
 
-- **A new Home in Modern:** the picture of your latest project fills the top of the window, with your other projects below it, on the Mac, on Windows and on the iPad. **…** on a project renames, duplicates or removes it. See [Home in the Modern look](03-home-and-projects.md#home-in-the-modern-look).
+- **A new Home in Modern:** the picture of your latest project fills the top of the window, with your other projects below it, on the Mac, on Windows and on the iPad. **…** on a project renames, duplicates or removes it. See [Dashboard in the Modern look](03-home-and-projects.md#dashboard-in-the-modern-look).
 - **Map is always in sight:** in the Modern look the project map has its own button, before the project's name on a Mac and at the top left on the iPad. See [Project map](24-layers-and-options.md#project-map).
 - **Measure and set guides with a finger or the Pencil:** on the iPad, press on the start, slide to the end and lift. A magnifier shows the point under your finger, round grips correct the ends, and a number pad sets the exact distance of a guide. See [Measure](07-measuring.md#measure) and [Tape and guides](07-measuring.md#tape-and-guides).
 - **A clearer lens list:** **Lens** in the inspector now lists the shortest throw first and draws the zoom range of each lens on one scale, with a dashed line at your throw ratio. The library and the preset window use the same order. See [Model and lens](14-projector-settings.md#model-and-lens).
@@ -149,7 +151,7 @@
 - **Shortcuts go with you:** the keys you set are saved with the Google account you open PJxSim with, so your other devices have them too. See [Your own shortcuts](28-settings.md#your-own-shortcuts).
 - **The view stops with your mouse:** orbiting and sliding no longer glide on after you stop. See [Mouse and keyboard](04-moving-around.md#mouse-and-keyboard).
 - **Order and names of the report's views:** drag a view's picture in the report panel to move it, and rename it with the pencil. The reports follow that order. See [The report window](25-reports.md#the-report-window).
-- **Settings on Home:** open Settings from the side menu before you open a project. Closing it brings you back to Home. See [Home](03-home-and-projects.md#home).
+- **Settings on Home:** open Settings from the side menu before you open a project. Closing it brings you back to Home. See [Dashboard](03-home-and-projects.md#dashboard).
 - **Close PJxSim while it uploads:** in the desktop app the window goes away, the upload finishes in the background, and then PJxSim quits by itself. On the web and the iPad the bar says **Don’t close this page yet**. See [Saving](34-shared-folder.md#saving).
 - **More room between the buttons on the iPad:** in the three bars around the 3D view, as far as the screen allows. The tool bar under the view now sits in the middle there.
 - **Ruler and crosshair:** the **Ruler** button beside Grid shows rulers along the view, in your unit, and a crosshair as wide as the view in place of the mouse pointer. See [Ruler and crosshair](04-moving-around.md#ruler-and-crosshair).
@@ -218,7 +220,7 @@
 - **Much less memory:** the 3D view no longer fills the memory on a very large display: it matches the screen it is on, up to 4K. Also, a model's own pictures are not unpacked, and a project you leave gives its memory back. See [Settings](28-settings.md#graphics).
 - **Interface size:** pick Tight, Airy or Comfy in Settings to make the whole app bigger on a 4K screen. See [Interface size](28-settings.md#interface-size).
 - **Settings with tabs on top:** the tabs are in one row, and each setting stands beside its name and what it does, in a wider window. See [Settings](28-settings.md).
-- **Home with a side menu:** the start buttons, your projects (on this device or in the shared folder), updates and the guide are down the left side, and the projects have the rest of the window. See [Home](03-home-and-projects.md#home).
+- **Home with a side menu:** the start buttons, your projects (on this device or in the shared folder), updates and the guide are down the left side, and the projects have the rest of the window. See [Dashboard](03-home-and-projects.md#dashboard).
 - **Check for updates stays in Settings:** in the browser and on an iPad it says when you have the latest version, and no longer goes to Home. See [Updates](28-settings.md#updates).
 - **Big models move like small ones:** while you orbit, pan or drag, a big model or one of many parts is drawn in a lighter copy, and sharp again when you stop. Letting go no longer freezes the app. See [Big models](09-models.md#big-models).
 - **Trusses and scaffolds move as boxes:** while you orbit, pan or drag they are plain see-through boxes, and every tube is back when you stop. See [Boxes while moving](12-truss-and-scaffold.md#boxes-while-moving).
@@ -247,7 +249,7 @@
 - **Lit and In shadow no longer count the back of a building**, its far sides or its inside: only what the projectors can face. The figures of projects with a model go up. See [Surface stats](18-analysis.md#surface-stats).
 - **The report shows the projection inside a dome:** a view that would only show the outer shell is drawn as an X-ray, with the light showing through. Plan and Elevation now also fit the whole stage. See [Technical report](25-reports.md#technical-report).
 - **The Info panel starts folded**, so it no longer covers the inspector. Click **Info** at the bottom right to open it. See [Help while you work](01-getting-started.md#help-while-you-work).
-- **Home takes the size you want:** drag an edge or the corner. What is inside follows: more projects side by side, and in a wide Home the start buttons stand beside the big card. The size is remembered. See [Home](03-home-and-projects.md#home).
+- **Home takes the size you want:** drag an edge or the corner. What is inside follows: more projects side by side, and in a wide Home the start buttons stand beside the big card. The size is remembered. See [Dashboard](03-home-and-projects.md#dashboard).
 - **Only Home while Home is open:** in the desktop app the main window hides until you pick a project, and in the browser the stage no longer shows behind it.
 - **Options on Home:** the details of each project say how many [options](24-layers-and-options.md#design-options) it has.
 - **Open source licenses:** a tab in Settings lists the open source parts PJxSim is made with, and share previews carry their notices. See [Open source licenses](28-settings.md#open-source-licenses).
@@ -259,7 +261,7 @@
 - **Gain for every surface:** set how much light a surface sends back; it counts in the nits and in Coverage. Motorized screens come with the gain their maker publishes, and a choice of fabric. Other surfaces have a slider of 32 usual materials, such as concrete, a beige wall, carpet or a silver screen. See [Gain](08-surfaces.md#gain).
 - **The Test patterns panel closes once you choose**, and stays closed until you click its field again. See [Put a pattern on a projector](15-test-patterns.md#put-a-pattern-on-a-projector).
 - **Steadier picture while things move:** a short hiccup in Chrome or Edge no longer leaves the 3D view slow or blurry until you let go. You see it most on the **Ambient light** slider of a share preview.
-- **Home closes the project:** the **Home** button keeps your last state and leaves no project open. **Open** on the big card brings it back. See [Home](03-home-and-projects.md#home).
+- **Home closes the project:** the **Home** button keeps your last state and leaves no project open. **Open** on the big card brings it back. See [Dashboard](03-home-and-projects.md#dashboard).
 - **Home releases a shared project:** when you go to Home, your last state is saved and the project is free for the other person. See [Release edit](34-shared-folder.md#release-edit).
 - **The editor's cursor:** while you only look at a shared project, you see the cursor of the person who edits, with their name. See [Looking only](34-shared-folder.md#looking-only).
 - **Projector series start folded:** the library shows the list of series; click one to see its models. A search opens the series that match. See [The projector library](13-adding-projectors.md#the-projector-library).
@@ -289,7 +291,7 @@
 - **Project pictures keep their shape:** the pictures on Home are cropped to fit, no longer stretched. An older picture changes the next time you edit that project.
 - **A taller Continue card:** the big card on Home is up to 1.5 times taller, so more of your project shows.
 - **Rename a project on Home:** press **Rename** on the big card, or the pencil on a thumbnail or a line of the list, also in the shared folder. See [Rename a project](03-home-and-projects.md#rename-a-project).
-- **Projects on Home scroll by themselves:** the big card and the start buttons stay in place. See [Home](03-home-and-projects.md#home).
+- **Projects on Home scroll by themselves:** the big card and the start buttons stay in place. See [Dashboard](03-home-and-projects.md#dashboard).
 - **Bigger open and close arrows** in the Scene list, for groups and effectors.
 - **Bigger menus on an iPad:** lists that open from a button have taller lines and bigger text. The analysis modes are one list there too.
 - **Stay signed in on the web and the iPad:** paste one more line from your Google registration and you sign in once per device. See [Stay signed in](34-shared-folder.md#stay-signed-in-on-the-web-and-the-ipad).
@@ -301,10 +303,10 @@
 - **Image size limit:** the inspector shows the image diagonal beside the maker's range for the lens, and warns when the picture is bigger (or smaller) than that. The report marks it too. See [Image size limit](14-projector-settings.md#image-size-limit).
 - **Access codes:** you decide who can use PJxSim. Each person signs in with Google and types a code from you once. You see who used which code, and cancel one. The lock is off until you switch it on: see [Access codes](35-access-codes.md).
 - **Shared folder on Google Drive:** keep your projects in one Google Drive folder. Home lists them on every device, for you and the person you share it with, and says who has one open. It also works without internet and uploads later. Set it up once: see [Shared folder](34-shared-folder.md).
-- **Home as thumbnails or a list:** two buttons beside **Search** switch between them. Shared projects show their author, and every project the date and hour it was last saved. See [Home](03-home-and-projects.md#home).
+- **Home as thumbnails or a list:** two buttons beside **Search** switch between them. Shared projects show their author, and every project the date and hour it was last saved. See [Dashboard](03-home-and-projects.md#dashboard).
 - **Version on Home:** the version you are using is beside the name. On the web it also has the day of the last update.
 - **Bigger thumbnails:** the project pictures on Home are about 1.25 times their old size.
-- **Filters on Home:** show projects by date, year and author. The search box is bigger too. See [Home](03-home-and-projects.md#home).
+- **Filters on Home:** show projects by date, year and author. The search box is bigger too. See [Dashboard](03-home-and-projects.md#dashboard).
 - **Home is taller and narrower**, so more projects fit without scrolling.
 - **Click anywhere on the Continue card** to open your latest project.
 - **Home on an iPad** now fills the screen, so nothing overlaps when you hold it upright.
@@ -340,7 +342,7 @@
 - **Contrast in the reports:** set an ambient light in the Brightness legend and both reports get a contrast page. The Technical tables, the Presentation summary and the CSV show the figure too. Each view has its own average lux and contrast in small text. See [Reports](25-reports.md).
 - **Ambient light no longer adds to lux:** lux and nits are now the projector light only, in the view and the reports. A bright room lowers the **contrast** instead: read it when you hover a surface, or press **contrast** in the Brightness legend to see the map get weaker. Test patterns and surface content in Coverage wash out as well. See [Ambient light](19-ambient-and-blend.md#ambient-light).
 - **Add straight into an anchor:** select an anchor, then add a projector, surface, model, seat or camera. It goes inside that anchor and starts exactly on it. Its **Position** counts from the anchor until you take it out. See [Add into an anchor](21-groups-and-anchors.md#add-into-an-anchor).
-- **Duplicate a project on Home:** press **Duplicate** on the big card, or the copy button on a project under **Recent**. The copy is a project of its own; the original stays as it is. See [Home and projects](03-home-and-projects.md).
+- **Duplicate a project on Home:** press **Duplicate** on the big card, or the copy button on a project under **Recent**. The copy is a project of its own; the original stays as it is. See [Dashboard and projects](03-home-and-projects.md).
 - **Slice a dome by degrees:** select a dome and type **Slice** in the inspector: 180° leaves half, 90° a quarter, 360° is the whole dome again. See [Slice a dome](08-surfaces.md#slice-a-dome).
 - **The anchor point snaps to objects:** press **P** and drag a square: the point jumps onto corners, edges, projectors and guides, with a green cross when it has caught one. See [Anchor point](06-moving.md#anchor-point).
 - **Type how far the anchor point moves:** drag it with **P** and the distance shows by the cursor, as with Move. Let go, type the exact distance and press Enter. See [Anchor point](06-moving.md#anchor-point).

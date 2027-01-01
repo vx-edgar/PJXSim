@@ -1,4 +1,4 @@
-// Home: the page the app opens on. Recent projects (kept in this browser) and the ways to start one.
+// Home (Dashboard on screen, Edgar 2027-01-01): the page the app opens on. Recent projects (kept in this browser) and the ways to start one.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { signal } from '@preact/signals';
@@ -109,7 +109,7 @@ function HomeFrame({ children, close }: { children: ComponentChildren; close: ()
   if (look) return <div class="overlay home-backdrop"><div class={`home-frame home-modern ${look}`}>{children}</div></div>; // an iPad: all of the screen
   return <div class="overlay home-backdrop" onPointerDown={(e) => { pressed.current = e.target; }} onClick={(e) => e.target === e.currentTarget && pressed.current === e.target && close()}>
     <div class="home-frame" style={{ '--hw': w && rem(w), '--hh': h && rem(h) }}>{children}
-      {['n', 'e', 's', 'w', 'se'].map((side) => <div key={side} class={`home-edge ${side}`} role="separator" aria-label="Resize Home" title="Drag to resize"
+      {['n', 'e', 's', 'w', 'se'].map((side) => <div key={side} class={`home-edge ${side}`} role="separator" aria-label="Resize Dashboard" title="Drag to resize"
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); e.preventDefault(); }} onPointerMove={move(side)} onDblClick={() => setSize({})} />)}
     </div></div>;
 }
@@ -178,8 +178,10 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
             </li>); })}
         </ul></>}</>}
   </>;
+  // While scrolled, the list is at least a window tall, so the big card can leave even when only a row or two was out of sight.
+  const scrolled = (e: Event) => { const el = e.currentTarget as HTMLElement; el.classList.toggle('scrolled', el.scrollTop > 0); };
   const page = (
-    <div class={`home${send ? ' standalone' : ''}`} role={send ? 'main' : 'dialog'} aria-label="Home">
+    <div class={`home${send ? ' standalone' : ''}`} role={send ? 'main' : 'dialog'} aria-label="Dashboard" onScroll={scrolled}>
       <div class="home-side">
         <header class="home-top"><span class="brand"><AppLogo />PJxSim</span>{version.value && <span class="muted small">Version {version.value}</span>}</header>
         <div class="starts" role="group" aria-label="Start something new">
@@ -200,7 +202,7 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
           <button class="btn ghost" data-help="home.guide" onClick={() => openGuide()}><IconBook size={15} />User guide</button>
         </div>
       </div>
-      <div class="home-main">
+      <div class="home-main" onScroll={scrolled}>
       {last && <div class="continue" onClick={() => { if (naming !== CARD) void open(last); }}>{/* anywhere on the card; its Open button does it through here too */}
         {hero ? <img class={look && hero === last.thumb ? 'whole' : ''} src={hero} alt="" /> : <span class="thumb-empty" />}
         <div class="continue-foot">
@@ -210,7 +212,7 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
           <button class="btn primary" data-help="home.continue">Open</button>
         </div>
       </div>}
-      {look ? <div class="home-list">{list}</div> : list}
+      <div class="home-list">{list}</div>
       </div>
     </div>
   );

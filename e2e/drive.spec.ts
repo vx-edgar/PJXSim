@@ -42,7 +42,7 @@ test('one person saves, the other sees it, opens it, and is told who has it', as
   await save(ben.page); await expect(ben.page.locator('.toast', { hasText: 'Not saved' })).toBeVisible();
   expect(drive.named('Opera house.pjx')!.headRevisionId).toBe(was);
   // Ana moves on to another project: the note goes, Ben can edit
-  await toolBtn(ana.page, 'Home').click(); await ana.page.getByRole('button', { name: 'From a preset' }).click(); await ana.page.getByRole('button', { name: 'Create project' }).click(); await expect.poll(() => drive.named('Opera house.pjx')!.properties.pjxOpen).toBeUndefined();
+  await toolBtn(ana.page, 'Dashboard').click(); await ana.page.getByRole('button', { name: 'From a preset' }).click(); await ana.page.getByRole('button', { name: 'Create project' }).click(); await expect.poll(() => drive.named('Opera house.pjx')!.properties.pjxOpen).toBeUndefined();
   await ben.page.getByRole('button', { name: 'Edit', exact: true }).click({ timeout: 15_000 }); await expect(note(ben.page)).toContainText('Saved to Shared folder');
   await rename(ben.page, 'Mine'); await save(ben.page); await expect.poll(() => drive.named('Opera house.pjx')!.data.toString()).toContain('Mine');
   await ana.context.close(); await ben.context.close();
@@ -179,18 +179,18 @@ test('going to Home saves the last state and lets go of the project; opening it 
   const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), ben = await person(browser, drive, 'Ben Lee'), a = ana.page, b = ben.page, file = () => drive.named('Opera house.pjx')!, button = (p: Page, name: string) => p.getByRole('button', { name, exact: true });
   await signIn(a); await saveShared(a, 'Opera house'); await signIn(b); await card(b, 'Opera house').click(); await b.getByRole('button', { name: 'Open to look' }).click(); await expect(note(b)).toContainText('Looking only: Ana Cruz');
   // unsaved work goes up first; Ben can take it
-  await rename(a, 'Last state'); await toolBtn(a, 'Home').click(); await expect(a.locator('.toast', { hasText: 'Released' })).toBeVisible();
+  await rename(a, 'Last state'); await toolBtn(a, 'Dashboard').click(); await expect(a.locator('.toast', { hasText: 'Released' })).toBeVisible();
   expect(file().data.toString()).toContain('Last state'); expect(file().properties.pjxOpen).toBeFalsy(); await expect(card(a, 'Opera house')).not.toContainText('Open on');
   await button(b, 'Edit').click({ timeout: 15_000 }); await expect(button(b, 'Release edit')).toBeVisible(); expect(await wall(b)).toBe('Last state');
   // he goes to Home with nothing new: only released and closed. Renamed on Home, it is the same project
-  const rev = file().headRevisionId; await toolBtn(b, 'Home').click(); await expect.poll(() => file().properties.pjxOpen).toBeFalsy(); await expect(note(b)).toHaveCount(0); expect(await count(b, 'Surfaces')).toBe(0); expect(file().headRevisionId).toBe(rev);
+  const rev = file().headRevisionId; await toolBtn(b, 'Dashboard').click(); await expect.poll(() => file().properties.pjxOpen).toBeFalsy(); await expect(note(b)).toHaveCount(0); expect(await count(b, 'Surfaces')).toBe(0); expect(file().headRevisionId).toBe(rev);
   await b.locator('.continue').getByRole('button', { name: 'Rename' }).click(); await b.getByLabel('New name').fill('Theatre'); await b.getByLabel('New name').press('Enter'); await expect(b.locator('.continue-name')).toHaveText('Theatre');
   // back at once, while it is still being released: he edits it again
   await b.locator('.continue').getByRole('button', { name: 'Open' }).click(); await expect(button(b, 'Release edit')).toBeVisible();
-  await rename(b, 'In a hurry'); await toolBtn(b, 'Home').click(); await b.locator('.continue').getByRole('button', { name: 'Open' }).click();
+  await rename(b, 'In a hurry'); await toolBtn(b, 'Dashboard').click(); await b.locator('.continue').getByRole('button', { name: 'Open' }).click();
   await expect.poll(() => drive.named('Theatre.pjx')?.data.toString()).toContain('In a hurry'); await expect(button(b, 'Release edit')).toBeVisible(); await expect.poll(() => drive.named('Theatre.pjx')!.properties.pjxOpen).toBeTruthy();
   // a new project right after Home: the shared one still gets its own last state, and is free
-  await rename(b, 'Before the new one'); await toolBtn(b, 'Home').click(); await b.getByRole('button', { name: 'Empty project' }).click(); await expect(b.locator('.home')).toHaveCount(0);
+  await rename(b, 'Before the new one'); await toolBtn(b, 'Dashboard').click(); await b.getByRole('button', { name: 'Empty project' }).click(); await expect(b.locator('.home')).toHaveCount(0);
   await expect.poll(() => drive.named('Theatre.pjx')!.data.toString()).toContain('Before the new one'); await expect.poll(() => drive.named('Theatre.pjx')!.properties.pjxOpen).toBeFalsy(); expect((await project(b)).surfaces).toHaveLength(0);
   await ana.context.close(); await ben.context.close();
 });
@@ -282,7 +282,7 @@ test('an account the folder is not shared with is told so, and keeps its work', 
   drive.shut.add('Ana Cruz');
   await rename(page, 'Kept'); await save(page);
   await expect(page.locator('.toast', { hasText: why })).toBeVisible(); expect(await wall(page)).toBe('Kept');
-  await toolBtn(page, 'Home').click(); await expect(page.locator('.drive-state')).toContainText(why);
+  await toolBtn(page, 'Dashboard').click(); await expect(page.locator('.drive-state')).toContainText(why);
   // shared again: the same Save goes into the same file
   drive.shut.clear(); await page.keyboard.press('Escape'); await save(page);
   await expect.poll(() => drive.named('Museum.pjx')!.data.toString()).toContain('Kept'); expect([...drive.files.values()].filter((f) => f.name.endsWith('.pjx') && f.parents[0] === FOLDER)).toHaveLength(1); // not the snapshot of the release
@@ -321,14 +321,14 @@ test('the sign-in ran out: the save waits, and signing in on Home uploads it', a
   await rename(page, 'Late wall'); await save(page);
   await expect(note(page)).toContainText('Waiting: sign in to upload');
   await page.unroute('https://www.googleapis.com/**');
-  await toolBtn(page, 'Home').click(); await page.getByRole('button', { name: 'Sign in with Google' }).click();
+  await toolBtn(page, 'Dashboard').click(); await page.getByRole('button', { name: 'Sign in with Google' }).click();
   await expect.poll(() => drive.named('Museum.pjx')!.data.toString()).toContain('Late wall'); await expect(note(page)).toHaveCount(0); expect(await count(page, 'Surfaces')).toBe(0); // then it is let go of and closed, as Home does
   await ana.context.close();
 });
 
 test('delete from Home: only your own projects, into Archive and off Home; the one on screen says so', async ({ browser }) => {
   const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), ben = await person(browser, drive, 'Ben Lee'), page = ana.page;
-  await signIn(page); await saveShared(page, 'Opera'); await signIn(ben.page); await toolBtn(page, 'Home').click();
+  await signIn(page); await saveShared(page, 'Opera'); await signIn(ben.page); await toolBtn(page, 'Dashboard').click();
   drive.put(undefined, { name: 'Bens.pjx', parents: [FOLDER] }, Buffer.from('{}'), 'Ben Lee');
   await page.reload(); await expect(card(page, 'Bens')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Delete Opera' })).toBeAttached(); await expect(page.getByRole('button', { name: 'Delete Bens' })).toHaveCount(0);
@@ -355,7 +355,7 @@ test('deleted on one device while open on another: Save there leaves the archive
   await expect(note(page)).toContainText('Saved to Shared folder'); expect(drive.files.get(id)!.headRevisionId).toBe(headRevisionId);
   // the new one, deleted here with changes that never went up
   await expect.poll(() => page.evaluate((was) => { const { store, actions } = (window as any).__pjx.app; return actions.file.entry(store.project.value.id).drive?.id ?? was; }, id)).not.toBe(id);
-  await page.route('**/upload/drive/**', (r) => r.abort()); await rename(page, 'Later wall'); await toolBtn(page, 'Home').click(); await expect(page.locator('.toast', { hasText: 'Not released' })).toBeVisible(); await page.getByRole('button', { name: 'Delete Opera' }).click(); await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await page.route('**/upload/drive/**', (r) => r.abort()); await rename(page, 'Later wall'); await toolBtn(page, 'Dashboard').click(); await expect(page.locator('.toast', { hasText: 'Not released' })).toBeVisible(); await page.getByRole('button', { name: 'Delete Opera' }).click(); await page.getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(card(page, 'Opera')).toHaveCount(0); await expect(page.locator('.continue-name')).toHaveText('Opera');
   await mac.context.close(); await ipad.context.close();
 });
@@ -410,13 +410,13 @@ test('Home as thumbnails or a list, with author, date and hour; the choice is re
   await ana.context.close();
 });
 
-test('many shared projects scroll by themselves; the start buttons stay', async ({ browser }) => {
+test('many shared projects scroll; the start buttons and the search stay', async ({ browser }) => {
   const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page, starts = page.locator('.home .starts');
   for (let i = 1; i <= 30; i++) drive.put(undefined, { name: `Show ${i}.pjx`, parents: [FOLDER], properties: { pjxAt: (1.79e12 - i * 9e7).toString(36), pjxBy: 'Ana Cruz' } }, Buffer.from('{}'), 'Ana Cruz');
   await signIn(page); await expect(card(page, 'Show 1').first()).toBeVisible();
   const top = await starts.boundingBox(), last = page.getByText('Show 30', { exact: true }); await expect(last).not.toBeInViewport();
   await page.locator('.drive-list .recent').hover(); await page.mouse.wheel(0, 9000);
-  await expect(last).toBeInViewport(); expect(await starts.boundingBox()).toEqual(top); await expect(page.locator('.drive-state')).toBeInViewport();
+  await expect(last).toBeInViewport(); expect(await starts.boundingBox()).toEqual(top); await expect(page.locator('.home-search')).toBeInViewport();
   await ana.context.close();
 });
 
@@ -519,7 +519,7 @@ test('an upload whose answer got lost is not a clash', async ({ browser }) => {
 test('Home while it uploads: open it again at once, or it is released when the upload is done; Save as meanwhile makes both files', async ({ browser }) => {
   const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page, file = (n = 'Museum') => drive.named(`${n}.pjx`), release = page.getByRole('button', { name: 'Release edit' });
   await signIn(page); await saveShared(page, 'Museum'); await addModel(page); drive.speed = MODEL.length / 4;
-  await rename(page, 'On its way'); await toolBtn(page, 'Home').click(); await expect(page.locator('.home')).toBeVisible(); await page.waitForTimeout(700);
+  await rename(page, 'On its way'); await toolBtn(page, 'Dashboard').click(); await expect(page.locator('.home')).toBeVisible(); await page.waitForTimeout(700);
   await page.locator('.continue').getByRole('button', { name: 'Open' }).click(); await expect(page.locator('.home')).toHaveCount(0, { timeout: 1500 }); expect(file()!.data.toString()).not.toContain('On its way'); await expect(release).toBeVisible();
   await expect(note(page)).toContainText('Saved to Shared folder', { timeout: 10_000 }); expect(file()!.data.toString()).toContain('On its way'); await expect(release).toBeVisible(); expect(file()!.properties.pjxOpen).toBeTruthy();
   // Release, and a change after it: that goes up too before anyone gets the project
@@ -549,7 +549,7 @@ test('Save a copy into the shared folder: a second project with its models and a
   await saveMenu(page, 'Save a copy'); await page.getByRole('button', { name: 'Shared folder' }).last().click(); await expect.poll(() => file('Museum copy 2')).toBeTruthy();
   await saveMenu(page, 'Save a copy'); await page.getByRole('button', { name: 'Cancel' }).click(); await page.waitForTimeout(500); expect([...drive.files.values()].filter((f) => f.name.endsWith('.pjx'))).toHaveLength(3);
   // the copy opens like any other
-  await toolBtn(page, 'Home').click(); await page.getByRole('tab', { name: 'Shared folder' }).click(); await card(page, 'Museum copy').first().click(); await expect(page.locator('.home')).toHaveCount(0);
+  await toolBtn(page, 'Dashboard').click(); await page.getByRole('tab', { name: 'Shared folder' }).click(); await card(page, 'Museum copy').first().click(); await expect(page.locator('.home')).toHaveCount(0);
   await expect(page.getByLabel('Project name')).toHaveValue(/Museum copy/); expect(await wall(page)).toBe('Only in the copy');
   await ana.context.close();
 });
@@ -559,7 +559,7 @@ test('duplicate from Home: a project of its own in the shared folder, with its p
   await signIn(ana.page); await saveShared(ana.page, 'Opera'); await expect.poll(() => drive.named(`${drive.named('Opera.pjx')!.id}.jpg`)).toBeTruthy();
   const { id } = await project(ana.page), rev = drive.named('Opera.pjx')!.headRevisionId;
   await signIn(page); await card(page, 'Opera').click(); await page.getByRole('button', { name: 'Open to look' }).click(); await expect(page.locator('.home')).toHaveCount(0); // so his device knows the original
-  await toolBtn(page, 'Home').click(); await expect(card(page, 'Opera').locator('img')).toBeVisible();
+  await toolBtn(page, 'Dashboard').click(); await expect(card(page, 'Opera').locator('img')).toBeVisible();
   await card(page, 'Opera').hover(); await page.getByRole('button', { name: 'Duplicate Opera', exact: true }).click();
   await expect(page.locator('.drive-list .recent-name')).toHaveText(['Opera copy', 'Opera']); await expect(card(page, 'Opera copy').locator('img')).toBeVisible();
   const copy = drive.named('Opera copy.pjx')!; expect(copy).toMatchObject({ owner: 'Ben Lee', parents: [FOLDER] }); expect(copy.properties.pjxOpen).toBeUndefined();
@@ -856,7 +856,7 @@ test('desktop: closing the window while it uploads hides it, and PJxSim quits by
   await ana.context.setOffline(true); await expect.poll(quits).toBe(2);
   expect(await page.evaluate(() => new Promise<number>((ok) => { const o = indexedDB.open('keyval-store'); o.onsuccess = () => { const g = o.result.transaction('keyval').objectStore('keyval').get('drive:waiting'); g.onsuccess = () => ok(g.result?.length ?? 0); }; }))).toBe(1);
   // Save, Home, close: the same
-  await ana.context.setOffline(false); await show(); await expect(note(page)).toContainText('Saved to Shared folder', { timeout: 20_000 }); await rename(page, 'Fourth'); await save(page); await sending(page); await page.getByRole('button', { name: 'Home', exact: true }).click(); await fire('tauri://close-requested'); await expect.poll(hid).toBe(true); expect(await quits()).toBe(2);
+  await ana.context.setOffline(false); await show(); await expect(note(page)).toContainText('Saved to Shared folder', { timeout: 20_000 }); await rename(page, 'Fourth'); await save(page); await sending(page); await page.getByRole('button', { name: 'Dashboard', exact: true }).click(); await fire('tauri://close-requested'); await expect.poll(hid).toBe(true); expect(await quits()).toBe(2);
   await expect.poll(quits, { timeout: 20_000 }).toBe(3); expect([...drive.files.values()].some((f) => f.data.toString().includes('Fourth'))).toBe(true);
   await ana.context.close();
 });

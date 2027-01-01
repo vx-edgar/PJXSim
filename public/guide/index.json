@@ -2,7 +2,7 @@
   {"part": "Start", "file": "00-whats-new.md", "title": "What's new"},
   {"part": "Start", "file": "01-getting-started.md", "title": "Getting started"},
   {"part": "Start", "file": "02-all-features.md", "title": "All features"},
-  {"part": "Start", "file": "03-home-and-projects.md", "title": "Home and projects"},
+  {"part": "Start", "file": "03-home-and-projects.md", "title": "Dashboard and projects"},
   {"part": "The 3D view", "file": "04-moving-around.md", "title": "Moving around the view"},
   {"part": "The 3D view", "file": "05-selecting.md", "title": "Selecting and the Scene list"},
   {"part": "The 3D view", "file": "06-moving.md", "title": "Moving, turning and scaling"},

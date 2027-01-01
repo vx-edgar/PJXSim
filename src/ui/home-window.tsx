@@ -88,7 +88,7 @@ export async function startHomeWindow(): Promise<boolean> {
       });
       up = true;
       home.once('tauri://created', () => { if (visible) void hideMain().then(() => { if (up) void home.setFocus(); }); });
-      home.once('tauri://error', (e) => { up = false; void showMain(); toast(`Home window: ${e.payload}`, 8000); });
+      home.once('tauri://error', (e) => { up = false; void showMain(); toast(`Dashboard window: ${e.payload}`, 8000); });
       home.once('tauri://destroyed', () => { // closed without a pick
         if (!up) return;
         up = false;

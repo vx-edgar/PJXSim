@@ -1,5 +1,6 @@
 // Pictures of chapters 01 to 07. See shots.mjs.
 import { blank, flat, town, goView, wide, tall, bars, VIEW, DIALOG } from './scenes.mjs';
+import { here, Shots } from './lib.mjs';
 
 export default {
   '01': async () => {
@@ -25,13 +26,13 @@ export default {
   '03': async () => {
     const s = await town({ width: 1600, height: 1150 });
     await s.wait(12000); // Home's picture of the project is taken after a pause
-    await s.tool('Home').click(); await s.page.getByRole('button', { name: 'Empty project' }).click(); await s.wait();
-    await s.tool('Home').click(); await s.preset(); await s.wait(12000);
-    await s.tool('Home').click(); await s.preset('Dome'); await s.wait(12000);
+    await s.tool('Dashboard').click(); await s.page.getByRole('button', { name: 'Empty project' }).click(); await s.wait();
+    await s.tool('Dashboard').click(); await s.preset(); await s.wait(12000);
+    await s.tool('Dashboard').click(); await s.preset('Dome'); await s.wait(12000);
     await s.run(({ commit }) => commit((d) => { d.name = 'Planetarium dome'; })); await s.wait(12000);
-    await s.tool('Home').click(); await s.wait();
+    await s.tool('Dashboard').click(); await s.wait();
     await s.page.locator('.recent-open').filter({ hasText: 'Old Town Hall' }).click(); await s.wait(13000);
-    await s.tool('Home').click(); await s.wait();
+    await s.tool('Dashboard').click(); await s.wait();
     await s.shot('03-home', { clip: '.home', marks: [['.home .continue', 1], [s.page.locator('.home .continue').getByRole('button', { name: /Duplicate/ }), 2, 't'], ['.home .recent', 3], ['.home-search', 4, 't'], ['.home .starts', 5], ['.home-tabs', 7], [s.page.locator('.home-help').getByRole('button', { name: "What's new" }), 6], [s.page.locator('.home-help').getByRole('button', { name: 'Settings' }), 8]] });
     const row = s.page.locator('.home .recent li').first(); await row.hover(); await row.getByRole('button', { name: /^Rename/ }).click(); await s.page.getByLabel('New name').fill('Opera house'); const at = await s.box(row); await s.shot('03-rename', { mouse: [at.x + 20, at.y + 60], clip: '.home', marks: [[row.getByRole('button', { name: /^Rename/ })], ['.name-field']] }); await s.page.getByLabel('New name').press('Escape');
     await s.page.keyboard.press('Escape'); await s.page.locator('.continue').getByRole('button', { name: 'Open' }).click().catch(() => {}); await s.wait();

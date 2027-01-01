@@ -38,7 +38,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
 
   // ---------- top bar
   'file.menu': { name: 'File', tip: 'Open, save, versions, report, share, export and the guide', desc: 'Everything about the project file, what you give to others, and the user guide.' },
-  'File › Home': { name: 'Home', tip: 'Home: new or recent project', key: '@home', desc: 'Saves your last state, closes the project and opens the Home page with your recent projects and ways to start a new one.' },
+  'File › Dashboard': { name: 'Dashboard', tip: 'Dashboard: new or recent project', key: '@home', desc: 'Saves your last state, closes the project and opens the Dashboard with your recent projects and ways to start a new one.' },
   'File › Open': { tip: 'Open a .pjx project file', key: '@open', desc: 'Opens a project saved with Save. It replaces what is on screen; the current project stays in recent projects.' },
   'File › Save': { tip: 'Save the project file', key: '@save', desc: 'Writes a .pjx file with everything in it, models included. The desktop app asks where the first time, then saves to the same file without asking. In a browser each Save is a new download. The icon turns until the save is done. Rest the mouse on it, or press and hold it on a tablet, for Save as and Save a copy.' },
   'File › Save as': { tip: 'Save to a new file and go on in it', key: '@saveAs', desc: 'Asks for a name and place. From then on Save writes to that file.' },
@@ -574,7 +574,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Confirm size': { tip: 'Keep this size and remove the references' },
 
   // ---------- Home page
-  'drive.release': { name: 'Release edit', tip: 'Let the other editor work on this project', desc: 'Saves your changes to the shared folder, keeps a snapshot of where you left off under Versions, then lets go of the project. Whoever has it open to look can then press Edit, and so can you. Going to Home does the same, and so does leaving PJxSim unused for 30 minutes.' },
+  'drive.release': { name: 'Release edit', tip: 'Let the other editor work on this project', desc: 'Saves your changes to the shared folder, keeps a snapshot of where you left off under Versions, then lets go of the project. Whoever has it open to look can then press Edit, and so can you. Going to the Dashboard does the same, and so does leaving PJxSim unused for 30 minutes.' },
   'drive.edit': { name: 'Edit', tip: 'Work on this project now', desc: 'Nobody is editing this project. Press it to get the latest version and edit it; the others only look until you press Release edit.' },
   'drive.here': { name: 'Edit here', tip: 'Go on with this project on this device', desc: 'You have this project open on another device. That device saves and releases it by itself, a bar shows how far it is, and then you edit here.' },
   'drive.ask': { name: 'Ask to edit', tip: 'Ask the person who edits to let you in', desc: 'They see your request within about ten seconds. When they approve, their work is saved and you can edit by yourself, from their latest version.' },
@@ -589,7 +589,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'home.preset': { name: 'From a preset', tip: 'Wall, curved screen, dome, room…', desc: 'Pick a shape, type its size, and the projectors are placed and blended for you.' },
   'home.import': { name: 'Import a 3D model', tip: 'Start from a 3D model', desc: 'OBJ, GLB / glTF, DAE, FBX or SKP. A size check helps you confirm the file\'s units.' },
   'home.open': { name: 'Open a project file', tip: 'Open a .pjx project file', desc: 'Opens a project saved with Save, for example from another computer.' },
-  'home.settings': { name: 'Settings', tip: 'Open Settings', desc: 'Units, look, shortcuts, the shared folder and the version. Closing Settings brings you back to Home.' },
+  'home.settings': { name: 'Settings', tip: 'Open Settings', desc: 'Units, look, shortcuts, the shared folder and the version. Closing Settings brings you back to the Dashboard.' },
   'home.guide': { name: 'User guide', tip: 'Open the user guide', key: '@guide', desc: 'How to use every part of PJxSim, from a first plan to the report and sprinkles.' },
   'home.whatsnew': { name: "What's new", tip: 'Changes in recent builds', desc: 'Opens the What\'s new page of the user guide: what changed in each build, newest first.' },
   'home.update': { name: 'Update', tip: 'Get the latest build', desc: 'The desktop app looks for a new build by itself. When one is out, this button names it, and says so if it is a pre-release (a test build). One press downloads it, saves your work, installs it and restarts with the same project open where you left it. In the browser and on an iPad it says when you have the latest version. If there is a newer one, it keeps your work and reloads the page.' },
@@ -597,7 +597,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'home.thumbs': { name: 'Thumbnails', tip: 'Show projects as pictures', desc: 'A picture of each project, with the date and hour it was last saved. Shared projects also show their author.' },
   'home.more': { name: 'More', tip: 'Rename, duplicate or remove', desc: 'What you can do with this project besides opening it.' },
   'home.list': { name: 'List', tip: 'Show projects as a list', desc: 'One line for each project. The author of a shared project is who first saved it in the folder. This device remembers your choice.' },
-  'home.date': { name: 'Date', tip: 'Show projects by the day they were last saved', desc: 'Today, the last 7 or 30 days, or a day you pick. The filters work together, and are off again the next time Home opens.' },
+  'home.date': { name: 'Date', tip: 'Show projects by the day they were last saved', desc: 'Today, the last 7 or 30 days, or a day you pick. The filters work together, and are off again the next time the Dashboard opens.' },
   'home.day': { name: 'Day', tip: 'Show projects last saved on this day' },
   'home.year': { name: 'Year', tip: 'Show projects last saved in this year', desc: 'Lists only the years you have projects from.' },
   'home.author': { name: 'Author', tip: 'Show projects of one author', desc: 'Lists everyone who has a project in the shared folder.' },

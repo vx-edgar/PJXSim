@@ -2,7 +2,7 @@
 
 Your projects in one Google Drive folder, on every device, for you and the person you share the folder with. It is free: nothing here needs a payment card.
 
-![Home with the shared folder](img/34-home.jpg)
+![The Dashboard with the shared folder](img/34-home.jpg)
 
 ## Projects in the shared folder
 
@@ -10,7 +10,7 @@ Your projects in one Google Drive folder, on every device, for you and the perso
 
 **How to use it**
 
-1. Press **Sign in with Google** on **Home**. Google warns that it has not verified the app. That is expected, because the registration is your own: press **Advanced**, then **Go to PJxSim**.
+1. Press **Sign in with Google** on the **Dashboard**. Google warns that it has not verified the app. That is expected, because the registration is your own: press **Advanced**, then **Go to PJxSim**.
 2. **Shared folder** lists every project in the folder. Click one to open it.
 3. **Save** a new project and choose **Shared folder**. From then on Save writes there. The title bar says when it was last saved.
 
@@ -46,15 +46,15 @@ PJxSim then stays signed in until you press **Sign out on this device**. The key
 
 ![Author name in Settings](img/34-author.jpg)
 
-Everyone who uses the folder sees it: on **Home**, when you have a project open, on [snapshots](#snapshots) and beside [the live cursor](#the-live-cursor). It also covers the projects you saved before, and your other devices take it by themselves. Clear the field to go back to the Google name.
+Everyone who uses the folder sees it: on the **Dashboard**, when you have a project open, on [snapshots](#snapshots) and beside [the live cursor](#the-live-cursor). It also covers the projects you saved before, and your other devices take it by themselves. Clear the field to go back to the Google name.
 
 ## Rename a shared project
 
 **What it is for:** giving a project a better name for everyone.
 
-**How to use it:** on **Home**, in **Shared folder**, point at a project and press the pencil at its top right (on an iPad it is always there). Type the name and press **Enter**. You can also type it in the title bar and save. When another project in the folder has that name, yours gets a number.
+**How to use it:** on the **Dashboard**, in **Shared folder**, point at a project and press the pencil at its top right (on an iPad it is always there). Type the name and press **Enter**. You can also type it in the title bar and save. When another project in the folder has that name, yours gets a number.
 
-![A project being renamed on Home](img/03-rename.jpg)
+![A project being renamed on the Dashboard](img/03-rename.jpg)
 
 Everyone who uses the folder can do this, also while someone has the project open: theirs takes the new name at their next Save. If the folder has a project with that name already, the new one gets a number. You need internet and to be signed in. A name changed under **On this device** goes to the shared folder at the next Save.
 
@@ -62,7 +62,7 @@ Everyone who uses the folder can do this, also while someone has the project ope
 
 **What it is for:** starting the next job from the last one, or trying a big change, without touching the original.
 
-**How to use it:** on **Home**, in **Shared folder**, point at a project and press the copy button at its top right (on an iPad it is always there). You need internet and to be signed in.
+**How to use it:** on the **Dashboard**, in **Shared folder**, point at a project and press the copy button at its top right (on an iPad it is always there). You need internet and to be signed in.
 
 ![The copy button on a shared project](img/34-duplicate.jpg)
 
@@ -72,13 +72,13 @@ The copy, named "… copy", is a file of its own in the shared folder, with you 
 
 **What it is for:** clearing old projects out of the shared folder without opening Google Drive.
 
-**How to use it:** on **Home**, point at a project in **Shared folder** and press the bin button at its top right (on an iPad it is always there), then **Delete**. Only projects your own Google account put in the folder have the button: nobody else can delete them.
+**How to use it:** on the **Dashboard**, point at a project in **Shared folder** and press the bin button at its top right (on an iPad it is always there), then **Delete**. Only projects your own Google account put in the folder have the button: nobody else can delete them.
 
 ![The bin button and its question](img/34-delete.jpg)
 
-It leaves Home for everyone, and its file moves to a folder named **Archive** inside your shared folder, where it stays until you remove it in Google Drive. It leaves **On this device** too, on the device where you delete it, unless that copy has changes that are not in the shared folder. A copy on another device stays there. Preview links you shared keep working.
+It leaves the Dashboard for everyone, and its file moves to a folder named **Archive** inside your shared folder, where it stays until you remove it in Google Drive. It leaves **On this device** too, on the device where you delete it, unless that copy has changes that are not in the shared folder. A copy on another device stays there. Preview links you shared keep working.
 
-To use a deleted project again, download its file from **Archive** in Google Drive and open it with **Open a project file** on Home. Or move the file back to the shared folder in Google Drive, and it is on Home again.
+To use a deleted project again, download its file from **Archive** in Google Drive and open it with **Open a project file** on the Dashboard. Or move the file back to the shared folder in Google Drive, and it is on the Dashboard again.
 
 ## When someone has it open
 
@@ -140,7 +140,7 @@ When it is open on another device of your own, nothing is asked: see [Switch to 
 2. The other person, who has it **open to look**, sees **Free to edit** within about ten seconds and presses **Edit**. They get your latest version.
 3. They press **Release edit** when it is your turn again.
 
-Going to **Home** does the same by itself: PJxSim saves the last state, releases the project and closes it. Open it again to go on. If the save can't go up, for example without internet, the project stays yours until it has.
+Going to the **Dashboard** does the same by itself: PJxSim saves the last state, releases the project and closes it. Open it again to go on. If the save can't go up, for example without internet, the project stays yours until it has.
 
 ![Release edit, and Edit for the other person](img/34-release.jpg)
 
@@ -179,12 +179,12 @@ The note also goes away when they open another project, and at the latest five m
 
 **What it is for:** going on with your work straight after **Save**, also with a big model on a slow connection.
 
-**How to use it:** press **Save**. The project is saved on this device at once, and the amber light goes off. The upload follows by itself: the title bar says **Uploading to Shared folder**, a bar in the bottom left corner shows how far it is, then **Saved to Shared folder** with the time. You can keep working, save again, open another project or go to **Home** meanwhile.
+**How to use it:** press **Save**. The project is saved on this device at once, and the amber light goes off. The upload follows by itself: the title bar says **Uploading to Shared folder**, a bar in the bottom left corner shows how far it is, then **Saved to Shared folder** with the time. You can keep working, save again, open another project or go to the **Dashboard** meanwhile.
 
 ![The upload goes on while you work](img/34-upload.jpg)
 
-- The other person can edit only once the upload is done, so they always start from your last save. **Release edit** and **Home** wait for it.
-- If you open the project again from **Home** while it uploads, it is still yours to edit.
+- The other person can edit only once the upload is done, so they always start from your last save. **Release edit** and **Dashboard** wait for it.
+- If you open the project again from the **Dashboard** while it uploads, it is still yours to edit.
 - In the desktop app you can close PJxSim during an upload: the window goes away, the upload finishes in the background, and then PJxSim quits by itself. Open it again meanwhile to go on working.
 - If the upload can't finish, for example without internet, nothing is lost: it starts again the next time you open PJxSim on that device. The same goes for **Quit** in the Mac's Dock menu and for shutting the computer down, which stop PJxSim at once.
 - A page can't go on once it is closed. On the web and the iPad the bar says **Don’t close this page yet** while it uploads. A browser on a computer also asks before it closes; an iPad can't, so wait for **Saved to Shared folder**.
@@ -194,7 +194,7 @@ The note also goes away when they open another project, and at the latest five m
 
 **What it is for:** working on a site with no connection.
 
-**How to use it:** projects you opened before open from this device; the others say **Needs internet**. Home says **Offline** when Google does not answer twice in a row, and tries again every 30 seconds. Save works as always, and the title bar says **Waiting to upload**. The project goes up by itself once you are online and signed in.
+**How to use it:** projects you opened before open from this device; the others say **Needs internet**. The Dashboard says **Offline** when Google does not answer twice in a row, and tries again every 30 seconds. Save works as always, and the title bar says **Waiting to upload**. The project goes up by itself once you are online and signed in.
 
 ## Set it up
 

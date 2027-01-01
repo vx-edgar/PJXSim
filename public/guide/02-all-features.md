@@ -6,8 +6,8 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 
 | Feature | What it is for |
 |---|---|
-| [Home](03-home-and-projects.md#home) | Picking up a project, starting a new one, or opening Settings first |
-| [Home in the Modern look](03-home-and-projects.md#home-in-the-modern-look) | Your latest project large at the top, the others below it |
+| [Dashboard](03-home-and-projects.md#dashboard) | Picking up a project, starting a new one, or opening Settings first |
+| [Dashboard in the Modern look](03-home-and-projects.md#dashboard-in-the-modern-look) | Your latest project large at the top, the others below it |
 | [Start from a preset](03-home-and-projects.md#start-from-a-preset) | A finished first layout in seconds, with projectors placed and blended for you |
 | [Save and open](03-home-and-projects.md#save-and-open) | Keeping a copy, or moving a project to another computer |
 | [Three ways to save](03-home-and-projects.md#three-ways-to-save) | Choosing whether you go on in the same file, move to a new one, or only put a copy aside |
@@ -221,10 +221,10 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Change what a link shows](26-share-preview.md#change-what-a-link-shows) | Another version behind the same link and PIN |
 | [Projects in the shared folder](34-shared-folder.md#projects-in-the-shared-folder) | The same projects on a Mac, on Windows and on an iPad |
 | [Your author name](34-shared-folder.md#your-author-name) | Your own name on projects instead of your Google account's |
-| [Rename a shared project](34-shared-folder.md#rename-a-shared-project) | A better name for everyone, from Home |
+| [Rename a shared project](34-shared-folder.md#rename-a-shared-project) | A better name for everyone, from the Dashboard |
 | [Duplicate a shared project](34-shared-folder.md#duplicate-a-shared-project) | Starting from a project in the folder without touching it |
 | [Stay signed in on the web and the iPad](34-shared-folder.md#stay-signed-in-on-the-web-and-the-ipad) | Sign in to Google once per device, not every hour |
-| [Delete a project](34-shared-folder.md#delete-a-project) | Move your own projects to the Archive folder, from Home |
+| [Delete a project](34-shared-folder.md#delete-a-project) | Move your own projects to the Archive folder, from the Dashboard |
 | [When someone has it open](34-shared-folder.md#when-someone-has-it-open) | Two people never overwrite each other's work; **Release edit** hands the project over |
 | [Switch to another device](34-shared-folder.md#switch-to-another-device) | Opening your project on the iPad while the Mac still has it: the Mac saves and releases by itself |
 | [Not used for 30 minutes](34-shared-folder.md#not-used-for-30-minutes) | A shared project left open is saved and released by itself |

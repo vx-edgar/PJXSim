@@ -11,7 +11,7 @@ const missing = (page: Page) => page.evaluate(() => {
 
 test('every control has help, the Info panel explains it, and Home and the guide open', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('dialog', { name: 'Home' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Dashboard' })).toBeVisible();
   expect(await missing(page)).toEqual([]);
   await freshPreset(page);
   expect(await missing(page)).toEqual([]);
@@ -56,7 +56,7 @@ test('every control has help, the Info panel explains it, and Home and the guide
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'User guide' })).toHaveCount(0);
 
-  await toolBtn(page, 'Home').click();
+  await toolBtn(page, 'Dashboard').click();
   await expect(page.locator('.home')).toContainText('Flat wall');
   await page.getByRole('searchbox', { name: 'Search projects' }).fill('zzz');
   await expect(page.locator('.home-empty')).toContainText('No project matches');

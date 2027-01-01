@@ -7,9 +7,11 @@ const missing = (page: Page) => page.evaluate(() => {
   return [...document.querySelectorAll('.home [data-help],.home button,.home select,.home input,.home [role=menuitem],.home [role=tab],.home [role=radio]')]
     .filter((e) => e.getClientRects().length && !helpFor(e)?.known).map((e) => controlName(e).id ?? controlName(e).name);
 });
-// A window both narrow and low scrolls as a whole, as in Classic.
-const outside = (page: Page) => page.evaluate(() => [...document.querySelectorAll('.home-side, .continue-foot .btn, .continue-name, .home-head :is(select, .home-search, .home-view), .home-list, .home .menu-list')]
-  .filter((e) => { const r = e.getBoundingClientRect(); return r.left < 0 || r.top < 0 || r.right > innerWidth + 1 || r.bottom > Math.max(innerHeight, document.querySelector('.home')!.scrollHeight) + 1; }).map((e) => e.className));
+// Nothing outside the window, or outside what scrolls in it (the menu lists are always in the window).
+const outside = (page: Page) => page.evaluate(() => [...document.querySelectorAll('.home-side, .continue-foot .btn, .continue-name, .home-head :is(select, .home-search, .home-view), .home-list, .home .menu-list')].filter((e) => {
+  const r = e.getBoundingClientRect(), box = e.matches('.menu-list') ? null : [e.closest('.home-main'), e.closest('.home')].find((b) => b && b.scrollHeight > b.clientHeight + 1 && getComputedStyle(b).display !== 'contents');
+  const top = box ? box.getBoundingClientRect().top - box.scrollTop : 0;
+  return r.left < 0 || r.top < top - 1 || r.right > innerWidth + 1 || r.bottom > top + Math.max(innerHeight, box?.scrollHeight ?? 0) + 1; }).map((e) => e.className));
 const seed = (page: Page, n: number) => page.evaluate((n) => new Promise<void>((ok, no) => {
   const o = indexedDB.open('keyval-store'); o.onerror = no;
   o.onsuccess = () => { const s = o.result.transaction('keyval', 'readwrite'), t = s.objectStore('keyval'); s.oncomplete = () => ok(); s.onerror = no;
@@ -34,10 +36,11 @@ for (const [platform, look] of [['MacIntel', 'mac'], ['Win32', 'win']] as const)
   }
   await page.setViewportSize({ width: 1440, height: 870 });
   const top = await page.locator('.continue').boundingBox(), last = page.getByText('Show 30', { exact: true });
-  await expect(last).not.toBeInViewport(); await page.locator('.recent').hover(); await page.mouse.wheel(0, 9000); await expect(last).toBeInViewport(); expect(await page.locator('.continue').boundingBox()).toEqual(top); // only the projects scroll
+  await expect(last).not.toBeInViewport(); await page.locator('.recent').hover(); await page.mouse.wheel(0, 9000); await expect(last).toBeInViewport(); await expect(page.locator('.continue')).not.toBeInViewport(); await expect(page.locator('.home-search')).toBeInViewport({ ratio: 1 }); // the picture leaves, the search row stays
   await page.getByRole('button', { name: 'More for Show 30' }).click(); expect(await outside(page)).toEqual([]); // the list opens inside the window, also at the foot
   await expect(page.getByRole('menuitem', { name: 'Remove from list' })).toBeInViewport({ ratio: 1 });
   await page.getByRole('menuitem', { name: 'Remove from list' }).click(); await expect(last).toHaveCount(0); await expect(page.locator('.menu-list')).toHaveCount(0);
+  await page.mouse.move(800, 500); await page.mouse.wheel(0, -9000); await expect.poll(() => page.locator('.continue').boundingBox()).toEqual(top);
   await page.getByRole('button', { name: 'Duplicate', exact: true }).click(); await expect(page.locator('.continue-name')).toHaveText(/ copy$/); await wide(page); // with its picture
   await page.evaluate(() => localStorage.setItem('pjx:defaults', '{"windowStyle":"classic"}')); await page.reload();
   await expect(page.locator('.home')).toBeVisible(); await expect(page.locator('.home-modern')).toHaveCount(0); await expect(page.getByRole('button', { name: 'Rename Show 1', exact: true })).toHaveCount(1);
