@@ -167,6 +167,7 @@ A request lapses about five minutes after you close PJxSim.
 **Add as option** puts the snapshot in the project you are editing, as a new [design option](24-layers-and-options.md#design-options) with the snapshot's name, or the person and the time. You can then switch between the two layouts. Undo takes it back.
 
 - The option holds everything the snapshot had: surfaces, models, projectors, anchors and arrays, switched-off items too. Your other options stay as they are.
+- The bin deletes a snapshot for good. It works only on the ones you made yourself, by hand or by releasing; someone else's stay. PJxSim keeps a new one at your next release.
 
 ![Snapshots under Versions](img/34-snapshots.jpg)
 

@@ -181,6 +181,8 @@ The state you leave is kept as a version first, and restoring can be undone, so 
 
 ![Add snapshot](img/03-snapshots.jpg)
 
-Snapshots stay until the project is deleted. **Open** opens one as a project of its own. **Add as option** puts it in this project as a [design option](24-layers-and-options.md#design-options). A [share link](26-share-preview.md#change-what-a-link-shows) can show any of them.
+Snapshots stay until you delete them or the project. **Open** opens one as a project of its own. **Add as option** puts it in this project as a [design option](24-layers-and-options.md#design-options). A [share link](26-share-preview.md#change-what-a-link-shows) can show any of them.
+
+To delete one, press the bin beside it, then **Delete**. It is gone for good: Undo can't bring it back. Options you made from it and share links that show it stay.
 
 A project in the shared folder keeps its snapshots there, for everyone who uses it. The snapshots of any other project stay on this device.

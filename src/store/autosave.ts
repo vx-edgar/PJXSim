@@ -241,16 +241,29 @@ export async function renameRecent(id: string, name: string) {
 const filesOf = (x: unknown): string[] => typeof x === 'string' ? Object.keys(JSON.parse(x).assets ?? {})
   : Array.isArray(x) ? x.flatMap((w) => filesOf(w.data)) : [...(x as { past: string[] }).past, ...(x as { future: string[] }).future].flatMap(filesOf);
 
-export async function forgetRecent(id: string) {
-  if (left()?.id === id) localStorage.removeItem(LEFT);
-  const own = (k: IDBValidKey) => typeof k === 'string' && (k.startsWith(`ver:${id}:`) || k.startsWith(`snap:${id}:`) || k === `undo:${id}`), names = (k: IDBValidKey) => typeof k === 'string' && /^(ver:|snap:|undo:|drive:waiting$)/.test(k);
-  const all = (await keys()).filter(names), read = async (k: IDBValidKey) => { const x = await get(k); return x ? filesOf(x) : []; };
-  // Its files go with it, unless another project here has them too. An unreadable save: they stay.
-  const gone = await (async () => {
-    const files = new Set((await Promise.all(all.filter(own).map(read))).flat());
+// The files that only these keys name, so they can go with them. An unreadable save: they stay.
+async function filesOnlyIn(own: (k: string) => boolean): Promise<string[]> {
+  const names = (k: IDBValidKey): k is string => typeof k === 'string' && /^(ver:|snap:|undo:|drive:waiting$)/.test(k);
+  const read = async (k: string) => { const x = await get(k); return x ? filesOf(x) : []; };
+  try {
+    const all = (await keys()).filter(names), files = new Set((await Promise.all(all.filter(own).map(read))).flat());
     for (const k of all) if (files.size && !own(k)) for (const f of await read(k)) files.delete(f);
     return [...files];
-  })().catch(() => []);
+  } catch { return []; }
+}
+const dropFiles = (ids: string[]) => Promise.all(ids.map((k) => { storedAssets.delete(k); return del(`asset:${k}`); }));
+
+// One snapshot of a project in this browser. Save the open project first (flushAutosave): a file it has just got may be named nowhere else yet.
+export async function forgetSnapshot(id: string, snap: string) {
+  const key = snapKey(id, snap), gone = await filesOnlyIn((k) => k === key);
+  await update<SnapInfo[]>(snapsKey(id), (all) => (all ?? []).filter((x) => x.id !== snap));
+  await del(key);
+  await dropFiles(gone);
+}
+
+export async function forgetRecent(id: string) {
+  if (left()?.id === id) localStorage.removeItem(LEFT);
+  const gone = await filesOnlyIn((k) => k.startsWith(`ver:${id}:`) || k.startsWith(`snap:${id}:`) || k === `undo:${id}`); // unless another project here has them too
   await Promise.all((await listHistory(id)).map((v) => del(verKey(id, v.at))));
   await del(`versions:${id}`);
   await del(`undo:${id}`);
@@ -258,5 +271,5 @@ export async function forgetRecent(id: string) {
   await Promise.all([del(snapsKey(id)), ...((await get<SnapInfo[]>(snapsKey(id))) ?? []).map((x) => del(snapKey(id, x.id)))]);
   index.delete(id);
   await set(RECENT, (await listRecent()).filter((r) => r.id !== id));
-  await Promise.all(gone.map((k) => del(`asset:${k}`)));
+  await dropFiles(gone);
 }

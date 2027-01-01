@@ -111,6 +111,9 @@ test('Ask to edit: the editor says not now, then approves; it saves, keeps a sna
   await expect(b.locator('.toast', { hasText: 'Added as option “Ana ' })).toBeVisible(); await expect(b.getByRole('button', { name: /Option: Ana / })).toBeVisible(); expect(await count(b, 'Projectors')).toBe(2);
   await b.keyboard.press('Control+z'); expect(await count(b, 'Projectors')).toBe(1); expect((await project(b)).layers).toHaveLength(1);
   await a.evaluate(() => { (window as any).__pjx.overlay.value = 'versions'; }); await expect(a.locator('.versions li', { hasText: 'Ana Cruz' }).getByRole('button', { name: 'Add as option' })).toBeDisabled(); // only looking
+  // the bin: off for Ben on Ana's snapshot, and Ana's own goes from the folder
+  await versions(); await expect(row.getByRole('button', { name: /^Delete / })).toBeDisabled(); await a.getByLabel('Name of the snapshot').fill('By mistake'); await a.getByRole('button', { name: 'Add snapshot' }).click();
+  const mistake = a.locator('.snapshots li', { hasText: 'By mistake' }); await mistake.getByRole('button', { name: /^Delete / }).click(); expect(snaps()).toHaveLength(2); await mistake.getByRole('button', { name: 'Delete', exact: true }).click(); await expect(mistake).toHaveCount(0); expect(snaps()).toHaveLength(1);
   await versions(); await expect(row).toHaveCount(1); await row.getByRole('button', { name: 'Open' }).click();
   await expect.poll(() => wall(b)).toBe('Where Ana left off'); await expect(note(b)).toHaveCount(0); expect(file().data.toString()).toContain('Ben went on');
   await ana.context.close(); await ben.context.close();
