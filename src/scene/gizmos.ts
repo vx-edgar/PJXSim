@@ -10,9 +10,9 @@ import { stackOffsets } from '../model/stack';
 import { add, scale } from '../core/vec';
 import { cornersAt } from '../model/frustum';
 import { HELPER_LAYER, BODY_LAYER, bodies } from '../analysis/shadowmaps';
-import { closestOnLine, measureText } from './measure-math';
+import { closestOnLine, colorOf, measureText } from './measure-math';
 import { arcPoint } from './auto-dimensions';
-import { showBeams, beamInfo, measureColor, measureSize, GUIDE_COLOR, proxyBodies, structureWire, splitView, type PaneLook } from '../core/view-prefs';
+import { showBeams, beamInfo, measureSize, GUIDE_COLOR, proxyBodies, structureWire, splitView, type PaneLook } from '../core/view-prefs';
 import { fmtDiag, fmtLen } from '../core/length';
 import { luxAt, pixelSizeAt } from '../model/photometry';
 import { meshesIn } from '../library/meshes';
@@ -403,7 +403,7 @@ export function createGuideGizmo(m: Measurement) {
 // A measurement: line, arrowheads and text, the text and arrowheads the same size on screen at any zoom (Edgar).
 export function createMeasureGizmo(m: Measurement) {
   if (m.guide) return createGuideGizmo(m);
-  const g = new THREE.Group(), A = new THREE.Vector3(...m.a), B = new THREE.Vector3(...m.b), len = A.distanceTo(B), color = m.color ?? measureColor.value;
+  const g = new THREE.Group(), A = new THREE.Vector3(...m.a), B = new THREE.Vector3(...m.b), len = A.distanceTo(B), color = colorOf(m);
   const arc = m.arc, curve = arc ? Array.from({ length: 65 }, (_, i) => new THREE.Vector3(...arcPoint(arc, i / 64 - 0.5))) : [A, B], path = curve.slice();
   if (arc?.angle) { const c = new THREE.Vector3(...arc.c), leg = (p: THREE.Vector3) => p.clone().sub(c).multiplyScalar(1.2).add(c); path.unshift(c, leg(A)); path.push(leg(B), c.clone()); } // the two legs of the angle
   const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(path), new THREE.LineBasicMaterial({ color, depthTest: false }));

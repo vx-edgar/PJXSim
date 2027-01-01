@@ -1,7 +1,7 @@
 // Renderer, cameras and views (perspective, top / front / side, through a lens, from a seat), render loop.
 import { lengthUnit } from '../core/length';
 import { floorGrid } from '../model/floor-grid';
-import { held, moveSpeed, showBeams, measureColor, measureSize, coverageLook, backdrop, gridCell, gridSize, mapRamp, fastView, quickBodies, structureWire, proxyBodies, splitView, uiScale, type PaneLook } from '../core/view-prefs';
+import { held, moveSpeed, showBeams, measureColor, originColor, measureSize, coverageLook, backdrop, gridCell, gridSize, mapRamp, fastView, quickBodies, structureWire, proxyBodies, splitView, uiScale, type PaneLook } from '../core/view-prefs';
 import { appleTouch } from '../core/platform';
 import { defaults } from '../store/defaults';
 import * as THREE from 'three';
@@ -355,7 +355,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   let playUntil = 0, playing = false, played = false; // played: the last frame was one of these too
   let lastDraw = 0, sharp = false, wasMoving = false, running = false; // running: the last frame was a moving one too
   store.subscribe(invalidate);
-  effect(() => { void store.selection.value; void view.value; void showGrid.value; void scaleRef.value; void lengthUnit.value; void showBeams.value; void measureColor.value; void measureSize.value; void coverageLook.value; void mapRamp.value; void backdrop.value; void gridCell.value; void gridSize.value; void paneLooks.value; invalidate(); });
+  effect(() => { void store.selection.value; void view.value; void showGrid.value; void scaleRef.value; void lengthUnit.value; void showBeams.value; void measureColor.value; void originColor.value; void measureSize.value; void coverageLook.value; void mapRamp.value; void backdrop.value; void gridCell.value; void gridSize.value; void paneLooks.value; invalidate(); });
   orbit.addEventListener('change', viewMoved);
   sync.onRedraw(invalidate);
   for (const ev of ['pointerdown', 'pointerup', 'wheel'] as const) pad.addEventListener(ev, invalidate, { passive: true });

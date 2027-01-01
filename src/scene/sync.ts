@@ -2,7 +2,8 @@
 // analysis uniforms and shadow maps. Rebuilds only what changed.
 import { effect, untracked } from '@preact/signals';
 import { lengthUnit } from '../core/length';
-import { accent, solo, showBeams, beamInfo, measureColor, measureSize, structureWire, proxyBodies, dimensionsOn, shadowsOn, simplify, splitView, type PaneLook } from '../core/view-prefs';
+import { accent, solo, showBeams, beamInfo, measureColor, originColor, measureSize, structureWire, proxyBodies, dimensionsOn, shadowsOn, simplify, splitView, type PaneLook } from '../core/view-prefs';
+import { colorOf } from './measure-math';
 import { isStructure, takesLight } from '../model/structures';
 import { shadedMaterial } from './projector-mesh';
 import { meshesIn, meshesReading } from '../library/meshes';
@@ -695,7 +696,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     const mids = new Set(p.measurements.map((m) => m.id));
     for (const [id, e] of measures) if (!mids.has(id)) { dispose(e.g); measures.delete(id); }
     for (const m of p.measurements) {
-      const key = JSON.stringify([m.a, m.b, m.arc, m.guide, m.dir, m.label, m.note, m.textSize ?? measureSize.value, m.color, measureColor.value, lengthUnit.value]);
+      const key = JSON.stringify([m.a, m.b, m.arc, m.guide, m.dir, m.label, m.note, m.textSize ?? measureSize.value, colorOf(m), lengthUnit.value]);
       let e = measures.get(m.id);
       if (e?.key !== key) {
         if (e) dispose(e.g);
@@ -933,7 +934,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   }
 
   store.subscribe(syncAll);
-  effect(() => { void lengthUnit.value; void showBeams.value; void beamInfo.value; void solo.value; void measureColor.value; void measureSize.value; untracked(() => { syncAll(store.project.value); onRedraw?.(); }); }); // labels and beams follow Settings, at once
+  effect(() => { void lengthUnit.value; void showBeams.value; void beamInfo.value; void solo.value; void measureColor.value; void originColor.value; void measureSize.value; untracked(() => { syncAll(store.project.value); onRedraw?.(); }); }); // labels and beams follow Settings, at once
   effect(() => { useAccent(accent.value); untracked(() => onRedraw?.()); });
   function setWire(on: boolean) {
     wire = on;

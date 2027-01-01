@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { freshPreset } from './helpers';
+import { freshPreset, openSettings } from './helpers';
 
 const P = (page: Page) => page.evaluate(() => JSON.parse(JSON.stringify((window as any).__pjx.app.store.project.value)));
 const edit = (page: Page, fn: string) => page.evaluate((fn) => (window as any).__pjx.app.store.commit('t', (d: any) => new Function('d', fn)(d)), fn);
@@ -80,6 +80,12 @@ test('from the origin: X, Y and Z of every lens tip, a folder for each projector
   expect(named('From origin').parentId).toBe(named('Automatic dimension').id);
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.selection.value = []; });
   await expect(page.locator('.outliner')).toContainText('X -2.00 m'); // the side of zero, as in Position
+  // in a colour of its own, which Settings can change
+  const colours = () => page.evaluate(() => { const { app } = (window as any).__pjx, of = (n: string) => '#' + app.vp.sync.objectFor(app.store.project.value.measurements.find((x: any) => x.auto.name === n).id).children[0].material.color.getHexString(); return [of('P1 X from origin'), of('Lens height of P1')]; });
+  expect(await colours()).toEqual(['#ff4fd8', '#c6ff00']);
+  await openSettings(page, 'Dimensions'); await page.getByLabel('Default origin colour').fill('#00aaff');
+  await expect.poll(colours).toEqual(['#00aaff', '#c6ff00']);
+  await page.getByRole('button', { name: 'Close settings' }).click();
   // the projector goes, and its folder with it; a new one gets its own; the relative ones are left alone
   const relative = Object.keys(m).filter((k) => !/origin/.test(k) && !/P1/.test(k)).length;
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.selection.value = ['p0']; app.actions.deleteSelection(); });

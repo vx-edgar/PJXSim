@@ -57,7 +57,7 @@ The text and arrows stay the same size on screen at any zoom. **Text size** is i
 1. Press **Automatic dimension** in the tool bar. In the Modern look it is also in the **Arrange** list, and on an iPad only there.
 2. Pick one of the two sets:
    - **Relative dimension** measures the screens, and each projector from its screen and its neighbour.
-   - **From origin** measures each lens tip from the origin (0, 0, 0), along X, Y and Z.
+   - **From origin** measures each lens tip from the origin (0, 0, 0), along X, Y and Z. Its lines are fuchsia pink; change that under **Settings › Look › Dimensions**.
 3. Press it again after you add a projector or a surface: the new one is measured too, and the dimensions of what you deleted are gone.
 
 ![A raised screen and a row of three projectors, measured in one press](img/07-auto-relative.jpg)

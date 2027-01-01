@@ -12,7 +12,7 @@ export interface ClientData {
   shows: ClientShow[]; assets: Project['assets']; view: OpeningView; look: ViewLook; // the opening view, and the stage's own look for views saved without one
   count?: { url: string; id: string }; // where the page says it was opened
   live?: { url: string; room: string; stamp: number }; // a live link: where the work in progress comes from, and when this page was made
-  pictures: string[]; solo: string | null; units: LengthUnit; measureColor: string; measureSize: number; coverageLook: LookId; backdrop: number; gridCell: number; gridSize: number; ramp: RampId; date: string;
+  pictures: string[]; solo: string | null; units: LengthUnit; measureColor: string; originColor: string; measureSize: number; coverageLook: LookId; backdrop: number; gridCell: number; gridSize: number; ramp: RampId; date: string;
   meshes: Record<string, Packed>; files: Record<string, string>; // files: people, as data: addresses by their path in the app
 }
 

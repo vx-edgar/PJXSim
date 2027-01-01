@@ -1,6 +1,7 @@
 import { fmtLen } from '../core/length';
 import { toUp } from '../core/axes';
-import { arcLength } from './auto-dimensions';
+import { measureColor, originColor } from '../core/view-prefs';
+import { arcLength, setOf } from './auto-dimensions';
 import type { Measurement, Vec3 } from '../model/types';
 import { add, dot, length, normalize, scale, sub } from '../core/vec';
 export const formatDistance = (a: Vec3, b: Vec3) => fmtLen(length(sub(b, a)));
@@ -8,6 +9,8 @@ export const formatDistance = (a: Vec3, b: Vec3) => fmtLen(length(sub(b, a)));
 const fromOrigin = ({ auto, a, b }: Measurement) => { const k = ['x', 'y', 'z'].indexOf(auto?.what ?? ''); return k < 0 ? '' : `${'XYZ'[k]} ${toUp(sub(b, a))[k] < 0 ? '-' : ''}`; };
 // What a dimension shows: its length, the length along a curve, or the degrees. R and Ø as on a drawing.
 export const measureText = (m: Measurement) => (m.auto?.what === 'radius' ? 'R ' : m.auto?.what === 'diameter' ? 'Ø ' : '') + fromOrigin(m) + (m.arc?.angle ? `${+m.arc.deg.toFixed(1)}°` : m.arc ? fmtLen(arcLength(m.arc)) : formatDistance(m.a, m.b));
+// Its own colour, or the one Settings gives its kind.
+export const colorOf = (m: Measurement) => m.color ?? (m.auto && setOf(m.auto.what) === 'origin' ? originColor : measureColor).value;
 // Nearest vertex within `radius` screen pixels of the cursor, or null.
 export function nearestVertex(verts: { screen: [number, number]; world: Vec3 }[], cursor: [number, number], radius: number): Vec3 | null {
   let best: Vec3 | null = null, bestD = radius;
