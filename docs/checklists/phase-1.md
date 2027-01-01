@@ -1147,3 +1147,10 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 ## Settings button on the iPad (31 December)
 
 - [ ] On the iPad: the wrench is at the top, right after **Arrange**, on its side and upright. Press it: Settings opens.
+
+## Switch device, and release after 30 minutes (31 December)
+
+- [ ] Open a shared project on the Mac, change something without saving, then open it on the iPad: no question, a bar while the Mac saves and releases, then you edit on the iPad with that change in it. The Mac shows **Edit here**.
+- [ ] Press **Edit here** on the Mac: the same, the other way round.
+- [ ] Put the iPad to sleep with the project open and open it on the Mac right away: after a little over a minute it says the iPad did not release it, and you choose.
+- [ ] Leave a shared project open and unused for 30 minutes: the note says it was released, and the other person can press **Edit**.

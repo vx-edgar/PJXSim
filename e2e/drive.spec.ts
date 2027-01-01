@@ -116,6 +116,62 @@ test('Ask to edit: the editor says not now, then approves; it saves, keeps a sna
   await ana.context.close(); await ben.context.close();
 });
 
+test('not used for 30 minutes: saved and released by itself, and the other person can edit', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), ben = await person(browser, drive, 'Ben Lee'), a = ana.page, b = ben.page, file = () => drive.named('Opera house.pjx')!, button = (p: Page, name: string) => p.getByRole('button', { name, exact: true });
+  await a.clock.install(); await signIn(a); await saveShared(a, 'Opera house'); await rename(a, 'Left on the desk');
+  await a.clock.fastForward('22:00'); await a.mouse.move(700, 400); await a.mouse.move(720, 420); // still at it; under an hour in all, as long as the sign-in lasts
+  await a.clock.fastForward('22:00'); await a.clock.runFor(10_000); await expect(button(a, 'Release edit')).toBeVisible(); expect(file().data.toString()).not.toContain('Left on the desk');
+  await a.clock.fastForward('08:00'); await a.clock.runFor(10_000);
+  await expect(note(a)).toContainText('Released: not used for 30 min'); expect(file().data.toString()).toContain('Left on the desk'); expect(file().properties.pjxOpen).toBeUndefined();
+  await signIn(b); await card(b, 'Opera house').click(); await expect(button(b, 'Release edit')).toBeVisible(); expect(await wall(b)).toBe('Left on the desk');
+  await ana.context.close(); await ben.context.close();
+});
+
+test('the same person on another device takes over without a question: the old one saves and releases, the new one shows how far it is', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const drive = new FakeDrive(), one = await person(browser, drive, 'Ana Cruz'), two = await person(browser, drive, 'Ana Cruz'), a = one.page, b = two.page, file = () => drive.named('Opera house.pjx')!, button = (p: Page, name: string) => p.getByRole('button', { name, exact: true });
+  await signIn(a); await saveShared(a, 'Opera house'); await rename(a, 'Not saved yet'); await signIn(b);
+  drive.speed = file().data.length / 6; // the save takes a while
+  await card(b, 'Opera house').click();
+  await expect(b.locator('.toast', { hasText: /Asking your .* to save and release Opera house/ })).toBeVisible();
+  await expect(b.locator('.toast', { hasText: /Your .* is saving and releasing Opera house/ })).toBeVisible({ timeout: 20_000 });
+  await expect(button(b, 'Release edit')).toBeVisible({ timeout: 30_000 }); expect(await wall(b)).toBe('Not saved yet'); await expect(b.getByRole('dialog')).toHaveCount(0); await expect(a.locator('.turn-ask')).toHaveCount(0);
+  drive.speed = 0;
+  expect(file().properties.pjxAsk).toBeUndefined(); expect(file().properties.pjxHand).toBeUndefined();
+  // and back again, from the button beside the name
+  await rename(b, 'From the second'); await button(a, 'Edit here').click({ timeout: 20_000 });
+  await expect(button(a, 'Release edit')).toBeVisible({ timeout: 30_000 }); expect(await wall(a)).toBe('From the second'); await expect(button(b, 'Edit here')).toBeVisible({ timeout: 20_000 });
+  await one.context.close(); await two.context.close();
+});
+
+test('the other device gives no sign: the person chooses, and what is unsaved there is kept', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const drive = new FakeDrive(), one = await person(browser, drive, 'Ana Cruz'), two = await person(browser, drive, 'Ana Cruz'), a = one.page, b = two.page, file = () => drive.named('Opera house.pjx')!, button = (p: Page, name: string) => p.getByRole('button', { name, exact: true });
+  await signIn(a); await saveShared(a, 'Opera house'); await rename(a, 'Only on the first'); await expect(note(a)).toBeVisible();
+  const cut = 'https://www.googleapis.com/**'; await one.context.route(cut, (r) => r.abort()); // asleep
+  await b.clock.install(); await signIn(b); await card(b, 'Opera house').click(); await expect(b.locator('.toast', { hasText: 'Asking your' })).toBeVisible();
+  await b.clock.runFor(80_000);
+  const question = b.getByRole('dialog', { name: /Your .* did not release “Opera house”/ }); await expect(question).toBeVisible(); expect(file().properties.pjxAsk).toBeUndefined();
+  await question.getByRole('button', { name: 'Try again' }).click(); await expect(b.locator('.toast', { hasText: 'Asking your' })).toBeVisible(); await b.clock.runFor(80_000); await expect(question).toBeVisible();
+  await question.getByRole('button', { name: 'Edit here' }).click(); await expect(button(b, 'Release edit')).toBeVisible(); expect(await wall(b)).toBe('Screen wall');
+  await rename(b, 'From the second'); await save(b); await expect.poll(() => file().data.toString()).toContain('From the second');
+  // it wakes up: nothing goes over the newer version, and its own work is still there to choose
+  await one.context.unroute(cut); await one.context.unrouteAll(); await drive.connect(one.context, 'Ana Cruz', false);
+  await a.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(note(a)).toContainText('Looking only', { timeout: 15_000 }); expect(await wall(a)).toBe('Only on the first'); expect(file().data.toString()).not.toContain('Only on the first');
+  await b.clock.resume(); await button(a, 'Edit here').click(); await expect(a.getByRole('dialog', { name: /changed in two places/ })).toBeVisible({ timeout: 30_000 });
+  await one.context.close(); await two.context.close();
+});
+
+test('an iPad that is put away saves first', async ({ browser }) => {
+  const drive = new FakeDrive(), { page, context } = await person(browser, drive, 'Ana Cruz');
+  await page.addInitScript(() => Object.defineProperty(navigator, 'userAgent', { value: 'iPad' }));
+  await signIn(page); await saveShared(page, 'Opera house'); await rename(page, 'Put away');
+  await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+  await expect.poll(() => drive.named('Opera house.pjx')!.data.toString()).toContain('Put away');
+  await context.close();
+});
+
 test('going to Home saves the last state and lets go of the project; opening it again edits it', async ({ browser }) => {
   const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), ben = await person(browser, drive, 'Ben Lee'), a = ana.page, b = ben.page, file = () => drive.named('Opera house.pjx')!, button = (p: Page, name: string) => p.getByRole('button', { name, exact: true });
   await signIn(a); await saveShared(a, 'Opera house'); await signIn(b); await card(b, 'Opera house').click(); await b.getByRole('button', { name: 'Open to look' }).click(); await expect(note(b)).toContainText('Looking only: Ana Cruz');

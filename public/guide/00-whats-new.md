@@ -57,6 +57,8 @@
 - **The view cube follows the Pencil:** on the iPad, a tap with the Pencil on a face of the cube goes to that view again, like a tap with a finger.
 - **No more jumps when you move something on the iPad:** a floor plan, or anything else, now stays under your finger or the Pencil when you drag its handles. See [Move](06-moving.md#move).
 - **Settings is always in sight on the iPad:** in the Modern look the wrench beside **Arrange** opens it. See [Modern on an iPad](28-settings.md#modern-on-an-ipad).
+- **Switch device without asking:** open a shared project on your iPad while your Mac still has it, and the Mac saves and releases it by itself. A bar shows how far it is, and then you edit. See [Switch to another device](34-shared-folder.md#switch-to-another-device).
+- **A project left open is released:** after 30 minutes without use, PJxSim saves a shared project and lets the others edit. See [Not used for 30 minutes](34-shared-folder.md#not-used-for-30-minutes).
 
 ## 30 December 2026
 
