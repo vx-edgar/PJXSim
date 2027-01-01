@@ -206,6 +206,7 @@ function SceneList() {
         <button class="btn" data-help="scene.paste" onClick={() => { actions.paste(); refreshHandles(); }}><IconPaste />Paste</button></div>}
       <ul class="scroll tree" ref={tree} role="tree" aria-multiselectable="true"
         onPointerDown={(e) => { if (!onRow(e)) press(e); }} onContextMenu={(e) => { if (!onRow(e)) { e.preventDefault(); menu(e); } }}
+        onClick={(e) => { if ((e.target as Element).matches('.tree, .tree-head, .tree-head *, .empty') && !selectMany.value && store.selection.value.length) { actions.select([]); refreshHandles(); } }} // beside every row: nothing is selected, as in the view. Not !onRow: a row's button has already changed its icon by now, so the target is in no row
         onPointerMove={(e) => { const h = hold.current; if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > 10) letGo(); }} onPointerUp={letGo} onPointerCancel={letGo}
         onDragOverCapture={(e) => { const m = contextMenu.value; if (m && Math.hypot(e.clientX - m.x, e.clientY - m.y) > 10) contextMenu.value = null; }} // held, then dragged: it is a drag after all
         onDragOver={(e) => { if (e.dataTransfer?.types.includes(DRAG)) e.preventDefault(); }}
@@ -219,6 +220,7 @@ function SceneList() {
             {head?.name && <li role="none" class="tree-head"><span>{head.name}</span><span>{head.items.length}</span></li>}
             <li role="treeitem" data-id={x.id} aria-selected={on} aria-expanded={folder ? open : undefined}
               class={`row ${lit ? 'on' : ''} ${isOff(x) || !viewLayerOn(p, x as { viewLayerId?: string }) ? 'off' : ''} ${dz ? `drop-${dz}` : ''} ${inside ? 'inside' : ''}`} style={{ paddingLeft: rem(4 + depth * 14) }} draggable
+              onClick={(e) => { if (e.target === e.currentTarget) now.current.click(e, x.id); }} // beside the name
               onPointerDown={(e) => press(e, x)} onContextMenu={(e) => { e.preventDefault(); menu(e, x); }}
               onDragStart={(e) => { e.dataTransfer!.setData(DRAG, JSON.stringify(dragIds(x.id))); e.dataTransfer!.effectAllowed = 'move'; }}
               onDragOver={(e) => { if (!e.dataTransfer?.types.includes(DRAG)) return; e.preventDefault(); e.stopPropagation(); const w = zone(e, x); if (dz !== w) setDrop({ id: x.id, where: w }); }}

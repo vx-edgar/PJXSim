@@ -57,6 +57,9 @@
 - **The view cube follows the Pencil:** on the iPad, a tap with the Pencil on a face of the cube goes to that view again, like a tap with a finger.
 - **No more jumps when you move something on the iPad:** a floor plan, or anything else, now stays under your finger or the Pencil when you drag its handles. See [Move](06-moving.md#move).
 - **Settings is always in sight on the iPad:** in the Modern look the wrench beside **Arrange** opens it. See [Modern on an iPad](28-settings.md#modern-on-an-ipad).
+- **One Pencil tap is enough:** on the iPad, a tap with the Pencil on a row, button or menu could leave it grey without choosing it. Now the first tap counts.
+- **Tap beside the rows to select nothing:** a click or tap on the empty part of the Scene list clears the selection. See [The Scene list](05-selecting.md#the-scene-list).
+- **No zoom by a double tap on the iPad:** two quick taps no longer zoom the whole page. A pinch with two fingers still does, and in the 3D view it zooms the view.
 - **Switch device without asking:** open a shared project on your iPad while your Mac still has it, and the Mac saves and releases it by itself. A bar shows how far it is, and then you edit. See [Switch to another device](34-shared-folder.md#switch-to-another-device).
 - **A project left open is released:** after 30 minutes without use, PJxSim saves a shared project and lets the others edit. See [Not used for 30 minutes](34-shared-folder.md#not-used-for-30-minutes).
 
