@@ -45,14 +45,24 @@ The big picture is taken the next time you change a project; until then the Dash
 
 1. On the Dashboard, press **Throw calculator**, under **Tools**.
 2. Search a projector (1) by model, brand or lens.
-3. Type the image and the place (2), or drag in the drawing: the projector (4) for its distance and lens height, the round handle on top of the screen for the size, the screen itself up or down. Everything follows at once.
+3. Type the image and the place (2), or drag in the drawing: the projector (4) for its distance and lens height, and sideways in the front view (7), the round handle on top of the screen for the size, the screen itself up or down. Everything follows at once.
 4. Read the result at the top (3): distance, throw ratio, lens shift, brightness and pixel size, each with what the lens can do below it. Brightness is an estimate from the rated lumens.
 5. Pick a lens (5). Every lens of the projector is there, on the scale of the drawing: its bar is where the projector can stand for this image. White fits, grey is too near or too far, striped means the image is too big or too small for that lens.
 6. **Open in 3D** (6) makes a new project with this screen and projector in place. **Copy result** copies the figures as text.
 
+**A chosen lens holds the projector:** it stops where the throw distance of the lens ends, and its lens shift up, down and sideways, also when you type. The bars on the floor and on the projector show how far it can go.
+
+**Free** (8) lifts that: put the projector anywhere and the lens changes by itself to one that fits there. When none does, an amber line says so and offers the nearest place. Choosing a lens turns Free off.
+
+**The front view** (7), seen from behind the projector, fills the whole area where the lens can stand for this image; the dotted outlines are the other lenses. The figures beside the projector are its shift, vertical (V) and horizontal (H), and its distance from the middle of the image. They change while you drag. In the list, **Shift V, H** is what each lens can do.
+
+**Periscope and mirror lenses** turn the body, as in the 3D view: with the ET-D75LE95 or Epson's ELPLX02 the projector stands between the lens and the screen and the beam leaves back over it. On **Ceiling** every projector hangs upside down.
+
+![A mirror lens on the ceiling: the body faces the other way](img/03-throw-mirror.jpg)
+
 ![The throw calculator with one projector](img/03-throw.jpg)
 
-**Warnings:** each lens has a smallest and a largest image it is made for. Past them, or past its zoom range or its lens shift, an amber line says what is wrong, and its button puts it right. If another lens of the same projector fits as it is, a second button changes to it.
+**Warnings:** each lens has a smallest and a largest image it is made for. Past them an amber line says what is wrong, and its button puts it right. If another lens of the same projector fits as it is, a second button changes to it.
 
 ![An image too big for the lens](img/03-throw-warning.jpg)
 
