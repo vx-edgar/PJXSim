@@ -4,7 +4,7 @@ import { app } from '../ui/app-parts';
 import { litSamples, type LitSample } from '../analysis/lit-samples';
 import { valueOf } from '../ui/Legend';
 import { reportHtml } from '../report/report';
-import { solo, measureColor, originColor, measureSize, coverageLook, backdrop, gridCell, gridSize, mapRamp } from '../core/view-prefs';
+import { solo, measureColor, originColor, angleColor, arcColor, measureSize, coverageLook, backdrop, gridCell, gridSize, mapRamp } from '../core/view-prefs';
 import { lengthUnit } from '../core/length';
 import { download, progress, toast, type Step } from '../core/platform';
 import { videoBlob } from '../core/video';
@@ -126,7 +126,7 @@ async function makePage({ pin = '', options = [], hidden, live, count }: ShareWh
   await Promise.all([...new Set(surfaces.flatMap((s) => (s.person ? personFiles(s.person) : [])))].map(async (path) => {
     files[path] = `data:${path.endsWith('.glb') ? 'model/gltf-binary' : 'image/jpeg'};base64,${await base64(await (await asset(path)).blob())}`;
   }));
-  const show: ClientData = { shows, live, count, assets: {}, view, look, pictures: [], solo: only, units: lengthUnit.value, measureColor: measureColor.value, originColor: originColor.value, measureSize: measureSize.value, coverageLook: coverageLook.value, backdrop: backdrop.value, gridCell: gridCell.value, gridSize: gridSize.value, ramp: mapRamp.value, date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+  const show: ClientData = { shows, live, count, assets: {}, view, look, pictures: [], solo: only, units: lengthUnit.value, measureColor: measureColor.value, originColor: originColor.value, angleColor: angleColor.value, arcColor: arcColor.value, measureSize: measureSize.value, coverageLook: coverageLook.value, backdrop: backdrop.value, gridCell: gridCell.value, gridSize: gridSize.value, ramp: mapRamp.value, date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
     meshes: await packedMeshes(new Set(bodies)), files };
   // What is left of the limit goes to the pictures (half of it at most) and then to the imported models.
   const models = new Set(surfaces.map((s) => s.model?.assetId)), images = Object.entries(all).filter(([id]) => !models.has(id)), reported = [...at.keys()];

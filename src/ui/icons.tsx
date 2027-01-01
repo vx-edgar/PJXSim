@@ -16,6 +16,8 @@ export const IconSeveral = I('M2 5V3.5A1.5 1.5 0 0 1 3.5 2H9a1.5 1.5 0 0 1 1.5 1
 export const IconRuler = I('M2 11 11 2l3 3-9 9zM5 8l1.5 1.5M7 6l1 1M9 4l1.5 1.5');
 export const IconAutoDim = I('M2 3v10M14 3v10M2 8h12M4.5 5.5 2 8l2.5 2.5M11.5 5.5 14 8l-2.5 2.5');
 export const IconTape = I('M1.5 12.5v-5a5 5 0 0 1 10 0v5zM8 7.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0M11.5 12.5H15v2');
+export const IconAngle = I('M14 13H2L10.5 3M8.2 13a6 6 0 0 0-2.1-4.7');
+export const IconArc = I('M2 12.5a6 6.5 0 0 1 12 0M2 12.5 1 9.8M2 12.5l2.6-1.2M14 12.5l1-2.7M14 12.5l-2.6-1.2');
 export const IconMagnet = I('M4 2v6a4 4 0 0 0 8 0V2M4 5h3M9 5h3');
 export const IconEye = I('M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z', <circle cx="8" cy="8" r="2" />);
 export const IconEyeOff = I('M2 2l12 12M6.5 3.3A7 7 0 0 1 8 3c4.5 0 7 5 7 5a12 12 0 0 1-2 2.6M4 5.2A12 12 0 0 0 1 8s2.5 5 7 5a6.8 6.8 0 0 0 3-.7');

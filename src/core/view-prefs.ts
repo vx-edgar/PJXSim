@@ -21,6 +21,7 @@ export const solo = signal<string | null>(null); // id of the only projector tha
 export const GUIDE_COLOR = '#f2f2f2'; // tape guides with no colour of their own
 export const measureColor = signal('#c6ff00'); // dimensions with no colour of their own
 export const ORIGIN_COLOR = '#ff4fd8', originColor = signal(ORIGIN_COLOR); // the same for From origin (Automatic dimension): fuchsia pink (Edgar)
+export const ANGLE_COLOR = '#ffb020', angleColor = signal(ANGLE_COLOR), ARC_COLOR = '#3fe0ff', arcColor = signal(ARC_COLOR); // the same for angles and for arc lengths, by hand or automatic
 export const measureSize = signal(13); // px on screen: dimensions with no text size of their own
 export const coverageLook = signal<LookId>('aurora'); // how Coverage paints the light (analysis/looks.ts)
 export const gridCell = signal(1), gridSize = signal(60); // floor grid: one square and the whole, in metres (model/floor-grid.ts)

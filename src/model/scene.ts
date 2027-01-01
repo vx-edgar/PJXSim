@@ -16,8 +16,10 @@ export const isNode = (x: object): x is SceneNode => 'type' in x && !('params' i
 export const isInstance = (x: object): x is Instance => 'componentId' in x;
 export const isEffector = (x: object): x is Effector => 'effect' in x;
 export const isMeasurement = (x: object): x is Measurement => 'a' in x && 'b' in x;
+// An angle drawn by hand: its arc always runs between its two sides, so moving it only makes the arc wider or tighter.
+export const isAngle = (m: Measurement) => !!m.arc?.angle && !m.auto;
 // Where its handles sit: the middle, or for a tape guide the end that marks the place.
-const mid = (m: Measurement) => m.guide ? new Vector3(...m.b) : new Vector3(...m.a).add(new Vector3(...m.b)).multiplyScalar(0.5);
+const mid = (m: Measurement) => isAngle(m) ? new Vector3(...m.arc!.c).add(new Vector3(...m.arc!.u)) : m.guide ? new Vector3(...m.b) : new Vector3(...m.a).add(new Vector3(...m.b)).multiplyScalar(0.5);
 
 // ---- poses as matrices ----
 export function matrixOf(x: Posed): Matrix4 {
@@ -100,7 +102,7 @@ export const findPosed = (p: Project, id: string) => posedLists(p).flat().find((
 
 // What a measurement is tied to: the surface at its first tied end, or else a projector (for an array's or component's copy, the item that makes the copies).
 const measuredItem = (p: Project, m: Measurement) => {
-  const on = [m.aAt, m.bAt].map((t) => t && findPosed(p, effectorOfCopy(t.id) ?? t.id)).filter((x) => !!x);
+  const on = [m.aAt, m.bAt, m.cAt].map((t) => t && findPosed(p, effectorOfCopy(t.id) ?? t.id)).filter((x) => !!x);
   return on.find((x) => !isProjector(x)) ?? on[0];
 };
 // How far a measurement's line stands off the points it measures, in the world. Turns with the surface.
@@ -113,14 +115,14 @@ function setMeasureOffset(p: Project, m: Measurement, world: Vector3) {
   m.offset = (ref ? world.applyMatrix4(new Matrix4().extractRotation(matrixOf(ref)).invert()) : world).toArray() as Vec3;
 }
 // Lets one end go of its surface. The line stays put, even when the other end is on a surface turned another way.
-export function untieEnd(p: Project, m: Measurement, end: 'aAt' | 'bAt') {
+export function untieEnd(p: Project, m: Measurement, end: 'aAt' | 'bAt' | 'cAt') {
   const off = measureOffset(p, m);
   delete m[end];
   if (m.offset) setMeasureOffset(p, m, new Vector3(...off));
 }
 // Runs a move of these items; tied measurements among them keep the distance they moved away from their surface.
 function withOffsets(p: Project, items: Iterable<Posed>, move: () => void) {
-  const was = [...items].filter(isMeasurement).map((m) => ({ m, ref: measuredItem(p, m), at: mid(m) })).filter((x) => x.ref).map((x) => ({ ...x, pose: matrixOf(x.ref!) }));
+  const was = [...items].filter(isMeasurement).filter((m) => !isAngle(m)).map((m) => ({ m, ref: measuredItem(p, m), at: mid(m) })).filter((x) => x.ref).map((x) => ({ ...x, pose: matrixOf(x.ref!) }));
   move();
   for (const { m, ref, at, pose } of was) {
     const off = mid(m).sub(at.applyMatrix4(matrixOf(ref!).multiply(pose.invert()))); // beyond what the surface itself moved
@@ -132,6 +134,13 @@ function withOffsets(p: Project, items: Iterable<Posed>, move: () => void) {
 export function moveNode(p: Project, id: string, position: Vec3, rotation?: Vec3) {
   const n = findPosed(p, id);
   if (!n) return;
+  if (isMeasurement(n) && isAngle(n)) {
+    const arc = n.arc!, u = new Vector3(...arc.u), r = u.length(), c = new Vector3(...arc.c), k = Math.max(0.05, new Vector3(...position).sub(c).dot(u) / r) / r, out = (v: Vec3) => v.map((x, i) => arc.c[i] + (x - arc.c[i]) * k) as Vec3;
+    n.a = out(n.a); n.b = out(n.b); n.arc = { ...arc, u: u.multiplyScalar(k).toArray() as Vec3, v: new Vector3(...arc.v).multiplyScalar(k).toArray() as Vec3 };
+    return;
+  }
+  const angle = isMeasurement(n) && n.of ? p.measurements.find((m) => m.id === n.of) : undefined; // the guide of an angle takes the angle along
+  if (angle) { const by = new Matrix4().makeTranslation(new Vector3(...position).sub(mid(n as Measurement))); delete angle.aAt; delete angle.bAt; delete angle.cAt; setPose(angle, by.multiply(matrixOf(angle))); }
   if (isMeasurement(n)) return withOffsets(p, [n], () => setPose(n, new Matrix4().setPosition(...position))); // a measurement holds nothing
   const before = matrixOf(n), carried = new Set(descendants(p, id));
   if (isEffector(n)) for (const s of [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras]) if (n.sourceIds.includes(s.id)) carried.add(s); // sources in another folder still come along

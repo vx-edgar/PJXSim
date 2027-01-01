@@ -13,7 +13,7 @@ import { rem } from '../core/view-prefs';
 import { AddPanel } from './AddPanel';
 import { contextMenu, eatClick, selectMany, toggled } from '../scene/interact';
 import { copied, isDesktop } from '../actions';
-import { IconPaste, IconLock, IconUnlock, IconAimLock, IconAimUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, IconPerson, IconCamera, SurfaceGlyph, IconRuler, IconTape, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers, IconChevron, IconCollapseAll, IconExpandAll, IconTree } from './icons';
+import { IconPaste, IconLock, IconUnlock, IconAimLock, IconAimUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, IconPerson, IconCamera, SurfaceGlyph, IconRuler, IconTape, IconAngle, IconArc, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers, IconChevron, IconCollapseAll, IconExpandAll, IconTree } from './icons';
 import { IconFilter } from './section-icons';
 import { setOf } from '../scene/auto-dimensions';
 import { measureText } from '../scene/measure-math';
@@ -28,14 +28,14 @@ import type { Project } from '../model/types';
 const isFolder = (x: Posed) => isNode(x) || isEffector(x) || ('kind' in x && isStructure(x.kind)); // structures hold what hangs from them
 const isOff = (x: Posed) => 'visible' in x && x.visible === false;
 const layerOf = (p: Project, x: Posed) => ('viewLayerId' in x && x.viewLayerId ? p.viewLayers?.find((l) => l.id === x.viewLayerId) : undefined);
-export const nameOf = (x: Posed) => ('a' in x && 'b' in x ? x.label || (x.auto && setOf(x.auto.what) === 'relative' ? `${x.auto.name}: ` : x.guide ? 'Guide ' : '') + measureText(x) : x.name);
+export const nameOf = (x: Posed) => ('a' in x && 'b' in x ? x.label || (x.auto && setOf(x.auto.what) === 'relative' ? `${x.auto.name}: ` : x.of ? 'Angle guide' : x.guide ? 'Guide ' : '') + (x.of ? '' : measureText(x)) : x.name);
 
 function icon(x: Posed, p: Project) {
   if ('pan' in x) return <Beam color={x.color} />;
   if ('params' in x) return x.kind === 'person' ? <IconPerson size={14} /> : <SurfaceGlyph />;
   if ('eyeHeight' in x) return <IconSeat />;
   if (isCamera(x)) return <span style={{ color: x.color, display: 'inline-flex' }}><IconCamera /></span>;
-  if ('a' in x) return x.guide ? <IconTape /> : <IconRuler />;
+  if ('a' in x) return x.arc?.angle || x.of ? <IconAngle /> : x.guide ? <IconTape /> : x.arc ? <IconArc /> : <IconRuler />;
   if ('componentId' in x) return <IconComponent size={14} />; // every copy looks the same: there is no master
   if ('effect' in x) return <IconRepeat size={14} />;
   if (x.component) return <IconComponent size={14} />;

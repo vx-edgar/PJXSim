@@ -7,12 +7,15 @@ import type { Store } from '../store/store';
 import type { Viewport } from './viewport';
 import { duplicateAsk, toast, type Actions } from '../actions';
 import type { MeasureAnchor, Measurement, Projector, Surface, Vec3 } from '../model/types';
-import { dimensionsOn, moveSpeed } from '../core/view-prefs';
+import { angleColor, dimensionsOn, moveSpeed, uiScale } from '../core/view-prefs';
 import { toSample, type HoverTarget } from './sync';
 import { snapValue, dragPlaneNormal } from './snap';
 import { nearestVertex, nearestOnSegments, nearestSegment, closestOnAxis, closestOnLine, boxSnapPoints, tapeEnd, atLength } from './measure-math';
-import { createGuideGizmo } from './gizmos';
+import { createGuideGizmo, createMeasureGizmo, createProtractor, PROTRACTOR, worldPx } from './gizmos';
+import { angleLine, curveLine, flat, onPlane, opened, turned, turnOf, type ArcLine } from './arcs';
+import { add, cross as across, dot, length, normalize, sub } from '../core/vec';
 import { AXIS_COLOUR } from './axis-colour';
+import { arcLength } from './auto-dimensions';
 import { rayDirection, frustumAtUnit } from '../model/frustum';
 import { basis, clampToLens } from '../model/projector';
 import { HELPER_LAYER, SURFACE_LAYER } from '../analysis/shadowmaps';
@@ -23,14 +26,14 @@ import { collectClip, pasteClip, holdersOf, release } from '../model/clipboard';
 import { isStructure } from '../model/structures';
 import { moveNode, moveItems, pickTarget, isInside, untieEnd, effectorOfCopy, originalOf, onLockedLayer, canOpen, groupAround, isLocked, findPosed, canScale, scaleSurface, setPivotWorld, pivotWorld, originForPivot, matrixOf, onActiveLayer } from '../model/scene';
 
-export type Tool = 'select' | 'move' | 'rotate' | 'scale' | 'pivot' | 'measure' | 'tape'; // pivot: move the anchor point, not the element
+export type Tool = 'select' | 'move' | 'rotate' | 'scale' | 'pivot' | 'measure' | 'tape' | 'angle' | 'arc'; // pivot: move the anchor point, not the element
 import type { Posed } from '../model/scene';
 import { partAt } from './join-parts';
 import { pickKind, pickLocked, type Kind } from '../model/pick';
 export const tool = signal<Tool>('move');
 export const crossSnap = signal<[number, number] | null>(null); // where Measure or Tape has snapped, on screen: the ruler's crosshair (ui/Ruler.tsx) goes there too
 export const dragging = signal(false); // a handle is held: what follows the selection steps aside
-export const measuring = () => tool.value === 'measure' || tool.value === 'tape'; // both click points with the snapping crosshair
+export const measuring = () => ['measure', 'tape', 'angle', 'arc'].includes(tool.value); // all click points with the snapping crosshair
 export const pickFilter = signal<Kind>('all'); // the selection filter: the only kind of item a click in the view selects
 export const selectMany = signal(false); // Select several, on a tablet: a tap adds an item to the selection or lets go of it (ui/SelectFilter.tsx)
 // Select on a tablet: a finger or the Pencil draws a rectangle over what to pick, as in CAD, and one finger no longer turns the view. From (x0, y0) to (x1, y1) on the page.
@@ -42,8 +45,8 @@ export const hover = signal<{ point: Vec3; normal: Vec3; surfaceId?: string; x: 
 export const transformLive = signal<{ kind: 'move' | 'rotate' | 'scale'; value: number; x: number; y: number } | null>(null);
 // After a drag, or a click on a handle: type an exact distance / angle. Positive goes the way it was dragged (SketchUp-style).
 // open: the box shows, focused, after every drag or handle click
-// 'tape' values are metres; its box follows the cursor, hint is the length so far and cancel drops the pull.
-export const typeBox = signal<{ kind: 'move' | 'rotate' | 'scale' | 'tape'; x: number; y: number; open: boolean; apply: (v: number) => void; hint?: number; cancel?: () => void } | null>(null);
+// 'tape' values are metres, 'angle' ones degrees; their box follows the cursor, hint is the length so far and cancel drops the pull.
+export const typeBox = signal<{ kind: 'move' | 'rotate' | 'scale' | 'tape' | 'angle'; x: number; y: number; open: boolean; apply: (v: number) => void; hint?: number; cancel?: () => void } | null>(null);
 // The action ring: big round buttons around the cursor (right-click, or a click on a projector's "+").
 export const ring = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string; projectorId?: string; planId?: string; aim?: boolean } | null>(null);
 // list: opened on a row of the Scene list, so without the lines that add something at a spot in the view.
@@ -64,13 +67,15 @@ export const ringsAt = signal<{ x: number; y: number; deg: Vec3 } | null>(null);
 export const gizmoSpace = signal<'world' | 'local'>(localStorage.getItem('pjx:gizmoSpace') === 'local' ? 'local' : 'world');
 effect(() => localStorage.setItem('pjx:gizmoSpace', gizmoSpace.value));
 // What the measure cursor snaps to; axis holds the second point on the X, Y or Z line through the first.
-export type MeasureSnap = { vertex: boolean; edge: boolean; bounds: boolean; axis: 'free' | 'x' | 'y' | 'z' };
+export type MeasureSnap = { vertex: boolean; edge: boolean; bounds: boolean; axis: 'free' | 'x' | 'y' | 'z'; plane: 'auto' | 'x' | 'y' | 'z'; guide: boolean }; // plane: what the protractor of Angle faces; guide: Angle leaves a dotted line along its second side
 const savedSnap = (() => { try { return JSON.parse(localStorage.getItem('pjx:measureSnap') ?? ''); } catch { return null; } })();
-export const measureSnap = signal<MeasureSnap>({ vertex: true, edge: true, bounds: true, axis: 'free', ...savedSnap });
+export const measureSnap = signal<MeasureSnap>({ vertex: true, edge: true, bounds: true, axis: 'free', plane: 'auto', guide: true, ...savedSnap });
 effect(() => localStorage.setItem('pjx:measureSnap', JSON.stringify(measureSnap.value)));
 export const measureSnapKind = signal<'lens' | 'body' | 'centre' | 'box' | 'vertex' | 'edge' | 'bounds' | 'axis' | 'guide' | 'free' | 'surface' | null>(null);
 export const measureLevel = signal<typeof measureSnapKind.value>(null); // held on an axis: what the end is level with
 export const measureLive = signal<number | null>(null); // distance from the first point to the cursor
+export const angleLive = signal<number | null>(null); // degrees between the two sides so far
+export const clicks = signal(0); // Angle and Arc length: how many of their three points are set
 
 // By finger or Pencil (ui/MeasureTouch.tsx). loupe: what lies under the finger; at: the point looked at, from / to: the line so far, all on the page; picture: the view as it stood when the finger came down.
 type XY = [number, number];
@@ -788,8 +793,9 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     return p && { p, kind: 'free' };
   }
   const guideOf = (id: string, a: Vec3, b: Vec3): Measurement => ({ id, a, b, guide: pull?.dir ? 'line' : 'point', ...(pull?.dir && { dir: pull.dir }) });
+  function clearPreview() { preview?.traverse((o) => { const x = o as THREE.Mesh; x.geometry?.dispose(); (x.material as THREE.Material | undefined)?.dispose(); }); preview?.removeFromParent(); preview = null; }
   function showPull(m: Snapped | null) {
-    if (preview) { preview.traverse((o) => { const x = o as THREE.Mesh; x.geometry?.dispose(); (x.material as THREE.Material | undefined)?.dispose(); }); preview.removeFromParent(); preview = null; }
+    clearPreview();
     const a = taping() ? measureStart.value : null;
     if (!a || !pull) { pull = null; pullTo = null; return; }
     if (m) pullTo = tapeEnd(a, m.p, pull.dir);
@@ -798,7 +804,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     delete preview.userData.pickId;
     vp.scene.add(preview);
   }
-  const dropPull = () => { measureStart.value = null; measureLive.value = measureLevel.value = null; band.visible = marker.visible = level.visible = false; showPull(null); vp.invalidate(); };
+  const dropPull = () => { measureStart.value = null; picked = []; clicks.value = 0; angleLive.value = null; protractor.group.visible = false; measureLive.value = measureLevel.value = null; band.visible = marker.visible = level.visible = false; showPull(null); vp.invalidate(); };
   // The box to type a length in: open as soon as the tape starts, and again after it ends to correct it.
   function tapeBox(e: { clientX: number; clientY: number }) {
     const done = (b: Vec3 | null) => { if (b) finishTape(b); else toast('Move the mouse to show the direction, then type the length.'); };
@@ -817,6 +823,122 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     typeBox.value = { kind: 'tape', x: e.clientX, y: e.clientY, open: true, hint: Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]),
       apply: (v) => { const to = v ? atLength(a, b, v) : null; if (to) store.commit('Tape guide', (d) => { const x = d.measurements.find((y) => y.id === id); if (x) x.b = to; }, { merge: `tape:${id}` }); store.endMerge(); typeBox.value = null; } };
   }
+  // ---- Angle: the corner, a point on the first side, one on the second, with a protractor as SketchUp's. Arc length: the two ends,
+  // then a point of the curve between them. ----
+  let picked: Snapped[] = [], planeOf: { n: Vec3; loose: boolean } = { n: [0, 1, 0], loose: true }; // loose: the corner was caught on a corner or an edge, so the plane turns to what the sides are caught on
+  const protractor = createProtractor(); vp.scene.add(protractor.group);
+  const three = () => tool.value === 'angle' || tool.value === 'arc', UP: Vec3 = [0, 1, 0];
+  const caughtOn = (m: Snapped | null): m is Snapped => !!m && m.kind !== 'surface' && m.kind !== 'free';
+  const unit = (d: Vec3 | null) => d && normalize(d), FACES: Record<'x' | 'y' | 'z', Vec3> = { x: [1, 0, 0], y: UP, z: [0, 0, 1] };
+  // What the protractor faces with this under the cursor.
+  function facing(m: Snapped | null, held: boolean): { n: Vec3; loose: boolean } {
+    const fixed = measureSnap.value.plane; if (fixed !== 'auto') return { n: FACES[fixed], loose: false };
+    const [c, p] = picked;
+    if (held) return { n: planeOf.n, loose: false };
+    if (!c) return m?.kind === 'surface' && m.normal ? { n: m.normal, loose: false } : { n: UP, loose: true };
+    if (!planeOf.loose) return planeOf;
+    const on = (d: Vec3, n: Vec3) => Math.abs(dot(d, n)) < 2e-3 * Math.max(1, length(d)), side = p && sub(p.p, c.p), to = m && sub(m.p, c.p);
+    if (m?.kind === 'surface' && m.normal && on(to!, m.normal) && (!side || on(side, m.normal))) return { n: m.normal, loose: true }; // flat on the face the corner belongs to
+    const d = side ?? (caughtOn(m) ? to! : null), view = vp.camera.getWorldDirection(new THREE.Vector3()).toArray() as Vec3;
+    if (side && caughtOn(m)) { const over = across(side, to!); if (length(over) > 1e-4 * length(side) * length(to!) && length(over)) return { n: normalize(over), loose: true }; }
+    if (!d || length(d) < 1e-6) return { n: UP, loose: true };
+    const along = normalize(d), lying = flat(UP, along); // as flat as the first side lets it
+    return { n: normalize(lying && length(lying) > 0.02 ? lying : flat(c.normal ?? view, along) ?? flat(view, along) ?? UP), loose: true };
+  }
+  const zeroOf = (n: Vec3): Vec3 => normalize(([[1, 0, 0], [0, 0, 1], UP] as Vec3[]).map((x) => flat(x, n)).find((x) => x && length(x) > 0.5)!);
+  // The point under the cursor on the protractor's plane. Close to the middle it takes the marks of 15 degrees, further out tenths.
+  function sideAt(e: Point, m: Snapped | null, n: Vec3): Vec3 | null {
+    const c = picked[0].p, p = picked[1]?.p;
+    const q = (!caughtOn(m) && planeHit(e, c, n)) || (m && onPlane(m.p, c, n)); if (caughtOn(m)) return q;
+    const from = p ?? add(c, zeroOf(n)), d = q && length(sub(q, c)); if (!q || !d) return null;
+    const near = Math.hypot(...screenOf(c).map((v, i) => v - [e.clientX, e.clientY][i])) < PROTRACTOR * uiScale.value, t = turnOf(c, from, q, n), square = Math.round(t / 90) * 90;
+    const to = near ? Math.round(t / 15) * 15 : !p && Math.abs(t - square) < 2 ? square : Math.round(t * 10) / 10, x = unit(flat(sub(from, c), n));
+    return x && add(c, turned(x, n, to).map((v) => v * d) as Vec3);
+  }
+  const spot = (e: Point): Snapped | null => { const m = snapPoint(e), p = m ? null : planeHit(e, [0, 0, 0], UP); return m ?? (p && { p, kind: 'free' }); }; // nothing there: the floor
+  // A point of a round wall's face counts at the height of two ends that are level.
+  function between(m: Snapped): Vec3 { const [a, b] = picked, k = m.normal; return m.kind === 'surface' && k && Math.abs(k[1]) < 0.3 && Math.abs(a.p[1] - b.p[1]) < 1e-3 ? [m.p[0], a.p[1], m.p[2]] : m.p; }
+  const sweep = (c: Vec3, p: Vec3, n: Vec3, turn: number) => angleLine(c, p, n, 1.15 * PROTRACTOR * worldPx(vp.renderer, vp.camera, c), turn);
+  let live: { q: Vec3 | null; n: Vec3; loose: boolean; m: Snapped | null } | null = null;
+  function look3(e: Point) {
+    const m = spot(e), held = 'shiftKey' in e && !!e.shiftKey;
+    if (tool.value === 'arc' || !picked.length) { const f = tool.value === 'arc' ? planeOf : facing(m, held); return live = { ...f, m, q: m && (picked.length === 2 ? between(m) : m.p) }; }
+    const f = facing(m, held);
+    return live = { ...f, m, q: sideAt(e, m, f.n) };
+  }
+  function showThree(e: Point | null) {
+    const now = e ? look3(e) : null, [c, p] = picked, q = now?.q ?? null, m = now?.m ?? null, caught = caughtOn(m);
+    measureSnapKind.value = m?.kind ?? null; measureLevel.value = null; clicks.value = picked.length;
+    crossSnap.value = caught ? screenOf(m.p) : null;
+    showCross(e ? (caught ? screenOf(m.p) : [e.clientX, e.clientY]) : null, caught); dom.style.cursor = 'none';
+    clearPreview(); band.visible = marker.visible = level.visible = false; measureLive.value = angleLive.value = null;
+    const dotted = (a: Vec3, b: Vec3) => { if (length(sub(a, b)) > 1e-6) (preview ??= new THREE.Group()).add(createGuideGizmo({ id: '', a, b, guide: 'point' }, false)); };
+    if (tool.value === 'arc') {
+      protractor.group.visible = false;
+      if (c && !p && q) { dotted(c.p, q); measureLive.value = length(sub(q, c.p)); }
+      const line = p && q && curveLine(c.p, q, p.p);
+      if (line) { preview = new THREE.Group().add(createMeasureGizmo({ id: '', ...line })); measureLive.value = arcLength(line.arc); } else if (p) dotted(c.p, p.p);
+    } else {
+      const at = c?.p ?? q, n = now?.n ?? planeOf.n, turn = p && q ? turnOf(c.p, p.p, q, n) : 0;
+      if (at) {
+        const k = n.findIndex((v) => Math.abs(v) > 0.999), from = p ? flat(sub(p.p, at), n) : null;
+        protractor.set(at, n, from ?? zeroOf(n), k < 0 ? '#f2f2f2' : Object.values(AXIS_COLOUR)[k], turn, angleColor.value);
+      } else protractor.group.visible = false;
+      if (p) dotted(c.p, onPlane(p.p, c.p, n));
+      if (c && q) dotted(c.p, q);
+      if (p && q) { angleLive.value = Math.abs(turn); if (e && !stroke) angleBox(e, turn); }
+    }
+    if (preview) { preview.traverse((o) => { delete o.userData.pickId; }); vp.scene.add(preview); }
+    loupe.value = stroke && e ? { at: caught ? screenOf(m.p) : [e.clientX, e.clientY], finger: [stroke.at.clientX, stroke.at.clientY], from: c ? screenOf(c.p) : null, to: c && q ? screenOf(q) : null, picture: stroke.picture } : null;
+    vp.invalidate();
+  }
+  // Types the degrees, while the second side still follows the cursor.
+  function angleBox(e: Point, turn: number) {
+    typeBox.value = { kind: 'angle', x: e.clientX, y: e.clientY, open: true, hint: Math.abs(turn), cancel: dropPull, apply: (v) => finishAngle(v * (turn < 0 ? -1 : 1)) };
+  }
+  // A side or an end remembers what it is on, as the ends of a dimension do.
+  const tieOf = (m: Snapped | null, at: Vec3) => (m && length(sub(m.p, at)) < 1e-4 ? anchorOf({ ...m, p: at }) : anchorOf({ p: at, kind: 'free' }));
+  function finishAngle(turn: number, second?: MeasureAnchor, e?: Point) {
+    const [c, p] = picked, n = live?.n ?? planeOf.n, first = p && onPlane(p.p, c.p, n), line = p && Math.abs(turn) >= 0.05 && Math.abs(turn) <= 360 && sweep(c.p, first, n, turn);
+    if (!line) { toast('An angle is more than 0 and at most 360 degrees.'); return; }
+    const id = newId('ang'), merge = `angle:${id}`, c0 = tieOf(c, c.p), a0 = tieOf(p, first);
+    dropPull(); typeBox.value = null; dimensionsOn.value = true;
+    if (measureSnap.value.guide) addMeasure('Angle', 'Guides', { id: newId('gde'), a: c.p, b: c.p, guide: 'line', dir: normalize(sub(line.b, line.arc.c)), of: id }, merge);
+    addMeasure('Angle', 'Measurements', { id, ...line, ...(a0 && { aAt: a0 }), ...(second && { bAt: second }), ...(c0 && { cAt: c0 }) }, merge);
+    if (!e) return;
+    const way = Math.sign(turn) || 1; // type it again to correct it
+    typeBox.value = { kind: 'angle', x: e.clientX, y: e.clientY, open: true, hint: Math.abs(turn), apply: (v) => {
+      const next = Math.abs(v) >= 0.05 && Math.abs(v) <= 360 && sweep(c.p, first, n, v * way); if (!next) return void toast('An angle is more than 0 and at most 360 degrees.');
+      store.commit('Angle', (d) => { const x = d.measurements.find((y) => y.id === id); if (x) { Object.assign(x, next); delete x.bAt; } }, { merge }); store.endMerge(); typeBox.value = null; } };
+  }
+  function threeClick(e: Point) {
+    const { m, q, n, loose } = look3(e); if (!q) return;
+    if (!picked.length) { picked = [{ ...m!, p: q }]; planeOf = { n, loose }; measureStart.value = q; }
+    else if (length(sub(q, picked[0].p)) < 1e-6) return; // the same point twice
+    else if (picked.length === 1) { picked.push({ ...(m ?? { kind: 'free' }), p: q }); if (tool.value === 'angle') planeOf = { n, loose }; }
+    else if (tool.value === 'angle') return finishAngle(turnOf(picked[0].p, picked[1].p, q, n), tieOf(m, q), e);
+    else {
+      const [a, b] = picked, line = curveLine(a.p, q, b.p); if (!line) { toast('Click a point of the curve between its two ends.'); return; }
+      const [aAt, bAt, cAt] = [tieOf(a, a.p), tieOf(b, b.p), tieOf(m, q)];
+      dropPull(); dimensionsOn.value = true;
+      return addMeasure('Arc length', 'Measurements', { id: newId('arc'), ...line, ...(aAt && { aAt }), ...(bAt && { bAt }), ...(cAt && { cAt }) });
+    }
+    showMeasureCursor(e);
+  }
+  // Arrow keys turn the protractor as in SketchUp: right X, left Y, up Z, the same again or down lets it choose. Ctrl, pressed and let go alone: with or without a guide.
+  let ctrl = false;
+  window.addEventListener('keydown', (e) => {
+    ctrl = e.key === 'Control' && !e.repeat && tool.value === 'angle';
+    const to = ({ ArrowRight: 'x', ArrowLeft: 'z', ArrowUp: 'y', ArrowDown: 'auto' } as const)[e.key], at = document.activeElement as HTMLInputElement | null;
+    if (tool.value !== 'angle' || !to || e.metaKey || e.ctrlKey || e.altKey || (at && at !== document.body && !(at.closest('.type-box') ? !at.value : at.closest('.toolbar [role=radio]')))) return;
+    e.preventDefault(); e.stopPropagation();
+    measureSnap.value = { ...measureSnap.value, plane: measureSnap.value.plane === to ? 'auto' : to };
+  }, true);
+  window.addEventListener('keyup', (e) => { if (ctrl && e.key === 'Control') measureSnap.value = { ...measureSnap.value, guide: !measureSnap.value.guide }; ctrl = false; }, true);
+  window.addEventListener('pointerdown', () => { ctrl = false; }, true);
+  let cursorAt: Point | null = null;
+  dom.addEventListener('pointermove', (e) => { if (!e.buttons) cursorAt = e; });
+  effect(() => { void measureSnap.value.plane; untracked(() => { if (tool.value === 'angle' && cursorAt && !stroke && !document.documentElement.classList.contains('touch')) showMeasureCursor(cursorAt); }); });
   // AutoCAD-like crosshair, small (Edgar chose option A): it jumps onto the snapped point; no dot or circle on top.
   const cross = document.createElement('div');
   cross.className = 'measure-cross';
@@ -828,6 +950,8 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (at) cross.style.transform = `translate(${at[0]}px, ${at[1]}px)`;
   }
   function showMeasureCursor(e: { clientX: number; clientY: number } | null) {
+    if (three() && !stroke?.grip) return showThree(e);
+    protractor.group.visible = false;
     const tape = taping(), act = measuring() || !!stroke, m = e && act ? (tape ? tapePoint(e) : measurePoint(e)) : null;
     measureSnapKind.value = m?.kind ?? null;
     measureLevel.value = m?.ref?.kind ?? null;
@@ -851,7 +975,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     vp.invalidate();
   }
   dom.addEventListener('pointermove', (e) => { if (measuring() && !e.buttons) near(e, () => showMeasureCursor(e)); }); // also the Pencil held just over the glass, on an iPad that feels it
-  effect(() => { void tool.value; untracked(() => { made = null; stopStroke(); dropPull(); if (typeBox.value?.kind === 'tape') typeBox.value = null; showMeasureCursor(null); }); });
+  effect(() => { void tool.value; untracked(() => { made = null; stopStroke(); dropPull(); if (typeBox.value?.kind === 'tape' || typeBox.value?.kind === 'angle') typeBox.value = null; showMeasureCursor(null); }); });
 
   // ---- by finger or Pencil: press on the start, slide, lift at the end; a tap sets one end, as a click does. The round grips
   // on the ends correct them later. Two fingers move the view. ----
@@ -884,7 +1008,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
       const m = store.project.value.measurements.find((x) => x.id === grip.id)!, other = grip.end === 'a' ? m.b : m.a;
       measureStart.value = [...other]; handles.enabled = false; vp.sync.objectFor(m.id)!.visible = false;
       const way = m.dir && new THREE.Vector3(...m.dir).cross(new THREE.Vector3(...m.b).sub(new THREE.Vector3(...m.a))).normalize(); // a guide beside an edge stays in its plane
-      pull = m.guide ? { p: other, kind: 'free', dir: m.dir, ...(way && { normal: way.toArray() as Vec3 }) } : null; pullTo = null;
+      pull = m.guide ? { p: other, kind: 'free', dir: m.dir, ...(way?.lengthSq() && { normal: way.toArray() as Vec3 }) } : null; pullTo = null;
     }
     near(e, () => showMeasureCursor(aimOf(e)));
   }, true);
@@ -905,9 +1029,9 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
       if (s.moved) near(e, () => endGrip(s.grip!, aimOf(e)));
       return dropStroke();
     }
-    const had = !!measureStart.value;
+    const had = !!measureStart.value, n = clicks.value;
     near(e, () => measureClick(e));
-    if (had && measureStart.value) { dropPull(); if (s.moved) toast('Lift your finger on a surface, an edge or a corner.'); } // no end there
+    if (had && measureStart.value && (!three() || clicks.value === n)) { dropPull(); if (s.moved) toast('Lift your finger on a surface, an edge or a corner.'); } // no end there
     stopStroke(); showMeasureCursor(null);
   }
   function endGrip(g: NonNullable<Stroke['grip']>, e: Point) {
@@ -923,7 +1047,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   vp.onFrame(() => {
     let now: typeof grips.value = null;
     const [one, more] = store.selection.value, m = !stroke && document.documentElement.classList.contains('touch') && !looking() && store.project.value.measurements.find((x) => x.id === (made ?? (more ? undefined : one)));
-    if (m && !isLocked(store.project.value, m.id) && vp.sync.objectFor(m.id)?.visible) now = { id: m.id, a: m.guide === 'line' ? null : inFront(m.a), b: inFront(m.b) };
+    if (m && !m.arc && !m.of && !isLocked(store.project.value, m.id) && vp.sync.objectFor(m.id)?.visible) now = { id: m.id, a: m.guide === 'line' ? null : inFront(m.a), b: inFront(m.b) };
     if (measuring() && !stroke && measureStart.value && document.documentElement.classList.contains('touch')) now = { start: inFront(measureStart.value) };
     if (JSON.stringify(now) !== JSON.stringify(grips.value)) grips.value = now;
   });
@@ -941,6 +1065,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   // The end remembers the surface or projector it is on, and follows it.
   const anchorOf = (m: Snapped): MeasureAnchor | undefined => m.kind === 'centre' ? { id: m.prj!.id, f: [0, 0, 0], plus: true } : m.prj ? vp.sync.anchorOnProjector(m.prj, m.p) : m.o ? vp.sync.anchorAt(m.o, m.p) : vp.sync.anchorNear(m.p);
   function measureClick(e: Point) {
+    if (three()) return threeClick(e);
     if (tool.value === 'tape') {
       const m = tapePoint(e);
       if (!m) return;
@@ -977,6 +1102,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (e.key !== 'Escape' || e.metaKey || e.ctrlKey || typing()) return;
     selectMany.value = false;
     if (store.open.value && !store.selection.value.length) { actions.closeComponent(); reHandles(); } // Esc leaves an open group or component
+    else if (three() && measureStart.value) { dropPull(); showMeasureCursor(null); } // starts over
     else { actions.select([]); measureStart.value = null; contextMenu.value = null; tool.value = measuring() ? 'move' : tool.value; reHandles(); }
   });
 

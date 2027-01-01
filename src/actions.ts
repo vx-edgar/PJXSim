@@ -154,7 +154,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       const lost = d.measurements.filter((m) => m.auto && [m.aAt, m.bAt].some((t) => t && ids.has(t.id))); // an automatic one goes with what it measures, and the folder it leaves empty
       d.measurements = d.measurements.filter((m) => !lost.includes(m));
       for (const id of new Set(lost.map((m) => m.parentId))) if (id && !children(d, id).length) ids.add(id);
-      for (const m of d.measurements) for (const k of ['aAt', 'bAt'] as const) if (m[k] && ids.has(m[k].id)) untieEnd(d, m, k);
+      for (const m of d.measurements) for (const k of ['aAt', 'bAt', 'cAt'] as const) if (m[k] && ids.has(m[k].id)) untieEnd(d, m, k);
       d.surfaces = d.surfaces.filter((x) => !ids.has(x.id));
       d.projectors = d.projectors.filter((x) => !ids.has(x.id));
       d.seats = d.seats.filter((x) => !ids.has(x.id)); d.cameras = d.cameras.filter((x) => !ids.has(x.id));
