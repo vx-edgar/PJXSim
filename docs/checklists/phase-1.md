@@ -368,6 +368,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Tick two options: the client switches between them. An option you did not tick is not there.
 - [ ] Shared so far shows the PIN again. Switch a link off: it no longer opens, and its line stays with the date. Switch it on: the same link and PIN open again. The bin asks first, then takes the share away for good.
 - [ ] File › Versions, Add snapshot with a name. Share preview, Change version on a snapshot link, pick it: the same link shows it, and an open page changes within seconds. Change it back the same way.
+- [ ] File › Versions, the bin on a snapshot: it asks first, then the snapshot is gone, also after a restart. In the shared folder the bin is off on a snapshot someone else made.
 - [ ] Live link, with the live cursor set up: the client sees your cursor with your name, and a projector moves on their screen while you drag it. Press Live to pause: nothing moves there any more.
 
 ## Access codes (24 December)

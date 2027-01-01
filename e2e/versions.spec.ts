@@ -15,3 +15,14 @@ test('Add snapshot keeps the project under a name, through a reload; it opens as
   const id = await page.evaluate(() => (window as any).__pjx.app.store.project.value.id);
   await versions(); await row.getByRole('button', { name: 'Open' }).click(); await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.store.project.value.id)).not.toBe(id); expect(await wall()).toBe('Then');
 });
+
+test('a snapshot can be deleted: it asks first, and it stays gone', async ({ page }) => {
+  await freshPreset(page);
+  const versions = () => page.evaluate(() => { (window as any).__pjx.overlay.value = 'versions'; }), rows = page.locator('.snapshots li');
+  await versions(); for (const n of ['One', 'Two']) { await page.getByLabel('Name of the snapshot').fill(n); await page.getByRole('button', { name: 'Add snapshot' }).click(); await expect(rows.filter({ hasText: n })).toBeVisible(); }
+  await page.getByRole('button', { name: 'Delete One' }).click(); await expect(rows.getByRole('button', { name: 'Cancel' })).toBeFocused();
+  const missing = await page.evaluate(() => { const { controlName, helpFor } = (window as any).__pjx; return [...document.querySelectorAll('.dialog :is(button,input)')].filter((e) => !helpFor(e)?.known).map((e) => controlName(e).name); }); expect(missing).toEqual([]);
+  await rows.getByRole('button', { name: 'Cancel' }).click(); await expect(rows).toHaveCount(2);
+  await page.getByRole('button', { name: 'Delete One' }).click(); await rows.getByRole('button', { name: 'Delete', exact: true }).click(); await expect(rows).toHaveCount(1); await expect(rows).toContainText('Two');
+  await page.reload(); await page.waitForFunction(() => !!(window as any).__pjx?.app); await versions(); await expect(rows).toHaveCount(1); await expect(rows).toContainText('Two');
+});

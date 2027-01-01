@@ -17,7 +17,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Rename a project](03-home-and-projects.md#rename-a-project) | The name shows in Recent, on the report and in the names of saved files |
 | [Undo and redo](03-home-and-projects.md#undo-and-redo) | Taking back a mistake |
 | [Versions](03-home-and-projects.md#versions) | Going further back than undo, for example to this morning |
-| [Snapshots](03-home-and-projects.md#snapshots) | Keeping the project as it is now, under your own name |
+| [Snapshots](03-home-and-projects.md#snapshots) | Keeping the project as it is now, under your own name, and deleting the ones you no longer need |
 
 ## The 3D view
 

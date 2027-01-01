@@ -330,7 +330,7 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .dialog.wide { max-height: 92vh; overflow: auto; }
 .versions { list-style: none; padding: 0; margin: 0; max-height: 50vh; overflow-y: auto; }
 .snap-add { display: flex; gap: 8px; margin: 10px 0; } .snap-add .field { flex: 1; } .snap-add .btn { height: auto; }
-.versions .snap-do { display: flex; gap: 6px; }
+.versions .snap-do { display: flex; align-items: center; gap: 6px; }
 .versions li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .snapshots .versions li { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; } .snapshots li > span:first-child { overflow-wrap: anywhere; } .snapshots li > .muted { grid-row: 2; font-size: 11.5px; } .snapshots li > .snap-do { grid-area: 1 / 2 / 3; }
 

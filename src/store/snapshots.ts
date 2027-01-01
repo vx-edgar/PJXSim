@@ -6,9 +6,9 @@ import { newId } from '../core/ids';
 import { driveConfig } from '../drive/config';
 import { parseProject } from '../model/file';
 import type { Project } from '../model/types';
-import { fillAssets, keepAssets, snapsKey, snapKey, textOf, type SnapInfo } from './autosave';
+import { fillAssets, forgetSnapshot, keepAssets, snapsKey, snapKey, textOf, type SnapInfo } from './autosave';
 
-export interface Snapshot { id: string; name: string; by: string; at: number; read(seen: (at: number) => void): Promise<Project> } // name: none = PJxSim kept it. read: the project as it was, its own id included
+export interface Snapshot { id: string; name: string; by: string; at: number; read(seen: (at: number) => void): Promise<Project>; remove?(): Promise<void> } // name: none = PJxSim kept it. read: the project as it was, its own id included. remove: for good; none = someone else's, and Google lets only its owner delete it
 const sharedId = (p: Project) => (driveConfig.value ? app.actions.file.entry(p.id)?.drive?.id : undefined);
 
 export async function listSnapshots(p: Project): Promise<{ list: Snapshot[]; trouble: string }> {
@@ -16,11 +16,14 @@ export async function listSnapshots(p: Project): Promise<{ list: Snapshot[]; tro
     const data = await get<string>(snapKey(p.id, x.id));
     if (!data) throw new Error('it is no longer in the browser');
     const old = parseProject(data); await fillAssets(old, p.assets); return old;
+  }, remove: async () => {
+    if (!await app.flushAutosave()) throw new Error('the project itself could not be saved first');
+    await forgetSnapshot(p.id, x.id);
   } })), shared = sharedId(p);
   let trouble = '';
   if (shared) try {
     const d = await import('../drive/snapshots');
-    list.push(...(await d.snapshotsOf(shared)).map((f) => ({ id: f.id, name: f.properties?.pjxName ?? '', by: d.savedBy(f), at: d.savedAt(f), read: (seen: (at: number) => void) => d.readSnapshot(f, seen) })));
+    list.push(...(await d.snapshotsOf(shared)).map((f) => ({ id: f.id, name: f.properties?.pjxName ?? '', by: d.savedBy(f), at: d.savedAt(f), read: (seen: (at: number) => void) => d.readSnapshot(f, seen), remove: f.ownedByMe ? () => d.dropSnapshot(f) : undefined })));
   } catch (e) { trouble = (e as Error).message || 'no internet'; }
   return { list: list.sort((a, b) => b.at - a.at), trouble };
 }
