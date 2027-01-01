@@ -2,6 +2,7 @@
 
 ## 1 January 2027
 
+- **Lighter on an iPad:** Safari could close PJxSim with "A problem repeatedly occurred". It now takes less memory, and after a crash your last project waits on the Dashboard instead of opening by itself. See [PJxSim on an iPad](28-settings.md#pjxsim-on-an-ipad).
 - **Home is now called Dashboard:** the same page under a new name, on the web, the desktop and the iPad. See [Dashboard](03-home-and-projects.md#dashboard).
 - **More room for your projects:** scroll down on the Dashboard and the big picture of your latest project fades away; back at the top it returns. The search row stays. See [Dashboard](03-home-and-projects.md#dashboard).
 - **Delete a snapshot:** every snapshot under **File › Versions** has a bin. It asks first, then the snapshot is gone for good. See [Snapshots](03-home-and-projects.md#snapshots).

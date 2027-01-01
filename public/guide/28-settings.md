@@ -234,6 +234,7 @@ The browser version needs no install: see [PJxSim on an iPad](#pjxsim-on-an-ipad
 - For the right-click actions, press and hold an item or a spot in the 3D view until the round buttons appear. See [The action ring](05-selecting.md#the-action-ring).
 - The link always has the newest release. Press **Check for updates** on the Dashboard or in Settings to get it: your work is kept and the page reloads.
 - It needs internet to open.
+- If Safari closes the page because a project takes too much memory, PJxSim starts again on the Dashboard without opening it. Your work is kept: press **Open** on the big card to try again.
 - Anyone with the link can open the app, but not your projects: they stay on the device you made them on.
 - Clearing Safari's data can delete the projects kept there, so save a `.pjx` file of important work.
 - Buttons, menus and fields are bigger than with a mouse, for a finger or an Apple Pencil, and the tools show icons only. Open the **Info** panel at the bottom right and tap one to read what it does.
