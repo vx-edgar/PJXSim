@@ -95,3 +95,17 @@ test('from the origin: X, Y and Z of every lens tip, a folder for each projector
   await expect.poll(async () => { p = await P(page); return p.nodes.filter((n: any) => n.parentId === named('From origin').id).map((n: any) => n.name).sort(); }).toEqual(['Left', 'P3', 'P9']);
   m = await rows(page); expect(Object.keys(m).filter((k) => !/origin/.test(k))).toHaveLength(relative);
 });
+
+test('an imported model in parts is measured as one, under its own name', async ({ page }) => {
+  await freshPreset(page);
+  await only(page, [], true);
+  await page.evaluate(async () => {
+    const box = (name: string, n: number, [x, X, y, Y, z, Z]: number[]) => `o ${name}\n` + [[x, y, z], [X, y, z], [X, Y, z], [x, Y, z], [x, y, Z], [X, y, Z], [X, Y, Z], [x, Y, Z]].map((v) => `v ${v.join(' ')}\n`).join('') + [[1, 4, 3, 2], [5, 6, 7, 8], [1, 2, 6, 5], [2, 3, 7, 6], [3, 4, 8, 7], [4, 1, 5, 8]].map((f) => `f ${f.map((i) => i + n).join(' ')}\n`).join('');
+    await (window as any).__pjx.app.actions.importFiles([new File([box('wall', 0, [-6, 6, 0, 5, -2, 2]) + box('glass', 8, [-2, 2, 1, 4, 2, 2.1]) + box('dome', 16, [-1, 1, 5, 8, -1, 1])], 'Hall.obj')]);
+  });
+  await page.getByRole('button', { name: 'Confirm size' }).click();
+  await edit(page, `const x = d.projectors[0]; d.projectors = [-4, 0].map((at, i) => ({ ...structuredClone(x), id: 'p' + i, name: 'P' + (i + 1), position: [at, 2.5, 12], pan: 0, tilt: 0, roll: 0, shiftH: 0, shiftV: 0, parentId: undefined, aimLock: undefined }));`);
+  await press(page);
+  await expect.poll(async () => Object.keys(await rows(page)).sort()).toEqual(['Height of Hall', 'Lens height of P1', 'Lens height of P2', 'P1 to Hall', 'P1 to P2', 'P2 to Hall', 'Width of Hall']);
+  const m = await rows(page); expect(len(m['Width of Hall'])).toBeCloseTo(12, 3); expect(len(m['Height of Hall'])).toBeCloseTo(8, 3);
+});

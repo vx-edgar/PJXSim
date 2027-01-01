@@ -410,8 +410,8 @@ export function createMeasureGizmo(m: Measurement) {
   line.renderOrder = 9;
   easyToClick(line, path);
   const px = onScreen(m.textSize ?? measureSize.value), tag = label(m.label || measureText(m), m.note ?? '', 1, color), tall = (tag.material.map!.image as HTMLCanvasElement).height;
-  if (arc) tag.position.copy(curve[32]); else tag.position.copy(A).lerp(B, m.auto?.what === 'z' ? 0.36 : 0.5); // Z from the origin lower, clear of the lens height beside it
-  tag.center.y = 0.5 - 51 / tall; // clear of the line: its middle 1.5 letters above it
+  if (arc) tag.position.copy(curve[32]); else tag.position.copy(A).add(B).multiplyScalar(0.5);
+  tag.center.y = 0.5 - (m.auto?.what === 'x' || m.auto?.what === 'z' ? -51 : 51) / tall; // clear of the line: its middle 1.5 letters above it; X and Z from the origin as far below, clear of each other and of the lens height
   g.add(line, screenSized(tag, px, tall));
   const sized: THREE.Object3D[] = [tag];
   if (len > 1e-6) {

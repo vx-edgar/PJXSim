@@ -25,11 +25,14 @@ const STEP = 0.35; // m between lines that would lie on each other
 export const lensTip = (x: Projector): Vec3 => add(x.position, scale(basis(x).forward, tipOffset(x)));
 const surfaceOf = (p: Project, id: string) => resolveScene(p).surfaces.find((s) => s.id === id && s.visible);
 
-const boxOf = (s: Surface, see: Seen) => { const q = s.params; return s.kind === 'screen' ? new Box3(V(-q.width / 2, q.bottom, 0), V(q.width / 2, q.bottom + q.height, 0)) : see.box(s.id); }; // a motorized screen: its white area, not the case
+// The parts of an imported model that still stand together: measured as one, by the first of them. A part moved away is measured by itself.
+const partsOf = (p: Project, s: Surface, see: Seen) => { const at = see.matrix(s.id)?.clone();
+  return s.kind !== 'model' || !at ? [s] : resolveScene(p).surfaces.filter((x) => x.visible && x.kind === 'model' && x.model?.assetId === s.model?.assetId && x.parentId === s.parentId && see.matrix(x.id)?.equals(at)); };
+const boxOf = (p: Project, s: Surface, see: Seen) => { const q = s.params; if (s.kind === 'model') return partsOf(p, s, see).reduce((all, x) => all.union(see.box(x.id) ?? new Box3()), new Box3()); return s.kind === 'screen' ? new Box3(V(-q.width / 2, q.bottom, 0), V(q.width / 2, q.bottom + q.height, 0)) : see.box(s.id); }; // a motorized screen: its white area, not the case
 const lies = (b: Box3) => { const s = b.getSize(V(0, 0, 0)); return s.y < 0.02 * Math.min(s.x, s.z); }; // a floor
 
 // Lines of a surface, in its own axes: two ends, and the way to step clear of it. Down to the ground (clear): only the first end counts.
-function lineOn(s: Surface, what: What, side: number, see: Seen): { a: Vector3; b: Vector3; away?: Vector3; arc?: [c: Vector3, u: Vector3, v: Vector3, deg: number] } | null {
+function lineOn(p: Project, s: Surface, what: What, side: number, see: Seen): { a: Vector3; b: Vector3; away?: Vector3; arc?: [c: Vector3, u: Vector3, v: Vector3, deg: number] } | null {
   const { radius: R, height: H = 0, angleDeg = 360 } = s.params, clear = what === 'clear';
   if (s.kind === 'curved') {
     const at = (t: number, y: number) => V(R * Math.sin(t), y, -R * Math.cos(t)), h = angleDeg * Math.PI / 360, wide = Math.min(h, Math.PI / 2); // past half a circle it is widest in the middle
@@ -46,8 +49,8 @@ function lineOn(s: Surface, what: What, side: number, see: Seen): { a: Vector3; 
     if (clear) return { a: s.kind === 'sphere' ? V(0, 0, 0) : V(-R, 0, 0), b: c };
     return s.kind === 'dome' ? { a: c, b: V(0, top, 0) } : { a: V(R, 0, 0), b: V(R, top, 0), away: V(1, 0, 0) };
   }
-  const box = boxOf(s, see);
-  if (!box) return null;
+  const box = boxOf(p, s, see);
+  if (!box || box.isEmpty()) return null;
   const { min, max } = box;
   if (lies(box)) {
     const y = max.y;
@@ -78,7 +81,7 @@ export function autoLine(p: Project, auto: NonNullable<Measurement['auto']>, fro
     const f = folded(x), { foot } = throwDistance(f, hit), lens = V(...f.position), end = V(...foot);
     return { a: out(lens.clone().addScaledVector(end.clone().sub(lens).normalize(), tipOffset(x))), b: out(end) };
   }
-  const s = surfaceOf(p, from), m = s && see.matrix(from), l = m && lineOn(s, what, side, see);
+  const s = surfaceOf(p, from), m = s && see.matrix(from), l = m && lineOn(p, s, what, side, see);
   if (!l) return null;
   const size = l.arc ? l.arc[1].length() : l.a.distanceTo(l.b), a = l.a.applyMatrix4(m), b = l.b.applyMatrix4(m), turn = new Matrix4().extractRotation(m);
   const off = l.away?.applyMatrix4(turn).multiplyScalar(Math.min(0.5, Math.max(0.15, size * 0.06))) ?? V(0, 0, 0);
@@ -119,24 +122,26 @@ export function autoWanted(p: Project, see: Seen, set: AutoSet): (Line & { auto:
     });
     return list;
   }
+  const nameOf = (s: Surface) => (partsOf(p, s, see).length > 1 && p.nodes.find((n) => n.id === s.parentId)?.name) || s.name; // a model in parts: the name of its group
   for (const s of resolveScene(p).surfaces) {
-    const on = [...hits.values()].find((h) => h?.surfaceId === s.id);
+    const parts = partsOf(p, s, see), shines = projectors.find((x) => parts.some((q) => q.id === hits.get(x.id)?.surfaceId)), on = shines && hits.get(shines.id);
+    if (parts[0] && parts[0].id !== s.id) continue;
     if (!s.visible || s.kind === 'person' || s.kind === 'door' || (!on && (s.noLight || s.roomPart || !['wall', 'screen', 'curved', 'dome', 'sphere'].includes(s.kind)))) continue; // a floor, a box, a model, a room's wall: only with an image on it
     if (ROUND.includes(s.kind)) {
       for (const what of s.kind === 'curved' ? ['width', 'arc', 'angle', 'height'] as const : s.kind === 'column' ? ['diameter', 'height'] as const : ['radius', 'diameter', 'height'] as const) add(what, `${what === 'arc' ? 'Arc length' : what[0].toUpperCase() + what.slice(1)} of ${s.name}`, s.id);
       clear('clear', `Clearance of ${s.name}`, s.id);
       continue;
     }
-    const box = boxOf(s, see), m = see.matrix(s.id);
-    if (!box || !m) continue;
-    const n = on && V(...on.normal).applyMatrix4(new Matrix4().extractRotation(m).invert()), side = !n ? 0 : Math.abs(n.x) > Math.abs(n.z) ? (n.x > 0 ? 1 : 3) : n.z < 0 ? 2 : 0;
-    add('width', `Width of ${s.name}`, s.id, s.id, side);
-    if (lies(box)) add('depth', `Depth of ${s.name}`, s.id); else add('height', `Height of ${s.name}`, s.id, s.id, side);
-    clear('clear', `Clearance of ${s.name}`, s.id, side);
+    const box = boxOf(p, s, see), m = see.matrix(s.id), name = nameOf(s);
+    if (!box || box.isEmpty() || !m) continue;
+    const n = on && V(...(s.kind === 'model' ? scale(basis(shines!).forward, -1) : on.normal)) /* a façade has reliefs that face sideways */.applyMatrix4(new Matrix4().extractRotation(m).invert()), side = !n ? 0 : Math.abs(n.x) > Math.abs(n.z) ? (n.x > 0 ? 1 : 3) : n.z < 0 ? 2 : 0;
+    add('width', `Width of ${name}`, s.id, s.id, side);
+    if (lies(box)) add('depth', `Depth of ${name}`, s.id); else add('height', `Height of ${name}`, s.id, s.id, side);
+    clear('clear', `Clearance of ${name}`, s.id, side);
   }
   for (const x of projectors) {
     const on = surfaceOf(p, hits.get(x.id)?.surfaceId ?? '');
-    if (on) add('throw', `${x.name} to ${on.name}`, x.id);
+    if (on) add('throw', `${x.name} to ${nameOf(on)}`, x.id);
   }
   projectors.forEach((x, i) => clear('lens', `Lens height of ${x.name}`, x.id, under(i)));
   for (const [x, y] of neighbours(projectors, (x) => place(p, hits.get(x.id)?.surfaceId))) add('gap', `${x.name} to ${y.name}`, x.id, y.id);

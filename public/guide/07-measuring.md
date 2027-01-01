@@ -74,6 +74,7 @@ The text and arrows stay the same size on screen at any zoom. **Text size** is i
 - All of them stand in the **Automatic dimension** group of the Scene list, each set in a folder of its own. **From origin** has a folder for each projector.
 - They follow the stage by themselves when you move, turn or resize something. Press the button only for what is new.
 - A colour, a text or a place you gave one of them stays when you press again.
+- An imported model is measured as a whole, also when it came in parts: its width, height and clearance, under the name of its group. A part you moved away is measured by itself.
 - A floor, a box, a column, a model or the wall of a room is measured only when a projector points at it.
 - One **Undo** takes the whole press back. **Dims** hides them like every dimension.
 
