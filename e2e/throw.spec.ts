@@ -30,8 +30,19 @@ test('dragging the projector changes its distance, and the bars stay on the scal
   const at = await page.locator('[data-help="throw.projector"]').boundingBox(), dist = () => page.locator('.throw-in').getByLabel('Distance').inputValue(), was = +await dist();
   await page.mouse.move(at!.x + 30, at!.y + at!.height / 2); await page.mouse.down(); await page.mouse.move(at!.x - 70, at!.y + at!.height / 2, { steps: 5 }); await page.mouse.up();
   await expect.poll(async () => +await dist()).toBeLessThan(was - 1);
-  const line = await page.locator('.throw-at').boundingBox(), lens = await page.locator('[data-help="throw.projector"] rect').nth(2).boundingBox(); expect(Math.abs(line!.x + line!.width / 2 - lens!.x)).toBeLessThan(2);
-  await expect(page.locator('.throw-warn')).toContainText('Too close for this lens'); await page.getByRole('button', { name: /^Use ET-/ }).click(); await expect(page.locator('.throw-warn')).toHaveCount(0);
+  const line = await page.locator('.throw-at').boundingBox(), lens = await page.locator('[data-help="throw.projector"] circle').boundingBox(); expect(Math.abs(line!.x + line!.width / 2 - lens!.x - lens!.width / 2)).toBeLessThan(2);
+  await type(page, 'Distance', '1'); await expect(page.locator('.throw-in').getByLabel('Distance')).toHaveValue(/^9\.0[23]/); await expect(page.locator('.throw-warn')).toHaveCount(0); // held by the chosen lens
+  const on = page.locator('.throw-row.on .lens-name'); await expect(on).toHaveText('ET-D3LEW10'); await page.locator('[data-help="throw.free"]').click();
+  await type(page, 'Distance', '20'); await expect(on).not.toHaveText('ET-D3LEW10'); await expect(page.locator('.throw-row.on')).toContainText('Fits'); expect(await dist()).toBe('20');
+  await type(page, 'Distance', '1'); await expect(page.locator('.throw-warn')).toContainText('No lens fits here'); await page.getByRole('button', { name: /^Put it where/ }).click(); await expect(page.locator('.throw-warn')).toHaveCount(0);
+});
+
+test('the lens shift stops the projector, in both drawings and when typed', async ({ page }) => {
+  await open(page); const field = (n: string) => page.locator('.throw-in').getByLabel(n), pull = async (help: string, dx: number, dy: number) => { const b = (await page.locator(`[data-help="${help}"]`).boundingBox())!, x = b.x + b.width / 2, y = b.y + b.height / 2; await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx, y + dy, { steps: 4 }); await page.mouse.up(); };
+  await pull('throw.projector', 0, -400); await expect(field('Lens height')).toHaveValue('5.55'); await expect(page.locator('.throw-facts')).toContainText('-66 % V');
+  await type(page, 'Lens height', '0'); await expect(field('Lens height')).toHaveValue('0.6');
+  await type(page, 'Lens height', '3.075'); await pull('throw.front', 300, 0); const right = +await field('Sideways').inputValue(); expect(right).toBeGreaterThan(0.5); expect(right).toBeLessThan(3);
+  await page.getByRole('radio', { name: /^ET-D75LE95,/ }).click(); await expect(page.locator('.throw-facts')).toContainText('71 % V'); await page.getByRole('radio', { name: 'Ceiling' }).click(); await expect(page.locator('.throw-row.on')).toContainText('Fits');
 });
 
 test('any projector: every brand, fewer with more light, and one press opens it', async ({ page }) => {
@@ -53,7 +64,7 @@ test('the Dashboard window of the desktop app: no project there, the figures sti
     w.__TAURI_INTERNALS__ = { metadata: { currentWindow: { label: 'home' }, currentWebview: { label: 'home', windowLabel: 'home' } }, transformCallback: () => ++id, unregisterCallback() {}, invoke: async (cmd: string, args: unknown) => { w.sent.push([cmd, args]); return null; } }; });
   await page.goto('/#home'); await page.getByRole('button', { name: 'Throw calculator' }).click(); await expect(page.locator('.throw-row.on')).toContainText('Fits');
   await type(page, 'Width', '3'); await expect(page.locator('.throw-facts')).toContainText('139"');
-  await page.locator('.throw-in').getByLabel('Distance').focus(); await page.keyboard.press('ArrowUp'); await expect(page.locator('.throw-in').getByLabel('Distance')).toHaveValue('12');
+  await page.locator('.throw-in').getByLabel('Distance').focus(); await page.keyboard.press('ArrowUp'); await expect(page.locator('.throw-in').getByLabel('Distance')).toHaveValue('6.12');
   await page.getByRole('button', { name: 'Open in 3D' }).click();
   await expect.poll(() => page.evaluate(() => JSON.stringify((window as any).sent))).toContain('"kind":"throw"');
 });

@@ -1178,6 +1178,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] On the Dashboard, **Throw calculator** opens; drag the projector, the screen and the round handle: the figures and the lens bars follow.
 - [ ] Pick PT-RQ35K2 with ET-D3LEU100 and a 15.8 m wide image: it warns that the image is too big (600" at most) and one press puts it right.
+- [ ] PT-RZ14K with ET-D3LEW10: drag the projector far up. It stops at 5550 mm, -66 %; in the front view it also stops left and right.
+- [ ] With a lens chosen the projector stays inside its throw distance. Press **Free** and drag: the lens changes by itself, and a line says when none fits.
+- [ ] Choose ET-D75LE95: the body stands between the lens and the screen. **Ceiling** hangs it upside down, and **Open in 3D** shows the same. Also with ELPLX02 on an Epson.
 - [ ] **Any projector** lists every projector that can do the job; press one and it opens in the drawing.
 - [ ] **Open in 3D** makes a project with the same distance, lens and image.
 - [ ] Compare a few of your usual set-ups with Panasonic's own calculator.
