@@ -119,7 +119,7 @@ The web version on a computer is always Classic and does not have this setting. 
 
 **What it is for:** seeing dark projectors and models better, or a view as dark as the venue.
 
-**How to use it:** open **Look › Scene background** and drag from **Dark** to **Bright**. The floor grid follows. **Use default** goes back to 10 %. Pictures in reports and share previews have the same background. It adds no light: lux and nits stay the same.
+**How to use it:** open **Look › Scene background** and drag from **Dark** to **Bright**. The floor grid follows, and stays visible on black and on white. **Use default** goes back to 10 %. Pictures in reports and share previews have the same background. It adds no light: lux and nits stay the same.
 
 ## Floor grid
 
