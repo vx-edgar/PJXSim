@@ -71,7 +71,7 @@ test.describe('on an iPad', () => {
   test.skip(({ browserName }) => browserName !== 'chromium', 'real touches need Chromium');
   for (const style of ['modern', 'classic']) test(`angle with two strokes, then the number pad (${style})`, async ({ page }) => {
     await page.addInitScript((s) => localStorage.setItem('pjx:defaults', JSON.stringify({ padStyle: s, units: 'mm', unitsRev: 1 })), style);
-    await stage(page); await tool(page, 'Angle').tap(); await page.waitForTimeout(500);
+    await stage(page); await tool(page, 'Measure').tap(); await tool(page, 'Angle').tap(); await page.waitForTimeout(500);
     const cdp = await page.context().newCDPSession(page), touch = (type: string, ...p: XY[]) => cdp.send('Input.dispatchTouchEvent', { type: `touch${type}` as any, touchPoints: p.map(([x, y], id) => ({ x, y, id })) });
     const stroke = async (a: XY, b: XY, held?: () => Promise<void>) => { await touch('Start', a); for (let i = 1; i <= 6; i++) await touch('Move', [a[0] + (b[0] - a[0]) * i / 6, a[1] + (b[1] - a[1]) * i / 6]); await held?.(); await touch('End'); await page.waitForTimeout(200); };
     await stroke(await at(page, C), await at(page, [-3, 0, 0])); expect(await all(page)).toHaveLength(0);

@@ -230,7 +230,7 @@ export function ToolBar() {
   return (
     <div class={`toolbar${short ? ' short' : ''}`} ref={useRows()}>
       <div class="seg" role="radiogroup" aria-label="Tool">
-        {TOOLS.filter(([k]) => !short || ['select', 'measure', 'tape', 'angle', 'arc'].includes(k)).map(([k, n, Icon]) => <button key={k} role="radio" aria-label={n} data-help={k === 'angle' ? 'tool.angle' : undefined} aria-checked={tool.value === k} class={tool.value === k ? 'on' : ''} title={n}
+        {TOOLS.filter(([k]) => short ? ['select', 'measure', 'tape', 'angle', 'arc'].includes(k) : measuring() || !tablet() || (k !== 'angle' && k !== 'arc')) /* a tablet's full bar has no room for these two: they come with Measure */.map(([k, n, Icon]) => <button key={k} role="radio" aria-label={n} data-help={k === 'angle' ? 'tool.angle' : undefined} aria-checked={tool.value === k} class={tool.value === k ? 'on' : ''} title={n}
           onClick={() => pick(k)}><Icon size={14} />{short && k !== 'select' && <span>{k === 'tape' ? 'Guide' : n}</span>}</button>)}
       </div>
       {!short && !looking.value && <div class="seg quiet auto-dim" role="group" aria-label="Dimensions of the scene">

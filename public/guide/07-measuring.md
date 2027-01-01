@@ -105,7 +105,7 @@ The degrees stay on the stage, with an endless dotted **guide** along the second
 - Move the angle with its handles and its arc slides nearer or further, always between its two sides. The angle and its guide stay linked: move or open one and the other follows.
 - It follows the objects you clicked, like every dimension.
 
-**On an iPad:** press on the corner, slide along the first side and lift. Then press on the second side and lift. Three taps work too. The number pad sets the exact degrees.
+**On an iPad:** press **Measure**, then **Angle**. Press on the corner, slide along the first side and lift. Then press on the second side and lift. Three taps work too. The number pad sets the exact degrees.
 
 ## Arc length
 
@@ -124,7 +124,7 @@ The degrees stay on the stage, with an endless dotted **guide** along the second
 
 Angles are amber and arc lengths are light blue, also those of [Automatic dimension](#automatic-dimension). Change both under **Settings › Look › Dimensions**.
 
-**On an iPad:** press on one end, slide to the other and lift. Then press on the curve and lift.
+**On an iPad:** press **Measure**, then **Arc length**. Press on one end, slide to the other and lift. Then press on the curve and lift.
 
 ## Tape and guides
 
