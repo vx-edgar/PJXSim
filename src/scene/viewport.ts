@@ -77,8 +77,9 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   scene.add(grid);
   effect(() => {
     const l = Math.round(255 * backdrop.value / 100), grey = (v: number) => new THREE.Color(`rgb(${v}, ${v}, ${v})`), way = l < 128 ? 1 : -1, g = floorGrid(gridCell.value, gridSize.value); // lines lighter than a dark background, darker than a light one
+    const from = Math.min(229, Math.max(26, l)); // near black (under 10 %) and near white (over 90 %) the lines stay as they are there, or they would sink into the background
     background.copy(grey(l));
-    grid.geometry.dispose(); grid.geometry = new THREE.GridHelper(g.size, g.squares, grey(l + way * 34), grey(l + way * 13)).geometry;
+    grid.geometry.dispose(); grid.geometry = new THREE.GridHelper(g.size, g.squares, grey(from + way * 34), grey(from + way * 13)).geometry;
   });
 
   // A glide to another view: the view itself is there at once (bars, orbit, what gets saved), only the camera drawn is still on its way.

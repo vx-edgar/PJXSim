@@ -96,7 +96,7 @@ A 3D, lens or seat view turns to **ISO** when you switch the ruler on, because I
 
 **What it is for:** seeing where every projector throws, and what stands in the way.
 
-**How to use it:** press **Beams** (B). With it off, only the selected projector shows its beam.
+**How to use it:** press **Beams** (B). With it off, only the selected projector shows its beam. Each line is light with a dark edge, so it shows over any background and any colour of the maps.
 
 ![All beams on](img/04-beams.jpg)
 

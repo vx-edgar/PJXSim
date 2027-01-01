@@ -100,6 +100,16 @@ test('Scene background: the slider makes the view darker or brighter, the pictur
   expect(Math.abs(await corner() - 26)).toBeLessThan(3);
 });
 
+test('the grid keeps in sight on a black and on a white background', async ({ page }) => {
+  await freshPreset(page); await openSettings(page, 'Scene background');
+  const slider = page.getByRole('slider', { name: 'Scene background' });
+  const line = () => page.evaluate(() => { let c: any; (window as any).__pjx.app.vp.scene.traverse((o: any) => { if (o.type === 'GridHelper') c = o.geometry.attributes.color; }); return Math.round(255 * (1.055 * c.getX(0) ** (1 / 2.4) - 0.055)); }); // the first line, as grey on screen
+  expect(await line()).toBe(39);
+  await slider.fill('0'); expect(await line()).toBe(39);
+  await slider.fill('50'); expect(await line()).toBe(115);
+  await slider.fill('100'); expect(await line()).toBe(216);
+});
+
 test('Floor grid: the squares and the whole grid take the size typed, in the chosen unit, and stay', async ({ page }) => {
   await freshPreset(page);
   const grid = () => page.evaluate(() => { const g = (window as any).__pjx.app.vp.scene.children.find((o: any) => o.type === 'GridHelper').geometry; g.computeBoundingBox(); return [g.boundingBox.max.x - g.boundingBox.min.x, g.attributes.position.count / 4 - 1]; });
@@ -111,4 +121,26 @@ test('Floor grid: the squares and the whole grid take the size typed, in the cho
   expect(await grid()).toEqual([20, 40]); await expect(page.getByText('40 × 40 squares')).toBeVisible();
   await cell.fill('0'); await cell.press('Enter'); await expect(cell).toHaveValue('0.5'); expect(await grid()).toEqual([20, 40]);
   expect(await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('pjx:defaults')!); return [d.gridCell, d.gridSize]; })).toEqual([0.5, 20]);
+});
+
+test('beams are seen over a dark, a grey and a light background, and over the coverage colours', async ({ page }) => {
+  const seen = async (clip: { x: number; y: number; width: number; height: number }) => { // how many points clearly change when Beams goes on
+    const shot = async (on: boolean) => { await page.evaluate((on) => { const { app, RUN } = (window as any).__pjx; if (JSON.parse(localStorage.getItem('pjx:defaults')!).beams !== on) RUN.beams(); app.vp.invalidate(); }, on); await page.waitForTimeout(1000); return (await page.screenshot({ clip, scale: 'css' })).toString('base64'); };
+    return page.evaluate(async (pngs) => {
+      const [a, b] = await Promise.all(pngs.map(async (s) => { const i = new Image(); i.src = `data:image/png;base64,${s}`; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d')!; g.drawImage(i, 0, 0); return g.getImageData(0, 0, i.width, i.height).data; }));
+      let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.max(...[0, 1, 2].map((k) => Math.abs(a[i + k] - b[i + k]))) > 50) n++; return n;
+    }, [await shot(false), await shot(true)]);
+  };
+  await freshPreset(page);
+  for (const backdrop of [10, 54, 90]) {
+    await page.evaluate((backdrop) => localStorage.setItem('pjx:defaults', JSON.stringify({ ...JSON.parse(localStorage.getItem('pjx:defaults')!), backdrop, beams: false })), backdrop); await freshPreset(page);
+    const [air, wall] = await page.evaluate(() => {
+      const { app, THREE } = (window as any).__pjx, { vp } = app; app.actions.select([]);
+      vp.orbit.object.position.set(9, 7, 17); vp.orbit.target.set(0, 1.5, 3); vp.orbit.update(); vp.camera.updateMatrixWorld(); vp.invalidate();
+      const r = document.querySelector('.viewport canvas')!.getBoundingClientRect(), s = app.store.project.value.surfaces[0].position, p = app.store.project.value.projectors[1].position;
+      const box = (v: number[], size: number) => { const q = new THREE.Vector3(...v).project(vp.camera); return { x: Math.round(r.x + (q.x + 1) / 2 * r.width - size / 2), y: Math.round(r.y + (1 - q.y) / 2 * r.height - size / 2), width: size, height: size }; };
+      return [box(p.map((x: number, k: number) => x + (s[k] - x) * 0.25), 120), box([s[0] + 1.5, s[1], s[2]], 120)];
+    });
+    expect(await seen(air), `background ${backdrop} %`).toBeGreaterThan(60); expect(await seen(wall), `coverage, background ${backdrop} %`).toBeGreaterThan(60);
+  }
 });
