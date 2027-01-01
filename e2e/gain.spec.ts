@@ -117,6 +117,19 @@ for (const renderer of ['webgl', 'webgpu']) test(`glass sets gain and transparen
   expect(solid[0]).toBeLessThan(film[0] - 40); expect(film[0]).toBeLessThan(clear[0] - 20); expect(clear[0]).toBeLessThan(clear[1]);
   expect(filmLux.back.min / clearLux.back.min).toBeCloseTo(0.44 / 0.87, 1); // what is behind it gets that share
   expect(filmLux.back.max / clearLux.back.max).toBeCloseTo(1, 1); expect(filmLux.pane.avg / clearLux.pane.avg).toBeCloseTo(1, 2);
+  // the sticker itself: a white film from the projector's side, lit or not, and black from behind; the clear pane nearly nothing. Nothing stands behind it here.
+  const look = async (glass: string, z: number, lit = true) => {
+    await box.getByRole('radio', { name: glass }).click();
+    await page.evaluate((lit) => (window as any).__pjx.app.store.commit('lamp', (d: any) => { d.surfaces[0].visible = false; d.projectors[0].visible = lit; d.settings.ambient = 100; }), lit); await page.waitForTimeout(300);
+    return page.evaluate(async (z) => {
+      const { app } = (window as any).__pjx, img = new Image();
+      img.src = app.vp.snapshot({ kind: 'persp', name: 'x', position: [-1.5, 1.5, z], target: [-1.5, 1.5, 2], up: [0, 1, 0], zoom: 1, mode: 'coverage' }, 100, 100); await img.decode();
+      const c = document.createElement('canvas'); c.width = c.height = 100; const g = c.getContext('2d')!; g.drawImage(img, 0, 0); return g.getImageData(50, 30, 1, 1).data[1];
+    }, z);
+  };
+  const ghost = await look('Clear glass', 5), bare = await look('Clear glass', 5, false), image = await look('Perforated sticker', 5), white = await look('Perforated sticker', 5, false), black = await look('Perforated sticker', -1);
+  expect(image).toBeGreaterThan(ghost + 60); expect(white).toBeGreaterThan(bare + 60); expect(image).toBeGreaterThan(black + 60);
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('lamp', (d: any) => { d.surfaces[0].visible = true; d.projectors[0].visible = true; }));
   // frosted: faint in front, bright from behind
   await box.getByRole('radio', { name: 'Frosted glass' }).click(); expect((await pane()).gain).toBe(0.08);
   await box.getByRole('radio', { name: 'Rear' }).click(); expect((await pane()).gain).toBe(0.75);
