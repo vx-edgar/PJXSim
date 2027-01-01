@@ -6,10 +6,13 @@ import { newId } from '../core/ids';
 import { driveNote } from '../drive/config';
 import type { Project } from '../model/types';
 import { addSnapshotOption } from '../model/snapshot-option';
+import { IconTrash } from './icons';
 import { addSnapshot, listSnapshots, nameOf, when, type Snapshot } from '../store/snapshots';
 
+const focus = (e: HTMLElement | null) => e?.focus(); // one function, so it runs once
+
 export function SnapshotList({ shared }: { shared: boolean }) {
-  const { store } = app, [found, setFound] = useState<{ list: Snapshot[]; trouble: string } | null>(null), [name, setName] = useState(''), [busy, setBusy] = useState(false);
+  const { store } = app, [found, setFound] = useState<{ list: Snapshot[]; trouble: string } | null>(null), [name, setName] = useState(''), [busy, setBusy] = useState(false), [asking, setAsking] = useState(''); // asking: the one about to be deleted
   const look = () => listSnapshots(store.project.value).then(setFound, (e) => setFound({ list: [], trouble: (e as Error).message }));
   useEffect(() => { void look(); }, []);
   const run = async (doing: string, not: string, work: (step: (at: number) => void) => Promise<void>) => {
@@ -34,6 +37,10 @@ export function SnapshotList({ shared }: { shared: boolean }) {
     overlay.value = null;
     toast(`Added as option “${nameOf(s)}”`, 4000);
   }); };
+  const drop = (s: Snapshot) => run('Deleting the snapshot…', 'delete', async () => {
+    await s.remove!();
+    setAsking(''); toast(`Snapshot “${nameOf(s)}” is deleted`, 3000); await look();
+  });
   return <section class="snapshots">
     <h3>Snapshots</h3>
     <p class="muted">Kept until you need them{shared ? ', in the shared folder' : ', in this browser'}. A share link can show any of them.</p>
@@ -41,7 +48,10 @@ export function SnapshotList({ shared }: { shared: boolean }) {
       <button class="btn primary" data-help="snapshot.add" disabled={busy}>Add snapshot</button></form>
     {!found ? <p class="muted">Loading…</p> : <>{found.trouble && <p class="muted">Could not get those in the shared folder: {found.trouble}</p>}
       {found.list.length > 0 && <ul class="versions">{found.list.map((s) => <li key={s.id}><span>{s.name ? <b>{s.name}</b> : 'Kept at release'}</span><span class="muted">{when(s.at)}{s.by && ` · ${s.by}`}</span>
-        <span class="snap-do"><button class="btn" data-help="snapshot.option" disabled={busy || driveNote.value?.tone === 'look'} onClick={() => void add(s)}>Add as option</button>
-          <button class="btn" data-help="snapshot.open" disabled={busy} onClick={() => void open(s)}>Open</button></span></li>)}</ul>}</>}
+        {asking === s.id ? <span key="ask" class="snap-do" role="group" aria-label={`Delete ${nameOf(s)}?`}><span class="small">Delete for good?</span>
+          <button class="btn" data-help="snapshot.keep" disabled={busy} ref={focus} onClick={() => setAsking('')}>Cancel</button><button class="btn danger" data-help="snapshot.delete" disabled={busy} onClick={() => void drop(s)}>Delete</button></span>
+        : <span key="acts" class="snap-do"><button class="btn" data-help="snapshot.option" disabled={busy || driveNote.value?.tone === 'look'} onClick={() => void add(s)}>Add as option</button>
+          <button class="btn" data-help="snapshot.open" disabled={busy} onClick={() => void open(s)}>Open</button>
+          <button class="btn icon ghost" data-help="snapshot.delete" aria-label={`Delete ${nameOf(s)}`} disabled={busy || !s.remove} onClick={() => setAsking(s.id)}><IconTrash size={16} /></button></span>}</li>)}</ul>}</>}
   </section>;
 }

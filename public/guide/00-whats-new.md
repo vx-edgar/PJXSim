@@ -1,5 +1,9 @@
 # What's new
 
+## 1 January 2027
+
+- **Delete a snapshot:** every snapshot under **File › Versions** has a bin. It asks first, then the snapshot is gone for good. See [Snapshots](03-home-and-projects.md#snapshots).
+
 ## 31 December 2026
 
 - **A new Home in Modern:** the picture of your latest project fills the top of the window, with your other projects below it, on the Mac, on Windows and on the iPad. **…** on a project renames, duplicates or removes it. See [Home in the Modern look](03-home-and-projects.md#home-in-the-modern-look).

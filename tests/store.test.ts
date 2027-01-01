@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { test, expect } from 'vitest';
 import { createStore } from '../src/store/store';
-import { startAutosave, listRecent, openRecent, listHistory, restore, duplicateRecent, renameRecent, loadHistory, forgetRecent } from '../src/store/autosave';
+import { startAutosave, listRecent, openRecent, listHistory, restore, duplicateRecent, renameRecent, loadHistory, forgetRecent, forgetSnapshot, keepAssets, snapKey, snapsKey, textOf } from '../src/store/autosave';
 import { emptyProject } from '../src/model/project';
 
 const rename = (s: ReturnType<typeof createStore>, name: string, merge?: string) => s.commit('Rename', (d) => { d.name = name; }, merge ? { merge } : undefined);
@@ -135,6 +135,18 @@ test('deleting a project takes its model files along, but not one that another p
   // opened again from its file: the model is written again
   s.load(a); s.commit('Import', (d) => { d.assets.own = model('own'); }); await saver.flush();
   expect(await ((await openRecent(a.id)).assets.own.data as Blob).text()).toBe('own');
+  saver.stop();
+});
+
+test('deleting a snapshot takes along only the files nothing else has', async () => {
+  const { get, set } = await import('idb-keyval'), model = (n: string) => ({ format: 'glb', fileName: n, data: new Blob([n], { type: 'application/octet-stream' }) });
+  const p = emptyProject(), s = createStore(p), saver = startAutosave(s);
+  s.commit('Import', (d) => { d.assets.used = model('used'); }); await saver.flush();
+  const was = { ...s.project.value, assets: { used: model('used'), old: model('old'), two: model('two') } }, info = (id: string) => ({ id, name: id, at: 1 });
+  await keepAssets(was); await set(snapKey(p.id, 'a'), textOf(was)); await set(snapKey(p.id, 'b'), textOf({ ...was, assets: { two: was.assets.two } })); await set(snapsKey(p.id), [info('a'), info('b')]);
+  await forgetSnapshot(p.id, 'a');
+  expect(await get(snapsKey(p.id))).toEqual([info('b')]); expect(await get(snapKey(p.id, 'a'))).toBeUndefined(); expect(await get('asset:old')).toBeUndefined();
+  for (const k of ['asset:used', 'asset:two', snapKey(p.id, 'b')]) expect(await get(k)).toBeDefined();
   saver.stop();
 });
 

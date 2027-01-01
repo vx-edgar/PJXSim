@@ -21,5 +21,8 @@ export async function keepSnapshot(f: api.DriveFile) {
 export async function nameSnapshot(id: string, p: Project, name: string, seen: (at: number) => void) {
   await api.upload(undefined, { name: `${p.name}.pjx`, parents: [(await pictureFolder(true))!], properties: { pjxSnap: id, pjxName: name, ...byMe(), pjxAt: Date.now().toString(36) } }, projectBlob(p), seen);
 }
+export async function dropSnapshot(f: api.DriveFile) {
+  try { await api.remove(f.id); } catch (e) { if (!(e instanceof api.Gone)) throw e; } // gone already: deleted on another device
+}
 export { savedBy };
 export const readSnapshot = async (f: api.DriveFile, seen: (at: number) => void): Promise<Project> => readProject(await api.read(f, seen));

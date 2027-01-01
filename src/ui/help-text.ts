@@ -560,6 +560,8 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'snapshot.add': { name: 'Add snapshot', tip: 'Keep the project as it is now', desc: 'Keeps the whole project as it is at this moment, saved or not, under the name you type. Open it later, add it as an option, or let a share link show it.' },
   'snapshot.option': { name: 'Add as option', tip: 'Add this snapshot to the project as a design option', desc: 'Makes a new option with everything in this snapshot, with the name of the snapshot, and switches to it. Your other options stay as they are. Only the person who is editing can do this.' },
   'snapshot.open': { name: 'Open', tip: 'Open this snapshot', desc: 'Opens it as a project of its own, so the one you are in stays as it is.' },
+  'snapshot.delete': { name: 'Delete', tip: 'Delete this snapshot for good', desc: 'Asks first, and Undo can’t bring it back. The project, options made from the snapshot and share links that show it stay as they are. In the shared folder you can delete only the snapshots you made.' },
+  'snapshot.keep': { name: 'Cancel', tip: 'Keep the snapshot', desc: 'Nothing is deleted.' },
   'versions.restore': { name: 'Restore', tip: 'Go back to this version', desc: 'The current state is kept as a version first, so you can return to it.' },
   Close: { tip: 'Close' }, Cancel: { tip: 'Close without changes' }, Back: { tip: 'Back' },
   'symmetry.axis': { name: 'Mirror plane', tip: 'Mirror across this plane' },
