@@ -37,6 +37,31 @@ With [Window style](28-settings.md#window-style) on **Modern**, which is how the
 
 The big picture is taken the next time you change a project; until then the Dashboard shows the small one.
 
+## Throw calculator
+
+**What it is for:** finding out where a projector has to stand, which lens it needs and how bright the image is, without making a project first. It works for every projector and lens in the library, and for your own.
+
+**How to use it**
+
+1. On the Dashboard, press **Throw calculator**, under **Tools**.
+2. Search a projector (1) by model, brand or lens.
+3. Type the image and the place (2), or drag in the drawing: the projector (4) for its distance and lens height, the round handle on top of the screen for the size, the screen itself up or down. Everything follows at once.
+4. Read the result at the top (3): distance, throw ratio, lens shift, brightness and pixel size, each with what the lens can do below it. Brightness is an estimate from the rated lumens.
+5. Pick a lens (5). Every lens of the projector is there, on the scale of the drawing: its bar is where the projector can stand for this image. White fits, grey is too near or too far, striped means the image is too big or too small for that lens.
+6. **Open in 3D** (6) makes a new project with this screen and projector in place. **Copy result** copies the figures as text.
+
+![The throw calculator with one projector](img/03-throw.jpg)
+
+**Warnings:** each lens has a smallest and a largest image it is made for. Past them, or past its zoom range or its lens shift, an amber line says what is wrong, and its button puts it right. If another lens of the same projector fits as it is, a second button changes to it.
+
+![An image too big for the lens](img/03-throw-warning.jpg)
+
+**Any projector** turns it around: set the image, the place and the least light you need, and it lists every projector with a lens that fits, the dimmest first. Press one to see it in the drawing.
+
+![Every projector that can do the job](img/03-throw-any.jpg)
+
+Choose **Ceiling** for a projector that hangs upside down: its lens shift then counts the other way round. The distance is measured from the front of the lens to the screen. Where a maker gives no image sizes for a lens, mostly Barco, Digital Projection and Christie, the list says **not given** and there is no size warning. Check the maker's own sheet before you order.
+
 ## Start from a preset
 
 **What it is for:** a finished first layout in seconds, with projectors placed and blended for you.

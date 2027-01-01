@@ -8,6 +8,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 |---|---|
 | [Dashboard](03-home-and-projects.md#dashboard) | Picking up a project, starting a new one, or opening Settings first |
 | [Dashboard in the Modern look](03-home-and-projects.md#dashboard-in-the-modern-look) | Your latest project large at the top, the others below it |
+| [Throw calculator](03-home-and-projects.md#throw-calculator) | Distance, lens, image size and brightness for any projector, without making a project |
 | [Start from a preset](03-home-and-projects.md#start-from-a-preset) | A finished first layout in seconds, with projectors placed and blended for you |
 | [Save and open](03-home-and-projects.md#save-and-open) | Keeping a copy, or moving a project to another computer |
 | [Three ways to save](03-home-and-projects.md#three-ways-to-save) | Choosing whether you go on in the same file, move to a new one, or only put a copy aside |

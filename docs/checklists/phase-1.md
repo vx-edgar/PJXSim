@@ -1168,3 +1168,12 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Home is called **Dashboard** everywhere: the button, the File menu, Settings › Shortcuts and the guide.
 - [ ] On the iPad, the Mac, the Windows PC and the web: scroll down the projects. The big picture fades away and the projects fill the height; the **Search** row stays. Back at the top the picture is there again.
+
+## Throw calculator (1 January)
+
+- [ ] On the Dashboard, **Throw calculator** opens; drag the projector, the screen and the round handle: the figures and the lens bars follow.
+- [ ] Pick PT-RQ35K2 with ET-D3LEU100 and a 15.8 m wide image: it warns that the image is too big (600" at most) and one press puts it right.
+- [ ] **Any projector** lists every projector that can do the job; press one and it opens in the drawing.
+- [ ] **Open in 3D** makes a project with the same distance, lens and image.
+- [ ] Compare a few of your usual set-ups with Panasonic's own calculator.
+- [ ] The same on the iPad, lying and upright, and in the desktop app.
