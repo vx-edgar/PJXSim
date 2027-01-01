@@ -14,7 +14,7 @@ import { openSpread } from './SpreadPicker';
 import { Num, Slider, Group, Sub, SectionKind } from './fields';
 import { LensSelect } from './LensSelect';
 import { SECTIONS, isOpen, kindOf, setAllOpen, type Kind } from './sections';
-import { IconTrash, IconFrame, IconCollapseAll, IconExpandAll } from './icons';
+import { IconLock, IconTrash, IconFrame, IconCollapseAll, IconExpandAll } from './icons';
 import { BoxNote, BrandLine, missingBrands } from './Brands';
 import { missingFor } from '../library/brands';
 import { allModels, findModel, suggestLenses, imageLimits } from '../library/library';
@@ -33,7 +33,7 @@ import { pickVideo, videoMissing } from '../core/video';
 import { ndiNote } from '../core/ndi';
 import { isDesktop } from '../core/platform';
 import type { VideoRef, PatternOptions, Project, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, Instance, FoldMirror, ProjectorStack } from '../model/types';
-import { resolveScene } from '../model/scene';
+import { isLocked, resolveScene } from '../model/scene';
 import { DEFAULT_STACK, STACK_SIDES, minGap, stackGap, totalLumens, unitShifts } from '../model/stack';
 import { DEFAULT_PARAMS, EFFECT_START } from '../model/project';
 import { PRESET_DIMS } from '../presets/presets';
@@ -187,7 +187,7 @@ const ProjectionSide = ({ s }: { s: Surface }) => <div class="f"><span>Projectio
 
 // How much light a surface sends back towards the viewers; one or several surfaces. A motorized screen offers its maker's fabrics.
 function GainFields({ ss }: { ss: Surface[] }) {
-  const s = ss[0], ids = new Set(ss.map((x) => x.id)), fabrics = ss.length === 1 ? screenById(s.screen)?.fabrics : undefined, f = fabrics && fabricOf(s);
+  const s = ss[0], ids = new Set(ss.filter((x) => !isLocked(app.store.project.value, x.id)).map((x) => x.id)), fabrics = ss.length === 1 ? screenById(s.screen)?.fabrics : undefined, f = fabrics && fabricOf(s);
   const m = !fabrics && ss.every((x) => x.fabric === s.fabric) ? materialOf(s.fabric) : undefined; // a screen from the catalogue has its maker's fabrics instead
   const each = (label: string, fn: (x: Surface) => void, merge?: string) => app.store.commit(label, (d) => { for (const x of d.surfaces) if (ids.has(x.id)) fn(x); }, { merge });
   const set = (gain: number, fabric?: string, merge?: string) => each('Gain', (x) => {
@@ -425,6 +425,7 @@ function LensSuggestions({ p }: { p: Projector }) {
 export const CLAMP_TEXT = { throw: 'zoom', shiftH: 'horizontal shift', shiftV: 'vertical shift' };
 
 export function edit<T extends { id: string }>(id: string, label: string, fn: (x: T, d: Project) => void, merge?: string) {
+  if (isLocked(app.store.project.value, id)) return;
   app.store.commit(label, (d) => {
     const x = [...d.surfaces, ...d.projectors, ...d.seats, ...d.cameras, ...d.measurements, ...d.nodes, ...d.effectors, ...d.instances].find((y) => y.id === id) as unknown as T | undefined;
     if (x) fn(x, d);
@@ -1091,10 +1092,13 @@ export function Inspector() {
   const ids = store.selection.value;
   const all = actions.allItems();
   const item = ids.length === 1 ? all.find((x) => x.id === ids[0]) : null, kind = ids.length > 1 ? 'multi' : item ? kindOf(item) : null;
+  const locked = ids.filter((id) => isLocked(store.project.value, id)); // locked: nothing changes it but Unlock (Edgar)
   return (
     <section class="panel inspector" aria-label="Inspector">
       <h3>{ids.length > 1 ? `${ids.length} selected` : item ? ('name' in item ? item.name : 'guide' in item && item.guide ? 'Guide' : 'Measurement') : store.project.value.name}{kind && <FoldAll kind={kind} />}</h3>
-      <SectionKind.Provider value={kind}><div class="scroll"><fieldset class="only" disabled={looking.value}>
+      {locked.length > 0 && !looking.value && <div class="locked-bar"><IconLock size={14} /><span>{ids.length > 1 ? `${locked.length} locked` : 'Locked'}</span>
+        <button class="btn small" data-help="inspector.unlock" onClick={() => { actions.unlock(locked); app.refreshHandles(); }}>Unlock</button></div>}
+      <SectionKind.Provider value={kind}><div class="scroll"><fieldset class="only" disabled={looking.value || locked.length > 0}>
         {!ids.length && <ProjectSettings />}
         {item && 'pan' in item && <ProjectorFields key={item.id} p={item as Projector} />}
         {item && 'params' in item && <SurfaceFields key={item.id} s={item as Surface} />}

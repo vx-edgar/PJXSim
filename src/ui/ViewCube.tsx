@@ -58,25 +58,29 @@ export function ViewCube({ tablet }: { tablet?: ComponentChild }) { // tablet: w
   const drag = (e: PointerEvent) => {
     if (e.button !== 0) return;
     const el = e.currentTarget as HTMLElement;
-    let lx = e.clientX, ly = e.clientY, moved = 0;
+    let lx = e.clientX, ly = e.clientY, turning = false;
+    const slop = e.pointerType === 'mouse' ? 4 : 10; // the tip of a Pencil never stands still, so a tap is how far it got, not the way it made
     el.setPointerCapture(e.pointerId);
     const move = (m: PointerEvent) => {
+      if (m.pointerId !== e.pointerId) return; // the hand that rests on the glass
+      if (!turning && Math.hypot(m.clientX - e.clientX, m.clientY - e.clientY) < slop) return;
+      turning = true;
       const dx = m.clientX - lx, dy = m.clientY - ly;
-      lx = m.clientX; ly = m.clientY; moved += Math.abs(dx) + Math.abs(dy);
-      if (moved < 4) return;
+      lx = m.clientX; ly = m.clientY;
       const cur = vp.view.value;
       if (cur !== 'persp' && cur !== 'iso') vp.setView('persp');
       const o = vp.orbit as any;
       const k = 0.012 * defaults.value.moveSpeed; o._rotateLeft(dx * k); o._rotateUp(dy * k); vp.orbit.update(); vp.invalidate();
     };
     const up = (u: PointerEvent) => {
-      el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up);
-      if (moved < 4) {
+      if (u.pointerId !== e.pointerId) return;
+      el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+      if (!turning && u.type === 'pointerup') {
         const face = (document.elementFromPoint(u.clientX, u.clientY) as HTMLElement | null)?.closest<HTMLElement>('[data-face]')?.dataset.face as FlatView | undefined;
         if (face) vp.setView(face);
       }
     };
-    el.addEventListener('pointermove', move); el.addEventListener('pointerup', up);
+    el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   };
 
   return (

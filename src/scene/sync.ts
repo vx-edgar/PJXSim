@@ -14,7 +14,7 @@ import type { Store } from '../store/store';
 import { activeProjectors, litProjectors, soloed } from '../model/project';
 import { focused } from '../model/focus';
 import { stackOffsets } from '../model/stack';
-import { resolveScene, measureOffset, matrixOf, effectorOfCopy, descendants, withContents, ancestors, viewLayerOn } from '../model/scene';
+import { resolveScene, measureOffset, matrixOf, effectorOfCopy, descendants, withContents, ancestors, isLocked, viewLayerOn } from '../model/scene';
 import { buildSurfaceGeometry, screenFrame, doorFrame } from './primitives';
 import { parseEmbedded } from '../importers/load';
 import { unitScale, upAxisRotation } from '../importers/helper';
@@ -738,6 +738,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     return lensFrustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(lensCam.projectionMatrix, lensCam.matrixWorldInverse)).intersectsBox(box);
   }
 
+  const itemOf = (o: THREE.Object3D | null): string | undefined => { while (o && !o.userData.pickId) o = o.parent; return o?.userData.itemId ?? o?.userData.pickId; }; // the very item, a single copy too
   // An item and all it holds, live copies too: their ids and what stands for them in the scene.
   function holds(id: string) {
     const own = [id, ...descendants(store.project.value, id).map((d) => d.id)];
@@ -772,7 +773,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     hovering = h;
     const objs = h ? holds(h.id).objs.filter((o) => o.visible) : [];
     if (hoverLine) {
-      const fill = !!h?.inside && store.project.value.settings.mode === 'coverage'; // no fill over the colours of a map
+      const fill = !!h?.inside && !h.locked && store.project.value.settings.mode === 'coverage'; // no fill over the colours of a map
       hoverLine.show(shapesOf(objs, () => fill, h?.part), !!h?.locked);
     } else {
       const box = new THREE.Box3(); objs.forEach((o) => box.expandByObject(o)); hoverBox.visible = !box.isEmpty();
@@ -801,7 +802,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       roots.forEach((o) => box.expandByObject(o));
       if (!box.isEmpty()) { const h = new THREE.Box3Helper(box.expandByScalar(0.08), 0x3fb7ff); h.layers.set(HELPER_LAYER); selectionBoxes.add(h); }
     }
-    const lit: THREE.Object3D[] = [];
+    const lit: THREE.Object3D[] = [], locked = (k: string) => isLocked(p, k.split('~')[0]); // what is locked gets its border only, no colour over it (Edgar)
     for (const id of store.selection.value) {
       if (measures.has(id)) { lit.push(measures.get(id)!.g); continue; } // a selected dimension draws thicker instead of boxed
       // a group, anchor, effector or instance shows one box round everything it holds (its live copies too)
@@ -816,10 +817,10 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
         selectionBoxes.add(h);
       }
       // a selected surface or model part is also tinted (not in a map), so one part of a big model stands out (shares its geometry, no copy)
-      if (!map) for (const [k, e] of surfaces) if (own.some((o) => k === o || k.startsWith(`${o}~`))) for (const t of tintsOf(e.root)) { t.matrix.copy(e.root.matrixWorld); selectionBoxes.add(t); }
+      if (!map) for (const [k, e] of surfaces) if (own.some((o) => k === o || k.startsWith(`${o}~`)) && !locked(k)) for (const t of tintsOf(e.root)) { t.matrix.copy(e.root.matrixWorld); selectionBoxes.add(t); }
     }
     const tinted = new Set<THREE.Object3D>([...surfaces.values()].filter((e) => !e.root.userData.person).map((e) => e.root)), thin = new Set<THREE.Object3D>([...measures.values()].map((e) => e.g));
-    pickedLine?.show(shapesOf(lit, (o) => !tinted.has(o) && !thin.has(o))); // projectors, people, seats and cameras get their tint here
+    pickedLine?.show(shapesOf(lit, (o) => !tinted.has(o) && !thin.has(o) && !locked(itemOf(o) ?? ''))); // projectors, people, seats and cameras get their tint here
   }
   // Kept from edit to edit: a model of many parts has as many of them.
   const tints = new WeakMap<THREE.Object3D, THREE.Object3D[]>();
@@ -964,10 +965,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       while (o && !o.userData.pickId) o = o.parent;
       return o?.userData.pickId;
     },
-    itemFor(o: THREE.Object3D | null): string | undefined { // the very item, a single copy too
-      while (o && !o.userData.pickId) o = o.parent;
-      return o?.userData.itemId ?? o?.userData.pickId;
-    },
+    itemFor: itemOf,
     onRedraw: (fn: () => void) => { onRedraw = fn; }, // something changed outside a commit (an image loaded): draw again
     setModeOverride: (m: Project['settings']['mode'] | null, unit?: ShotUnit, stripes = true) => {
       const now = store.project.value.settings.mode;

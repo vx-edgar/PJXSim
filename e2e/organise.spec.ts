@@ -685,7 +685,11 @@ test('a dimension has its own colour, a default in Settings, and shows selection
   await page.getByLabel('Default dimension colour').evaluate((el: HTMLInputElement) => { el.value = '#ff00ff'; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); });
   await expect.poll(async () => (await state()).colour).toBe('#ff00ff');
   // so does the text size, until the dimension has its own
-  const tall = () => page.evaluate(() => (window as any).__pjx.app.vp.sync.objectFor('m1').children.find((o: any) => o.isSprite).scale.y as number), was = await tall();
+  const tall = () => page.evaluate(() => (window as any).__pjx.app.vp.sync.objectFor('m1').children.find((o: any) => o.isSprite).scale.y as number);
+  const was = await page.evaluate(async () => { // its size is set as it is drawn, and it was just made anew for the colour: wait for that
+    const { vp } = (window as any).__pjx.app, l = vp.sync.objectFor('m1').children.find((o: any) => o.isSprite);
+    l.scale.y = 0; vp.invalidate(); while (!l.scale.y) await new Promise(requestAnimationFrame); return l.scale.y as number;
+  });
   const own = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.measurements[0].textSize), size = page.getByLabel('Default dimension text size');
   await size.fill('26'); await size.press('Enter');
   await expect.poll(async () => (await tall()) / was).toBeCloseTo(2, 2);

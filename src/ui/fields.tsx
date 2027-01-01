@@ -74,7 +74,7 @@ export function Slider({ label, value, min, max, step, onInput, onDone, format, 
 }) {
   const fixed = min === max, pct = (v: number) => (fixed ? 0 : ((v - min) / (max - min)) * 100), zero = pct(Math.min(max, Math.max(min, 0))); // the bar fills from 0, which is in the middle for a shift
   return (
-    <label class="f slider" onContextMenu={reset == null || fixed ? undefined : (e) => { e.preventDefault(); onInput(reset); onDone?.(); }}>
+    <label class="f slider" onContextMenu={reset == null || fixed ? undefined : (e) => { e.preventDefault(); if (e.currentTarget.closest(':disabled')) return; onInput(reset); onDone?.(); }}>
       <span>{label}<output>{format(value)}</output>
         {reset != null && !fixed && <button type="button" class="slider-reset" data-help="slider.reset" aria-label={`Reset ${label.toLowerCase()}`} disabled={value === reset} onClick={(e) => { e.preventDefault(); onInput(reset); onDone?.(); }}><IconReset size={14} /></button>}</span>
       <input type="range" style={{ '--from': `${Math.min(zero, pct(value))}%`, '--at': `${Math.max(zero, pct(value))}%` }} min={min} max={fixed ? min + 1 : max} step={step} value={value} disabled={fixed} aria-label={label}
