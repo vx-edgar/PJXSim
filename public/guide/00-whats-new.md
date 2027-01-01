@@ -13,6 +13,7 @@
 - **Beams you can always see:** the beam lines are brighter and have a dark edge, so they show over a dark or light background and over every coverage colour. See [Beams](04-moving-around.md#beams).
 - **The grid stays visible on a black background:** with **Scene background** near 0 % the floor grid no longer sinks into the dark, and near 100 % it no longer fades into the white. See [Scene background](28-settings.md#scene-background).
 - **Automatic dimension:** one button measures the whole stage: the width, height and clearance of screens, the radius and diameter of domes and spheres, the arc of curved screens, and the distance, lens height and spacing of projectors. **From origin** measures every lens tip from the origin, a folder for each projector, in a colour of its own (fuchsia pink, set in Settings). See [Automatic dimension](07-measuring.md#automatic-dimension).
+- **A new look for the throw calculator, with a report:** one drawing over the whole window, with a letter for each measurement and the sizes in a list under it, where you type them. **Report** makes a page of it to print or save as PDF. See [Throw calculator](03-home-and-projects.md#throw-calculator).
 
 ## 31 December 2026
 

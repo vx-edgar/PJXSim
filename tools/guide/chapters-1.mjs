@@ -1,6 +1,6 @@
 // Pictures of chapters 01 to 07. See shots.mjs.
 import { blank, flat, town, goView, wide, tall, bars, VIEW, DIALOG } from './scenes.mjs';
-import { here, Shots } from './lib.mjs';
+import { here, IMG, Shots } from './lib.mjs';
 
 export default {
   '01': async () => {
@@ -35,10 +35,12 @@ export default {
     await s.tool('Dashboard').click(); await s.wait();
     await s.shot('03-home', { clip: '.home', marks: [['.home .continue', 1], [s.page.locator('.home .continue').getByRole('button', { name: /Duplicate/ }), 2, 't'], ['.home .recent', 3], ['.home-search', 4, 't'], [s.page.locator('.home .starts').first(), 5], ['.home-tabs', 7], [s.page.locator('.home-help').getByRole('button', { name: "What's new" }), 6], [s.page.locator('.home-help').getByRole('button', { name: 'Settings' }), 8]] });
     await s.page.getByRole('button', { name: 'Throw calculator' }).click(); await s.page.locator('.throw-row.on').waitFor(); await s.wait();
-    await s.shot('03-throw', { clip: '.throwcalc', marks: [['.throw-pick', 1], [s.page.locator('.throw-in .sub-block').first(), 2, 'r'], ['.throw-facts', 3], [s.page.locator('[data-help="throw.projector"]'), 4, 't'], ['.throw-row.on', 5], [s.page.getByRole('button', { name: 'Open in 3D' }), 6, 'b'], [s.page.locator('[data-help="throw.front"]'), 7, 't'], [s.page.locator('.throw-free'), 8, 'r']] });
-    await s.page.getByRole('radio', { name: /^ET-D75LE95,/ }).click(); await s.page.getByRole('radio', { name: 'Ceiling' }).click(); await s.wait(); await s.shot('03-throw-mirror', { clip: '.throw-main' }); await s.page.getByRole('radio', { name: 'Floor' }).click();
-    { const f = s.page.locator('.throw-in').getByLabel('Width'); await s.page.getByLabel('Search projectors').fill('PT-RQ35K2'); await s.page.locator('.throw-found button').first().click(); await f.fill('15800'); await f.press('Enter'); await s.page.getByRole('radio', { name: /^ET-D3LEU100,/ }).click(); await s.wait(); await s.shot('03-throw-warning', { clip: '.throw-main' }); }
-    await s.page.getByRole('radio', { name: 'Any projector' }).click(); { const f = s.page.locator('.throw-in').getByLabel('At least'); await f.fill('500'); await f.press('Enter'); } await s.wait(); await s.shot('03-throw-any', { clip: '.throwcalc' }); await s.page.locator('.throwcalc header button').first().click(); await s.wait();
+    await s.shot('03-throw', { clip: '.throwcalc', marks: [['.throw-pick', 1, 'b'], [s.page.locator('[data-help="throw.projector"]'), 2, 't'], [s.page.locator('[data-help="throw.front"]'), 3, 'r'], [s.page.locator('.throw-key > div').first(), 4, 'b'], ['.throw-say', 5, 'r'], ['.throw-row.on', 6], [s.page.getByRole('button', { name: 'Report' }), 7, 'b'], [s.page.locator('.throw-free'), 8, 'b']] });
+    await s.page.getByRole('radio', { name: /^ET-D75LE95,/ }).click(); await s.page.getByRole('radio', { name: 'Ceiling' }).click(); await s.wait(); await s.shot('03-throw-mirror', { clip: '.throw-main' });
+    { const [page] = await Promise.all([s.page.waitForEvent('popup'), s.page.getByRole('button', { name: 'Report' }).click()]); await page.setViewportSize({ width: 1160, height: 860 }); await page.locator('.paper').screenshot({ path: `${IMG}/03-throw-report.jpg`, type: 'jpeg', quality: 82 }); await page.close(); }
+    await s.page.getByRole('radio', { name: 'Floor' }).click();
+    { const f = s.page.getByLabel('Image width'); await s.page.locator('.throw-model').click(); await s.page.getByLabel('Search projectors').fill('PT-RQ35K2'); await s.page.locator('.throw-found button').first().click(); await f.fill('15800'); await f.press('Enter'); await s.page.getByRole('radio', { name: /^ET-D3LEU100,/ }).click(); await s.wait(); await s.shot('03-throw-warning', { clip: '.throw-main' }); }
+    await s.page.getByRole('button', { name: 'Find a projector' }).click(); { const f = s.page.getByLabel('At least'); await f.fill('500'); await f.press('Enter'); } await s.wait(); await s.shot('03-throw-any', { clip: '.throwcalc' }); await s.page.locator('.throwcalc header button').first().click(); await s.wait();
     const row = s.page.locator('.home .recent li').first(); await row.hover(); await row.getByRole('button', { name: /^Rename/ }).click(); await s.page.getByLabel('New name').fill('Opera house'); const at = await s.box(row); await s.shot('03-rename', { mouse: [at.x + 20, at.y + 60], clip: '.home', marks: [[row.getByRole('button', { name: /^Rename/ })], ['.name-field']] }); await s.page.getByLabel('New name').press('Escape');
     await s.page.keyboard.press('Escape'); await s.page.locator('.continue').getByRole('button', { name: 'Open' }).click().catch(() => {}); await s.wait();
     await s.tool('Save').hover(); await s.wait(1200); const save = await s.box(s.tool('Save')); await s.shot('03-save-menu', { clip: ['.seg.file', '.hold-menu .menu-list'], pad: 10, mouse: [save.x + 8, save.y + 8] }); await s.page.mouse.move(800, 600); await s.wait();
