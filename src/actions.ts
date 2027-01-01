@@ -498,7 +498,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     goToView(id: string) {
       const v = store.project.value.views.find((x) => x.id === id);
       if (!v) return;
-      vp.applyView(v); lastView.value = id;
+      vp.glideTo(v); lastView.value = id;
       commit('Analysis mode', (d) => { d.settings.mode = v.mode; if (v.look) d.settings.blend = v.look.blend; }, { merge: 'mode' });
     },
     async exportView(id: string) { // the view as it was saved, whatever is on screen now

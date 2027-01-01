@@ -83,15 +83,15 @@ async function boot() {
 
   // ---- views ----
   const now = signal(''), list = signal<'' | 'views' | 'options'>(''), tip = signal<Tip | null>(null);
-  function go(v: OpeningView, id = '') {
-    vp.applyView({ ...v, look: v.look ?? vp.orbitView().look });
+  function go(v: OpeningView, id = '', how: 'glideTo' | 'applyView' = 'glideTo') {
+    vp[how]({ ...v, look: v.look ?? vp.orbitView().look });
     set((s) => { s.mode = v.mode; inUnit(s, 'lux'); if (v.look) s.blend = v.look.blend; });
     const flat = v.kind !== 'persp' && v.kind !== 'iso'; // Top, Front…: dragging slides, so the view stays flat
     vp.orbit.mouseButtons.LEFT = flat ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE; vp.orbit.mouseButtons.RIGHT = THREE.MOUSE.PAN;
     vp.orbit.touches.ONE = flat ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
     now.value = id; list.value = ''; tip.value = null;
   }
-  const home = () => { const { view } = d.shows[option.value]; go({ ...view, look: view.look ?? d.look }, p.defaultViewId); };
+  const home = (how?: 'applyView') => { const { view } = d.shows[option.value]; go({ ...view, look: view.look ?? d.look }, p.defaultViewId, how); };
 
   // ---- the number under the pointer ----
   type Tester = Awaited<ReturnType<typeof createOcclusionTester>>;
@@ -106,7 +106,7 @@ async function boot() {
   // Another option, seen from the same spot with the same switches on; one in another zone, from that zone's own view.
   function pick(i: number) {
     const moved = d.shows[i].zone !== d.shows[option.value].zone;
-    list.value = ''; option.value = i; put(projects[i]); if (moved) home();
+    list.value = ''; option.value = i; put(projects[i]); if (moved) home('applyView');
   }
   function put(q: typeof p) { // on stage, with the client's own switches
     const { mode, brightnessUnit, blend, ambient, ranges } = store.project.value.settings;
@@ -245,7 +245,7 @@ async function boot() {
           <B on={equipment.value} go={() => { equipment.value = !equipment.value; }}>Equipment</B>
           <B on={report.value} go={() => { report.value = true; }}>Report</B><i />
           {videos.length > 0 && <button class="v-b" onClick={() => videos.forEach((v) => { if (isPlaying(v) === playing) togglePlay(v); })}>{playing ? <><IconPause />Pause</> : <><IconPlay />Play</>}</button>}
-          <button class="v-b" onClick={home}>Reset view</button>
+          <button class="v-b" onClick={() => home()}>Reset view</button>
         </div>
         <p>{touch ? 'One finger to look around · Two fingers to slide or zoom' : 'Drag to look around · Right-drag to slide · Scroll to zoom'} · <button onClick={() => { licenses.value = true; }}>Licenses</button></p>
       </footer>
@@ -258,7 +258,7 @@ async function boot() {
   document.body.append(root);
   render(<Page />, root);
   await vp.sync.whenLoaded();
-  home();
+  home('applyView');
   document.getElementById('poster')!.remove();
   if (navigator.webdriver) (window as any).__viewer = { store, vp, THREE };
 }

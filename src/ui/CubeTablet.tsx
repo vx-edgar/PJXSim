@@ -19,7 +19,7 @@ const OBJECT = () => I('M4 9.5l6.5-3 5.5 4-6.5 3.5zM4 9.5v4.5l5.5 4 6.5-3.5v-4',
 // Zoom: how far the camera is from what it turns about, 0.5 m to 2 km, in even steps of "so many times closer". Up is closer.
 // ISO and the flat views have no distance: theirs is the one that shows the same height in 3D (viewport.ts: 20 / zoom).
 const FAR = 3.3, NEAR = -0.3; // powers of ten, metres
-const away = () => { const { vp } = app, c = vp.camera as THREE.PerspectiveCamera | THREE.OrthographicCamera;
+const away = () => { const { vp } = app, c = vp.orbit.object as THREE.PerspectiveCamera | THREE.OrthographicCamera; // not vp.camera, which can still be on its way to a saved view
   return c instanceof THREE.PerspectiveCamera ? c.position.distanceTo(vp.orbit.target) : 10 / (c.zoom * vp.halfTan()); };
 
 // A slider kept as a button of the rail, its level beside the icon. Pressed, a slider of three quarters of the view's height pops out beside it, its thumb level with the finger;

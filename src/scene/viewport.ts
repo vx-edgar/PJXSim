@@ -17,6 +17,7 @@ import { resolveScene } from '../model/scene';
 import { litProjectors } from '../model/project';
 import { placeCamera, HELPER_LAYER, LIGHT_LAYER, SURFACE_LAYER } from '../analysis/shadowmaps';
 import { loadNodeKit, isNodeRenderer, type AnyRenderer } from '../analysis/gpu';
+import { between, poseOf, type Pose } from './glide';
 import { createScaleReference } from './scale-reference';
 
 export type FlatView = 'top' | 'bottom' | 'front' | 'back' | 'side' | 'left' | 'iso';
@@ -79,6 +80,9 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     grid.geometry.dispose(); grid.geometry = new THREE.GridHelper(g.size, g.squares, grey(l + way * 34), grey(l + way * 13)).geometry;
   });
 
+  // A glide to another view: the view itself is there at once (bars, orbit, what gets saved), only the camera drawn is still on its way.
+  let glide: { from: Pose; eyes: unknown; t: number; last: number; size: number; persp: THREE.PerspectiveCamera; ortho: THREE.OrthographicCamera; cam: THREE.Camera } | null = null;
+  const shown = () => glide?.cam ?? camera;
   // Each pane has its own cameras and view. One pane is active: everything below, the mouse and the bars work on it.
   function createPane() {
     const persp = new THREE.PerspectiveCamera(50, 1, 0.05, 2000);
@@ -188,6 +192,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   // Makes a pane the active one: its cameras, target and view take over.
   function activate(i: number) {
     if (i === activePane.value) return;
+    glide = null;
     P = panes[i]; ({ persp, ortho, fixed, camera } = P);
     const v = P.view;
     orbit.object = (typeof v === 'object' ? persp : camera) as any; orbit.target = P.target;
@@ -314,23 +319,23 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   resize();
 
   let quick = false; // plain bodies while things move (Settings → Graphics)
-  function render() {
+  function render(cam = camera) { // pictures (thumbnail, screenshot) take the view itself, also during a glide
     updateFixedCamera();
     sync.beforeRender(eye());
     const paint = (i: number) => { const l = lookOf(i); sync.paint({ ...l, proxy: l.proxy || quick }); };
-    if (layout.value === 'one') { paint(activePane.value); renderer.render(scene, camera); return; }
+    if (layout.value === 'one') { paint(activePane.value); renderer.render(scene, cam); return; }
     // The active pane last: the handles keep the camera they were last drawn with, and the mouse works in that one.
     const all = rects().sort((a, b) => +(a.i === activePane.value) - +(b.i === activePane.value)), node = isNodeRenderer(renderer);
     drawing = true;
     if (node) { renderer.setScissorTest(false); renderer.setClearColor(scene.background as THREE.Color, 1); renderer.clear(); renderer.autoClear = false; } // WebGPU clears the whole picture, whatever the scissor
     renderer.setScissorTest(true);
     for (const r of onlyActive && !node ? all.slice(-1) : all) {
-      const q = panes[r.i], y = node ? r.y : size.value.h - r.y - r.h; // WebGL counts from the bottom
+      const q = panes[r.i], c = r.i === activePane.value ? cam : q.camera, y = node ? r.y : size.value.h - r.y - r.h; // WebGL counts from the bottom
       if (r.i !== activePane.value) updateFixedCamera(r.i);
-      paneHooks.forEach((f) => f(q.camera, q.view));
+      paneHooks.forEach((f) => f(c, q.view));
       paint(r.i);
       renderer.setViewport(r.x, y, r.w, r.h); renderer.setScissor(r.x, y, r.w, r.h);
-      renderer.render(scene, q.camera);
+      renderer.render(scene, c);
     }
     renderer.setScissorTest(false); renderer.setViewport(0, 0, size.value.w, size.value.h); renderer.autoClear = true;
     drawing = false;
@@ -358,12 +363,13 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   const rest = () => { resting++; return () => { resting--; invalidate(); }; };
   const lastCam = new THREE.Matrix4();
   // A tenth of a pixel or less is standing still: rounding must not keep the view in its moving look.
-  const camMoved = () => { const a = lastCam.elements, b = camera.matrixWorld.elements, far = Math.max(1, camera.position.distanceTo(orbit.target)); return b.some((v, i) => Math.abs(v - a[i]) > 1e-4 * (i > 11 ? far : 1)); };
+  const camMoved = () => { const a = lastCam.elements, b = shown().matrixWorld.elements, far = Math.max(1, shown().position.distanceTo(orbit.target)); return b.some((v, i) => Math.abs(v - a[i]) > 1e-4 * (i > 11 ? far : 1)); };
   renderer.setAnimationLoop(() => {
     if (orbit.enabled) orbit.update();
+    updateFixedCamera(); stepGlide();
     frameHooks.forEach((f) => f());
     updateFixedCamera();
-    if (camMoved()) { lastCam.copy(camera.matrixWorld); viewMoved(); }
+    if (camMoved()) { lastCam.copy(shown().matrixWorld); viewMoved(); }
     const now = performance.now();
     if (!resting && (anyVideoPlaying() || sync.animating())) { dirty = true; onlyActive = false; playUntil = now + 300; } // videos and animated patterns move on their own
     const big = sync.lightCopies() > 0;
@@ -383,7 +389,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
       if (moving && running && pacer.gap < 30) pacer.frame(now - lastDraw);
       if (plays && played && player.gap < 30) player.frame(now - lastDraw);
       quick = moving && quickBodies.value;
-      sync.setLight(moving); sync.fade.show(true); render(); sync.fade.show(false); sync.setLight(false);
+      sync.setLight(moving); sync.fade.show(true); render(shown()); sync.fade.show(false); sync.setLight(false);
       dirty = onlyActive = false; lastDraw = now; sharp = !moving; running = moving; played = plays;
     } else running = played = false;
   });
@@ -486,6 +492,35 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     cam.position.fromArray(s.position); cam.up.fromArray(s.up); orbit.target.fromArray(s.target);
     cam.zoom = s.zoom; cam.lookAt(orbit.target); cam.updateProjectionMatrix(); orbit.update();
   }
+  const centre = () => (typeof view.value === 'object' ? null : orbit.target); // a lens or a seat looks at nothing in particular
+  // applyView, but the picture eases over from what is on screen now. The end is read at every step, so a view changed on the way is where it goes.
+  function glideTo(s: Parameters<typeof applyView>[0]) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return applyView(s);
+    updateFixedCamera();
+    const now = shown(), box = sceneBox(), eyes = now.userData.eyesOf, near = new THREE.Vector3().fromArray(s.target);
+    const from = poseOf(now, glide ? null : centre(), near);
+    if (glide && (now as THREE.OrthographicCamera).isOrthographicCamera) from.target.copy(now.position);
+    applyView(s);
+    const persp = new THREE.PerspectiveCamera(), ortho = new THREE.OrthographicCamera();
+    for (const c of [persp, ortho]) { c.layers.enable(HELPER_LAYER); c.layers.enable(LIGHT_LAYER); }
+    glide = { from, eyes, t: 0, last: 0, size: box.isEmpty() ? 20 : box.getSize(new THREE.Vector3()).length(), persp, ortho, cam: persp };
+    stepGlide();
+  }
+  const GLIDE = 900; // ms
+  function stepGlide() {
+    if (!glide) return;
+    const g = glide, now = performance.now();
+    if (g.last) g.t += Math.min(now - g.last, 100) / GLIDE; // the first picture in another analysis can take long: no jump after it
+    g.last = now;
+    if (g.t >= 1) { glide = null; viewMoved(); return; }
+    camera.updateMatrixWorld();
+    const r = rectOf(activePane.value);
+    g.persp.aspect = r.w / r.h; Object.assign(g.ortho, { left: ortho.left, right: ortho.right, top: ortho.top, bottom: ortho.bottom });
+    g.cam = between(g.from, poseOf(camera, centre(), g.from.target), THREE.MathUtils.smootherstep(g.t, 0, 1), g.persp, g.ortho, g.size);
+    g.cam.userData = { ...camera.userData, eyesOf: camera.userData.eyesOf ?? g.eyes };
+  }
+  // Whoever takes hold of the view on the way is there at once; another saved view goes on from where it is.
+  for (const ev of ['pointerdown', 'wheel'] as const) pad.addEventListener(ev, () => { if (glide) { glide = null; viewMoved(); frameHooks.forEach((f) => f()); } }, { capture: true, passive: true });
   let shotCamera: THREE.Camera = new THREE.PerspectiveCamera(); // where the last snapshot was taken from
   // Renders a preset (or a lens view) at a fixed size with its own analysis, then puts everything back.
   // inside: an X-ray picture, for light that this view would hide: surfaces as lines, with the light on them seen from any side.
@@ -591,8 +626,8 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }
 
   return {
-    scene, renderer, sync, view, setView, leaveSeat: () => setView(P.beforeSeat), turnSeat, showGrid, scaleRef, keepReach, invalidate, touchUp, rest, currentView, orbitView, applyView, snapshot, warpShot, frame, frameAll, pad, layout, setLayout, activePane, paneViews, setPaneView, paneLooks, setPaneLook, paneRects: rects, screenshot, thumbnail, widePicture, picture, orbit, eye,
-    get camera() { return camera; },
+    scene, renderer, sync, view, setView, leaveSeat: () => setView(P.beforeSeat), turnSeat, showGrid, scaleRef, keepReach, invalidate, touchUp, rest, currentView, orbitView, applyView, glideTo, snapshot, warpShot, frame, frameAll, pad, layout, setLayout, activePane, paneViews, setPaneView, paneLooks, setPaneLook, paneRects: rects, screenshot, thumbnail, widePicture, picture, orbit, eye,
+    get camera() { return shown(); },
     get shotCamera() { return shotCamera; },
     halfTan,
     probe: sync.probe,

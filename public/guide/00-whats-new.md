@@ -6,6 +6,7 @@
 - **More room for your projects:** scroll down on the Dashboard and the big picture of your latest project fades away; back at the top it returns. The search row stays. See [Dashboard](03-home-and-projects.md#dashboard).
 - **Delete a snapshot:** every snapshot under **File › Versions** has a bin. It asks first, then the snapshot is gone for good. See [Snapshots](03-home-and-projects.md#snapshots).
 - **The perforated sticker is white now:** on glass it was drawn as dark as clear glass. It now looks like a white film and shows the image clearly; from behind it is black. The figures stay the same. See [Glass](08-surfaces.md#glass).
+- **Saved views glide:** going to a saved view now moves the camera there, starting and stopping softly, also in share previews. See [Saved views](04-moving-around.md#saved-views).
 
 ## 31 December 2026
 

@@ -167,8 +167,7 @@ test('view cube: faces, ISO, back to the last perspective; seat view turns with 
   await page.screenshot({ path: 'test-results/shift-v.png' });
   await page.getByRole('menuitem', { name: /From the seat/ }).click();
   expect(await view()).toContain('seat');
-  const l2 = await look();
-  l2.forEach((x: number, i: number) => expect(x).toBeCloseTo(l1[i], 2));
+  await expect.poll(async () => { const l2 = await look(); return Math.max(...l2.map((x: number, i: number) => Math.abs(x - l1[i]))); }).toBeLessThan(0.005); // it glides there
   // a click in the seat view goes back to the view before it
   const r = (await page.locator('.viewport canvas').boundingBox())!;
   await page.mouse.click(r.x + r.width * 0.8, r.y + r.height * 0.6); // right of the floating library

@@ -139,11 +139,12 @@ Light models never change, because they already move fast.
 
 1. Set the camera, the analysis mode and the look you want.
 2. Press **Saved views** (Views), type a name (4) and press **Save current view**. Or press **Shift V** to save it at once as View 1, View 2 and so on.
-3. Pick a view in the list to bring it all back.
+3. Pick a view in the list to bring it all back. The camera glides there, starting and stopping softly.
 
 ![The saved views list](img/04-saved-views.jpg)
 
 - The **star** (1) makes it the default view: it is the main picture of both [reports](25-reports.md#the-main-picture), and the [share preview](26-share-preview.md) opens on it. One view at a time has the star.
+- Click or scroll in the 3D view to skip the rest of a glide. If your device is set to **reduce motion**, views change at once.
 - The **highlighted** view is the one you last opened, saved or updated. It stays lit when you move the camera, so you know which one to update.
 - **Update** (2, the round arrow) replaces the view with what you see now, under the same name.
 - **Rename** (3, the pencil) changes its name. The **×** deletes it.
