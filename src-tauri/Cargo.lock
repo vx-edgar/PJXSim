@@ -2542,7 +2542,7 @@ dependencies = [
 
 [[package]]
 name = "pjx-sim"
-version = "1.8.51"
+version = "1.8.52"
 dependencies = [
  "block2",
  "grafton-ndi",
