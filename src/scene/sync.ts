@@ -19,6 +19,7 @@ import { buildSurfaceGeometry, screenFrame, doorFrame } from './primitives';
 import { parseEmbedded } from '../importers/load';
 import { unitScale, upAxisRotation } from '../importers/helper';
 import { createProjectorGizmo, updateProjectorGizmo, paintGizmo, createSeatGizmo, updateSeatGizmo, createCameraGizmo, updateCameraGizmo, createMeasureGizmo } from './gizmos';
+import { autoLine, type Seen } from './auto-dimensions';
 import { createShadowMaps, MOVING_SIZE, placeCamera, SURFACE_LAYER, HELPER_LAYER, LIGHT_LAYER, PANE_LAYER, panes } from '../analysis/shadowmaps';
 import { createGlobeTextures, globeAxes, globeIndex, isGlobe } from '../analysis/globe-patterns';
 import { asPane, createAnalysisMaterial, gainOn, tintOver, updateAnalysisUniforms, asMetal, mirrorUniforms, useGain, withContent, withGlobe, withPlan, withSkin, backUniforms } from '../analysis/shader';
@@ -119,13 +120,19 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     const s = box.getSize(new THREE.Vector3());
     return new THREE.Vector3(...a.f.map((f, i) => (s.getComponent(i) > 1e-9 ? f * s.getComponent(i) : f - 0.5))).add(box.min).applyMatrix4(root.matrixWorld).toArray() as Vec3;
   }
+  const seen: Seen = { matrix: (id) => { const r = surfaces.get(id)?.root; r?.updateWorldMatrix(true, false); return r?.matrixWorld ?? null; }, box: (id) => { const r = surfaces.get(id)?.root; return r ? localBox(r) : null; }, hit: (id) => reachCache.get(id)?.hit ?? null };
   function followMeasures() {
-    const moves: [string, 'a' | 'b', Vec3][] = [];
-    for (const m of store.project.value.measurements) for (const k of ['a', 'b'] as const) {
+    const moves: [string, 'a' | 'b', Vec3][] = [], autos: { id: string; line: NonNullable<ReturnType<typeof autoLine>> }[] = [], p = store.project.value;
+    for (const m of p.measurements) if (m.auto && m.aAt && m.bAt) {
+      const line = autoLine(p, m.auto, m.aAt.id, m.bAt.id, seen), off = measureOffset(p, m), by = (v: Vec3) => v.map((x, i) => x + off[i]) as Vec3;
+      if (!line) continue;
+      const now = { a: by(line.a), b: by(line.b), ...(line.arc && { arc: { ...line.arc, c: by(line.arc.c) } }) }, flat = (x: typeof now) => [...x.a, ...x.b, ...(x.arc ? [...x.arc.c, ...x.arc.u, ...x.arc.v, x.arc.deg] : [])], was = flat(m as typeof now);
+      if (flat(now).some((v, i) => !(Math.abs(v - was[i]) < 1e-6))) autos.push({ id: m.id, line: now });
+    } else for (const k of ['a', 'b'] as const) {
       const at = m[`${k}At`], on = at && anchorPoint(at), off = on && measureOffset(store.project.value, m), q = on && off && on.map((v, i) => v + off[i]) as Vec3; // a moved dimension stays where it was put, off its points
       if (q && Math.hypot(q[0] - m[k][0], q[1] - m[k][1], q[2] - m[k][2]) > 1e-6) moves.push([m.id, k, q]);
     }
-    if (moves.length && !store.guard?.on()) queueMicrotask(() => store.commit('Measurements follow', (d) => { for (const [id, k, q] of moves) { const m = d.measurements.find((x) => x.id === id); if (m) m[k] = q; } }, { amend: true }));
+    if ((moves.length || autos.length) && !store.guard?.on()) queueMicrotask(() => store.commit('Measurements follow', (d) => { for (const { id, line } of autos) Object.assign(d.measurements.find((x) => x.id === id) ?? {}, line); for (const [id, k, q] of moves) { const m = d.measurements.find((x) => x.id === id); if (m) m[k] = q; } }, { amend: true }));
   }
 
   const surfaceRoots = () => [...surfaces.values()].map((e) => e.root).filter((r) => r.visible);
@@ -688,7 +695,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     const mids = new Set(p.measurements.map((m) => m.id));
     for (const [id, e] of measures) if (!mids.has(id)) { dispose(e.g); measures.delete(id); }
     for (const m of p.measurements) {
-      const key = JSON.stringify([m.a, m.b, m.guide, m.dir, m.label, m.note, m.textSize ?? measureSize.value, m.color, measureColor.value, lengthUnit.value]);
+      const key = JSON.stringify([m.a, m.b, m.arc, m.guide, m.dir, m.label, m.note, m.textSize ?? measureSize.value, m.color, measureColor.value, lengthUnit.value]);
       let e = measures.get(m.id);
       if (e?.key !== key) {
         if (e) dispose(e.g);
@@ -952,7 +959,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       if (nodeAnalysis) nodeAnalysis.u.xray.value = to; else (material as THREE.ShaderMaterial).uniforms.uXray.value = to;
       if (flip) setWire(wire);
     },
-    focused: focusedOn, probe, between, probeLight: probeFrom, objectFor, surfaceRoots, anchorAt, anchorNear, anchorOnProjector,
+    seen, focused: focusedOn, probe, between, probeLight: probeFrom, objectFor, surfaceRoots, anchorAt, anchorNear, anchorOnProjector,
     peopleDetails: people.details,
     exportRoots: () => (people.show(null), { surfaces: [...surfaces].map(([id, e]) => [id, e.root] as const), projectors: [...gizmos] }), // for the 3D file export
     fade, outlineOf: (id: string) => outlines.get(id)?.segs ?? [], frameOf: (id: string) => frames.get(id) ?? null, centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material, modelsLoaded: () => modelsIn,

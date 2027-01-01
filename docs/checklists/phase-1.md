@@ -1183,3 +1183,11 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Compare a few of your usual set-ups with Panasonic's own calculator.
 - [ ] The same on the iPad, lying and upright, and in the desktop app.
 - [ ] **Beams** on, on the iPad: the lines show over the coverage colours and with **Scene background** at 0, 50 and 100 %.
+
+## Automatic dimension (1 January)
+
+- [ ] **Automatic dimension › Relative dimension** measures a raised screen (width, height, clearance) and a row of projectors (distance to the screen, lens height, lens to lens).
+- [ ] A dome and a sphere get radius, diameter and height; a curved screen gets width, arc length and degrees.
+- [ ] Add a projector and press again: it is measured too. Move one: its dimensions follow.
+- [ ] **From origin** gives X, Y and Z of every lens tip, in a folder for each projector.
+- [ ] The same from **Arrange** on the iPad.

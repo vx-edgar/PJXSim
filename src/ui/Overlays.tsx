@@ -23,7 +23,9 @@ import { toUp, axisFromUp } from '../core/axes';
 import { cameraPixelAt } from '../model/camera';
 import { readoutLines } from '../sprinkles/host';
 import { towards, blendWeight, luxAt, nitsFromLux, seenGain, pixelShapeAt, pixelSizeAt, acuityOf, STRETCH_OK, STRETCH_MAX, contrastRatio, contrastWord } from '../model/photometry';
-import { IconMove, IconRotate, IconScale, IconPointer, IconRuler, IconTape, IconMagnet, IconAnchor, IconBlend, IconShadow, IconInfo } from './icons';
+import { AutoDimItems } from './AutoDimItems';
+import { looking } from '../drive/config';
+import { IconMove, IconRotate, IconScale, IconPointer, IconRuler, IconAutoDim, IconTape, IconMagnet, IconAnchor, IconBlend, IconShadow, IconInfo } from './icons';
 import { basis } from '../model/projector';
 import { dot, sub } from '../core/vec';
 import { blurOf, sharpnessAt } from '../model/focus';
@@ -224,6 +226,8 @@ export function ToolBar() {
         {TOOLS.filter(([k]) => !short || ['select', 'measure', 'tape'].includes(k)).map(([k, n, Icon]) => <button key={k} role="radio" aria-label={n} aria-checked={tool.value === k} class={tool.value === k ? 'on' : ''} title={n}
           onClick={() => pick(k)}><Icon size={14} />{short && k !== 'select' && <span>{k === 'tape' ? 'Guide' : n}</span>}</button>)}
       </div>
+      {!short && !looking.value && <div class="seg quiet auto-dim" role="group" aria-label="Dimensions of the scene">
+        <Menu help="autodim.menu" align="up" name="Automatic dimension" label={<><IconAutoDim size={14} /><span class="adname">Auto dimension</span></>}>{(close) => <AutoDimItems close={close} />}</Menu></div>}
       {!short && <>{shut.value[listSide()] && <><SelectFilter /><ActiveLayer /></>}
       <div class="seg quiet" role="group" aria-label="Snapping">
         <Menu help="snap.menu" align="up" name="Snap" on={snap.on} label={<><IconMagnet size={14} />{snap.on ? `Snap ${+(snap.move * lenFactor()).toFixed(4)} ${lenLabel()}` : 'Snap off'}</>}>

@@ -23,7 +23,7 @@ import { basis, changeModel, clampToLens, startThrow } from '../model/projector'
 import { dot, sub } from '../core/vec';
 import { rayDirection, imageSizeAt, imageOutside } from '../model/frustum';
 import { chipPart, outputName, outputOf, outputsOf, sameShape, setOutput, shapeName, shapesOf, type Output } from '../model/output';
-import { atLength, formatDistance } from '../scene/measure-math';
+import { atLength, formatDistance, measureText } from '../scene/measure-math';
 import { patternOptions, COLOURED, DEFAULT_PATTERN, SURFACE_PATTERN_COLOUR } from '../analysis/patterns';
 import { PatternButton } from './PatternPanel';
 import { newId } from '../core/ids';
@@ -1020,8 +1020,8 @@ function GuideFields({ m }: { m: Measurement }) {
 function MeasureFields({ m }: { m: Measurement }) {
   const set = (label: string, fn: (x: Measurement, d: Project) => void) => edit<Measurement>(m.id, label, fn);
   return <>
-    <Group title="Measurement"><p class="big-number">{formatDistance(m.a, m.b)}</p>
-      <label class="f"><span>Text shown (empty = the distance)</span><input class="field" value={m.label ?? ''} placeholder={formatDistance(m.a, m.b)} onChange={(e) => set('Measurement text', (x) => { x.label = e.currentTarget.value || undefined; })} /></label>
+    <Group title="Measurement"><p class="big-number">{measureText(m)}</p>{m.auto && <p class="muted small">{m.auto.name}</p>}
+      <label class="f"><span>Text shown (empty = the distance)</span><input class="field" value={m.label ?? ''} placeholder={measureText(m)} onChange={(e) => set('Measurement text', (x) => { x.label = e.currentTarget.value || undefined; })} /></label>
       <label class="f"><span>Note (second line)</span><input class="field" value={m.note ?? ''} onChange={(e) => set('Measurement note', (x) => { x.note = e.currentTarget.value || undefined; })} /></label>
       <Num label="Text size" unit="px" reset={measureSize.value} value={m.textSize ?? measureSize.value} min={6} digits={0} onCommit={(v) => set('Text size', (x) => { if (v === measureSize.value) delete x.textSize; else x.textSize = v; })} />
       <div class="f inline"><span>Colour</span>

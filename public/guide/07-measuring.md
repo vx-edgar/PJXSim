@@ -48,6 +48,37 @@ The text and arrows stay the same size on screen at any zoom. **Text size** is i
 
 ![The same stage with its dimensions hidden](img/07-hidden.jpg)
 
+## Automatic dimension
+
+**What it is for:** all the usual dimensions of a stage in one press, kept up to date while you work.
+
+**How to use it**
+
+1. Press **Automatic dimension** in the tool bar. In the Modern look it is also in the **Arrange** list, and on an iPad only there.
+2. Pick one of the two sets:
+   - **Relative dimension** measures the screens, and each projector from its screen and its neighbour.
+   - **From origin** measures each lens tip from the origin (0, 0, 0), along X, Y and Z.
+3. Press it again after you add a projector or a surface: the new one is measured too, and the dimensions of what you deleted are gone.
+
+![A raised screen and a row of three projectors, measured in one press](img/07-auto-relative.jpg)
+
+| What | Relative dimension shows |
+| --- | --- |
+| Screen | width, height and the clearance from the ground when it is raised |
+| Curved screen | width, arc length, degrees of curvature, height, clearance |
+| Dome and sphere | radius (R), diameter (Ø), height, clearance |
+| Projector | distance to its screen along the beam, lens height from the ground, and the distance from lens to lens in a row |
+
+![The width, arc length and degrees of a curved screen](img/07-auto-curved.jpg)
+
+- All of them stand in the **Automatic dimension** group of the Scene list, each set in a folder of its own. **From origin** has a folder for each projector.
+- They follow the stage by themselves when you move, turn or resize something. Press the button only for what is new.
+- A colour, a text or a place you gave one of them stays when you press again.
+- A floor, a box, a column, a model or the wall of a room is measured only when a projector points at it.
+- One **Undo** takes the whole press back. **Dims** hides them like every dimension.
+
+![The lens tips of three projectors measured from the origin, a folder for each](img/07-auto-origin.jpg)
+
 ## Tape and guides
 
 **What it is for:** marking a distance with a dotted line you can snap to, for example "the truss goes 2.5 m from this edge".

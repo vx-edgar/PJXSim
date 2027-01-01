@@ -10,7 +10,7 @@ export const kindOf = (x: Posed): Kind => ('pan' in x ? 'projector' : 'params' i
   : isMeasurement(x) ? 'measure' : 'componentId' in x || (isNode(x) && x.component) ? 'instance' : isEffector(x) ? 'effector' : 'folder');
 
 // A folder holding only measurements (e.g. the auto "Measurements" folder) reads as one.
-export const onlyMeasures = (p: Project, x: Posed) => { const c = sortedChildren(p, x.id); return c.length > 0 && c.every((k) => 'a' in k); };
+export const onlyMeasures = (p: Project, x: Posed): boolean => { const c = sortedChildren(p, x.id); return c.length > 0 && c.every((k) => 'a' in k || (isNode(k) && onlyMeasures(p, k))); };
 // The heading an item stands under in the scene list. The group an import makes holds the model's parts: it is the model, whatever else is
 // put in it. So is a group of only such groups.
 export function headOf(p: Project, x: Posed): Kind {
