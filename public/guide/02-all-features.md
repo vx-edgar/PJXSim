@@ -58,6 +58,8 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Measure](07-measuring.md#measure) | Dimensions that stay on the stage and in the report, and follow the objects they measure |
 | [Automatic dimension](07-measuring.md#automatic-dimension) | The size of every screen, dome and curve, and the distance, height and spacing of every projector, in one press |
 | [Hide all dimensions](07-measuring.md#hide-all-dimensions) | A clean look at the stage with one key, Alt/⌥ D |
+| [Angle](07-measuring.md#angle) | The degrees between two sides: two walls, a tilted projector, a slope. It works like the Protractor in SketchUp |
+| [Arc length](07-measuring.md#arc-length) | The length along a curve: a curved screen, the foot of a dome, a bent truss |
 | [Tape and guides](07-measuring.md#tape-and-guides) | Marking a distance with a dotted line you can snap to, for example "the truss goes 2.5 m from this edge" |
 | [Measure](07-measuring.md#measure) | Dimensions that stay on the stage and in the report, and follow the objects they measure. On an iPad: press, slide, lift |
 | [Tape and guides](07-measuring.md#tape-and-guides) | Marking a distance with a dotted line you can snap to, for example "the truss goes 2.5 m from this edge". On an iPad with a number pad |

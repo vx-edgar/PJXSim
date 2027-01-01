@@ -1,5 +1,6 @@
 import { viewers } from '../model/people';
 import { ClearanceButton } from './Clearance';
+import { parseAngle } from '../scene/arcs';
 import { fmtLen, fmtLens, lengthUnit, lenFactor, lenLabel, lenDigits, parseLen } from '../core/length';
 import { DuplicateButtons } from './Inspector';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
@@ -9,7 +10,7 @@ import { InsertItems } from './AddPanel';
 import { app, listSide, openWarp, shut } from './app-parts';
 import { hintOf } from '../core/keys';
 import { transformLive, typeBox } from '../scene/interact';
-import { hover, contextMenu, tool, selectMany, marquee, measuring, measureStart, measureSnap, measureSnapKind, measureLevel, measureLive, gizmoSpace, type Tool } from '../scene/interact';
+import { hover, contextMenu, tool, selectMany, marquee, measuring, measureStart, measureSnap, measureSnapKind, measureLevel, measureLive, angleLive, clicks, gizmoSpace, type Tool } from '../scene/interact';
 import { SelectFilter } from './SelectFilter';
 import { ActiveLayer } from './Outliner';
 import { useRows } from './rows';
@@ -25,7 +26,7 @@ import { readoutLines } from '../sprinkles/host';
 import { towards, blendWeight, luxAt, nitsFromLux, seenGain, pixelShapeAt, pixelSizeAt, acuityOf, STRETCH_OK, STRETCH_MAX, contrastRatio, contrastWord } from '../model/photometry';
 import { AutoDimItems } from './AutoDimItems';
 import { looking } from '../drive/config';
-import { IconMove, IconRotate, IconScale, IconPointer, IconRuler, IconAutoDim, IconTape, IconMagnet, IconAnchor, IconBlend, IconShadow, IconInfo } from './icons';
+import { IconMove, IconRotate, IconScale, IconPointer, IconRuler, IconAutoDim, IconTape, IconAngle, IconArc, IconMagnet, IconAnchor, IconBlend, IconShadow, IconInfo } from './icons';
 import { basis } from '../model/projector';
 import { dot, sub } from '../core/vec';
 import { blurOf, sharpnessAt } from '../model/focus';
@@ -35,7 +36,7 @@ import type { Project, SceneNode, SurfaceKind, Vec3 } from '../model/types';
 
 export function Readout() {
   const h = hover.value;
-  if (!h || contextMenu.value || transformLive.value || typeBox.value?.kind === 'tape') return null;
+  if (!h || contextMenu.value || transformLive.value || ['tape', 'angle'].includes(typeBox.value?.kind ?? '')) return null;
   if (app.store.project.value.settings.mode === 'cameras') return <CameraReadout h={h} />;
   const p = app.store.project.value, s = p.settings, nits = s.brightnessUnit === 'nits';
   const on = resolveScene(p).surfaces.find((x) => x.id === h.surfaceId);
@@ -185,10 +186,12 @@ export const Bar = ({ at, name }: { at: number | null; name: string }) =>
 
 const tablet = () => document.documentElement.classList.contains('touch');
 const TOOLS: [Tool, string, (p: { size?: number }) => any][] = [
-  ['move', 'Move', IconMove], ['rotate', 'Rotate', IconRotate], ['scale', 'Scale', IconScale], ['pivot', 'Anchor point', IconAnchor], ['select', 'Select only', IconPointer], ['measure', 'Measure', IconRuler], ['tape', 'Tape', IconTape]];
+  ['move', 'Move', IconMove], ['rotate', 'Rotate', IconRotate], ['scale', 'Scale', IconScale], ['pivot', 'Anchor point', IconAnchor], ['select', 'Select only', IconPointer], ['measure', 'Measure', IconRuler], ['tape', 'Tape', IconTape], ['angle', 'Angle', IconAngle], ['arc', 'Arc length', IconArc]];
 
 export const SNAP_NAME = { lens: 'Lens centre', body: 'Projector body', centre: 'Image centre (+)', box: 'Bounding box', vertex: 'Corner', edge: 'Object edge', bounds: 'Image edge', axis: 'Straight line', guide: 'Guide', free: 'Free point', surface: 'Surface' };
 const TAPE_STEP = ['click a start: an edge for a line beside it, a point for a dotted line', 'click the end, or type the length and press Enter'];
+const STEPS = { angle: ['click the corner', 'click the first side', 'click the second side, or type the degrees and press Enter'], arc: ['click one end of the curve', 'click its other end', 'click a point of the curve between them'] };
+const TOUCH_HINT: Partial<Record<Tool, string>> = { tape: 'Press on an edge or a point, slide away and lift. Then type the distance. Two fingers move the view.', angle: 'Press on the corner, slide along the first side and lift. Then press on the second side and lift.', arc: 'Press on one end of the curve, slide to the other end and lift. Then press on the curve between them and lift.' };
 function MeasureOptions({ menu }: { menu: boolean }) { // menu: the switches in a list, for the short bar on an iPad
   const o = measureSnap.value, set = (patch: Partial<typeof o>) => { measureSnap.value = { ...o, ...patch }; };
   const kinds = [['vertex', 'Corners', '#4fd1ff'], ['edge', 'Object edges', '#7dff8a'], ['bounds', 'Image edges', '#ff9f43']] as const;
@@ -200,10 +203,14 @@ function MeasureOptions({ menu }: { menu: boolean }) { // menu: the switches in 
       {kinds.map(([k, n, c]) =>
         <button key={k} class={o[k] ? 'on' : ''} aria-pressed={o[k]} onClick={() => set({ [k]: !o[k] })}><i class="dot" style={{ background: c }} />{n}</button>)}
     </div>}
-    <div class="seg" role="radiogroup" aria-label="Second point direction">
+    {tool.value === 'angle' && <><div class="seg" role="radiogroup" aria-label="Plane of the protractor">
+      {(['auto', 'x', 'y', 'z'] as const).map((k) => { const d = k === 'auto' ? k : axisFromUp(k); return <button key={k} role="radio" data-help={`plane.${k}`} aria-checked={o.plane === d} class={o.plane === d ? 'on' : ''} onClick={() => set({ plane: d })}>{k === 'auto' ? 'Auto' : k.toUpperCase()}</button>; })}
+    </div>
+    <div class="seg"><button data-help="angle.guide" class={o.guide ? 'on' : ''} aria-pressed={o.guide} onClick={() => set({ guide: !o.guide })}>With guide</button></div></>}
+    {(tool.value === 'measure' || tool.value === 'tape') && <div class="seg" role="radiogroup" aria-label="Second point direction">
       {(['free', 'x', 'y', 'z'] as const).map((k) => { const d = k === 'free' ? k : axisFromUp(k); return <button key={k} role="radio" data-help={k === 'free' ? undefined : `axis.${k}`} aria-checked={o.axis === d} class={o.axis === d ? 'on' : ''}
         title={k === 'free' ? 'Second point anywhere' : `Second point straight along ${k.toUpperCase()} from the first`} onClick={() => set({ axis: d })}>{k === 'free' ? 'Free' : k.toUpperCase()}</button>; })}
-    </div>
+    </div>}
   </>;
 }
 
@@ -217,13 +224,13 @@ export function ToolBar() {
   const pick = (k: Tool) => {
     const off = tablet() && tool.value === k && (measuring() || k === 'select');
     tool.value = off ? 'move' : k; if (tool.value !== 'select') selectMany.value = false; measureStart.value = null; refreshHandles();
-    if (tablet() && measuring()) toast(k === 'tape' ? 'Press on an edge or a point, slide away and lift. Then type the distance. Two fingers move the view.' : 'Press on the start, slide to the end and lift. Two fingers move the view.');
+    if (tablet() && measuring()) toast(TOUCH_HINT[k] ?? 'Press on the start, slide to the end and lift. Two fingers move the view.');
     else if (tablet() && tool.value === 'select') toast('Drag over what you want: to the right takes what is all inside, to the left whatever it touches. Press Select again to turn the view.');
   };
   return (
     <div class={`toolbar${short ? ' short' : ''}`} ref={useRows()}>
       <div class="seg" role="radiogroup" aria-label="Tool">
-        {TOOLS.filter(([k]) => !short || ['select', 'measure', 'tape'].includes(k)).map(([k, n, Icon]) => <button key={k} role="radio" aria-label={n} aria-checked={tool.value === k} class={tool.value === k ? 'on' : ''} title={n}
+        {TOOLS.filter(([k]) => short ? ['select', 'measure', 'tape', 'angle', 'arc'].includes(k) : measuring() || !tablet() || (k !== 'angle' && k !== 'arc')) /* a tablet's full bar has no room for these two: they come with Measure */.map(([k, n, Icon]) => <button key={k} role="radio" aria-label={n} data-help={k === 'angle' ? 'tool.angle' : undefined} aria-checked={tool.value === k} class={tool.value === k ? 'on' : ''} title={n}
           onClick={() => pick(k)}><Icon size={14} />{short && k !== 'select' && <span>{k === 'tape' ? 'Guide' : n}</span>}</button>)}
       </div>
       {!short && !looking.value && <div class="seg quiet auto-dim" role="group" aria-label="Dimensions of the scene">
@@ -245,7 +252,7 @@ export function ToolBar() {
         <ClearanceButton />
       </div></>}
       {measuring() && <MeasureOptions menu={short} />}
-      {measuring() && !short && <span class="hint">{measureLive.value != null ? `${fmtLen(measureLive.value)} · ` : ''}{SNAP_NAME[measureSnapKind.value ?? 'surface']}{measureLevel.value ? ` · level with: ${SNAP_NAME[measureLevel.value]}` : ''}{tool.value === 'tape' ? ` · ${TAPE_STEP[measureStart.value ? 1 : 0]}` : measureStart.value ? ' · click the second point' : ' · click the first point'} · Esc to stop</span>}
+      {measuring() && !short && <span class="hint">{angleLive.value != null ? `${angleLive.value.toFixed(1)}° · ` : measureLive.value != null ? `${fmtLen(measureLive.value)} · ` : ''}{SNAP_NAME[measureSnapKind.value ?? 'surface']}{measureLevel.value ? ` · level with: ${SNAP_NAME[measureLevel.value]}` : ''}{tool.value === 'angle' || tool.value === 'arc' ? ` · ${STEPS[tool.value][clicks.value]}` : tool.value === 'tape' ? ` · ${TAPE_STEP[measureStart.value ? 1 : 0]}` : measureStart.value ? ' · click the second point' : ' · click the first point'} · Esc to stop</span>}
       {!measuring() && <span class="hint idle">Drag handles to move (Alt: copy) · WASD fly · right-click for more · Alt-click aims</span>}
     </div>
   );
@@ -269,17 +276,17 @@ export function TransformTag() {
 export function TypeBox() {
   const b = typeBox.value;
   if (!b?.open || document.documentElement.classList.contains('touch')) return null; // on a tablet it would open the keyboard after every drag (Edgar): exact values go in the inspector
-  const tape = b.kind === 'tape';
-  const [name, unit] = tape ? [`Tape length (${lenLabel()})`, lenLabel()] : b.kind === 'move' ? [`Move by (${lenLabel()})`, lenLabel()] : b.kind === 'rotate' ? ['Rotate by (degrees)', '°'] : ['Scale to (%)', '%'];
+  const angle = b.kind === 'angle', tape = b.kind === 'tape' || angle; // both follow the cursor
+  const [name, unit] = angle ? ['Angle (degrees)', '°'] : tape ? [`Tape length (${lenLabel()})`, lenLabel()] : b.kind === 'move' ? [`Move by (${lenLabel()})`, lenLabel()] : b.kind === 'rotate' ? ['Rotate by (degrees)', '°'] : ['Scale to (%)', '%'];
   const go = (el: HTMLInputElement) => {
-    const v = tape ? parseLen(el.value) ?? NaN : parseFloat(el.value.replace(',', '.'));
+    const v = angle ? parseAngle(el.value) ?? NaN : tape ? parseLen(el.value) ?? NaN : parseFloat(el.value.replace(',', '.'));
     if (!Number.isFinite(v)) {
-      if (tape && el.value.trim()) return toast('Type a length such as 2500, 250cm or 8in.'); typeBox.value = null; return; }
+      if (tape && el.value.trim()) return toast(angle ? 'Type degrees such as 45, or a slope such as 1:12.' : 'Type a length such as 2500, 250cm or 8in.'); typeBox.value = null; return; }
     b.apply(b.kind === 'move' ? v / lenFactor() : v);
     app.refreshHandles();
   };
   return <div class={`cursor-tag type-box${tape ? ' tape' : ''}`} style={{ left: `${b.x + 18}px`, top: `${b.y + 18}px` }} onPointerDown={(e) => e.stopPropagation()}>
-    <input class="field tiny" autoFocus aria-label={name} defaultValue='' placeholder={b.hint === undefined ? undefined : (b.hint * lenFactor()).toFixed(lenDigits())}
+    <input class="field tiny" autoFocus aria-label={name} defaultValue='' placeholder={b.hint === undefined ? undefined : angle ? b.hint.toFixed(1) : (b.hint * lenFactor()).toFixed(lenDigits())}
       ref={(el) => { if (el && document.activeElement !== el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }} // autoFocus only works once per page
       onKeyDown={(e) => {
         if (/^[a-z]$/i.test(e.key) && !e.metaKey && !e.ctrlKey && !(tape && e.currentTarget.value)) { // after a digit the tape takes a unit: 250cm

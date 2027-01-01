@@ -22,7 +22,7 @@ const surface = (kind: SurfaceKind) => () => { app.actions.addSurface(kind); };
 const look = (k: keyof PaneLook, all: () => void) => () => { const { vp } = app, i = vp.activePane.value; if (vp.layout.value === 'one') all(); else vp.setPaneLook(i, { [k]: !vp.paneLooks.value[i][k] }); };
 
 export const RUN: Record<string, () => unknown> = {
-  move: pickTool('move'), rotate: pickTool('rotate'), scale: pickTool('scale'), pivot: pickTool('pivot'), select: pickTool('select'), measure: pickTool('measure'), tape: pickTool('tape'),
+  move: pickTool('move'), rotate: pickTool('rotate'), scale: pickTool('scale'), pivot: pickTool('pivot'), select: pickTool('select'), measure: pickTool('measure'), tape: pickTool('tape'), angle: pickTool('angle'), arc: pickTool('arc'),
   snap: () => app.store.commit('Snap', (d) => { d.settings.snap.on = !d.settings.snap.on; }, { merge: 'snap' }), axes: () => { gizmoSpace.value = gizmoSpace.value === 'world' ? 'local' : 'world'; },
   frame: () => app.actions.frameSelection(), fitAll, extents: () => app.vp.frame(), zoomIn: () => zoomBy(0.8), zoomOut: () => zoomBy(1.25),
   persp: view('persp'), iso: view('iso'), top: view('top'), front: view('front'), side: view('side'), grid: () => { app.vp.showGrid.value = !app.vp.showGrid.value; }, ruler: toggleRuler, dimensions: () => { dimensionsOn.value = !dimensionsOn.value; },

@@ -177,6 +177,7 @@
 .modern.win .inspector:not(:has([data-section])) ~ .stats .mma { display: table; } .modern.win .inspector:not(:has([data-section])) ~ .stats .stats-more { display: none; } /* nothing selected: room for all the figures */
 .modern.win .legend .seg, .modern.win .inspector .choose, .modern.win .dialog .seg { border-radius: 6px; }
 @container (max-width: 760px) { .modern.win .toolbar .tname, .modern.win .auto-dim .btn > svg:last-child { display: none; } .modern.win .viewbar .menu:not(:first-child) > .btn > svg:last-child { display: none; } .modern.win .toolbar [aria-label=Tool] > button.on::after { content: none; } .modern.win .toolbar.toolbar :is(.seg > button, .menu > button) { padding: 0 6px; } .modern.win .viewbar { column-gap: 9px; padding-inline: 4px; } .modern.win .viewbar .seg + .seg::before { left: -5px; } .modern.win .viewbar.viewbar :is(.seg > button, .menu > button) { padding: 0 5px; } } /* one row each at 1280 */
+@container (max-width: 540px) { .modern.win .toolbar.toolbar.toolbar :is(.seg > button, .menu > button) { min-width: 25px; padding: 0 3px; } } /* and at 1100 */
 /* the report: its panel is a stack of the same cards, its page strip part of the sheet */
 .modern.win aside.right.for-report > .report-panel { border: 1px solid var(--edge); border-radius: 8px; background: var(--sheet); overflow: hidden; }
 .modern.win .report-panel :is(input, select, textarea).field { border: 1px solid #3b3b3b; border-bottom-color: #8a8a8a; border-radius: 4px; background: var(--field); padding-inline: 8px; }

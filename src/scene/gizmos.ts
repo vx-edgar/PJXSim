@@ -365,7 +365,7 @@ function easyToClick(line: THREE.Line, path: THREE.Vector3[]) {
     if (d < reach) { hits.push({ distance: Math.max(0, distance - reach), point: on, object: line }); return; } // ahead of the surface it lies on
   } };
 }
-export function createGuideGizmo(m: Measurement) {
+export function createGuideGizmo(m: Measurement, mark = true) { // mark: a + where a dotted line ends
   const g = new THREE.Group(), a = new THREE.Vector3(...m.a), b = new THREE.Vector3(...m.b), endless = m.guide === 'line' && !!m.dir;
   const u = endless ? new THREE.Vector3(...m.dir!) : b.clone().sub(a).normalize();
   // in 1 m pieces: some graphics drop a long line whole when one end lies behind the camera
@@ -391,7 +391,7 @@ export function createGuideGizmo(m: Measurement) {
   g.add(under, dashes, picked);
   for (const l of [under, dashes, picked]) { l.renderOrder = 9; l.frustumCulled = false; }
   picked.renderOrder = 10;
-  if (!endless) {
+  if (!endless && mark) {
     const plus = new THREE.Sprite(new THREE.SpriteMaterial({ map: plusTexture(), color: colour, depthTest: false }));
     plus.position.copy(b); plus.renderOrder = 10;
     g.add(screenSized(plus, 7));
@@ -413,6 +413,10 @@ export function createMeasureGizmo(m: Measurement) {
   if (arc) tag.position.copy(curve[32]); else tag.position.copy(A).add(B).multiplyScalar(0.5);
   tag.center.y = 0.5 - (m.auto?.what === 'x' || m.auto?.what === 'z' ? -51 : 51) / tall; // clear of the line: its middle 1.5 letters above it; X and Z from the origin as far below, clear of each other and of the lens height
   g.add(line, screenSized(tag, px, tall));
+  if (arc?.angle && !m.auto) { // a faint fill between the sides
+    const fan = new THREE.Mesh(new THREE.BufferGeometry().setFromPoints(curve.slice(1).flatMap((q, i) => [new THREE.Vector3(...arc.c), curve[i], q])), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthTest: false, depthWrite: false }));
+    fan.renderOrder = 8; fan.raycast = () => {}; g.add(fan);
+  }
   const sized: THREE.Object3D[] = [tag];
   if (len > 1e-6) {
     const dir = B.clone().sub(A).normalize(), up = new THREE.Vector3(0, 1, 0), at = new THREE.Vector3(), mat = new THREE.MeshBasicMaterial({ color, depthTest: false });
@@ -428,20 +432,52 @@ export function createMeasureGizmo(m: Measurement) {
       sized.push(cone);
     }
     // shown only while selected: a thicker line in place of a selection box. Its ends are two morph targets, so it is as thick at the far end as near you
+    const bold = arc && new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curve), 64, 1, 6);
     const rod = new THREE.CylinderGeometry(1, 1, len, 8, 1, true), pos = rod.getAttribute('position'), end = (top: boolean) =>
       new THREE.Float32BufferAttribute(Array.from({ length: pos.count }, (_, i) => (pos.getY(i) > 0 === top ? [pos.getX(i), 0, pos.getZ(i)] : [0, 0, 0])).flat(), 3);
     rod.morphAttributes.position = [end(false), end(true)]; rod.morphTargetsRelative = true;
     for (let i = 0; i < pos.count; i++) pos.setXYZ(i, 0, pos.getY(i), 0);
-    const shaft = new THREE.Mesh(rod, mat);
+    const shaft: THREE.Mesh = new THREE.Mesh(rod, mat);
     shaft.name = 'measure-shaft';
     shaft.quaternion.setFromUnitVectors(up, dir);
     shaft.position.copy(A).add(B).multiplyScalar(0.5);
     shaft.visible = false;
     shaft.onBeforeRender = (renderer, _s, camera) => [A, B].forEach((p, i) => { shaft.morphTargetInfluences![i] = px * 0.11 * perPixel(renderer, camera, at.copy(p)); });
+    if (bold) { // along the curve: one target, from its middle line out
+      const at0 = bold.getAttribute('position'), n = bold.getAttribute('normal'); bold.morphAttributes.position = [n.clone()]; bold.morphTargetsRelative = true;
+      for (let i = 0; i < at0.count; i++) at0.setXYZ(i, at0.getX(i) - n.getX(i), at0.getY(i) - n.getY(i), at0.getZ(i) - n.getZ(i));
+      rod.dispose(); shaft.geometry = bold; shaft.updateMorphTargets(); shaft.position.set(0, 0, 0); shaft.quaternion.identity();
+      shaft.onBeforeRender = (renderer, _s, camera) => { shaft.morphTargetInfluences![0] = px * 0.11 * perPixel(renderer, camera, at.copy(curve[32])); };
+    }
     sized.push(shaft);
     for (const o of sized.slice(1)) { o.renderOrder = 9; o.raycast = () => {}; g.add(o); }
   }
   for (const o of sized) { o.frustumCulled = false; Object.assign(o, { boundingBox: new THREE.Box3() }); } // no size of their own: Frame looks at the line only
   g.userData.pickId = m.id;
   return onHelperLayer(g) as THREE.Group;
+}
+
+// The protractor of the Angle tool: always as big on screen, in the colour of the plane it lies on, with a mark every 5 degrees.
+export const PROTRACTOR = 85; // px from its middle to its rim
+export const worldPx = (renderer: any, camera: THREE.Camera, at: Vec3) => Math.abs(perPixel(renderer, camera, new THREE.Vector3(...at))); // how long a pixel is there
+export function createProtractor() {
+  const g = new THREE.Group(), p = (r: number, deg: number) => new THREE.Vector3(r * Math.cos(THREE.MathUtils.degToRad(deg)), r * Math.sin(THREE.MathUtils.degToRad(deg)), 0), marks: THREE.Vector3[] = [];
+  for (let d = 0; d < 360; d += 5) marks.push(p(1, d), p(1, d + 5), p(0.62, d), p(0.62, d + 5), p(1, d), p(d % 90 ? (d % 15 ? 0.95 : 0.87) : 0.62, d));
+  const flat = { transparent: true, side: THREE.DoubleSide, depthTest: false, depthWrite: false } as const;
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(1, 72), new THREE.MeshBasicMaterial({ ...flat, opacity: 0.16 })), rim = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(marks), new THREE.LineBasicMaterial({ depthTest: false }));
+  const fan = new THREE.Mesh(new THREE.CircleGeometry(0.62, 1), new THREE.MeshBasicMaterial({ ...flat, opacity: 0.35 })), at = new THREE.Vector3();
+  g.add(disc, rim, fan); g.visible = false;
+  for (const o of [disc, rim, fan]) {
+    o.frustumCulled = false; o.renderOrder = 18; o.raycast = () => {};
+    o.onBeforeRender = (renderer, _s, camera) => { o.scale.setScalar(Math.max(1e-6, PROTRACTOR * Math.abs(perPixel(renderer, camera, at.setFromMatrixPosition(g.matrixWorld))))); o.updateMatrixWorld(); o.modelViewMatrix.multiplyMatrices(camera.matrixWorldInverse, o.matrixWorld); };
+  }
+  // c: its middle; n: what it faces; x: where its 0 lies; turn: the degrees swept so far
+  function set(c: Vec3, n: Vec3, x: Vec3, colour: string, turn: number, sweep: string) {
+    const X = new THREE.Vector3(...x).normalize(), Z = new THREE.Vector3(...n);
+    g.position.set(...c); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Z.clone().cross(X), Z));
+    disc.material.color.set(colour); rim.material.color.set(colour); fan.material.color.set(sweep);
+    fan.visible = Math.abs(turn) > 0.05; fan.geometry.dispose(); fan.geometry = new THREE.CircleGeometry(0.62, 48, Math.min(0, turn) * Math.PI / 180, Math.abs(turn) * Math.PI / 180);
+    g.visible = true;
+  }
+  return { group: onHelperLayer(g), set };
 }

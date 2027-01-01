@@ -2,7 +2,7 @@
 // and a number pad for a guide's exact length, so the iPad's keyboard stays away.
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { app } from './app-parts';
-import { grips, loupe, measureLevel, measureLive, measureSnapKind, measureStart, typeBox } from '../scene/interact';
+import { angleLive, grips, loupe, measureLevel, measureLive, measureSnapKind, measureStart, typeBox } from '../scene/interact';
 import { SNAP_NAME } from './Overlays';
 import { fmtLen, lenDigits, lenFactor, lenLabel, parseLen } from '../core/length';
 import { toast } from '../actions';
@@ -33,7 +33,7 @@ function Loupe() {
   return <>{l.from && l.to && <svg class="line-so-far" aria-hidden="true">{['back', 'front'].map((c) => <line key={c} class={c} x1={l.from![0]} y1={l.from![1]} x2={l.to![0]} y2={l.to![1]} />)}</svg>}
     <div class="loupe" aria-hidden="true" style={{ left: `${Math.min(innerWidth - half - 8, Math.max(half + 8, x))}px`, top: `${y}px` }}>
     <canvas ref={ref} />
-    <span>{SNAP_NAME[measureLevel.value ?? measureSnapKind.value ?? 'surface']}{measureLive.value != null && <b>{fmtLen(measureLive.value)}</b>}</span></div></>;
+    <span>{SNAP_NAME[measureLevel.value ?? measureSnapKind.value ?? 'surface']}{angleLive.value != null ? <b>{angleLive.value.toFixed(1)}°</b> : measureLive.value != null && <b>{fmtLen(measureLive.value)}</b>}</span></div></>;
 }
 
 function Grips() {
@@ -45,17 +45,18 @@ function Grips() {
 function NumberPad() {
   const b = typeBox.value, [text, setText] = useState(''), of = useRef(b);
   if (of.current !== b) { of.current = b; if (text) setText(''); } // another guide
-  if (b?.kind !== 'tape' || measureStart.value || loupe.value) return null;
+  const angle = b?.kind === 'angle';
+  if ((b?.kind !== 'tape' && !angle) || measureStart.value || loupe.value) return null;
   const close = () => { typeBox.value = null; };
-  const set = () => { const v = parseLen(text); if (!v) return toast('Type a length first.'); b.apply(v); };
+  const set = () => { const v = angle ? parseFloat(text) : parseLen(text); if (!v) return toast(angle ? 'Type the degrees first.' : 'Type a length first.'); b.apply(v); };
   const key = (k: string) => setText((t) => (k === '.' ? (t.includes('.') ? t : `${t || 0}.`) : t.length < 9 ? t + k : t));
   const r = app.vp.pad.getBoundingClientRect(), left = b.x > r.left + r.width / 2; // on the other side of the line
-  return <div class={`number-pad${left ? ' left' : ''}`} role="group" aria-label="Length of the guide">
-    <div class="shown"><output aria-label="Length" class={text ? '' : 'was'}>{text || ((b.hint ?? 0) * lenFactor()).toFixed(lenDigits())}</output><span>{lenLabel()}</span>
+  return <div class={`number-pad${left ? ' left' : ''}`} role="group" aria-label={angle ? 'Degrees of the angle' : 'Length of the guide'}>
+    <div class="shown"><output aria-label={angle ? 'Degrees' : 'Length'} class={text ? '' : 'was'}>{text || (angle ? (b.hint ?? 0).toFixed(1) : ((b.hint ?? 0) * lenFactor()).toFixed(lenDigits()))}</output><span>{angle ? '°' : lenLabel()}</span>
       <button data-help="pad.close" aria-label="Close the number pad" onClick={close}><IconClose size={14} /></button></div>
     {[1, 2, 3, 4, 5, 6, 7, 8, 9, '.', 0].map((k) => <button key={k} data-help="pad.key" aria-label={k === '.' ? 'Decimal point' : `${k}`} onClick={() => key(`${k}`)}>{k}</button>)}
     <button data-help="pad.back" aria-label="Delete the last digit" onClick={() => setText((t) => t.slice(0, -1))}>⌫</button>
-    <button class="set" data-help="pad.set" disabled={!text} onClick={set}>Set length</button></div>;
+    <button class="set" data-help="pad.set" disabled={!text} onClick={set}>{angle ? 'Set angle' : 'Set length'}</button></div>;
 }
 
 export const MeasureTouch = () => <><Grips /><NumberPad /><Loupe /></>;

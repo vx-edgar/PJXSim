@@ -77,7 +77,7 @@ function build(p: Project, videos: Named = new Map()): { project: Project; video
     return s;
   });
   const measurements = linesOf(p).map((m) => {
-    const { parentId: _, viewLayerId: __, aAt: ___, bAt: ____, ...x } = clone(m);
+    const { parentId: _, viewLayerId: __, aAt: ___, bAt: ____, cAt: _____, ...x } = clone(m);
     return m.offset ? { ...x, offset: measureOffset(p, m) } : x; // tied to nothing now, so the offset is in the world
   });
   const loose = <T extends { parentId?: string; viewLayerId?: string }>({ parentId: _, viewLayerId: __, ...x }: T) => x;

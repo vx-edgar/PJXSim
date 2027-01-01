@@ -17,7 +17,7 @@
 | **Estimate** | Every lux and nits figure: worked out for planning, not measured on site. |
 | **Fold mirror** | A flat mirror in front of the lens that bounces the beam. |
 | **Gain** | How much light a surface sends back, compared with a matte white one (1). |
-| **Guide** | A dotted line left by the Tape tool, to snap to. |
+| **Guide** | A dotted line left by the Tape or the Angle tool, to snap to. |
 | **Lens shift** | Sliding the image without turning the projector, in percent of the image width (H) or height (V). |
 | **Lux** | Light falling on a surface (illuminance). |
 | **NDI** | A way to send live video over a normal network. NDI® is a registered trademark of Vizrt NDI AB. |

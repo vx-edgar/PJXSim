@@ -1,4 +1,5 @@
 // Fields for whatever is selected. All edits go through the store, so they undo.
+import { opened, type ArcLine } from '../scene/arcs';
 import { hintOf } from '../core/keys';
 import { caseOffset, throwDistance, tipOffset } from '../model/hardware';
 import { focused, glass, SHARP, sharpRange } from '../model/focus';
@@ -38,7 +39,7 @@ import { DEFAULT_STACK, STACK_SIDES, minGap, stackGap, totalLumens, unitShifts }
 import { DEFAULT_PARAMS, EFFECT_START } from '../model/project';
 import { PRESET_DIMS } from '../presets/presets';
 import { DEFAULT_MIRROR, beamOnPlate, beamStart, fitPlate, folded } from '../model/fold';
-import { ancestors, isEffector, originAnchor, fromAnchor, toWorld, contentTargets, isCamera, moveNode, untieEnd, editSpread, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld, componentOf, componentName, copiesOf, copyScale, setCopyScale } from '../model/scene';
+import { ancestors, isEffector, originAnchor, fromAnchor, toWorld, contentTargets, isCamera, moveNode, untieEnd, isAngle, editSpread, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld, componentOf, componentName, copiesOf, copyScale, setCopyScale } from '../model/scene';
 import { CameraFields } from './CameraFields';
 import { ProjectorsFields, shared, same } from './ProjectorsFields';
 import { tool } from '../scene/interact';
@@ -1000,17 +1001,21 @@ function SeatFields({ s }: { s: Seat }) {
   </>;
 }
 
-// A dotted guide left by the tape.
+// The degrees of an angle drawn by hand: its first side stays, its guide follows.
+const AngleField = ({ m }: { m: Measurement }) => <Num label="Measured angle" unit="°" value={Math.abs(m.arc!.deg)} min={0.1} max={360} digits={1}
+  onCommit={(v) => edit<Measurement>(m.id, 'Angle', (x) => { Object.assign(x, opened(x as ArcLine, v)); delete x.bAt; })} />;
+// A dotted guide left by the tape, or by an angle.
 function GuideFields({ m }: { m: Measurement }) {
-  const set = (label: string, fn: (x: Measurement) => void) => edit<Measurement>(m.id, label, fn), line = m.guide === 'line';
+  const set = (label: string, fn: (x: Measurement) => void) => edit<Measurement>(m.id, label, fn), line = m.guide === 'line', angle = m.of ? app.store.project.value.measurements.find((x) => x.id === m.of) : undefined;
   return <>
     <Group id="Measurement" title="Guide">
-      <label class="f"><span>Guide name</span><input class="field" value={m.label ?? ''} placeholder={`Guide ${formatDistance(m.a, m.b)}`} onChange={(e) => set('Rename', (x) => { x.label = e.currentTarget.value || undefined; })} /></label>
-      <Num label={line ? 'Distance from the edge' : 'Tape length'} unit="m" value={Math.hypot(m.b[0] - m.a[0], m.b[1] - m.a[1], m.b[2] - m.a[2])} min={0.001} onCommit={(v) => set('Tape length', (x) => { x.b = atLength(x.a, x.b, v) ?? x.b; })} />
+      <label class="f"><span>Guide name</span><input class="field" value={m.label ?? ''} placeholder={m.of ? 'Angle guide' : `Guide ${formatDistance(m.a, m.b)}`} onChange={(e) => set('Rename', (x) => { x.label = e.currentTarget.value || undefined; })} /></label>
+      {angle?.arc && <AngleField m={angle} />}
+      {!m.of && <Num label={line ? 'Distance from the edge' : 'Tape length'} unit="m" value={Math.hypot(m.b[0] - m.a[0], m.b[1] - m.a[1], m.b[2] - m.a[2])} min={0.001} onCommit={(v) => set('Tape length', (x) => { x.b = atLength(x.a, x.b, v) ?? x.b; })} />}
       <div class="f inline"><span>Colour</span>
         <input type="color" aria-label="Guide colour" value={m.color ?? GUIDE_COLOR} onInput={(e) => { const c = e.currentTarget.value; app.store.withMerge(`mcol:${m.id}`, () => set('Guide colour', (x) => { x.color = c; })); }} onChange={() => app.store.endMerge()} />
         {m.color && <button class="btn ghost small" onClick={() => set('Default colour', (x) => { delete x.color; })}>Use default</button>}</div>
-      <p class="muted small">Left by the Tape (Shift + T). Hide or delete all guides at once with the Guides folder in the Scene list.</p></Group>
+      <p class="muted small">{angle ? 'The second side of an angle. Move one and the other follows.' : 'Left by the Tape.'} Hide or delete all guides at once with the Guides folder in the Scene list.</p></Group>
     {!line && <Vec label="Start" reset={null} v={m.a} onCommit={(v) => set('Move start', (x) => { x.a = v; })} />}
     {!line && <Vec label="End" reset={null} v={m.b} onCommit={(v) => set('Move end', (x) => { x.b = v; })} />}
     <Placement ids={[m.id]} parentId={m.parentId} layers={false} />
@@ -1018,18 +1023,19 @@ function GuideFields({ m }: { m: Measurement }) {
 }
 
 function MeasureFields({ m }: { m: Measurement }) {
-  const set = (label: string, fn: (x: Measurement, d: Project) => void) => edit<Measurement>(m.id, label, fn);
+  const set = (label: string, fn: (x: Measurement, d: Project) => void) => edit<Measurement>(m.id, label, fn), arc = !!m.arc && !m.auto;
   return <>
     <Group title="Measurement"><p class="big-number">{measureText(m)}</p>{m.auto && <p class="muted small">{m.auto.name}</p>}
-      <label class="f"><span>Text shown (empty = the distance)</span><input class="field" value={m.label ?? ''} placeholder={measureText(m)} onChange={(e) => set('Measurement text', (x) => { x.label = e.currentTarget.value || undefined; })} /></label>
+      {isAngle(m) && <AngleField m={m} />}
+      <label class="f"><span>Text shown (empty = the {m.arc?.angle ? 'angle' : m.arc ? 'length' : 'distance'})</span><input class="field" value={m.label ?? ''} placeholder={measureText(m)} onChange={(e) => set('Measurement text', (x) => { x.label = e.currentTarget.value || undefined; })} /></label>
       <label class="f"><span>Note (second line)</span><input class="field" value={m.note ?? ''} onChange={(e) => set('Measurement note', (x) => { x.note = e.currentTarget.value || undefined; })} /></label>
       <Num label="Text size" unit="px" reset={measureSize.value} value={m.textSize ?? measureSize.value} min={6} digits={0} onCommit={(v) => set('Text size', (x) => { if (v === measureSize.value) delete x.textSize; else x.textSize = v; })} />
       <div class="f inline"><span>Colour</span>
         <input type="color" aria-label="Dimension colour" value={colorOf(m)} onInput={(e) => { const c = e.currentTarget.value; app.store.withMerge(`mcol:${m.id}`, () => set('Dimension colour', (x) => { x.color = c; })); }} onChange={() => app.store.endMerge()} />
         {m.color && <button class="btn ghost small" onClick={() => set('Default colour', (x) => { delete x.color; })}>Use default</button>}</div>
-      <p class="muted small">Measure tool: click two points. Move the whole measurement with the handles: it still follows the points it measures.</p></Group>
-    <Vec label="Start" reset={null} v={m.a} onCommit={(v) => set('Move start', (x, d) => { x.a = v; untieEnd(d, x, 'aAt'); })} />
-    <Vec label="End" reset={null} v={m.b} onCommit={(v) => set('Move end', (x, d) => { x.b = v; untieEnd(d, x, 'bAt'); })} />
+      <p class="muted small">{isAngle(m) ? 'Angle tool: click the corner, then both sides. The handles slide the arc nearer or further; it stays between its sides.' : arc ? 'Arc length tool: click both ends, then the curve between them. Move it with the handles: it still follows the curve it measures.' : 'Measure tool: click two points. Move the whole measurement with the handles: it still follows the points it measures.'}</p></Group>
+    {!arc && <Vec label="Start" reset={null} v={m.a} onCommit={(v) => set('Move start', (x, d) => { x.a = v; untieEnd(d, x, 'aAt'); })} />}
+    {!arc && <Vec label="End" reset={null} v={m.b} onCommit={(v) => set('Move end', (x, d) => { x.b = v; untieEnd(d, x, 'bAt'); })} />}
     <Placement ids={[m.id]} parentId={m.parentId} layers={false} />
   </>;
 }

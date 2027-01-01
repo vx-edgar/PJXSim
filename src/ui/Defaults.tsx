@@ -101,6 +101,8 @@ function Look() {
     <Row id="dimension" name="Dimensions" value={`${d.measureSize} px`}>
       <label class="f set-row" data-help="Default dimension colour"><span>Colour</span><input type="color" aria-label="Default dimension colour" value={d.measureColor} onInput={(e) => set({ measureColor: e.currentTarget.value })} /></label>
       <label class="f set-row" data-help="Default origin colour"><span>From origin colour</span><input type="color" aria-label="Default origin colour" value={d.originColor} onInput={(e) => set({ originColor: e.currentTarget.value })} /></label>
+      <label class="f set-row" data-help="Default angle colour"><span>Angle colour</span><input type="color" aria-label="Default angle colour" value={d.angleColor} onInput={(e) => set({ angleColor: e.currentTarget.value })} /></label>
+      <label class="f set-row" data-help="Default arc length colour"><span>Arc length colour</span><input type="color" aria-label="Default arc length colour" value={d.arcColor} onInput={(e) => set({ arcColor: e.currentTarget.value })} /></label>
       <label class="f set-row" data-help="Default dimension text size"><span>Text size <i>px</i></span><input class="field" type="number" step="any" data-steps={1} data-reset={factory().measureSize} min="6" aria-label="Default dimension text size" value={d.measureSize}
         onChange={(e) => { const v = Math.round(+e.currentTarget.value); if (v >= 6) set({ measureSize: v }); else e.currentTarget.value = String(d.measureSize); }} /></label>
       <Note>For every dimension without a colour or text size of its own.{pad && ' On the iPad the text is drawn at 75% of this size.'}</Note></Row>

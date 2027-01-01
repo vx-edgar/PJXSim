@@ -2,7 +2,7 @@
 // analysis uniforms and shadow maps. Rebuilds only what changed.
 import { effect, untracked } from '@preact/signals';
 import { lengthUnit } from '../core/length';
-import { accent, solo, showBeams, beamInfo, measureColor, originColor, measureSize, structureWire, proxyBodies, dimensionsOn, shadowsOn, simplify, splitView, type PaneLook } from '../core/view-prefs';
+import { accent, solo, showBeams, beamInfo, measureColor, originColor, angleColor, arcColor, measureSize, structureWire, proxyBodies, dimensionsOn, shadowsOn, simplify, splitView, type PaneLook } from '../core/view-prefs';
 import { colorOf } from './measure-math';
 import { isStructure, takesLight } from '../model/structures';
 import { shadedMaterial } from './projector-mesh';
@@ -20,6 +20,7 @@ import { buildSurfaceGeometry, screenFrame, doorFrame } from './primitives';
 import { parseEmbedded } from '../importers/load';
 import { unitScale, upAxisRotation } from '../importers/helper';
 import { createProjectorGizmo, updateProjectorGizmo, paintGizmo, createSeatGizmo, updateSeatGizmo, createCameraGizmo, updateCameraGizmo, createMeasureGizmo } from './gizmos';
+import { followed, type ArcLine } from './arcs';
 import { autoLine, type Seen } from './auto-dimensions';
 import { createShadowMaps, MOVING_SIZE, placeCamera, SURFACE_LAYER, HELPER_LAYER, LIGHT_LAYER, PANE_LAYER, panes } from '../analysis/shadowmaps';
 import { createGlobeTextures, globeAxes, globeIndex, isGlobe } from '../analysis/globe-patterns';
@@ -123,17 +124,27 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   }
   const seen: Seen = { matrix: (id) => { const r = surfaces.get(id)?.root; r?.updateWorldMatrix(true, false); return r?.matrixWorld ?? null; }, box: (id) => { const r = surfaces.get(id)?.root; return r ? localBox(r) : null; }, hit: (id) => reachCache.get(id)?.hit ?? null };
   function followMeasures() {
-    const moves: [string, 'a' | 'b', Vec3][] = [], autos: { id: string; line: NonNullable<ReturnType<typeof autoLine>> }[] = [], p = store.project.value;
+    const moves: [string, 'a' | 'b', Vec3][] = [], autos: { id: string; line: NonNullable<ReturnType<typeof autoLine>> }[] = [], sides: { id: string; line: { a: Vec3; b: Vec3; dir: Vec3 } }[] = [], p = store.project.value;
     for (const m of p.measurements) if (m.auto && m.aAt && m.bAt) {
       const line = autoLine(p, m.auto, m.aAt.id, m.bAt.id, seen), off = measureOffset(p, m), by = (v: Vec3) => v.map((x, i) => x + off[i]) as Vec3;
       if (!line) continue;
       const now = { a: by(line.a), b: by(line.b), ...(line.arc && { arc: { ...line.arc, c: by(line.arc.c) } }) }, flat = (x: typeof now) => [...x.a, ...x.b, ...(x.arc ? [...x.arc.c, ...x.arc.u, ...x.arc.v, x.arc.deg] : [])], was = flat(m as typeof now);
       if (flat(now).some((v, i) => !(Math.abs(v - was[i]) < 1e-6))) autos.push({ id: m.id, line: now });
+    } else if (m.arc && !m.auto) {
+      if (!m.aAt && !m.bAt && !m.cAt) continue;
+      const off = measureOffset(p, m), to = (at?: MeasureAnchor) => { const q = at && anchorPoint(at); return q ? q.map((x, i) => x + off[i]) as Vec3 : undefined; };
+      const was = m as ArcLine, now = followed(was, { a: to(m.aAt), b: to(m.bAt), c: to(m.cAt) }), flat = (x: ArcLine) => [...x.a, ...x.b, ...x.arc.c, ...x.arc.u, x.arc.deg];
+      if (now && flat(now).some((v, i) => Math.abs(v - flat(was)[i]) > 1e-6)) autos.push({ id: m.id, line: now });
     } else for (const k of ['a', 'b'] as const) {
       const at = m[`${k}At`], on = at && anchorPoint(at), off = on && measureOffset(store.project.value, m), q = on && off && on.map((v, i) => v + off[i]) as Vec3; // a moved dimension stays where it was put, off its points
       if (q && Math.hypot(q[0] - m[k][0], q[1] - m[k][1], q[2] - m[k][2]) > 1e-6) moves.push([m.id, k, q]);
     }
-    if ((moves.length || autos.length) && !store.guard?.on()) queueMicrotask(() => store.commit('Measurements follow', (d) => { for (const { id, line } of autos) Object.assign(d.measurements.find((x) => x.id === id) ?? {}, line); for (const [id, k, q] of moves) { const m = d.measurements.find((x) => x.id === id); if (m) m[k] = q; } }, { amend: true }));
+    for (const g of p.measurements) { // the guide of an angle lies on its second side
+      const m = g.of && p.measurements.find((x) => x.id === g.of), at = m && m.arc?.c; if (!at || !g.dir) continue;
+      const d = new THREE.Vector3(...m.b).sub(new THREE.Vector3(...at)).normalize().toArray() as Vec3;
+      if ([...at.map((v, i) => v - g.b[i]), ...d.map((v, i) => v - g.dir![i])].some((v) => Math.abs(v) > 1e-6)) sides.push({ id: g.id, line: { a: at, b: at, dir: d } });
+    }
+    if ((moves.length || autos.length || sides.length) && !store.guard?.on()) queueMicrotask(() => store.commit('Measurements follow', (d) => { for (const { id, line } of [...autos, ...sides]) Object.assign(d.measurements.find((x) => x.id === id) ?? {}, line); for (const [id, k, q] of moves) { const m = d.measurements.find((x) => x.id === id); if (m) m[k] = q; } }, { amend: true }));
   }
 
   const surfaceRoots = () => [...surfaces.values()].map((e) => e.root).filter((r) => r.visible);
@@ -934,7 +945,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   }
 
   store.subscribe(syncAll);
-  effect(() => { void lengthUnit.value; void showBeams.value; void beamInfo.value; void solo.value; void measureColor.value; void originColor.value; void measureSize.value; untracked(() => { syncAll(store.project.value); onRedraw?.(); }); }); // labels and beams follow Settings, at once
+  effect(() => { void lengthUnit.value; void showBeams.value; void beamInfo.value; void solo.value; void measureColor.value; void originColor.value; void angleColor.value; void arcColor.value; void measureSize.value; untracked(() => { syncAll(store.project.value); onRedraw?.(); }); }); // labels and beams follow Settings, at once
   effect(() => { useAccent(accent.value); untracked(() => onRedraw?.()); });
   function setWire(on: boolean) {
     wire = on;

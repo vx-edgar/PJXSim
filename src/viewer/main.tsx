@@ -50,7 +50,7 @@ async function boot() {
   for (const [name, v] of parts) addVideo(name, new Blob(v.b, { type: v.type }));
   const videos: VideoRef[] = [...parts.keys()].map((name) => ({ name }));
   await loadSizes(); await addMeshes(d.meshes); useFiles(d.files);
-  defaults.value = { ...defaults.value, units: d.units, measureColor: d.measureColor, originColor: d.originColor, measureSize: d.measureSize, look: d.coverageLook, backdrop: d.backdrop, gridCell: d.gridCell, gridSize: d.gridSize, ramp: d.ramp, renderer: 'webgl', fastView: false, quickBodies: false, moveSpeed: 1, uiSize: 'tight' };
+  defaults.value = { ...defaults.value, units: d.units, measureColor: d.measureColor, originColor: d.originColor, angleColor: d.angleColor, arcColor: d.arcColor, measureSize: d.measureSize, look: d.coverageLook, backdrop: d.backdrop, gridCell: d.gridCell, gridSize: d.gridSize, ramp: d.ramp, renderer: 'webgl', fastView: false, quickBodies: false, moveSpeed: 1, uiSize: 'tight' };
   solo.value = d.solo;
   const projects = d.shows.map((s) => parseProject(JSON.stringify({ ...s.project, assets: d.assets }))), option = signal(0);
 

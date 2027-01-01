@@ -80,6 +80,52 @@ The text and arrows stay the same size on screen at any zoom. **Text size** is i
 
 ![The lens tips of three projectors measured from the origin, a folder for each](img/07-auto-origin.jpg)
 
+## Angle
+
+**What it is for:** the degrees between two sides: two walls, a tilted projector, a slope. It works like the Protractor in SketchUp.
+
+**How to use it**
+
+1. Press **Angle** in the tool bar. A protractor lies on whatever is under the mouse.
+2. Click the **corner** of the angle.
+3. Click a point on the **first side**.
+4. Click a point on the **second side**, or **type the degrees and press Enter**. A slope such as `1:12` works too. A minus sign goes the other way.
+
+![Measuring the angle between two walls with the protractor](img/07-angle.jpg)
+
+The degrees stay on the stage, with an endless dotted **guide** along the second side.
+
+![The angle with its guide](img/07-angle-done.jpg)
+
+- The colour of the protractor tells which way it faces: red X, green Y, blue Z. It chooses by itself (**Auto**). To choose yourself, press **X**, **Y** or **Z** in the tool bar, or the **arrow keys**: right X, left Y, up Z, down Auto. Hold **Shift** to keep the plane it has now.
+- Close to the middle it goes in steps of 15°, further out in tenths of a degree. Corners and edges are always caught exactly.
+- Tap **Ctrl**, or press **With guide** in the tool bar, to measure without leaving a guide.
+- Just after the last click you can type other degrees. Later, change **Measured angle** in the inspector.
+- **Esc** starts over. Once more leaves the tool.
+- Move the angle with its handles and its arc slides nearer or further, always between its two sides. The angle and its guide stay linked: move or open one and the other follows.
+- It follows the objects you clicked, like every dimension.
+
+**On an iPad:** press **Measure**, then **Angle**. Press on the corner, slide along the first side and lift. Then press on the second side and lift. Three taps work too. The number pad sets the exact degrees.
+
+## Arc length
+
+**What it is for:** the length along a curve: a curved screen, the foot of a dome, a bent truss.
+
+**How to use it**
+
+1. Press **Arc length** in the tool bar.
+2. Click one end of the curve, then its other end.
+3. Click a point of the curve **between** them.
+
+![The length along the foot of a curved screen](img/07-arc.jpg)
+
+- The curve must be part of a circle. On other curves it measures the circle through your three points.
+- It follows the object, and moves with its handles like every dimension.
+
+Angles are amber and arc lengths are light blue, also those of [Automatic dimension](#automatic-dimension). Change both under **Settings › Look › Dimensions**.
+
+**On an iPad:** press **Measure**, then **Arc length**. Press on one end, slide to the other and lift. Then press on the curve and lift.
+
 ## Tape and guides
 
 **What it is for:** marking a distance with a dotted line you can snap to, for example "the truss goes 2.5 m from this edge".

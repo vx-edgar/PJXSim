@@ -6,7 +6,7 @@ const kinds = (list: [string, string][]) => list.map(([k, n]) => [`add.${k}`, n]
 type Line = readonly [id: string, name: string, ...keys: string[]];
 // A button with a key needs a line here and what it does in ui/run-keys.ts.
 export const KEY_GROUPS: Record<string, readonly Line[]> = {
-  Tools: [['move', 'Move', 'm'], ['rotate', 'Rotate', 'r'], ['scale', 'Scale', 'e'], ['pivot', 'Anchor point', 'p'], ['select', 'Select only', 'v'], ['measure', 'Measure', 't'], ['tape', 'Tape', 'shift+t'], ['snap', 'Snap on / off', 'n'], ['axes', 'World / Object', '\\']],
+  Tools: [['move', 'Move', 'm'], ['rotate', 'Rotate', 'r'], ['scale', 'Scale', 'e'], ['pivot', 'Anchor point', 'p'], ['select', 'Select only', 'v'], ['measure', 'Measure', 't'], ['tape', 'Tape', 'shift+t'], ['angle', 'Angle'], ['arc', 'Arc length'], ['snap', 'Snap on / off', 'n'], ['axes', 'World / Object', '\\']],
   View: [['frame', 'Zoom to selection', 'f'], ['fitAll', 'Fit all', 'mod+f'], ['extents', 'Zoom extents', 'shift+f'], ['zoomIn', 'Zoom in', 'plus'], ['zoomOut', 'Zoom out', '-'], ['persp', '3D'], ['iso', 'ISO'], ['top', 'Top'], ['front', 'Front'], ['side', 'Side'],
     ['grid', 'Grid', 'g'], ['ruler', 'Ruler'], ['dimensions', 'Dimensions', 'alt+d'], ['beams', 'Beams', 'b'], ['xray', 'X-ray', 'x'], ['boxy', 'Boxy', 'mod+b'], ['simplify', 'Simplify', 'alt+s'], ['saveView', 'Save current view', 'shift+v']],
   Analysis: [['coverage', 'Coverage', 'shift+1'], ['overlap', 'Overlap', 'shift+2'], ['pixels', 'Pixels', 'shift+3'], ['brightness', 'Brightness', 'shift+4'], ['cameras', 'Cameras'], ['blend', 'Blend', 'shift+6'], ['shadows', 'Shadows', 'shift+5'], ['clearance', 'Clearance']],
