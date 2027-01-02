@@ -11,7 +11,7 @@ import pageCss from './throw-report.css?inline';
 import { toast } from '../core/platform';
 import { uiScale } from '../core/view-prefs';
 import { allModels, brands, findModel, loadCustomModels, loadLibrary, searchModels } from '../library/library';
-import { bestLens, bodyOf, findProjectors, fitLens, fitLenses, gapsOf, heightsOf, luxOf, moveInto, resize, shapeFor, sidesOf, sizeOf, within, withLens, type LensFitting, type Plan } from '../library/throw';
+import { bestLens, bodyOf, findProjectors, fitLens, fitLenses, gapsOf, heightsOf, luxOf, moveInto, resize, shapeFor, sidesOf, sizeOf, standOf, within, withLens, type LensFitting, type Plan } from '../library/throw';
 import type { ProjectorModel } from '../library/types';
 import { fmtDiag, fmtLen, lenLabel, lengthUnit } from '../core/length';
 import { outputsOf, shapeName, shapesOf } from '../model/output';
@@ -22,7 +22,7 @@ const START: Plan = { modelId: '', lensId: '', aspect: 1.6, width: 6, bottom: 1.
 // Kept while the app is open, so a look at the stage loses nothing.
 const plan = signal(START), any = signal(false), free = signal(false), least = signal(500), without = signal<string[]>([]);
 // A chosen lens holds the projector where it can throw the image from; Free lets it go anywhere and changes the lens instead; with any projector there is no lens yet.
-const put = (p: Plan) => { const m = findModel(p.modelId); plan.value = !m || any.value ? p : free.value ? withLens(m, p) : within(m, p); };
+const put = (p: Plan) => { const m = findModel(p.modelId); plan.value = !m || any.value ? { ...p, lensHeight: Math.max(standOf(ANY, ANY.lenses[0], p.ceiling), p.lensHeight) } : free.value ? withLens(m, p) : within(m, p); };
 // The measurement that is pointed at, by its letter.
 const lit = signal('');
 const set = (x: Partial<Plan>) => put({ ...plan.value, ...x });
@@ -72,12 +72,12 @@ function copy(m: ProjectorModel, p: Plan) {
 // What the letters in the drawing measure: every number that can be typed, with what the chosen lens allows under it. Resting on one lights its line.
 function Key({ p, size, f, gaps }: { p: Plan; size: { width: number; height: number }; f?: LensFitting; gaps?: Gaps }) {
   const a = size.width / size.height, width = (w: number) => set({ width: Math.max(0.1, w) }), rows = measures(p, size, f, gaps), hold = f && !free.value ? f : undefined; // the fields stop where the chosen lens does
-  const heights = hold ? heightsOf(hold, p, size.height) : [0], sides = hold ? sidesOf(hold, p, size.width) : [], common = { unit: 'm' };
+  const heights = hold ? heightsOf(hold, p, size.height) : [f?.stand ?? 0], sides = hold ? sidesOf(hold, p, size.width) : [], common = { unit: 'm' };
   const field: Record<string, ComponentChildren> = {
     A: <Num label="Image width" {...common} min={0.1} value={size.width} reset={START.width} onCommit={width} />, B: <Num label="Image height" {...common} min={0.1} value={size.height} onCommit={(h) => width(h * a)} />,
     C: <Num label="Bottom edge" {...common} min={0} value={p.bottom} reset={START.bottom} onCommit={(bottom) => set({ bottom })} />,
     D: <Num label="Distance" {...common} min={hold?.near ?? 0.01} max={hold?.far} value={p.distance} reset={START.distance} onCommit={(distance) => set({ distance })} />,
-    E: <Num label="Lens height" {...common} min={Math.max(0, heights[0])} max={heights[1]} value={p.lensHeight} reset={START.lensHeight} onCommit={(lensHeight) => set({ lensHeight })} />,
+    E: <Num label="Lens height" {...common} min={heights[0]} max={heights[1]} value={p.lensHeight} reset={START.lensHeight} onCommit={(lensHeight) => set({ lensHeight })} />,
     F: <Num label="Sideways" {...common} min={sides[0]} max={sides[1]} value={p.side} reset={0} onCommit={(side) => set({ side })} />,
   };
   return <div class="throw-key" role="group" aria-label="Measurements">{rows.map(([k, name, value, note, edge]) => <div key={k} class={lit.value === k ? 'lit' : ''} onPointerEnter={() => { lit.value = k; }} onPointerLeave={() => { lit.value = ''; }} onFocusIn={() => { lit.value = k; }} onFocusOut={() => { lit.value = ''; }}>
@@ -157,7 +157,7 @@ const room = (f: LensFitting, p: Plan) => (f.far - f.near < 0.005 ? 'No zoom: it
 const atEnd = ([a, b]: [number, number], v: number) => b - a > 1e-6 && Math.min(Math.abs(v - a), Math.abs(v - b)) < 0.01;
 // The letters of the drawing: what each measures, how much it is, what the lens allows, and if that is used up.
 function measures(p: Plan, { width, height }: { width: number; height: number }, f?: LensFitting, gaps?: Gaps): [string, string, number, string, boolean?][] {
-  const h = f && (heightsOf(f, p, height).map((v) => Math.max(0, v)) as [number, number]), s = f && sidesOf(f, p, width), d: [number, number] | undefined = f && [f.near, f.far];
+  const h = f && heightsOf(f, p, height), s = f && sidesOf(f, p, width), d: [number, number] | undefined = f && [f.near, f.far];
   return [['A', 'Image width', width, ''], ['B', 'Image height', height, ''], ['C', 'Bottom edge', p.bottom, 'above the floor'],
     ['D', 'Distance', p.distance, d ? fromTo(...d) : 'from the lens front', d && atEnd(d, p.distance)], ['E', 'Lens height', p.lensHeight, h ? fromTo(...h) : 'above the floor', h && atEnd(h, p.lensHeight)],
     ['F', 'Sideways', p.side, !s ? 'from the centre' : s[1] - s[0] < 1e-6 ? 'no shift here' : Math.abs(s[0] + s[1]) < 0.001 ? `±${len(s[1])}` : fromTo(...s).replace(/-/g, '−'), s && atEnd(s, p.side)],
@@ -200,10 +200,10 @@ function Dim({ g, k, a, b, away = [1, 0] }: { g: Geometry; k: string; a: [number
   return <g class={`throw-dim${lit.value === k ? ' on' : ''}`}><path d={`M${a}L${b}${[a, b].map(([x, y]) => `M${x - dx} ${y - dy}L${x + dx} ${y + dy}`).join('')}`} /><circle cx={x} cy={y} r={9.5 * u} /><text x={x} y={y + 0.5 * u} text-anchor="middle" dominant-baseline="central">{k}</text></g>;
 }
 
-// The projector from the side (axis 2: away from the screen) or from behind (axis 0), around the front of its lens. True to scale, but never smaller than can be seen and held.
+// The projector from the side (axis 2: away from the screen) or from behind (axis 0), around the front of its lens. True to scale, and where there is room above the floor, never smaller than can be seen.
 type Body = ReturnType<typeof bodyOf>;
-function shapeOn(g: Geometry, body: Body, axis: 0 | 2, k: number) {
-  const s = Math.max(k, (30 * g.u) / body.size), all = [body.case, ...body.feet].flat().concat(body.lens).map((v) => [v[axis] * s, -v[1] * s]), xs = all.map((v) => v[0]), ys = all.map((v) => v[1]);
+function shapeOn(g: Geometry, body: Body, axis: 0 | 2, k: number, lensHeight: number) {
+  const low = -Math.min(...[body.case, ...body.feet].map(([a]) => a[1])), s = Math.max(k, Math.min((30 * g.u) / body.size, low > 0 ? (lensHeight * k) / low : Infinity)), all = [body.case, ...body.feet].flat().concat(body.lens).map((v) => [v[axis] * s, -v[1] * s]), xs = all.map((v) => v[0]), ys = all.map((v) => v[1]);
   return { s, axis, body, left: Math.min(...xs, -8 * g.u), right: Math.max(...xs, 8 * g.u), top: Math.min(...ys, -8 * g.u), bottom: Math.max(...ys, 8 * g.u) };
 }
 function Box({ g, y, shape: { s, axis, body, left, right, top, bottom }, ceiling }: { g: Geometry; y: number; shape: ReturnType<typeof shapeOn>; ceiling: boolean }) {
@@ -217,8 +217,8 @@ const Floor = ({ w, y }: { w: number; y: number }) => <><pattern id="throw-hatch
 
 // Seen from the side, true to scale.
 function Drawing({ g, p, height, colour, body, f, gaps }: { g: Geometry; p: Plan; height: number; colour: string; body: Body; f?: LensFitting; gaps?: Gaps }) {
-  const { x0, k, u, floor } = g, X = (m: number) => x0 + m * k, Y = (m: number) => floor - m * k, top = p.bottom + height, x = X(p.distance), y = Y(p.lensHeight), behind = f?.lens.fit?.nodal ?? 0, left = X(0) - 34 * u, shape = shapeOn(g, body, 2, k), side = Math.min(g.W - 14 * u, x + Math.max(shape.right, f ? (f.far - p.distance) * k : 0) + 26 * u);
-  const heights = f && heightsOf(f, p, height).map((h) => Y(Math.max(0, h))), gapY = gaps ? y - ((body.case[0][1] + body.case[1][1]) / 2) * shape.s : 0;
+  const { x0, k, u, floor } = g, X = (m: number) => x0 + m * k, Y = (m: number) => floor - m * k, top = p.bottom + height, x = X(p.distance), y = Y(p.lensHeight), behind = f?.lens.fit?.nodal ?? 0, left = X(0) - (gaps ? 50 : 34) * u, shape = shapeOn(g, body, 2, k, p.lensHeight), side = Math.min(g.W - 14 * u, x + Math.max(shape.right, f ? (f.far - p.distance) * k : 0) + 26 * u);
+  const heights = f && heightsOf(f, p, height).map(Y), gapY = gaps ? y - ((body.case[0][1] + body.case[1][1]) / 2) * shape.s : 0;
   return <svg class="throw-draw" ref={g.svg} width={g.W || undefined} height={g.H || undefined} role="img" aria-label="Side view: screen and projector">{k > 0 && <>
     <linearGradient id="throw-beam" gradientUnits="userSpaceOnUse" x1={x} x2={X(0)} y1="0" y2="0"><stop offset="0" stop-color={colour} stop-opacity=".5" /><stop offset="1" stop-color={colour} stop-opacity=".1" /></linearGradient>
     <Floor w={g.W} y={floor} />
@@ -238,11 +238,11 @@ function Drawing({ g, p, height, colour, body, f, gaps }: { g: Geometry; p: Plan
 
 // Seen from behind the projector, facing the screen: where its lens may be for this image. The outline of the chosen lens is filled, those of the other lenses are faint and only seen while something moves.
 function Front({ g, p, body, f, fits, width, height }: { g: Geometry; p: Plan; body: Body; f?: LensFitting; fits: LensFitting[]; width: number; height: number }) {
-  const { u, fk: k, fw, frontFloor: floor } = g, cx = fw / 2, mid = p.bottom + height / 2, X = (m: number) => cx + m * k, Y = (m: number) => floor - m * k, x = X(p.side), y = Y(p.lensHeight), turn = p.ceiling ? -1 : 1, shape = shapeOn(g, body, 0, k), low = floor + 20 * u;
+  const { u, fk: k, fw, frontFloor: floor } = g, cx = fw / 2, mid = p.bottom + height / 2, X = (m: number) => cx + m * k, Y = (m: number) => floor - m * k, x = X(p.side), y = Y(p.lensHeight), turn = p.ceiling ? -1 : 1, shape = shapeOn(g, body, 0, k, p.lensHeight), low = floor + 20 * u;
   const outline = (l: LensFitting) => shiftOutline(l.limits).map(([h, v]) => `${X((-turn * h * width) / 100).toFixed(1)},${Y(mid - (turn * v * height) / 100).toFixed(1)}`).join(' ');
   const mine = f && outline(f), rest = g.moving ? [...new Set(fits.map(outline))].filter((o) => o !== mine) : [];
   return <svg class="throw-draw front" ref={g.front} width={fw || undefined} height={g.fh || undefined} role="img" aria-label="Seen from behind the projector">{k > 0 && <>
-    <clipPath id="throw-floor"><rect width={fw} height={floor} /></clipPath><Floor w={fw} y={floor} />
+    <clipPath id="throw-floor"><rect width={fw} height={Y(f?.stand ?? 0)} /></clipPath><Floor w={fw} y={floor} />
     <rect class="throw-image" x={X(-width / 2)} y={Y(p.bottom + height)} width={width * k} height={height * k} />
     <g clip-path="url(#throw-floor)">{rest.map((o) => <polygon key={o} class="throw-zone" points={o} />)}{mine && <polygon class="throw-zone on" points={mine} />}</g>
     <path class="throw-axis" d={`M${X(-width / 2)} ${Y(mid)}H${X(width / 2)}M${cx} ${Y(p.bottom + height)}V${low}`} />

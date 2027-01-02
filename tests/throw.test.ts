@@ -1,6 +1,6 @@
 import { beforeAll, expect, test } from 'vitest';
 import { allModels, loadLibrary } from '../src/library/library';
-import { bestLens, bodyOf, findProjectors, fitLens, fitLenses, gapsOf, heightsOf, level, luxOf, resize, sizeOf, stageOf, sidesOf, within, withLens, type Plan } from '../src/library/throw';
+import { bestLens, bodyOf, findProjectors, fitLens, fitLenses, gapsOf, heightsOf, level, luxOf, resize, sizeOf, stageOf, sidesOf, standOf, within, withLens, type Plan } from '../src/library/throw';
 import { basis } from '../src/model/projector';
 import { caseOffset } from '../src/model/hardware';
 import { litProjectors, emptyProject } from '../src/model/project';
@@ -43,6 +43,14 @@ test('the lens shift stops the projector up, down and sideways, at the ends the 
     expect(p.lensHeight, who).toBeGreaterThanOrEqual(lo - 1e-6); expect(p.lensHeight, who).toBeLessThanOrEqual(hi + 1e-6); expect(p.side, who).toBeGreaterThanOrEqual(l - 1e-6); expect(p.side, who).toBeLessThanOrEqual(r + 1e-6);
   }
   const p = plan('PT-RZ14K'), f = lens('PT-RZ14K', 'ET-D3LEW10', p); expect(heightsOf(f, p, 3.75)[1]).toBeCloseTo(5.55, 4); // 66 % over the middle
+});
+
+test('the body and its feet stay over the floor, with every lens, held or free', () => {
+  for (const ceiling of [false, true]) for (const m of allModels()) for (const l of m.lenses) for (const go of [within, withLens]) for (const bottom of [0, 1.35]) {
+    const p = go(m, plan('PT-RZ14K', { modelId: m.id, lensId: l.id, bottom, width: 12, lensHeight: 0, ceiling })), b = bodyOf(m, m.lenses.find((x) => x.id === p.lensId)!, ceiling), f = fitLens(m, l, p);
+    expect(p.lensHeight + Math.min(...[b.case, ...b.feet].map(([low]) => low[1])), `${m.id} ${l.id}`).toBeGreaterThanOrEqual(-1e-9);
+    if (go === within) { expect(Math.hypot(f.shift - f.shiftTo, f.shiftH - f.shiftHTo), `${m.id} ${l.id}`).toBeLessThan(1e-6); expect(heightsOf(f, p, sizeOf(m, p).height)[0]).toBeGreaterThanOrEqual(standOf(m, l, ceiling)); }
+  }
 });
 
 test('a chosen lens holds the distance; Free takes the lens that fits there', () => {

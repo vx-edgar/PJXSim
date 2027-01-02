@@ -45,6 +45,15 @@ test('the lens shift stops the projector, in both drawings and when typed', asyn
   await page.getByRole('radio', { name: /^ET-D75LE95,/ }).click(); await expect(page.locator('.throw-facts')).toContainText('71 % V'); await page.getByRole('radio', { name: 'Ceiling' }).click(); await expect(page.locator('.throw-row.on')).toContainText('Fits');
 });
 
+test('the projector stands on the floor, not in it, in both drawings and however small it is drawn', async ({ page }) => {
+  await open(page); const sunk = () => page.evaluate(() => Math.max(...[...document.querySelectorAll('.throw-draw')].map((d) => Math.max(...[...d.querySelectorAll('.pj, .pj-feet')].map((e) => e.getBoundingClientRect().bottom)) - d.querySelector('.throw-ground')!.getBoundingClientRect().top)));
+  for (const lens of [/^ET-D3LEW10,/, /^ET-D75LE95,/, /^ET-D3LEU100,/]) for (const width of ['6', '12', '40']) {
+    await page.getByRole('radio', { name: lens }).click(); await type(page, 'Image width', width); await type(page, 'Bottom edge', '0'); await type(page, 'Lens height', '0');
+    expect(await sunk(), `${lens} ${width} m`).toBeLessThan(1.5); expect(+await calc(page).getByLabel('Lens height').inputValue()).toBeGreaterThan(0.1);
+  }
+  await page.getByRole('button', { name: 'Find a projector' }).click(); await type(page, 'Lens height', '0'); expect(await sunk()).toBeLessThan(1.5);
+});
+
 test('any projector: every brand, fewer with more light, and one press opens it', async ({ page }) => {
   await open(page); await page.getByRole('button', { name: 'Find a projector' }).click();
   const hits = page.locator('button.throw-hit'); await expect(hits.first()).toBeVisible(); const all = await hits.count(); expect(all).toBeGreaterThan(50); expect(await missing(page)).toEqual([]);
