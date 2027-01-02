@@ -1,5 +1,9 @@
 # What's new
 
+## 2 January 2027
+
+- **Measure only what you select:** pick a surface, a projector or several, then **Relative, only selected** or **From origin, only selected** under **Automatic dimension**. The other dimensions stay as they are. See [Automatic dimension](07-measuring.md#automatic-dimension).
+
 ## 1 January 2027
 
 - **Angle, like the Protractor in SketchUp:** click the corner and both sides, or type the degrees. The angle stays on the stage with a dotted guide, and the two stay linked when you move them. See [Angle](07-measuring.md#angle).

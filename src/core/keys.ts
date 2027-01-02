@@ -14,7 +14,7 @@ export const KEY_GROUPS: Record<string, readonly Line[]> = {
   Add: [['add.model', 'Model'], ['add.projector', 'Projector'], ['add.seat', 'Seat'],
     ...kinds([['wall', 'Wall'], ['floor', 'Floor'], ['plan', 'Floor plan'], ['box', 'Box'], ['column', 'Column'], ['curved', 'Curved screen'], ['dome', 'Dome'], ['sphere', 'Sphere'], ['screen', 'Motorized screen'],
       ['truss-line', 'Truss line'], ['truss-corner', 'Corner block'], ['truss-square', 'Square truss'], ['truss-circle', 'Truss circle'], ['truss-tower', 'Truss tower'], ['goal-post', 'Goal post'], ['scaffold-tower', 'Layher tower']])],
-  Arrange: [['anchor', 'Anchor'], ['group', 'Group', 'mod+g'], ['ungroup', 'Ungroup', 'mod+shift+g'], ['component', 'Component'], ['line', 'Line'], ['circle', 'Circle'], ['symmetry', 'Symmetry'], ['relativeDimension', 'Relative dimension'], ['originDimension', 'From origin']],
+  Arrange: [['anchor', 'Anchor'], ['group', 'Group', 'mod+g'], ['ungroup', 'Ungroup', 'mod+shift+g'], ['component', 'Component'], ['line', 'Line'], ['circle', 'Circle'], ['symmetry', 'Symmetry'], ['relativeDimension', 'Relative dimension'], ['originDimension', 'From origin'], ['relativeSelected', 'Relative, only selected'], ['originSelected', 'From origin, only selected']],
   'File and app': [['home', 'Dashboard'], ['open', 'Open'], ['save', 'Save', 'mod+s'], ['saveAs', 'Save as', 'mod+shift+s'], ['saveCopy', 'Save a copy'], ['versions', 'Versions'], ['map', 'Project map'], ['report', 'Report'], ['share', 'Share preview'], ['settings', 'Settings', 'mod+,'], ['guide', 'Guide', 'f1']],
 };
 const LINES = Object.values(KEY_GROUPS).flat();

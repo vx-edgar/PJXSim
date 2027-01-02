@@ -35,7 +35,7 @@ export const RUN: Record<string, () => unknown> = {
   ...Object.fromEntries((['wall', 'floor', 'box', 'column', 'curved', 'dome', 'sphere', 'screen', 'truss-line', 'truss-corner', 'truss-square', 'truss-circle', 'truss-tower', 'goal-post', 'scaffold-tower'] as const).map((k) => [`add.${k}`, surface(k)])),
   'add.plan': () => app.actions.addSurface('floor', { name: 'Floor plan' }),
   anchor: () => app.actions.addNode('anchor', true), group: () => app.actions.addNode('group'), ungroup: () => app.actions.ungroup(), component: () => app.actions.makeComponent(),
-  line: () => openSpread('line'), circle: () => openSpread('circle'), symmetry: () => { overlay.value = 'symmetry'; }, relativeDimension: () => app.actions.autoDimensions('relative'), originDimension: () => app.actions.autoDimensions('origin'),
+  line: () => openSpread('line'), circle: () => openSpread('circle'), symmetry: () => { overlay.value = 'symmetry'; }, relativeDimension: () => app.actions.autoDimensions('relative'), originDimension: () => app.actions.autoDimensions('origin'), relativeSelected: () => app.actions.autoDimensions('relative', true), originSelected: () => app.actions.autoDimensions('origin', true),
   home: goHome, open: async () => { const [f] = await pickFiles(OPEN_ACCEPT); if (f) app.actions.openProjectFile(f); }, save: () => app.actions.saveProjectFile(), saveAs: () => app.actions.saveProjectFile(true), saveCopy: () => app.actions.saveCopy(),
   versions: () => { overlay.value = 'versions'; }, map: () => { overlay.value = 'map'; }, report: () => { reportOpen.value = true; }, share: () => { overlay.value = 'share'; }, settings: () => { overlay.value = 'defaults'; }, guide: () => openGuide(),
 };

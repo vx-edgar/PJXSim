@@ -1196,6 +1196,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Add a projector and press again: it is measured too. Move one: its dimensions follow.
 - [ ] **From origin** gives X, Y and Z of every lens tip, in a folder for each projector.
 - [ ] The same from **Arrange** on the iPad.
+- [ ] Select one projector, or a screen, and pick **Relative, only selected** or **From origin, only selected**: only that is measured, the rest stays.
 
 ## Angle and Arc length (1 January)
 
