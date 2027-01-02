@@ -3,6 +3,7 @@
 ## 2 January 2027
 
 - **Measure only what you select:** pick a surface, a projector or several, then **Relative, only selected** or **From origin, only selected** under **Automatic dimension**. The other dimensions stay as they are. See [Automatic dimension](07-measuring.md#automatic-dimension).
+- **The throw calculator keeps the projector on the floor:** the body and its feet no longer sink under the floor line. The lowest lens height is now with the projector standing on the floor; where the lens needs to be lower for your image, the image goes up instead. See [Throw calculator](03-home-and-projects.md#throw-calculator).
 
 ## 1 January 2027
 
