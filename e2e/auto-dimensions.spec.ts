@@ -3,7 +3,7 @@ import { freshPreset, openSettings } from './helpers';
 
 const P = (page: Page) => page.evaluate(() => JSON.parse(JSON.stringify((window as any).__pjx.app.store.project.value)));
 const edit = (page: Page, fn: string) => page.evaluate((fn) => (window as any).__pjx.app.store.commit('t', (d: any) => new Function('d', fn)(d)), fn);
-const press = async (page: Page, which = 'Relative dimension') => { await page.locator('.toolbar').getByRole('button', { name: 'Automatic dimension' }).click(); await page.getByRole('menuitem', { name: which }).click(); };
+const press = async (page: Page, which = 'Relative dimension') => { await page.locator('.toolbar').getByRole('button', { name: 'Automatic dimension' }).click(); await page.getByRole('menuitem', { name: which, exact: true }).click(); };
 const len = (m: any) => Math.hypot(...m.a.map((v: number, i: number) => v - m.b[i]));
 const rows = async (page: Page) => Object.fromEntries((await P(page)).measurements.filter((m: any) => m.auto).map((m: any) => [m.auto.name, m]));
 // Only these surfaces; the projectors go too, unless they are kept.
@@ -108,4 +108,35 @@ test('an imported model in parts is measured as one, under its own name', async 
   await press(page);
   await expect.poll(async () => Object.keys(await rows(page)).sort()).toEqual(['Height of Hall', 'Lens height of P1', 'Lens height of P2', 'P1 to Hall', 'P1 to P2', 'P2 to Hall', 'Width of Hall']);
   const m = await rows(page); expect(len(m['Width of Hall'])).toBeCloseTo(12, 3); expect(len(m['Height of Hall'])).toBeCloseTo(8, 3);
+});
+
+test('only selected: just those surfaces and projectors, the rest stays as it is', async ({ page }) => {
+  await freshPreset(page);
+  await only(page, ['wall', 'box'], true);
+  await edit(page, `d.surfaces[1].position = [20, 0, 0];
+    const x = d.projectors[0]; d.projectors = [-3, 0, 3].map((at, i) => ({ ...structuredClone(x), id: 'p' + i, name: 'P' + (i + 1), position: [at, 2.7, 6], pan: 0, tilt: 0, roll: 0, shiftH: 0, shiftV: 0, parentId: undefined, aimLock: undefined }));`);
+  const select = (fn: string) => page.evaluate((fn) => { const { app } = (window as any).__pjx; app.store.selection.value = new Function('p', `return ${fn}`)(app.store.project.value); }, fn);
+  const names = async () => Object.keys(await rows(page)).sort(), R = 'Relative, only selected', O = 'From origin, only selected';
+  // nothing selected: nothing to choose
+  await select('[]');
+  await page.locator('.toolbar').getByRole('button', { name: 'Automatic dimension' }).click();
+  await expect(page.getByRole('menuitem', { name: R })).toBeDisabled();
+  await page.keyboard.press('Escape');
+  // one projector, then a box that no projector points at: added to what is there
+  await select(`['p1']`); await press(page, R);
+  await expect.poll(names).toEqual(['Lens height of P2', 'P2 to wall']);
+  await select(`[p.surfaces[1].id]`); await press(page, R);
+  await expect.poll(names).toEqual(['Height of box', 'Lens height of P2', 'P2 to wall', 'Width of box']);
+  await select(`['p0', 'p1']`); await press(page, O);
+  await expect.poll(async () => (await names()).filter((n) => /origin/.test(n))).toEqual(['P1 X from origin', 'P1 Y from origin', 'P1 Z from origin', 'P2 Y from origin', 'P2 Z from origin']); // P2 stands at X 0
+  // everything: the box that was asked for stays, and a later Only selected takes nothing away
+  await press(page);
+  await expect.poll(async () => (await names()).length).toBe(5 + 2 + 2 + 8); // origin, box, wall, projectors (3 throws, 3 heights, 2 gaps)
+  const all = await names();
+  await select(`['p0']`); await press(page, R); await press(page, O);
+  expect(await names()).toEqual(all);
+  // two of a row: the distance between them, and a group counts for what is in it
+  await edit(page, `d.measurements = []; d.nodes = [{ id: 'g', name: 'G', type: 'group', position: [0, 0, 0], rotation: [0, 0, 0], visible: true }]; d.projectors[0].parentId = d.projectors[2].parentId = 'g';`);
+  await select(`['g']`); await press(page, R);
+  await expect.poll(names).toEqual(['Lens height of P1', 'Lens height of P3', 'P1 to P3', 'P1 to wall', 'P3 to wall']);
 });

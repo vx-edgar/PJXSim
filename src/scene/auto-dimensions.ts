@@ -5,7 +5,7 @@ import { throwDistance, tipOffset } from '../model/hardware';
 import { add, scale } from '../core/vec';
 import { basis } from '../model/projector';
 import { activeProjectors } from '../model/project';
-import { ancestors, effectorOfCopy, findPosed, resolveScene } from '../model/scene';
+import { ancestors, effectorOfCopy, findPosed, resolveScene, withContents } from '../model/scene';
 import type { Measurement, Project, Projector, Surface, Vec3 } from '../model/types';
 
 type What = NonNullable<Measurement['auto']>['what'];
@@ -101,8 +101,11 @@ export function arcLength({ u, v, deg }: Arc): number {
   return sum * all / n;
 }
 
-// Everything worth measuring in the scene, in the order of the list: the screens, then the projectors.
-export function autoWanted(p: Project, see: Seen, set: AutoSet): (Line & { auto: NonNullable<Measurement['auto']>; from: string; to: string })[] {
+// Only selected: is this item, or the copy that an effector or component makes, among these or inside one of them.
+export function among(p: Project, ids: string[]) { const all = new Set(withContents(p, [...ids, ...p.effectors.filter((e) => ids.includes(e.id)).flatMap((e) => e.sourceIds)])); return (id: string) => all.has(id) || all.has(effectorOfCopy(id) ?? ''); }
+
+// Everything worth measuring in the scene, in the order of the list: the screens, then the projectors. only: no more than these, and then any surface will do.
+export function autoWanted(p: Project, see: Seen, set: AutoSet, only?: (id: string) => boolean): (Line & { auto: NonNullable<Measurement['auto']>; from: string; to: string })[] {
   const list: ReturnType<typeof autoWanted> = [], projectors = activeProjectors(p), hits = new Map(projectors.map((x) => [x.id, see.hit(x.id)]));
   const add = (what: What, name: string, from: string, to = from, side?: number) => {
     const auto = { what, name, ...(side && { side }) }, line = autoLine(p, auto, from, to, see);
@@ -115,6 +118,7 @@ export function autoWanted(p: Project, see: Seen, set: AutoSet): (Line & { auto:
   const under = (i: number) => before(i, (a, b) => a[1] < b[1] - 0.01 && Math.hypot(a[0] - b[0], a[2] - b[2]) < 0.1);
   if (set === 'origin') {
     projectors.forEach((x, i) => {
+      if (only && !only(x.id)) return;
       const far = (k: 0 | 2, line: number) => { if (Math.abs(tips[i][k]) >= OFF_GROUND) add(k ? 'y' : 'x', `${x.name} ${k ? 'Y' : 'X'} from origin`, x.id, x.id, line); };
       far(0, before(i, (a, b) => Math.abs(a[2] - b[2]) < STEP && a[0] * b[0] > 0 && (Math.abs(a[0]) < Math.abs(b[0]) - 0.01 || (Math.abs(a[0] - b[0]) <= 0.01 && a[1] < b[1] - 0.01)))); // a row: the nearest first, the next ones behind it
       far(2, before(i, (a, b) => Math.abs(a[0] - b[0]) < STEP && a[2] * b[2] > 0 && (Math.abs(a[2]) < Math.abs(b[2]) - 0.01 || (Math.abs(a[2] - b[2]) <= 0.01 && a[1] < b[1] - 0.01))));
@@ -126,7 +130,7 @@ export function autoWanted(p: Project, see: Seen, set: AutoSet): (Line & { auto:
   for (const s of resolveScene(p).surfaces) {
     const parts = partsOf(p, s, see), shines = projectors.find((x) => parts.some((q) => q.id === hits.get(x.id)?.surfaceId)), on = shines && hits.get(shines.id);
     if (parts[0] && parts[0].id !== s.id) continue;
-    if (!s.visible || s.kind === 'person' || s.kind === 'door' || (!on && (s.noLight || s.roomPart || !['wall', 'screen', 'curved', 'dome', 'sphere'].includes(s.kind)))) continue; // a floor, a box, a model, a room's wall: only with an image on it
+    if (!s.visible || s.kind === 'person' || s.kind === 'door' || (only ? !parts.some((q) => only(q.id)) : !on && (s.noLight || s.roomPart || !['wall', 'screen', 'curved', 'dome', 'sphere'].includes(s.kind)))) continue; // a floor, a box, a model, a room's wall: only with an image on it
     if (ROUND.includes(s.kind)) {
       for (const what of s.kind === 'curved' ? ['width', 'arc', 'angle', 'height'] as const : s.kind === 'column' ? ['diameter', 'height'] as const : ['radius', 'diameter', 'height'] as const) add(what, `${what === 'arc' ? 'Arc length' : what[0].toUpperCase() + what.slice(1)} of ${s.name}`, s.id);
       clear('clear', `Clearance of ${s.name}`, s.id);
@@ -139,12 +143,13 @@ export function autoWanted(p: Project, see: Seen, set: AutoSet): (Line & { auto:
     if (lies(box)) add('depth', `Depth of ${name}`, s.id); else add('height', `Height of ${name}`, s.id, s.id, side);
     clear('clear', `Clearance of ${name}`, s.id, side);
   }
-  for (const x of projectors) {
+  const mine = projectors.filter((x) => !only || only(x.id));
+  for (const x of mine) {
     const on = surfaceOf(p, hits.get(x.id)?.surfaceId ?? '');
     if (on) add('throw', `${x.name} to ${nameOf(on)}`, x.id);
   }
-  projectors.forEach((x, i) => clear('lens', `Lens height of ${x.name}`, x.id, under(i)));
-  for (const [x, y] of neighbours(projectors, (x) => place(p, hits.get(x.id)?.surfaceId))) add('gap', `${x.name} to ${y.name}`, x.id, y.id);
+  for (const x of mine) clear('lens', `Lens height of ${x.name}`, x.id, under(projectors.indexOf(x)));
+  for (const [x, y] of neighbours(mine, (x) => place(p, hits.get(x.id)?.surfaceId))) add('gap', `${x.name} to ${y.name}`, x.id, y.id);
   return list;
 }
 

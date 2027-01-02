@@ -146,11 +146,12 @@ export default {
     await pick('Tape'); await slide(await s.at([-3.4, 0, 0.02]), await s.at([-3.4, 0, 2.2])); await touch('End'); await s.wait(300);
     for (const k of '2500') await s.page.locator('.number-pad').getByRole('button', { name: k, exact: true }).tap();
     await s.shot('07-ipad-guide', { mouse: null });
-    const auto = async (item) => { await s.page.locator('.toolbar').getByRole('button', { name: 'Automatic dimension' }).click(); await s.page.getByRole('menuitem', { name: item }).click(); await s.run(({ A }) => A.select([])); await s.wait(3500); };
+    const auto = async (item, keep = []) => { await s.page.locator('.toolbar').getByRole('button', { name: 'Automatic dimension' }).click(); await s.page.getByRole('menuitem', { name: item, exact: true }).click(); await s.run(({ A }, ids) => A.select(ids), keep); await s.wait(3500); };
     const row = async () => { s = await flat(); await s.run(({ commit }) => commit((d) => { const w = d.surfaces[0], x = d.projectors[0]; w.params = { width: 10, height: 4 }; w.position = [0, 1.2, 0];
       d.projectors = [-3.2, 0, 3.2].map((at, i) => ({ ...JSON.parse(JSON.stringify(x)), id: `row${i}`, name: `PJ ${i + 1}`, position: [at, 3.2, 7], pan: 0, tilt: 0, roll: 0, shiftH: 0, shiftV: 0, parentId: undefined })); })); };
     await row(); await s.cam([9, -15, 7], [0, -3, 2]); await auto('Relative dimension'); await s.shot('07-auto-relative', { clip: ['aside.left', VIEW], mouse: null });
     await row(); await s.cam([9, -15, 8], [0, -4, 1.5]); await auto('From origin'); await s.shot('07-auto-origin', { clip: ['aside.left', VIEW], mouse: null });
+    await row(); await s.cam([9, -15, 7], [0, -3, 2]); await s.run(({ A }) => A.select(['row1'])); await auto('Relative, only selected', ['row1']); await s.shot('07-auto-selected', { clip: ['aside.left', VIEW], mouse: null });
     s = await flat(undefined, { place: false }); await s.run(({ A, commit }) => { commit((d) => { d.surfaces = []; d.projectors = []; }); A.addSurface('curved'); commit((d) => { const c = d.surfaces[0]; c.name = 'Curved screen'; c.params = { radius: 6, angleDeg: 120, height: 3 }; c.position = [0, 0.6, 0]; c.rotation = [0, 0, 0]; }); });
     await s.cam([2, -9, 10], [0, 2, 1.5]); await auto('Relative dimension'); await s.shot('07-auto-curved', { clip: VIEW, mouse: null });
     // Arc length on the same screen, then the angle between two walls; from the top, so the foot of both is in sight

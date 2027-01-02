@@ -59,6 +59,7 @@ The text and arrows stay the same size on screen at any zoom. **Text size** is i
    - **Relative dimension** measures the screens, and each projector from its screen and its neighbour.
    - **From origin** measures each lens tip from the origin (0, 0, 0), along X, Y and Z. Its lines are fuchsia pink; change that under **Settings › Look › Dimensions**.
 3. Press it again after you add a projector or a surface: the new one is measured too, and the dimensions of what you deleted are gone.
+4. To measure only some things, select them first: surfaces, projectors or a group. Then pick **Relative, only selected** or **From origin, only selected**. The dimensions of everything else stay as they are.
 
 ![A raised screen and a row of three projectors, measured in one press](img/07-auto-relative.jpg)
 
@@ -75,10 +76,12 @@ The text and arrows stay the same size on screen at any zoom. **Text size** is i
 - They follow the stage by themselves when you move, turn or resize something. Press the button only for what is new.
 - A colour, a text or a place you gave one of them stays when you press again.
 - An imported model is measured as a whole, also when it came in parts: its width, height and clearance, under the name of its group. A part you moved away is measured by itself.
-- A floor, a box, a column, a model or the wall of a room is measured only when a projector points at it.
+- A floor, a box, a column, a model or the wall of a room is measured only when a projector points at it, or when you select it and use **Relative, only selected**.
 - One **Undo** takes the whole press back. **Dims** hides them like every dimension.
 
 ![The lens tips of three projectors measured from the origin, a folder for each](img/07-auto-origin.jpg)
+
+![Only the selected projector is measured](img/07-auto-selected.jpg)
 
 ## Angle
 

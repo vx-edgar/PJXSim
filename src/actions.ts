@@ -13,7 +13,7 @@ import { everyStage, inOption, switchOption } from './model/options';
 import { switchZone } from './model/zones';
 import type { ProjectorModel } from './library/types';
 import { dimensionsOn, lastView, solo } from './core/view-prefs';
-import { AUTO_FOLDER, AUTO_SETS, autoWanted, setOf, type AutoSet } from './scene/auto-dimensions';
+import { AUTO_FOLDER, AUTO_SETS, among, autoLine, autoWanted, setOf, type AutoSet } from './scene/auto-dimensions';
 import { EFFECT_START, createSurface, createSeat, activeProjectors, litProjectors, nextViewName } from './model/project';
 import { createProjector, aimAt, applyModel, PALETTE } from './model/projector';
 import { createCamera, aimCamera } from './model/camera';
@@ -356,13 +356,15 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     },
     // A new anchor or group. With take = false it starts empty, at the view's centre (a blank anchor).
     // Measures the screens and the projectors (relative), or every lens from the origin. Pressed again, it adds what is new and drops what is gone; the others keep their colour, text and place.
-    async autoDimensions(set: AutoSet) {
+    // selected: only the selected surfaces and projectors; what is already measured of the others stays as it is.
+    async autoDimensions(set: AutoSet, selected = false) {
       await vp.sync.whenLoaded();
       const p = store.project.value, name = AUTO_SETS[set], top = p.nodes.find((n) => n.name === AUTO_FOLDER && n.type === 'anchor'), folder = top && p.nodes.find((n) => n.name === name && n.parentId === top.id);
       if (stays([top, folder].flatMap((n) => n?.id ?? []))) return;
       const key = (m: Pick<Measurement, 'auto' | 'aAt' | 'bAt'>) => [m.auto!.what, m.aAt?.id, m.bAt?.id, m.auto!.side ?? 0].join();
       const mine = (m: Measurement) => !!m.auto && setOf(m.auto.what) === set, had = new Map(p.measurements.filter(mine).map((m) => [key(m), m]));
-      const topId = top?.id ?? newId('anc'), fid = folder?.id ?? newId('anc'), want = autoWanted(p, vp.sync.seen, set);
+      const topId = top?.id ?? newId('anc'), fid = folder?.id ?? newId('anc'), only = selected ? among(p, sel()) : undefined, want = autoWanted(p, vp.sync.seen, set, only);
+      if (selected && !want.length) return toast(set === 'origin' ? 'Select a projector first' : 'Select a surface or a projector first');
       if (!want.length && !had.size) return toast(set === 'origin' ? 'Nothing to measure yet: add a projector' : 'Nothing to measure yet: add a screen or a projector');
       dimensionsOn.value = true;
       let fresh = 0, renamed = false;
@@ -375,12 +377,16 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
         home(from);
         had.delete(key(old)); renamed ||= old.auto!.name !== line.auto.name;
         return { ...old, auto: line.auto };
-      }), gone = had.size;
+      });
+      // What stays besides: with Only selected, all that is not about the selection; else the size of a surface that was once selected for it, such as a box without an image.
+      const about = new Set(want.map((w) => w.from));
+      for (const [k, m] of had) { const { id } = m.aAt!, what = m.auto!.what; if (only ? what === 'gap' || !(about.has(id) || only(id)) : !about.has(id) && !['throw', 'lens', 'gap', 'x', 'y', 'z'].includes(what) && autoLine(p, m.auto!, id, id, vp.sync.seen)) had.delete(k); }
+      const gone = had.size, drop = new Set([...had.values(), ...next].map((m) => m.id));
       if (fresh || gone || renamed) commit(name, (d) => {
         const add = (id: string, called: string, parentId?: string) => { if (!d.nodes.some((n) => n.id === id)) d.nodes.push({ id, name: called, type: 'anchor', position: [0, 0, 0], rotation: [0, 0, 0], visible: true, parentId }); };
         add(topId, AUTO_FOLDER); add(fid, name, topId); for (const [id, node] of own) { add(node, names.get(id)!, fid); d.nodes.find((n) => n.id === node)!.name = names.get(id)!; }
         const known = new Set(d.measurements.map((m) => m.id));
-        d.measurements = [...d.measurements.filter((m) => !mine(m)), ...next.map((m) => (known.has(m.id) ? m : onActiveLayer(d, m)))];
+        d.measurements = [...d.measurements.filter((m) => !drop.has(m.id)), ...next.map((m) => (known.has(m.id) ? m : onActiveLayer(d, m)))];
         if (set === 'origin') d.nodes = d.nodes.filter((n) => n.parentId !== fid || children(d, n.id).length); // of a projector that is gone
       });
       toast(!fresh && !gone ? `${name}: already up to date` : `${name}: ${[fresh && `${fresh} added`, gone && `${gone} removed`].filter(Boolean).join(', ')}`);

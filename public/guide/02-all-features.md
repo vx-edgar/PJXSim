@@ -56,7 +56,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Snap](06-moving.md#snap) | Clean, round positions |
 | [Duplicate, copy and paste](06-moving.md#duplicate-copy-and-paste) | Making more of the same, also in another option or zone |
 | [Measure](07-measuring.md#measure) | Dimensions that stay on the stage and in the report, and follow the objects they measure |
-| [Automatic dimension](07-measuring.md#automatic-dimension) | The size of every screen, dome and curve, and the distance, height and spacing of every projector, in one press |
+| [Automatic dimension](07-measuring.md#automatic-dimension) | The size of every screen, dome and curve, and the distance, height and spacing of every projector, or of only what you selected, in one press |
 | [Hide all dimensions](07-measuring.md#hide-all-dimensions) | A clean look at the stage with one key, Alt/⌥ D |
 | [Angle](07-measuring.md#angle) | The degrees between two sides: two walls, a tilted projector, a slope. It works like the Protractor in SketchUp |
 | [Arc length](07-measuring.md#arc-length) | The length along a curve: a curved screen, the foot of a dome, a bent truss |
